@@ -1,5 +1,5 @@
 (()=>{
-const $=s=>document.querySelector(s),cur=window.CLUB_CURRICULUM;
+const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)],cur=window.CLUB_CURRICULUM;
 let age=localStorage.getItem("clubhouse-age-band")||"little",fact=0,unitId=null,lessonIndex=0,answered=false;
 const saved=(()=>{try{return JSON.parse(localStorage.getItem("clubhouse-learning-v2"))||{done:[],points:0}}catch{return{done:[],points:0}}})();
 const units=()=>cur[age].units;
