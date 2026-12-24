@@ -13,21 +13,27 @@ const initial=():GameState=>({players:[{name:'Explorer',cash:START,position:0,ja
 function botMove(previous:GameState):GameState{
  const s={...previous,players:previous.players.map(p=>({...p})),owners:{...previous.owners}};
  const p=s.players[1];
+ if(p.jailed>0){p.jailed--;s.turn=0;s.lastRoll=[0,0];s.message='Clubhouse Bot is resting in jail and misses this turn. Your turn!';return s;}
  const dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
- const old=p.position;
- p.position=(p.position+dice[0]+dice[1])%tiles.length;
+ const old=p.position;p.position=(p.position+dice[0]+dice[1])%tiles.length;
  if(p.position<old)p.cash+=20000;
  s.lastRoll=dice;
  const t=tiles[p.position];
  if(t.kind==='property'||t.kind==='rail'||t.kind==='utility'){
   const owner=s.owners[p.position];
-  if(owner===undefined&&p.cash-(t.price||0)>35000){p.cash-=t.price||0;s.owners[p.position]=1;s.message='Computer bought '+t.name+'.';}
-  else if(owner===0){p.cash-=t.rent||5000;s.players[0].cash+=t.rent||5000;s.message='Computer paid rent on '+t.name+'.';}
-  else s.message='Computer landed on '+t.name+'.';
- }else if(t.kind==='tax'){p.cash-=t.price||10000;s.message='Computer paid the school fund.';}
- else{s.message='Computer rolled '+(dice[0]+dice[1])+' and landed on '+t.name+'.';}
+  if(owner===undefined&&p.cash-(t.price||0)>35000){p.cash-=t.price||0;s.owners[p.position]=1;s.message='Clubhouse Bot bought '+t.name+'.';}
+  else if(owner===0){const rent=t.rent||5000;p.cash-=rent;s.players[0].cash+=rent;s.message='Clubhouse Bot paid '+money(rent)+' rent on '+t.name+'.';}
+  else s.message='Clubhouse Bot landed on '+t.name+'.';
+ }else if(t.kind==='tax'){p.cash-=t.price||10000;s.message='Clubhouse Bot paid the school fund.';}
+ else if(t.kind==='chance'||t.kind==='community'){
+  const cards:[string,number][]=t.kind==='chance'?[['Science fair prize',12000],['Help a neighbour',-6000],['Market day profit',9000],['Repair your bicycle',-5000],['Read three books',7000]]:[['Community garden reward',8000],['Share snacks with friends',-4000],['Library volunteer award',6000],['Pay for a class trip',-7000]];
+  const card=cards[Math.floor(Math.random()*cards.length)];p.cash+=card[1];s.message='Clubhouse Bot: '+card[0]+'.';
+ }else if(t.kind==='goto'){p.position=7;p.jailed=1;s.message='Clubhouse Bot visits the clubhouse jail and misses its next turn.';}
+ else if(t.kind==='go')s.message='Clubhouse Bot landed on GO.';
+ else if(t.kind==='free')s.message='Clubhouse Bot gets a free parking break.';
+ else s.message='Clubhouse Bot rolled '+(dice[0]+dice[1])+' and landed on '+t.name+'.';
  s.turn=0;
- if(p.cash<0){s.finished=true;s.message='You win the Property Quest!';}
+ if(p.cash<0||s.players[0].cash<0){s.finished=true;s.message=p.cash<0?'You win the Property Quest!':'Clubhouse Bot wins the Property Quest!';}
  else s.message+=' Your turn!';
  return s;
 }
@@ -53,7 +59,7 @@ export default function ClubhouseMonopoly({age=9}:{age?:number}){
  const update=(fn:(s:GameState)=>GameState)=>setState(s=>fn({...s,players:s.players.map(p=>({...p})),owners:{...s.owners}}));
  const pay=(s:GameState,amount:number)=>{const players=s.players.map(p=>({...p}));players[s.turn].cash-=amount;return {...s,players}};
  const finish=(s:GameState)=>{if(s.players.some(p=>p.cash<0)){s.finished=true;s.message=s.players[0].cash===s.players[1].cash?'The game is tied!':(s.players[0].cash>s.players[1].cash?'Explorer':'Innovator')+' wins the property adventure!'}return s};
- const roll=()=>{if(state.finished||state.pending!==null)return;update(s=>{const p=s.players[s.turn];if(p.jailed>0){p.jailed--;s.message=p.name+' is resting in the clubhouse jail for this turn. Pass the turn.';s.lastRoll=[];return s}const dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)],steps=dice[0]+dice[1],old=p.position;p.position=(p.position+steps)%tiles.length;if(p.position<old){p.cash+=20000;s.message='You passed GO and collected ₦20,000! '}else s.message='';s.lastRoll=dice;const t=tiles[p.position];if(t.kind==='property'||t.kind==='rail'||t.kind==='utility'){const owner=s.owners[p.position];if(owner===undefined){s.pending=p.position;s.message+=t.name+' is available. Buy it or leave it for the bank.'}else if(owner!==s.turn){const rent=t.rent||5000;s.players[s.turn].cash-=rent;s.players[owner].cash+=rent;s.message+=t.name+' belongs to '+s.players[owner].name+'. Rent paid: '+money(rent)+'.'}else s.message+='You landed on your own property. Safe!'}else if(t.kind==='tax'){s.players[s.turn].cash-=t.price||10000;s.message+='School Fund contribution: '+money(t.price||10000)+'.'}else if(t.kind==='chance'||t.kind==='community'){const cards:[string,number][]=t.kind==='chance'?[['Science fair prize',12000],['Help a neighbour',-6000],['Market day profit',9000],['Repair your bicycle',-5000],['Read three books',7000]]:[['Community garden reward',8000],['Share snacks with friends',-4000],['Library volunteer award',6000],['Pay for a class trip',-7000]];const card=cards[Math.floor(Math.random()*cards.length)];s.players[s.turn].cash+=card[1];s.message+=card[0]+': '+(card[1]>0?'collect ':'pay ')+money(Math.abs(card[1]))+'.'}else if(t.kind==='goto'){p.position=7;p.jailed=1;s.message+='Visit the clubhouse jail. Miss one turn.'}else if(t.kind==='go')s.message+='Welcome to GO!';else if(t.kind==='free')s.message+='Free Parking. Take a breather.';return finish(s)})};
+ const roll=()=>{if(state.finished||state.pending!==null)return;update(s=>{const p=s.players[s.turn];if(p.jailed>0){p.jailed--;s.message=p.name+' is resting in the clubhouse jail for this turn. Pass the turn.';s.lastRoll=[0,0];return s}const dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)],steps=dice[0]+dice[1],old=p.position;p.position=(p.position+steps)%tiles.length;if(p.position<old){p.cash+=20000;s.message='You passed GO and collected ₦20,000! '}else s.message='';s.lastRoll=dice;const t=tiles[p.position];if(t.kind==='property'||t.kind==='rail'||t.kind==='utility'){const owner=s.owners[p.position];if(owner===undefined){s.pending=p.position;s.message+=t.name+' is available. Buy it or leave it for the bank.'}else if(owner!==s.turn){const rent=t.rent||5000;s.players[s.turn].cash-=rent;s.players[owner].cash+=rent;s.message+=t.name+' belongs to '+s.players[owner].name+'. Rent paid: '+money(rent)+'.'}else s.message+='You landed on your own property. Safe!'}else if(t.kind==='tax'){s.players[s.turn].cash-=t.price||10000;s.message+='School Fund contribution: '+money(t.price||10000)+'.'}else if(t.kind==='chance'||t.kind==='community'){const cards:[string,number][]=t.kind==='chance'?[['Science fair prize',12000],['Help a neighbour',-6000],['Market day profit',9000],['Repair your bicycle',-5000],['Read three books',7000]]:[['Community garden reward',8000],['Share snacks with friends',-4000],['Library volunteer award',6000],['Pay for a class trip',-7000]];const card=cards[Math.floor(Math.random()*cards.length)];s.players[s.turn].cash+=card[1];s.message+=card[0]+': '+(card[1]>0?'collect ':'pay ')+money(Math.abs(card[1]))+'.'}else if(t.kind==='goto'){p.position=7;p.jailed=1;s.message+='Visit the clubhouse jail. Miss one turn.'}else if(t.kind==='go')s.message+='Welcome to GO!';else if(t.kind==='free')s.message+='Free Parking. Take a breather.';return finish(s)})};
  const buy=()=>update(s=>{const i=s.pending;if(i===null)return s;const t=tiles[i],p=s.players[s.turn];if(p.cash>=(t.price||0)){p.cash-=t.price||0;s.owners[i]=s.turn;s.message='You bought '+t.name+' for '+money(t.price||0)+'. Great investment!'}else s.message='Not enough money. You can pass on this property.';s.pending=null;return s});
  const pass=()=>update(s=>{s.pending=null;s.message='You passed on the property. The next player is up.';return s});
  const next=()=>update(s=>{s.turn=1-s.turn;s.lastRoll=[];s.pending=null;s.message=mode==='solo'?'The computer is thinking…':s.players[s.turn].name+', it is your turn. Roll the dice!';return s});
