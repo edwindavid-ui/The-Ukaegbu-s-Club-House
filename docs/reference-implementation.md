@@ -40,6 +40,22 @@ Rate Limiting; Caching; Load Balancing; Reverse Proxies; API Gateways; CI/CD; Do
 - **Webhooks, gRPC, TCP vs UDP, DNS, HTTP/2 & HTTP/3, Network Partitions and Clock Skew** — mostly platform/protocol concerns at this stage; there is no app-owned distributed service mesh.
 - **Distributed Tracing, Alerts, Chaos Engineering, P99/Tail Latency dashboards, formal SLOs/SLIs and Error Budgets** — not yet instrumented as formal operational targets. The new request logs provide a foundation, but no SLO attainment is claimed.
 
+## Reference C — reusable visual-effects workflow
+
+The third supplied recording demonstrates an asset-first workflow that combines an AI-assisted coding workflow (Claude with GitHub), reusable visual assets, asset libraries, game prototypes, basic examples and reusable visual effects. A blooming/bloom-style effect is shown as an example.
+
+### How this applies to this product and future projects
+
+- Keep visual effects, motion primitives, icons, illustrations and sound cues in reusable, clearly named asset/component libraries.
+- Prototype an interaction or visual effect in isolation before integrating it into a production screen.
+- Prefer adapting a tested component or effect over repeatedly rebuilding the same effect.
+- Keep effects consistent with the product's visual language, responsive layout and performance budget.
+- Treat Claude/GitHub as one demonstrated workflow, not a mandatory vendor dependency; preserve version control, reviewable changes and reproducible builds regardless of tools.
+- Use bloom/glow sparingly. It must not reduce text contrast, obscure controls, distract children, or cause unnecessary GPU work.
+- Record asset provenance and licensing where third-party assets are used.
+
+This workflow is a design-system and implementation practice. It does not mean every screen should contain a bloom effect or that every project needs a game prototype.
+
 ## Reference B — motion and interaction vocabulary
 
 The supplied Instagram Reel describes these ten transitions. They are applied only where they improve comprehension or feedback:
