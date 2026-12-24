@@ -29,3 +29,27 @@
 @supports not ((backdrop-filter:blur(1px))){.landing-header,.parent-link,.age-choice,.parent-panel{background:var(--paper)}}
 @media(max-width:650px){.landing-header{padding:7px 8px;border-radius:14px}.age-choice{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}}
 @media(prefers-reduced-motion:reduce){.age-choice,.parent-link{transition:none!important}}
+
+
+/* Gentle storybook motion, layered behind the glass cards rather than competing with them. */
+.landing:after{content:"";position:absolute;z-index:-1;left:-18%;bottom:-34%;width:min(58vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(222,231,197,.56),rgba(222,231,197,0) 70%);pointer-events:none}
+.age-choice{border-radius:22px;min-height:292px;box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 14px 38px rgba(54,65,43,.055);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .35s}
+.age-choice:hover{transform:translateY(-5px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 22px 48px rgba(54,65,43,.11)}
+.age-illustration{isolation:isolate}
+.sun-disc{animation:sun-breathe 7s ease-in-out infinite;box-shadow:0 0 0 12px rgba(244,215,155,.12),0 0 48px rgba(244,215,155,.28)}
+.hill-a{animation:hill-drift 9s ease-in-out infinite alternate}
+.hill-b{animation:hill-drift 11s ease-in-out -3s infinite alternate-reverse}
+.orbit-a{animation:orbit-turn 18s linear infinite}
+.orbit-b{animation:orbit-turn 24s linear infinite reverse}
+.orbit-core{animation:core-breathe 4.8s ease-in-out infinite}
+.orbit-dot{animation:orbit-dot 8s linear infinite}
+.sparkle{animation:softFloat 4.5s ease-in-out infinite, sparkle-turn 12s linear infinite}
+@keyframes sun-breathe{0%,100%{transform:scale(1);opacity:.96}50%{transform:scale(1.055);opacity:1}}
+@keyframes hill-drift{from{transform:translateX(-5px) rotate(-8deg)}to{transform:translateX(7px) rotate(-4deg)}}
+@keyframes orbit-turn{to{rotate:360deg}}
+@keyframes core-breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 9px #d8c9e055}50%{transform:scale(1.06);box-shadow:0 0 0 14px #d8c9e02b}}
+@keyframes orbit-dot{to{transform:rotate(360deg) translateX(7px) rotate(-360deg)}}
+@keyframes sparkle-turn{to{filter:brightness(1.08);rotate:28deg}}
+.parent-panel{max-height:min(88svh,760px);overflow:auto}
+@media(max-width:650px){.age-choice{min-height:226px;border-radius:18px}.landing-header{border-radius:16px}.parent-panel{max-height:90dvh}}
+@media(prefers-reduced-motion:reduce){.age-choice,.sun-disc,.hill-a,.hill-b,.orbit-a,.orbit-b,.orbit-core,.orbit-dot,.sparkle{animation:none!important;transition:none!important}.age-choice:hover{transform:none}}
