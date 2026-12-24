@@ -1,0 +1,39 @@
+/* Unified clubhouse art direction — espresso, warm paper, ember and brass */
+:root{--ink:#f4e7d2;--paper:#0d0806;--panel:#1b100c;--panel-2:#25160f;--line:#493022;--muted:#bba38c;--accent:#ff7a2c;--gold:#e7ad62}
+body{background:#0d0806!important;color:#f4e7d2!important}
+.app-shell{background:#0d0806;color:#f4e7d2}
+.sidebar{background:#120b08!important;border-right:1px solid #392318!important;color:#f4e7d2}
+.brand,.sidebar nav button,.profile{color:#e9d8c3!important}
+.sidebar nav button.active{background:#2b170e!important;color:#ff9a53!important;box-shadow:inset 2px 0 #ff762b}
+.nav-label,.profile small,.topbar{color:#b59c83!important}
+.workspace{background:#0d0806!important}
+.topbar{background:#100a07!important;border-bottom:1px solid #382319!important}
+.screen{background:#0d0806!important;color:#f4e7d2}
+.page-intro h1,.lesson-heading h1,.section-title h2,.journal-title{color:#f5e8d4!important}
+.page-intro p,.lesson-heading p,.section-title p{color:#c0aa94!important}
+.eyebrow,.page-intro .eyebrow{color:#f28b49!important}
+.quick-paths button,.lesson-card,.maker-grid article,.story,.game-panel,.lesson-main,.lesson-aside>div,.lesson-aside>button,.question,.chat-panel,.stats>div,.empty,.progress-banner,.resources,.journal-row{background:#1b110d!important;border:1px solid #493022!important;color:#f2e2ce!important;box-shadow:0 12px 35px #0003}
+.quick-paths button:hover,.lesson-card:hover,.maker-grid article:hover{border-color:#b96937!important;transform:translateY(-3px)}
+.quick-paths b,.lesson-card section b,.maker-grid h2,.story h2,.lesson-main h2,.question h3,.game-panel h2{color:#f5e4ce!important}
+.quick-paths small,.lesson-card p,.maker-grid p,.maker-grid article>b,.story p,.lesson-aside p,.lesson-aside small,.chat-empty p,.message p{color:#c1aa93!important}
+.lesson-card section i,.text-button,.resources a,.journal-row{color:#f2a064!important}
+.lesson-card>div{background:#29170f!important}
+.filters button,.game-tabs button,.secondary,.back{background:#21140e!important;border-color:#503222!important;color:#e8d3bb!important}
+.filters button.active,.game-tabs button.active,.primary,.lesson-buttons .primary{background:#ff792b!important;border-color:#ff792b!important;color:#1a0d07!important}
+.lesson-main,.lesson-aside>div,.lesson-aside>button,.question,.chat-panel{border-radius:16px!important}
+.step-progress,.progress-line{background:#392419!important}.step-progress span,.progress-line span{background:#ff7a2c!important}
+.step-text{color:#f0dfca!important}.step-meta,.step-number{color:#e8a36b!important}
+.question button,.chat-empty button,.chat-panel form input{background:#28180f!important;border:1px solid #573723!important;color:#f3e3ce!important}
+.chat-panel>header,.chat-panel form{background:#1a100c!important;border-color:#493022!important}.chat-messages{background:#120b08!important}.message.assistant{background:#2a1a11!important;color:#f5e4ce}.message.user{background:#8b431e!important;color:#fff1df}.thinking{color:#efaa72}
+.mobile-nav{background:#120b08!important;border-color:#493022!important}.mobile-nav button{color:#b9a18a!important}.mobile-nav button.active{color:#ff9b56!important}.mobile-more{background:#1b110d!important;border-color:#493022!important}.mobile-more button{background:#29190f!important;color:#f1dfc8!important}
+.footer{background:#100a07!important;border-color:#392318!important;color:#b59c83!important}
+.welcome{background:radial-gradient(ellipse at 80% 15%,#4b2111 0%,#180d08 44%,#0d0806 80%)!important;color:#f4e7d2!important}.welcome header b,.welcome h1{color:#f4e7d2!important}.welcome h1 em{color:#ff914d!important}.welcome p{color:#c5ad95!important}.welcome-orbit{color:#ff9b56!important}.age-options button{background:#21130d!important;border:1px solid #674029!important;color:#f5e5d0!important}.age-options button:hover{background:#321b10!important;border-color:#ff873c!important}.age-options button small{color:#ff9a56!important}.age-options button span{color:#c8ad91!important}.welcome footer{color:#a98b70!important}
+.discovery-scroll{min-height:270vh;margin:-8px -10px 32px;background:#0d0806;color:#f4e7d2;overflow:clip}
+.discovery-sticky{background:radial-gradient(ellipse at 73% 48%,#542511 0%,#25120b 39%,#0d0806 78%);grid-template-columns:.82fr 1.18fr;padding:clamp(24px,5vw,76px);gap:2vw}
+.discovery-editorial h1{font-size:clamp(54px,7vw,100px);line-height:.91;letter-spacing:-.075em;color:#fff0dc}.discovery-editorial h1 em{color:#ff914c}.discovery-editorial>p{color:#d0b69c;max-width:390px;font-size:clamp(14px,1.25vw,17px)}
+.discovery-cta{background:#ff792b;color:#1a0d07;padding:16px 20px;border-radius:3px;font-size:12px;box-shadow:0 8px 30px #ff6a1f25}.discovery-cta:hover{background:#ff9b56;transform:translateY(-3px)}
+.discovery-stage{height:min(720px,84vh);min-height:400px;position:relative;display:grid;place-items:center;isolation:isolate}.discovery-stage-glow{position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#a94c1b38 0%,#ff762b13 44%,transparent 72%);filter:blur(22px)}.discovery-canvas{position:absolute;inset:0;z-index:1}.discovery-canvas canvas{width:100%!important;height:100%!important;display:block}.discovery-stage-caption{position:absolute;z-index:2;bottom:4%;left:7%;right:7%;display:flex;justify-content:space-between;font-size:9px;letter-spacing:2px;color:#c6aa8e}.discovery-stage-caption b{color:#ff9a56}.discovery-progress{position:absolute;z-index:3;bottom:0;left:0;right:0;height:3px;background:#ff792b;transform-origin:left}
+.discovery-chapters{margin-top:-100vh;position:relative;z-index:2;pointer-events:none}.discovery-chapter{height:67.5vh;min-height:390px;padding:5vh 7vw 5vh 57%;opacity:.22;transition:opacity .55s}.discovery-chapter.chapter-active{opacity:1}.discovery-chapter>small{color:#ff9a56}.discovery-chapter h2{color:#fff0dc;font-size:clamp(34px,4.5vw,62px)}.discovery-chapter p{color:#c9b096;font-size:14px}.chapter-number{color:#ffb16f}
+@media(max-width:760px){.discovery-scroll{min-height:245vh;margin:-10px -5px 24px}.discovery-sticky{grid-template-columns:1fr;grid-template-rows:auto minmax(260px,1fr);padding:26px 22px 30px;gap:0}.discovery-editorial h1{font-size:clamp(48px,13vw,70px);margin:17px 0 13px}.discovery-editorial>p{font-size:12px;line-height:1.65;max-width:330px}.discovery-chapter-index{margin:14px 0 12px}.discovery-scroll-hint{margin-top:14px}.discovery-stage{height:100%;min-height:270px;max-height:390px;margin-top:0}.discovery-stage-caption{bottom:2%;font-size:7px}.discovery-chapters{margin-top:-100svh}.discovery-chapter{height:61.25vh;min-height:300px;padding:5vh 8vw 5vh 43%}.discovery-chapter h2{font-size:clamp(28px,7.4vw,42px)}.discovery-chapter p{font-size:11px;line-height:1.75}}
+@media(max-width:650px){.quick-paths button{background:#1b110d!important}.lesson-cards{gap:9px}.lesson-card section{background:#1b110d!important}.stats>div{background:#1b110d!important}.mobile-nav{height:66px}.screen{padding-bottom:85px}}
+@media(prefers-reduced-motion:reduce){.discovery-scroll *{animation:none!important;transition:none!important}}
