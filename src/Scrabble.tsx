@@ -62,14 +62,14 @@ export default function Scrabble(){
   if(invalid.length){setMessage('Not in the clubhouse practice dictionary: '+invalid.map(w=>w.word).join(', ')+'. Try another word.');return}
   let points=0;
   for(const word of words){let subtotal=0,multiplier=1;for(const p of word.cells){const fresh=Boolean(pending[p.r+','+p.c]),cell=merged[p.r][p.c],premium=fresh?game.board[p.r][p.c].premium:'';subtotal+=cell.tile!.points*(premium==='DL'?2:premium==='TL'?3:1);if(premium==='DW')multiplier*=2;if(premium==='TW')multiplier*=3;}points+=subtotal*multiplier;}
-  if(entries.length===7)points+=50;
+  if(entries.length===7&&entries.length===game.racks[game.turn].length)points+=50;
   saveUndo();
   const drawn=draw(game.bag,entries.length),next:Snapshot={...game,board:merged,bag:drawn.bag,racks:game.racks.map((items,i)=>i===game.turn?[...items,...drawn.tiles]:items) as [Tile[],Tile[]],scores:game.scores.map((n,i)=>i===game.turn?n+points:n) as [number,number],turn:1-game.turn,passes:0};
   const notice=words.map(w=>w.word).join(' + ')+' accepted · '+points+' points. Player '+(2-game.turn)+' to play.';
   const finalMessage=finishIfNeeded(next,notice);
   setGame(next);setPending({});setSelected(null);setMessage(finalMessage);
  };
- const pass=()=>{if(game.finished)return;saveUndo();const next={...game,turn:1-game.turn,passes:game.passes+1};if(next.passes>=4){next.finished=true;const penalty=tileValue(next.racks[0])+tileValue(next.racks[1]);next.scores=[next.scores[0]-tileValue(next.racks[0]),next.scores[1]-tileValue(next.racks[1])];setMessage('Four consecutive passes. Final rack points have been deducted.');}else setMessage('Player '+(2-game.turn)+' passes. Player '+(2-game.turn)+' to play.');setGame(next);setPending({});setSelected(null);};
+ const pass=()=>{if(game.finished)return;saveUndo();const next={...game,turn:1-game.turn,passes:game.passes+1};if(next.passes>=4){next.finished=true;next.scores=[next.scores[0]-tileValue(next.racks[0]),next.scores[1]-tileValue(next.racks[1])];const winner=next.scores[0]===next.scores[1]?'The game is tied.':(next.scores[0]>next.scores[1]?'Player 1':'Player 2')+' wins!';setMessage('Four consecutive passes. Remaining rack points have been deducted. '+winner);}else setMessage('Player '+(game.turn+1)+' passes. Player '+(2-game.turn)+' to play.');setGame(next);setPending({});setSelected(null);};
  const undo=()=>{const last=history[history.length-1];if(!last)return;setGame(last);setHistory(h=>h.slice(0,-1));setPending({});setSelected(null);setMessage('Previous turn restored.');};
  const reset=()=>{setGame(initial());setPending({});setSelected(null);setHistory([]);setMessage('New game. Player 1 starts at the centre star.');};
  return <div className="scrabble-game">
