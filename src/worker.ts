@@ -1,20 +1,130 @@
 interface AssetBinding { fetch(request: Request): Promise<Response> }
 interface AIChatBinding { run(model: string, input: unknown, options?: unknown): Promise<any> }
 interface Env { ASSETS: AssetBinding; AI: AIChatBinding; GEMINI_API_KEY?: string }
-const MODEL = "@cf/zai-org/glm-4.7-flash";
+
+const FALLBACK_MODEL = "@cf/zai-org/glm-4.7-flash";
 const VOICE_MODEL = "@cf/deepgram/aura-2-en";
-const GEMINI_MODEL = "gemini-4-hydrogen";
-const GEMINI_FALLBACK_MODEL = "gemini-3.8-flash";
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
-function outputText(data:any):string{return typeof data==="string"?data.trim():String(data?.response??data?.choices?.[0]?.message?.content??data?.result?.response??"").trim()}
-async function runAI(env:Env,messages:any[],maxTokens=900){const r=await env.AI.run(MODEL,{messages,max_tokens:maxTokens,temperature:.55,chat_template_kwargs:{enable_thinking:false}});const answer=outputText(r);if(!answer)throw Error("The learning guide returned an empty answer.");return answer}
-export default {async fetch(request:Request,env:Env):Promise<Response>{const url=new URL(request.url);
-if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,aiConfigured:Boolean(env.GEMINI_API_KEY||env.AI),provider:env.GEMINI_API_KEY?"Google Gemini":"Cloudflare Workers AI fallback",model:env.GEMINI_API_KEY?GEMINI_MODEL:MODEL,geminiConfigured:Boolean(env.GEMINI_API_KEY),geminiModel:GEMINI_MODEL,geminiFallback:GEMINI_FALLBACK_MODEL,voiceProvider:"Browser speech synthesis with optional microphone recognition",contextualConversation:true,routes:["/api/tutor","/api/voice","/api/chess-opponent"]});
-if(!url.pathname.startsWith("/api/"))return env.ASSETS.fetch(request);if(request.method!=="POST")return json({error:"Use POST."},405);if(!["/api/tutor","/api/voice","/api/chess-opponent"].includes(url.pathname))return json({error:"Not found."},404);
-const origin=request.headers.get("Origin");if(origin&&origin!==url.origin)return json({error:"Origin not allowed."},403);let raw="";try{raw=await request.text()}catch{return json({error:"Could not read request."},400)}if(new TextEncoder().encode(raw).byteLength>24000)return json({error:"Request too large."},413);let body:any;try{body=JSON.parse(raw)}catch{return json({error:"Invalid JSON."},400)}
-try{if(url.pathname==="/api/voice"){const text=String(body.text||"").trim().slice(0,1800);if(!text)return json({error:"Text is required."},400);const audio=await env.AI.run(VOICE_MODEL,{text,speaker:"luna",encoding:"mp3"},{returnRawResponse:true});const stream=audio instanceof Response?audio.body:audio;if(!stream)throw Error("No audio returned.");return new Response(stream,{headers:{"Content-Type":"audio/mpeg","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}})}
-if(url.pathname==="/api/chess-opponent"){const moves=Array.isArray(body.legalMoves)?body.legalMoves.slice(0,100).map((x:any)=>String(x).slice(0,8)):[];if(!moves.length)return json({error:"Legal moves are required."},400);const prompt="Choose exactly one legal chess move from this list: "+JSON.stringify(moves)+". Position: "+String(body.fen||"").slice(0,120)+". Return only the move.";const reply=await runAI(env,[{role:"system",content:"You are a kind chess coach. Choose only a supplied legal move."},{role:"user",content:prompt}],80);const move=moves.find((m:string)=>reply.includes(m));return json({move:move||moves[0],source:move?"cloudflare-ai":"legal-fallback"})}
-const question=String(body.question||"").trim().slice(0,1000);if(!question)return json({error:"Write or speak a question first."},400);const age=body.ageBand==="5–7"?"5–7":"9–12";const context=body.context&&typeof body.context==="object"?JSON.stringify(body.context).slice(0,4000):"";const history=Array.isArray(body.history)?body.history.slice(-14).filter((m:any)=>["user","assistant"].includes(m?.role)&&typeof m?.content==="string").map((m:any)=>({role:m.role,content:m.content.slice(0,1400)})):[];
-const system="You are the Club House Guide, a patient, child-safe learning companion for The Ukaegbu’s Club House. The learner is aged "+age+". Use the full recent conversation and current app, lesson and game context together; do not answer as an isolated chat. Refer back to the learner’s reasoning, detect misconceptions, explain why, and adapt the next step. For ages 5–7 use concrete examples and short sentences. For ages 9–12 explain deeper cause and effect, compare ideas and encourage evidence. Support reading, pronunciation, language practice, maths, science, coding, game strategy and creative reflection. For analysis, be specific and constructive; never claim to see material not supplied. Keep answers accurate, inclusive and relevant to Nigeria and the wider world. Never request personal information or claim to be human. Teach methods rather than doing assessed homework. Avoid long walls of text.";
-const messages=[{role:"system",content:system},{role:"system",content:"CURRENT APP CONTEXT: "+context},...history.filter((m:any)=>!(m.role==="user"&&m.content===question)),{role:"user",content:question}];let answer="";let provider="Cloudflare Workers AI";if(env.GEMINI_API_KEY){const apiKey=env.GEMINI_API_KEY;const input=[...history.filter((m:any)=>m.role!=="system").map((m:any)=>`${m.role==="assistant"?"Guide":"Learner"}: ${m.content}`),`Learner: ${question}\nCurrent learning context: ${context}`].join("\n\n");const requestGemini=async(model:string)=>fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey,"Api-Revision":"2026-05-20"},body:JSON.stringify({model,input,system_instruction:system,store:false,generation_config:{temperature:.55,max_output_tokens:1000}})});let response=await requestGemini(GEMINI_MODEL);if(!response.ok&&[429,500,502,503,504].includes(response.status)){await response.text();response=await requestGemini(GEMINI_FALLBACK_MODEL);}if(!response.ok){const detail=await response.text();throw Error(`Gemini request failed (${response.status}): ${detail.slice(0,220)}`)}const data:any=await response.json();const parts:any[]=[];const collect=(v:any)=>{if(!v)return;if(typeof v==="string"){parts.push(v);return}if(Array.isArray(v)){v.forEach(collect);return}if(typeof v==="object"){if(typeof v.text==="string")parts.push(v.text);else if(v.content)collect(v.content);else if(v.output)collect(v.output);else if(v.steps)collect(v.steps);else if(v.parts)collect(v.parts);}};collect(data.output_text||data.output||data.steps||data.content);answer=parts.join("\n").trim();if(!answer)throw Error("Gemini returned an empty answer.");provider=data.model===GEMINI_FALLBACK_MODEL?"Gemini 3.8 Flash fallback":"Gemini 4 Hydrogen";}else{answer=await runAI(env,messages,950);provider="Cloudflare Workers AI fallback";}return json({answer,model:env.GEMINI_API_KEY?GEMINI_MODEL:MODEL,provider,contextUsed:Boolean(context),historyTurns:history.length})
-}catch(e){return json({error:e instanceof Error?e.message:"The learning service is temporarily unavailable."},503)}}};
+const GEMINI_MODELS = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash"];
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+function outputText(data: any): string {
+  return typeof data === "string" ? data.trim() : String(data?.response ?? data?.choices?.[0]?.message?.content ?? data?.result?.response ?? "").trim();
+}
+async function runFallback(env: Env, messages: any[], maxTokens = 900): Promise<string> {
+  const result = await env.AI.run(FALLBACK_MODEL, { messages, max_tokens: maxTokens, temperature: 0.55, chat_template_kwargs: { enable_thinking: false } });
+  const answer = outputText(result);
+  if (!answer) throw new Error("The learning guide returned an empty answer.");
+  return answer;
+}
+function extractGeminiText(data: any): string {
+  if (typeof data?.output_text === "string" && data.output_text.trim()) return data.output_text.trim();
+  const found: string[] = [];
+  const visit = (value: any): void => {
+    if (!value) return;
+    if (Array.isArray(value)) { value.forEach(visit); return; }
+    if (typeof value !== "object") return;
+    if (typeof value.text === "string" && value.text.trim()) { found.push(value.text.trim()); return; }
+    for (const key of ["content", "output", "steps", "parts", "model_output"]) if (value[key]) visit(value[key]);
+  };
+  visit(data?.output ?? data?.steps ?? data?.content ?? data);
+  return found.join("\n").trim();
+}
+async function requestGemini(apiKey: string, model: string, input: string, system: string): Promise<{ answer: string; model: string }> {
+  let lastError = "Gemini is temporarily unavailable.";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({ model, input, system_instruction: system, store: false, generation_config: { temperature: 0.55, max_output_tokens: 900 } })
+    });
+    if (response.ok) {
+      const data: any = await response.json();
+      const answer = extractGeminiText(data);
+      if (answer) return { answer, model: data.model || model };
+      lastError = "Gemini returned an empty answer.";
+      break;
+    }
+    const detail = await response.text();
+    lastError = `Gemini ${response.status}: ${detail.slice(0, 180)}`;
+    if (![429, 500, 502, 503, 504].includes(response.status)) break;
+    if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  throw new Error(lastError);
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/health" && request.method === "GET") return json({
+      ok: true,
+      aiConfigured: Boolean(env.GEMINI_API_KEY || env.AI),
+      provider: env.GEMINI_API_KEY ? "Google Gemini free-tier integration enabled" : "Cloudflare Workers AI fallback",
+      model: env.GEMINI_API_KEY ? GEMINI_MODELS[0] : FALLBACK_MODEL,
+      geminiConfigured: Boolean(env.GEMINI_API_KEY),
+      geminiTier: "Free tier (subject to Google project eligibility and quotas)",
+      geminiModels: GEMINI_MODELS,
+      voiceProvider: "Cloudflare Deepgram speech with browser microphone recognition",
+      contextualConversation: true,
+      routes: ["/api/tutor", "/api/voice", "/api/chess-opponent"]
+    });
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (request.method !== "POST") return json({ error: "Use POST." }, 405);
+    if (!["/api/tutor", "/api/voice", "/api/chess-opponent"].includes(url.pathname)) return json({ error: "Not found." }, 404);
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
+    let raw = "";
+    try { raw = await request.text(); } catch { return json({ error: "Could not read request." }, 400); }
+    if (new TextEncoder().encode(raw).byteLength > 24000) return json({ error: "Request too large." }, 413);
+    let body: any;
+    try { body = JSON.parse(raw); } catch { return json({ error: "Invalid JSON." }, 400); }
+
+    try {
+      if (url.pathname === "/api/voice") {
+        const text = String(body.text || "").trim().slice(0, 1800);
+        if (!text) return json({ error: "Text is required." }, 400);
+        const audio = await env.AI.run(VOICE_MODEL, { text, speaker: "luna", encoding: "mp3" }, { returnRawResponse: true });
+        const stream = audio instanceof Response ? audio.body : audio;
+        if (!stream) throw new Error("No audio returned.");
+        return new Response(stream, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+      }
+      if (url.pathname === "/api/chess-opponent") {
+        const moves = Array.isArray(body.legalMoves) ? body.legalMoves.slice(0, 100).map((x: any) => String(x).slice(0, 8)) : [];
+        if (!moves.length) return json({ error: "Legal moves are required." }, 400);
+        const prompt = "Choose exactly one legal chess move from this list: " + JSON.stringify(moves) + ". Position: " + String(body.fen || "").slice(0, 120) + ". Return only the move.";
+        const reply = await runFallback(env, [{ role: "system", content: "You are a kind chess coach. Choose only a supplied legal move." }, { role: "user", content: prompt }], 80);
+        const move = moves.find((m: string) => reply.includes(m));
+        return json({ move: move || moves[0], source: move ? "cloudflare-ai" : "legal-fallback" });
+      }
+
+      const question = String(body.question || "").trim().slice(0, 1000);
+      if (!question) return json({ error: "Write or speak a question first." }, 400);
+      const age = body.ageBand === "5–7" ? "5–7" : "9–12";
+      const context = body.context && typeof body.context === "object" ? JSON.stringify(body.context).slice(0, 4000) : "";
+      const history = Array.isArray(body.history) ? body.history.slice(-12).filter((m: any) => ["user", "assistant"].includes(m?.role) && typeof m?.content === "string").map((m: any) => ({ role: m.role, content: m.content.slice(0, 1100) })) : [];
+      const system = "You are the Club House Guide, a patient, child-safe learning companion for The Ukaegbu’s Club House. The learner is aged " + age + ". Use the recent conversation and current app, lesson and game context together; do not answer as an isolated chatbot. Refer back to the learner’s reasoning, gently correct misconceptions, explain why, and adapt the next step. For ages 5–7 use concrete examples and short sentences. For ages 9–12 explain deeper cause and effect, compare ideas and encourage evidence. Support reading, pronunciation, language practice, maths, science, coding, game strategy and creative reflection. Keep answers accurate, inclusive and relevant to Nigeria and the wider world. Never request personal information, claim to see material not supplied, or claim to be human. Teach methods rather than doing assessed homework. Keep answers concise and readable.";
+      const conversation = [...history.filter((m: any) => !(m.role === "user" && m.content === question)).map((m: any) => `${m.role === "assistant" ? "Guide" : "Learner"}: ${m.content}`), `Learner: ${question}\nCurrent learning context: ${context}`].join("\n\n");
+      if (env.GEMINI_API_KEY) {
+        try {
+          let geminiError = "";
+          for (const model of GEMINI_MODELS) {
+            try {
+              const result = await requestGemini(env.GEMINI_API_KEY, model, conversation, system);
+              return json({ answer: result.answer, provider: "Google Gemini", model: result.model, tier: "free-tier", contextUsed: Boolean(context), historyTurns: history.length });
+            } catch (error) {
+              geminiError = error instanceof Error ? error.message : "Gemini unavailable";
+              if (!/429|500|502|503|504|404|400/.test(geminiError)) break;
+            }
+          }
+          const answer = await runFallback(env, [{ role: "system", content: system }, { role: "system", content: "CURRENT APP CONTEXT: " + context }, ...history, { role: "user", content: question }], 900);
+          return json({ answer, provider: "Club House backup AI", model: FALLBACK_MODEL, fallbackReason: "Gemini free-tier service is temporarily unavailable.", contextUsed: Boolean(context), historyTurns: history.length });
+        } catch (error) {
+          const answer = await runFallback(env, [{ role: "system", content: system }, { role: "system", content: "CURRENT APP CONTEXT: " + context }, ...history, { role: "user", content: question }], 900);
+          return json({ answer, provider: "Club House backup AI", model: FALLBACK_MODEL, fallbackReason: error instanceof Error ? error.message.slice(0, 120) : "Gemini unavailable", contextUsed: Boolean(context), historyTurns: history.length });
+        }
+      }
+      const answer = await runFallback(env, [{ role: "system", content: system }, { role: "system", content: "CURRENT APP CONTEXT: " + context }, ...history, { role: "user", content: question }], 900);
+      return json({ answer, provider: "Club House backup AI", model: FALLBACK_MODEL, geminiConfigured: false, contextUsed: Boolean(context), historyTurns: history.length });
+    } catch (error) {
+      return json({ error: error instanceof Error ? error.message : "The learning service is temporarily unavailable." }, 503);
+    }
+  }
+};
