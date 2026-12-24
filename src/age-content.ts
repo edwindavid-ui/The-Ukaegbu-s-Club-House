@@ -33,5 +33,5 @@ shapes:{little:{intro:'Shapes are everywhere! Look at a window, a ball or a box.
 export const videos:Record<string,{title:string;provider:string;url:string;id?:string;note:string}>={
  water:{title:'The Great Aqua Adventure: The Water Cycle',provider:'Crash Course Kids',url:'https://www.youtube.com/watch?v=z5G4NCwWUxY',id:'z5G4NCwWUxY',note:'A guided explanation of evaporation, condensation and precipitation.'},
  plants:{title:'How Does a Seed Become a Plant?',provider:'SciShow Kids',url:'https://www.youtube.com/watch?v=tkFPyue5X3Q',id:'tkFPyue5X3Q',note:'A short seed-to-plant explainer.'},
- space:{title:'The Solar System’s Formation',provider:'NASA Space Place in a Snap',url:'https://plus.nasa.gov/video/space-place-in-a-snap-the-solar-systems-formation/',note:'NASA explains how our Solar System formed.'}
+ space:{title:'The Solar System’s Formation',provider:'NASA Space Place in a Snap',url:'https://www.youtube.com/watch?v=Pmajp_gN00w',id:'Pmajp_gN00w',note:'NASA Space Place presents a 20-minute Earth and space science collection, including questions about the Solar System.'}
 };
