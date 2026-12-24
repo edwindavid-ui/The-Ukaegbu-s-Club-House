@@ -1,11 +1,1 @@
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "the-ukaegbu-s-club-house",
-  "compatibility_date": "2026-12-24",
-  "workers_dev": true,
-  "preview_urls": false,
-  "assets": {
-    "directory": ".",
-    "not_found_handling": "404-page"
-  }
-}
+{"$schema":"node_modules/wrangler/config-schema.json","name":"the-ukaegbu-s-club-house","compatibility_date":"2026-12-24","workers_dev":true,"preview_urls":false,"assets":{"directory":"./dist","not_found_handling":"single-page-application"}}
