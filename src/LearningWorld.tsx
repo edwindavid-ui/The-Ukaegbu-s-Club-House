@@ -77,10 +77,11 @@ function LessonPanel({topic,band,onClose}:{topic:Topic;band:Band;onClose:()=>voi
  const [choice,setChoice]=useState<number|null>(null);
  const openedAt=useState(()=>Date.now())[0];
  const [done,setDone]=useState(()=>{try{return (JSON.parse(localStorage.getItem('ukaegbu-progress-'+band)||'[]') as string[]).includes(topic.id)}catch{return false}});
- const steps=lesson?.steps||[];
+ const steps=(lesson?.steps||[]).slice(0,little?3:4);
  const quizOptions=lesson?.opts||[];
  const correct=choice!==null&&choice===lesson?.a;
- const recordQuiz=(index:number)=>{setChoice(index);const key='ukaegbu-activity-'+band;let events:any[]=[];try{events=JSON.parse(localStorage.getItem(key)||'[]')}catch{};events.push({type:'quiz',topicId:topic.id,title:topic.title,subject:topic.subject,correct:index===lesson?.a,answeredAt:Date.now()});localStorage.setItem(key,JSON.stringify(events.slice(-100)))};
+ const playSuccessChime=()=>{try{const Audio=window.AudioContext;if(!Audio)return;const context=new Audio();const oscillator=context.createOscillator();const gain=context.createGain();oscillator.type='sine';oscillator.frequency.setValueAtTime(little?620:520,context.currentTime);oscillator.frequency.exponentialRampToValueAtTime(little?820:700,context.currentTime+.12);gain.gain.setValueAtTime(.0001,context.currentTime);gain.gain.exponentialRampToValueAtTime(.035,context.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,context.currentTime+.16);oscillator.connect(gain);gain.connect(context.destination);oscillator.start();oscillator.stop(context.currentTime+.17);oscillator.onended=()=>void context.close()}catch{}};
+ const recordQuiz=(index:number)=>{setChoice(index);if(index===lesson?.a)playSuccessChime();const key='ukaegbu-activity-'+band;let events:any[]=[];try{events=JSON.parse(localStorage.getItem(key)||'[]')}catch{};events.push({type:'quiz',topicId:topic.id,title:topic.title,subject:topic.subject,correct:index===lesson?.a,answeredAt:Date.now()});localStorage.setItem(key,JSON.stringify(events.slice(-100)))};
  const markComplete=()=>{const key='ukaegbu-progress-'+band;let saved:string[]=[];try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch{};const next=done?saved.filter(id=>id!==topic.id):[...new Set([...saved,topic.id])];localStorage.setItem(key,JSON.stringify(next));if(!done){const activityKey='ukaegbu-activity-'+band;let events:any[]=[];try{events=JSON.parse(localStorage.getItem(activityKey)||'[]')}catch{};events.push({type:'completed',topicId:topic.id,title:topic.title,subject:topic.subject,secondsSpent:Math.max(1,Math.round((Date.now()-openedAt)/1000)),completedAt:Date.now()});localStorage.setItem(activityKey,JSON.stringify(events.slice(-100)))}setDone(!done)};
  return <motion.div className="lesson-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={onClose}>
   <motion.article className="lesson-detail" role="dialog" aria-modal="true" aria-labelledby="lesson-title" initial={{y:30,opacity:0}} animate={{y:0,opacity:1}} exit={{y:25,opacity:0}} onClick={e=>e.stopPropagation()}>
@@ -99,7 +100,7 @@ function LessonPanel({topic,band,onClose}:{topic:Topic;band:Band;onClose:()=>voi
     <div className="vocab-list" aria-label="Key words">{topic.vocab.map(v=><span key={v}>{v}</span>)}</div>
     <section className="activity-box"><span className="eyebrow">02 · MAKE IT REAL</span><b>{little?'Try a little experiment':'Put the idea to work'}</b><p>{lesson?.try||topic.activity}</p></section>
     <section className="lesson-quiz" aria-labelledby="lesson-quiz-title">
-     <span className="eyebrow">03 · CHECK WHAT YOU KNOW</span><h3 id="lesson-quiz-title">{lesson?.q||'What have you discovered?'}</h3>
+     <span className="eyebrow">03 · {little?'A QUICK QUESTION':'TEST YOUR THINKING'}</span><h3 id="lesson-quiz-title">{lesson?.q||'What have you discovered?'}</h3>
      <div className="lesson-quiz-options" role="group" aria-label="Choose one answer">{quizOptions.map((option:string,index:number)=><button key={option} type="button" aria-pressed={choice===index} className={choice===index?(index===lesson?.a?'is-correct':'is-wrong'):''} onClick={()=>recordQuiz(index)}>{option}</button>)}</div>
      {choice!==null&&<p className={correct?'quiz-feedback correct':'quiz-feedback'} role="status">{correct?'That’s right! ': 'Not quite — have another think. '}{correct?(lesson?.why||'You have understood the key idea.'):''}</p>}
     </section>
