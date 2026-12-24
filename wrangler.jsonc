@@ -15,5 +15,12 @@
   },
   "ai": {
     "binding": "AI"
-  }
+  },
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "9274518301221",
+      "simple": { "limit": 90, "period": 60 }
+    }
+  ]
 }

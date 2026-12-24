@@ -57,3 +57,14 @@ Videos do not autoplay. Check media age suitability, licensing, embed availabili
 
 ## Privacy
 Progress is saved in localStorage on the current browser/device only. Gemini requests are sent to the Cloudflare Worker when a child actively asks a question, requests speech or chooses an AI chess opponent. Do not enter names, addresses, contact details or other personal information. Clearing browser storage or switching devices will not transfer progress.
+
+
+## Current implementation notes
+
+- The learning library has 26 discovery cards, each paired with a curriculum lesson module, practical activity, knowledge check and source field.
+- The age-band subject map follows the revised NERDC approved offerings (8 September 2025) and England's official primary curriculum; see `docs/reference-implementation.md` for the source map and age-stage caveats.
+- Reference-driven motion includes the dark-mode wipe, decoded headings, odometer counters, guide-avatar fan-out, drag-lift cards, swipe-to-save, drawn checks, stacked toasts, subject depth and saved-item collapse.
+- The Worker exposes versioned `/api/v1/*` routes with legacy aliases, rate limiting, request IDs, structured logs, timeouts, retry/backoff and an independent Workers AI voice/tutor fallback.
+- GitHub Actions runs every `main` push; earlier pushes are not cancelled by newer commits. Dependencies are installed with `npm ci` from the committed lockfile.
+
+See [the engineering and design reference map](docs/reference-implementation.md) for the complete list of supplied backend concepts and their implementation status.
