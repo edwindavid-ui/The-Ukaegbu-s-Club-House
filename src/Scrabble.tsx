@@ -7,9 +7,10 @@ const premiums:Record<string,string>={'0,0':'TW','0,7':'TW','0,14':'TW','7,0':'T
 function bag(){let id=0;return Object.entries(BAG).flatMap(([letter,n])=>Array.from({length:n},()=>({id:id++,letter,points:P[letter]})))}
 function draw(source:Tile[],count:number){const b=[...source],out:Tile[]=[];while(out.length<count&&b.length){const i=Math.floor(Math.random()*b.length);out.push(b.splice(i,1)[0])}return {out,bag:b}}
 type Cell={tile:Tile|null;premium?:string};
+const START=draw(bag(),7);
 const board0=():Cell[][]=>Array.from({length:15},(_,r)=>Array.from({length:15},(_,c)=>({tile:null,premium:premiums[r+','+c]})));
 export default function Scrabble(){
- const [board,setBoard]=useState(board0),[bagState,setBag]=useState(()=>{const d=draw(bag(),7);return d.bag}),[rack,setRack]=useState(()=>draw(bag(),7).out),[pending,setPending]=useState<Record<string,Tile>>({}),[selected,setSelected]=useState<number|null>(null),[score,setScore]=useState([0,0]),[turn,setTurn]=useState(0),[history,setHistory]=useState<string[]>([]),[message,setMessage]=useState('Player 1 begins. Select a tile, then choose a square. Cover the centre star on your first turn.');
+ const [board,setBoard]=useState(board0),[bagState,setBag]=useState(()=>[...START.bag]),[rack,setRack]=useState(()=>[...START.out]),[pending,setPending]=useState<Record<string,Tile>>({}),[selected,setSelected]=useState<number|null>(null),[score,setScore]=useState([0,0]),[turn,setTurn]=useState(0),[history,setHistory]=useState<string[]>([]),[message,setMessage]=useState('Player 1 begins. Select a tile, then choose a square. Cover the centre star on your first turn.');
  const place=(r:number,c:number)=>{if(selected===null||board[r][c].tile)return;const t=rack.find(x=>x.id===selected);if(!t)return;setPending({...pending,[r+','+c]:t});setRack(rack.filter(x=>x.id!==selected));setSelected(null)};
  const undoPending=()=>{setRack([...rack,...Object.values(pending)]);setPending({});setMessage('Unsubmitted tiles returned to your rack.')};
  const submit=()=>{
@@ -20,6 +21,8 @@ export default function Scrabble(){
   const horizontal=rows.size===1;entries.sort((a,b)=>horizontal?a.c-b.c:a.r-b.r);
   const merged=board.map((row,r)=>row.map((cell,c)=>pending[r+','+c]?{...cell,tile:pending[r+','+c]}:cell));
   const first=board.every(row=>row.every(cell=>!cell.tile));
+  for(let i=0;i<entries.length;i++){const e=entries[i];const occupiedCell=merged[e.r][e.c].tile;if(!occupiedCell){setMessage('Every square between the ends of your word must be filled.');return}}
+  const start=horizontal?entries[0].c:entries[0].r,end=horizontal?entries[entries.length-1].c:entries[entries.length-1].r,fixed=horizontal?entries[0].r:entries[0].c;for(let n=start;n<=end;n++){const r=horizontal?fixed:n,c=horizontal?n:fixed;if(!merged[r][c].tile){setMessage('Your word has a gap. Fill every square between its first and last letter.');return}}
   if(first&&!pending['7,7']){setMessage('Your first word must cover the centre star.');return}
   if(!first&&!entries.some(e=>[[e.r-1,e.c],[e.r+1,e.c],[e.r,e.c-1],[e.r,e.c+1]].some(([r,c])=>r>=0&&r<15&&c>=0&&c<15&&board[r][c].tile))){setMessage('Your new tiles must connect to a letter already on the board.');return}
   const read=(r:number,c:number,dr:number,dc:number)=>{while(r-dr>=0&&r-dr<15&&c-dc>=0&&c-dc<15&&merged[r-dr][c-dc].tile){r-=dr;c-=dc}let w='',cells:{r:number;c:number}[]=[];while(r>=0&&r<15&&c>=0&&c<15&&merged[r][c].tile){w+=merged[r][c].tile!.letter;cells.push({r,c});r+=dr;c+=dc}return {w,cells}};
