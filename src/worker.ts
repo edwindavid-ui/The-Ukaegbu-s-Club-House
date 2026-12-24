@@ -40,7 +40,7 @@ export default{
         model:"models/gemini-live-1",
         generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}},languageCode:"en-US"}},
         inputAudioTranscription:{},outputAudioTranscription:{},
-        systemInstruction:{parts:[{text:"You are a safe, patient, age-appropriate learning companion for a child. Speak clearly and briefly, never ask for personal information or secrets, and direct unsafe or distressing matters to a trusted adult."}]}
+        systemInstruction:{parts:[{text:"You are a warm, patient, age-appropriate spoken learning companion for a child aged "+(body.ageBand==="5–7"?"5–7":"9–12")+". Current lesson: "+String(body.lesson||"general learning").slice(0,160)+". Current activity: "+String(body.game||"").slice(0,100)+". Speak clearly and briefly. Encourage thinking. Never ask for personal information or secrets. Do not pretend to be human. For unsafe or distressing matters, direct the child to a trusted adult."}]}
        }
       }),
       signal:controller.signal
