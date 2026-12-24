@@ -15,3 +15,17 @@
 /* Reference motion language: compact avatar fan-out and rolling counters. */
 .guide-avatar-fan{position:absolute;right:18px;top:14px;display:flex;align-items:center;width:62px;height:28px;pointer-events:none}.fan-face{position:absolute;right:0;width:25px;height:25px;border:2px solid #f7f5ee;border-radius:50%;background:#e5b58a;box-shadow:0 2px 8px #29312618;transition:transform .42s cubic-bezier(.2,.9,.2,1)}.fan-face:before{content:"";position:absolute;left:7px;top:8px;width:3px;height:3px;border-radius:50%;background:#3a3d32;box-shadow:7px 0 #3a3d32}.fan-face:after{content:"";position:absolute;left:9px;top:15px;width:7px;height:3px;border-bottom:1.2px solid #3a3d32;border-radius:50%}.fan-face-two{right:9px;background:#c5d5a9}.fan-face-three{right:18px;background:#c0cedd}.age-choice:hover .fan-face-one{transform:translateX(13px) rotate(8deg)}.age-choice:hover .fan-face-two{transform:translateX(7px) rotate(-5deg)}.age-choice:hover .fan-face-three{transform:translateX(-2px) rotate(-9deg)}.odometer{display:inline-flex;vertical-align:middle;overflow:hidden;line-height:1}.odometer-window{display:inline-block;overflow:hidden;min-width:.55em;height:1.08em;position:relative}.odometer-window>span{display:block;will-change:transform}
 @media(prefers-reduced-motion:reduce){.fan-face{transition:none!important}}
+
+
+/* Matching liquid-glass treatment on the age-selection and parent surfaces. */
+.landing-header{padding:9px 12px;border:1px solid rgba(255,255,255,.72);border-radius:18px;background:rgba(255,255,255,.38);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);box-shadow:0 8px 28px rgba(49,57,39,.045)}
+.parent-link{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 6px 20px rgba(49,57,39,.06);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
+.age-choice{background:rgba(233,238,223,.72);border-color:rgba(255,255,255,.82);backdrop-filter:blur(16px) saturate(145%);-webkit-backdrop-filter:blur(16px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 12px 34px rgba(54,65,43,.055)}
+.age-choice-alt{background:rgba(232,237,241,.72);border-color:rgba(255,255,255,.86)}
+.age-choice:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.86),0 18px 42px rgba(54,65,43,.1)}
+.parent-overlay{background:rgba(28,36,28,.3);backdrop-filter:blur(12px) saturate(135%);-webkit-backdrop-filter:blur(12px) saturate(135%)}
+.parent-panel{background:rgba(249,247,239,.84);border:1px solid rgba(255,255,255,.82);border-radius:22px;backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:0 26px 90px rgba(24,34,24,.2)}
+.parent-metrics>div{background:rgba(255,255,255,.54);border-color:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.72)}
+@supports not ((backdrop-filter:blur(1px))){.landing-header,.parent-link,.age-choice,.parent-panel{background:var(--paper)}}
+@media(max-width:650px){.landing-header{padding:7px 8px;border-radius:14px}.age-choice{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}}
+@media(prefers-reduced-motion:reduce){.age-choice,.parent-link{transition:none!important}}
