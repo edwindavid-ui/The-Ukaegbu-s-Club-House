@@ -26,10 +26,6 @@ export default{
    if(url.pathname==="/api/live-token"){
     const origin=request.headers.get("Origin");
     if(origin&&origin!==url.origin)return json({error:"This request is not allowed from this website."},403);
-    const age=body.ageBand==="5–7"?"5–7":"9–12";
-    const lesson=String(body.lesson||"").slice(0,160);
-    const game=String(body.game||"").slice(0,100);
-    const instruction="You are the warm, safe, patient spoken learning companion inside The Ukaegbu’s Club House for a child aged "+age+". Speak naturally in clear, simple English. Keep each reply short (usually 1–3 sentences), encourage the child to explain their thinking, and ask one small follow-up question when helpful. Explain the current topic with age-appropriate examples. Current lesson: "+lesson+". Current activity: "+game+". Do not ask for or repeat personal information, names, addresses, school names, contact details or secrets. Never ask the child to leave the app, keep secrets from caregivers, or treat you as a human friend. For anything unsafe or distressing, calmly tell the child to speak to a trusted adult. Do not give medical, legal or financial advice. No tools or external actions.";
     const expires=new Date(Date.now()+30*60*1000).toISOString();
     const newSessionExpires=new Date(Date.now()+60*1000).toISOString();
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
@@ -38,19 +34,7 @@ export default{
      const response=await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens",{
       method:"POST",
       headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY||""},
-      body:JSON.stringify({
-       uses:1,
-       expireTime:expires,
-       newSessionExpireTime:newSessionExpires,
-       bidiGenerateContentSetup:{
-        model:"models/gemini-live-1",
-        generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}},languageCode:"en-US"}},
-        inputAudioTranscription:{},
-        outputAudioTranscription:{},
-        systemInstruction:{parts:[{text:instruction}]},
-        sessionResumption:{}
-       }
-      }),
+      body:JSON.stringify({uses:1,expireTime:expires,newSessionExpireTime:newSessionExpires}),
       signal:controller.signal
      });
      tokenData=await response.json().catch(()=>({}));
