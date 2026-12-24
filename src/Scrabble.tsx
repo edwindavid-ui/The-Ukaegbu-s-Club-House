@@ -26,7 +26,8 @@ export default function Scrabble(){
   if(first&&!pending['7,7']){setMessage('Your first word must cover the centre star.');return}
   if(!first&&!entries.some(e=>[[e.r-1,e.c],[e.r+1,e.c],[e.r,e.c-1],[e.r,e.c+1]].some(([r,c])=>r>=0&&r<15&&c>=0&&c<15&&board[r][c].tile))){setMessage('Your new tiles must connect to a letter already on the board.');return}
   const read=(r:number,c:number,dr:number,dc:number)=>{while(r-dr>=0&&r-dr<15&&c-dc>=0&&c-dc<15&&merged[r-dr][c-dc].tile){r-=dr;c-=dc}let w='',cells:{r:number;c:number}[]=[];while(r>=0&&r<15&&c>=0&&c<15&&merged[r][c].tile){w+=merged[r][c].tile!.letter;cells.push({r,c});r+=dr;c+=dc}return {w,cells}};
-  const main=read(entries[0].r,entries[0].c,horizontal?0:1,horizontal?1:0);
+  let main=read(entries[0].r,entries[0].c,horizontal?0:1,horizontal?1:0);
+  if(entries.length===1&&main.w.length<2){const vertical=read(entries[0].r,entries[0].c,1,0);if(vertical.w.length>main.w.length)main=vertical}
   if(main.w.length<2){setMessage('Words must contain at least two letters.');return}
   const formed=[main];for(const e of entries){const cross=read(e.r,e.c,horizontal?1:0,horizontal?0:1);if(cross.w.length>1&&!formed.some(w=>w.w===cross.w))formed.push(cross)}
   const invalid=formed.filter(w=>!WORDS.has(w.w));if(invalid.length){setMessage('Not in our practice dictionary: '+invalid.map(w=>w.w).join(', ')+'. Try another word.');return}
