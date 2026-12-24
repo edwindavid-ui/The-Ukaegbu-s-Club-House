@@ -5,3 +5,15 @@
 @media(max-width:850px){.hero-scene{grid-template-columns:1fr;gap:25px;padding-top:48px}.hero-copy{max-width:650px}.scene-art{height:330px}.pathway{grid-template-columns:repeat(2,1fr)}.feature-panel{grid-template-columns:1fr}.feature-visual{min-height:230px}.head-links{gap:15px}.welcome-strip{margin-bottom:55px}}
 @media(max-width:560px){.site-head{height:64px;padding:0 17px}.head-links{display:none}.page{width:calc(100% - 34px)}.hero-scene{padding:39px 0 45px;min-height:auto}.hero-copy h1{font-size:51px}.hero-copy>p{font-size:14px}.scene-art{height:270px;border-radius:100px 100px 10px 10px}.cabin{scale:.82;bottom:15%;left:44%}.scene-fox{font-size:48px;right:12%;bottom:13%}.scene-tree{font-size:50px;left:4%;bottom:12%}.welcome-strip{font-size:10px;align-items:flex-start;gap:12px}.welcome-strip span:last-child{display:none}.section{padding-bottom:60px}.section-top{align-items:flex-start;flex-direction:column}.pathway{gap:9px}.path-card{padding:15px;min-height:190px}.path-card h3{font-size:19px}.path-card p{font-size:10px}.path-icon{margin-bottom:14px}.feature-copy{padding:27px 22px}.fact-rail{grid-template-columns:38px 1fr 38px;padding:15px 13px;gap:10px}.fact-emoji{font-size:26px}.fact-rail h3{font-size:18px}.lesson-sheet{padding:25px 20px}.lesson-sheet p{font-size:13px}.footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+
+.reference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:25px}
+.reference-grid a{display:flex;flex-direction:column;gap:10px;min-height:160px;padding:21px;border:1px solid var(--line);border-radius:11px;background:var(--paper);transition:transform .2s,border-color .2s,box-shadow .2s}
+.reference-grid a:hover{transform:translateY(-3px);border-color:#9eb49b;box-shadow:0 10px 22px #203b3a10}
+.reference-grid b{font:600 20px var(--serif);color:var(--forest)}
+.reference-grid span{font-size:12px;line-height:1.65;color:var(--muted)}
+.reference-grid small{margin-top:auto;font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#9a7650}
+.source-disclaimer{max-width:780px;margin-top:18px;font-size:11px;line-height:1.7;color:#7a8278}
+#unitOutcomes{color:#52645a;font-size:13px;line-height:1.8}
+@media(max-width:800px){.reference-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.reference-grid{grid-template-columns:1fr}.reference-grid a{min-height:130px}}
