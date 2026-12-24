@@ -38,3 +38,16 @@
 .mobile-more button{display:flex;align-items:center;gap:8px;border:0;background:#f6f8f3;border-radius:8px;padding:12px;text-align:left;color:#456b50;font-size:10px;font-weight:700}
 .mobile-more button i{margin-left:auto;font-style:normal}
 @media(max-width:650px){.monopoly-board-wrap{padding:5px}.monopoly-phaser{min-height:230px}.monopoly-player-row{grid-template-columns:1fr}.monopoly-player strong{margin-left:auto}.scrabble-board{gap:1px;padding:3px}.scrabble-rack button{width:32px;height:36px}.scrabble-actions button{flex:1}.mobile-more{bottom:67px}}
+
+/* Companion character and voice interaction */
+.guide-mascot{width:116px;height:116px;margin:0 auto 8px;animation:guide-float 4s ease-in-out infinite;filter:drop-shadow(0 8px 9px #345b3c18)}
+.guide-mascot svg{width:100%;height:100%;overflow:visible}
+.voice-mode{margin-left:auto;border:1px solid #e6ebe2;background:#f7f9f4;border-radius:30px;padding:8px 11px;color:#758276;font-size:9px;white-space:nowrap}
+.voice-mode.enabled{background:#edf4e9;border-color:#d6e6d2;color:#426b4d}
+@keyframes guide-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+.monopoly-phaser canvas{animation:board-arrive .55s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 8px 20px #253d2d14}
+.monopoly-player.current{box-shadow:inset 3px 0 #709a76}
+.monopoly-action button:not(:disabled){transition:transform .16s ease,box-shadow .16s ease}
+.monopoly-action button:not(:disabled):active,.scrabble-actions button:not(:disabled):active{transform:translateY(2px) scale(.98)}
+@keyframes board-arrive{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.guide-mascot,.monopoly-phaser canvas{animation:none!important}.monopoly-action button,.scrabble-actions button{transition:none!important}}
