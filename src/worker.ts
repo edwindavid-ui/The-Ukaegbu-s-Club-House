@@ -1,7 +1,8 @@
 interface AssetBinding { fetch(request: Request): Promise<Response> }
-interface AIChatBinding { run(model: string, input: unknown): Promise<any> }
+interface AIChatBinding { run(model: string, input: unknown, options?: unknown): Promise<any> }
 interface Env { ASSETS: AssetBinding; AI: AIChatBinding }
-const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const MODEL = "@cf/zai-org/glm-4.7-flash";
+const VOICE_MODEL = "@cf/deepgram/aura-2-en";
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 function outputText(data: any): string {
   if (typeof data === "string") return data.trim();
@@ -21,7 +22,7 @@ async function askAI(env: Env, system: string, prompt: string, maxTokens = 700):
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/api/health" && request.method === "GET") return json({ ok: true, aiConfigured: Boolean(env.AI), provider: "Cloudflare Workers AI", model: MODEL, voice: "device speech synthesis and browser speech recognition", routes: ["/api/tutor", "/api/voice", "/api/chess-opponent"] });
+    if (url.pathname === "/api/health" && request.method === "GET") return json({ ok: true, aiConfigured: Boolean(env.AI), provider: "Cloudflare Workers AI", model: MODEL, voice: VOICE_MODEL, voiceProvider: "Deepgram Aura-2", routes: ["/api/tutor", "/api/voice", "/api/chess-opponent"] });
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Use POST for this endpoint." }, 405);
     if (!["/api/tutor", "/api/voice", "/api/chess-opponent", "/api/live-token"].includes(url.pathname)) return json({ error: "Not found." }, 404);
@@ -32,7 +33,19 @@ export default {
     if (new TextEncoder().encode(raw).byteLength > 12000) return json({ error: "Request is too large." }, 413);
     let body: any;
     try { body = JSON.parse(raw); } catch { return json({ error: "Invalid JSON." }, 400); }
-    if (url.pathname === "/api/voice") return json({ mode: "browser-speech", message: "Your device will read this aloud." });
+    if (url.pathname === "/api/voice") {
+      const text = String(body.text || "").trim().slice(0, 1200);
+      if (!text) return json({ error: "Text is required for speech." }, 400);
+      try {
+        const audio = await env.AI.run(VOICE_MODEL, { text, speaker: "luna", encoding: "mp3" }, { returnRawResponse: true });
+        const stream = audio instanceof Response ? audio.body : audio;
+        if (!stream) throw new Error("The voice service returned no audio.");
+        return new Response(stream, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "The voice service is temporarily unavailable.";
+        return json({ error: message }, 503);
+      }
+    }
     if (url.pathname === "/api/live-token") return json({ error: "Live provider sessions are not used. Use voice Q&A in the Voice Lab instead." }, 410);
     try {
       if (url.pathname === "/api/chess-opponent") {
