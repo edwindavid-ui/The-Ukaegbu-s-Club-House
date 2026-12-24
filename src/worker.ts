@@ -36,11 +36,7 @@ export default{
       headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY||""},
       body:JSON.stringify({
        uses:1,expireTime:expires,newSessionExpireTime:newSessionExpires,
-       bidiGenerateContentSetup:{
-        model:"models/gemini-live-1",
-        generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}},languageCode:"en-US"}},
-        inputAudioTranscription:{},outputAudioTranscription:{},
-       }
+
       }),
       signal:controller.signal
      });
