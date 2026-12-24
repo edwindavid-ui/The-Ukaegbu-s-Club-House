@@ -15,14 +15,50 @@ function outputText(data:any){return data.steps?.filter((s:any)=>s.type==="model
 export default{
  async fetch(request:Request,env:Env):Promise<Response>{
   const url=new URL(request.url);
-  if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,geminiConfigured:Boolean(env.GEMINI_API_KEY),routes:["/api/tutor","/api/voice","/api/chess-opponent"],model:"gemini-helium",ttsModel:"gemini-3.8-flash-tts"});
+  if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,geminiConfigured:Boolean(env.GEMINI_API_KEY),routes:["/api/tutor","/api/voice","/api/chess-opponent","/api/live-token"],liveModel:"gemini-live-1",model:"gemini-helium",ttsModel:"gemini-3.8-flash-tts"});
   if(!url.pathname.startsWith("/api/"))return env.ASSETS.fetch(request);
   if(request.method!=="POST")return json({error:"Use POST for this endpoint."},405);
-  if(!["/api/tutor","/api/voice","/api/chess-opponent"].includes(url.pathname))return json({error:"Not found."},404);
+  if(!["/api/tutor","/api/voice","/api/chess-opponent","/api/live-token"].includes(url.pathname))return json({error:"Not found."},404);
   let raw="";try{raw=await request.text()}catch{return json({error:"Could not read request."},400)}
   if(new TextEncoder().encode(raw).byteLength>12000)return json({error:"Request is too large."},413);
   let body:any;try{body=JSON.parse(raw)}catch{return json({error:"Invalid JSON."},400)}
   try{
+   if(url.pathname==="/api/live-token"){
+    const origin=request.headers.get("Origin");
+    if(origin&&origin!==url.origin)return json({error:"This request is not allowed from this website."},403);
+    const age=body.ageBand==="5–7"?"5–7":"9–12";
+    const lesson=String(body.lesson||"").slice(0,160);
+    const game=String(body.game||"").slice(0,100);
+    const instruction="You are the warm, safe, patient spoken learning companion inside The Ukaegbu’s Club House for a child aged "+age+". Speak naturally in clear, simple English. Keep each reply short (usually 1–3 sentences), encourage the child to explain their thinking, and ask one small follow-up question when helpful. Explain the current topic with age-appropriate examples. Current lesson: "+lesson+". Current activity: "+game+". Do not ask for or repeat personal information, names, addresses, school names, contact details or secrets. Never ask the child to leave the app, keep secrets from caregivers, or treat you as a human friend. For anything unsafe or distressing, calmly tell the child to speak to a trusted adult. Do not give medical, legal or financial advice. No tools or external actions.";
+    const expires=new Date(Date.now()+30*60*1000).toISOString();
+    const newSessionExpires=new Date(Date.now()+60*1000).toISOString();
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    let tokenData:any;
+    try{
+     const response=await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY||""},
+      body:JSON.stringify({
+       uses:1,
+       expireTime:expires,
+       newSessionExpireTime:newSessionExpires,
+       bidiGenerateContentSetup:{
+        model:"models/gemini-live-1",
+        generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}},languageCode:"en-US"}},
+        inputAudioTranscription:{},
+        outputAudioTranscription:{},
+        systemInstruction:{parts:[{text:instruction}]},
+        sessionResumption:{}
+       }
+      }),
+      signal:controller.signal
+     });
+     tokenData=await response.json().catch(()=>({}));
+     if(!response.ok)throw new Error(tokenData.error?.message||"Gemini could not create a secure voice session ("+response.status+").");
+    }finally{clearTimeout(timer)}
+    if(!tokenData.name)throw new Error("Gemini did not return a temporary voice token.");
+    return json({token:tokenData.name,model:"gemini-live-1",expiresAt:expires});
+   }
    if(url.pathname==="/api/chess-opponent"){
     const fen=String(body.fen||"").slice(0,120),moves=Array.isArray(body.legalMoves)?body.legalMoves.slice(0,80).map((m:any)=>String(m).slice(0,8)):[];
     if(!fen||!moves.length)return json({error:"A chess position and legal moves are required."},400);
