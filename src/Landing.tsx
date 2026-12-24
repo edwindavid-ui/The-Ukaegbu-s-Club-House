@@ -2,14 +2,15 @@ import {useState} from 'react';
 import {AnimatePresence,motion,useMotionValue,useSpring} from 'motion/react';
 
 type AgeBand='explorers'|'innovators';
+type Props={onSelect:(band:AgeBand)=>void};
 
-export default function Landing(){
+export default function Landing({onSelect}:Props){
  const [selected,setSelected]=useState<AgeBand|null>(null);
  const [parentsOpen,setParentsOpen]=useState(false);
  const pointerX=useMotionValue(0);const pointerY=useMotionValue(0);
  const x=useSpring(pointerX,{stiffness:70,damping:22,mass:.7});const y=useSpring(pointerY,{stiffness:70,damping:22,mass:.7});
  const move=(e:React.PointerEvent<HTMLElement>)=>{if(e.pointerType==='touch')return;const r=e.currentTarget.getBoundingClientRect();pointerX.set((e.clientX-r.left)/r.width-.5);pointerY.set((e.clientY-r.top)/r.height-.5)};
- const choose=(band:AgeBand)=>{setSelected(band);localStorage.setItem('ukaegbu-age-band',band)};
+ const choose=(band:AgeBand)=>{setSelected(band);onSelect(band)};
  return <main className="landing" onPointerMove={move}>
   <div className="landing-grain" aria-hidden="true"/>
   <motion.div className="landing-atmosphere" style={{x,y}} aria-hidden="true"/>
