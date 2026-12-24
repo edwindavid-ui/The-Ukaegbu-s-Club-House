@@ -94,3 +94,8 @@
 .quiz-feedback.correct{background:#e3f0df;color:#315b37}
 .lesson-sources{font-size:10px!important;line-height:1.6!important;color:var(--muted)!important;padding-top:8px;border-top:1px solid #343b2720}
 @media(max-width:700px){.lesson-steps li{grid-template-columns:28px 1fr;padding:12px;gap:9px}.lesson-steps li>span{width:27px;height:27px}.lesson-steps li p{font-size:12px!important}.lesson-quiz{padding:15px}.lesson-quiz-options button{min-height:48px;font-size:13px}}
+
+.encyclopedia-tools{display:flex;align-items:center;gap:12px;margin:22px 0 8px;color:var(--muted);font:700 10px Manrope,sans-serif}
+.encyclopedia-tools select{min-height:44px;max-width:min(100%,310px);padding:0 38px 0 13px;border:1px solid #343b2730;border-radius:7px;background:var(--card);color:var(--ink);font:600 11px 'DM Sans',sans-serif}
+.encyclopedia-tools select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){.encyclopedia-tools{align-items:stretch;flex-direction:column;gap:7px}.encyclopedia-tools select{max-width:100%;width:100%}}
