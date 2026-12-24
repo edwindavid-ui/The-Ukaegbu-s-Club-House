@@ -6,16 +6,23 @@ type Props={onSelect:(band:AgeBand)=>void};
 
 export default function Landing({onSelect}:Props){
  const [parentsOpen,setParentsOpen]=useState(false);
- const progress=useMemo(()=>{
-  const read=(band:AgeBand)=>{try{return JSON.parse(localStorage.getItem(`ukaegbu-progress-${band}`)||'[]').length}catch{return 0}};
-  return {explorers:read('explorers'),innovators:read('innovators')};
- },[]);
- const total=progress.explorers+progress.innovators;
+ const readStats=()=>{
+  const read=(band:AgeBand)=>{try{return JSON.parse(localStorage.getItem(`ukaegbu-progress-${band}`)||'[]') as string[]}catch{return []}};
+  const events=(band:AgeBand)=>{try{return JSON.parse(localStorage.getItem(`ukaegbu-activity-${band}`)||'[]') as any[]}catch{return []}};
+  const explorerEvents=events('explorers'),innovatorEvents=events('innovators'),all=[...explorerEvents,...innovatorEvents];
+  const quizzes=all.filter(e=>e.type==='quiz'),correct=quizzes.filter(e=>e.correct).length;
+  const completed=all.filter(e=>e.type==='completed');
+  const seconds=completed.reduce((sum,e)=>sum+Number(e.secondsSpent||0),0);
+  const recent=[...completed].sort((x,y)=>Number(y.completedAt||0)-Number(x.completedAt||0)).slice(0,4);
+  return {explorers:read('explorers').length,innovators:read('innovators').length,total:read('explorers').length+read('innovators').length,quizzes:quizzes.length,accuracy:quizzes.length?Math.round(correct/quizzes.length*100):0,minutes:Math.round(seconds/60),recent};
+ };
+ const [stats,setStats]=useState(readStats);
+ const openParents=()=>{setStats(readStats());setParentsOpen(true)};
  const choose=(band:AgeBand)=>onSelect(band);
  return <main className="landing" id="home">
   <header className="landing-header">
    <a className="wordmark" href="#home" aria-label="The Ukaegbu’s Club House home"><span className="wordmark-symbol" aria-hidden="true"><i/><i/><i/></span><span>THE UKAEGBU’S<br/>CLUB HOUSE</span></a>
-   <button className="parent-link" onClick={()=>setParentsOpen(true)}><span className="parent-dot"/>PARENT SPACE <span aria-hidden="true">↗</span></button>
+   <button className="parent-link" onClick={openParents}><span className="parent-dot"/>PARENT SPACE <span aria-hidden="true">↗</span></button>
   </header>
   <section className="landing-content" aria-labelledby="welcome-title">
    <motion.div className="landing-intro" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.65,ease:[.22,1,.36,1]}}>
@@ -40,6 +47,6 @@ export default function Landing({onSelect}:Props){
    <p className="landing-reassurance">A world made for their age, their pace and their kind of curious.</p>
   </section>
   <footer className="landing-footer"><span>CURIOUS MINDS. BRIGHTER TOMORROWS.</span><span>MADE FOR THE JOY OF LEARNING <i>✳</i></span></footer>
-  <AnimatePresence>{parentsOpen&&<motion.div className="parent-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setParentsOpen(false)}><motion.section role="dialog" aria-modal="true" aria-labelledby="parent-title" className="parent-panel" initial={{y:18,opacity:0}} animate={{y:0,opacity:1}} exit={{y:12,opacity:0}} onClick={e=>e.stopPropagation()}><button className="parent-close" onClick={()=>setParentsOpen(false)} aria-label="Close parent space">×</button><span className="landing-overline"><span/> FOR THE GROWN-UPS</span><h2 id="parent-title">Their curiosity,<br/><em>at a glance.</em></h2><p>Learning progress saved on this device.</p><div className="parent-progress"><span>Little Explorers <b>{progress.explorers} completed</b></span><span>Young Innovators <b>{progress.innovators} completed</b></span></div><div className="parent-total"><strong>{total}</strong><span>DISCOVERIES COMPLETED</span></div><small>Progress stays on this device. No child account required.</small></motion.section></motion.div>}</AnimatePresence>
+  <AnimatePresence>{parentsOpen&&<motion.div className="parent-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setParentsOpen(false)}><motion.section role="dialog" aria-modal="true" aria-labelledby="parent-title" className="parent-panel" initial={{y:18,opacity:0}} animate={{y:0,opacity:1}} exit={{y:12,opacity:0}} onClick={e=>e.stopPropagation()}><button className="parent-close" onClick={()=>setParentsOpen(false)} aria-label="Close parent space">×</button><span className="landing-overline"><span/> FOR THE GROWN-UPS</span><h2 id="parent-title">Their curiosity,<br/><em>at a glance.</em></h2><p>Learning progress saved on this device.</p><div className="parent-progress"><span>Little Explorers <b>{stats.explorers} completed</b></span><span>Young Innovators <b>{stats.innovators} completed</b></span></div><div className="parent-metrics"><div><strong>{stats.quizzes}</strong><span>QUIZ ATTEMPTS</span></div><div><strong>{stats.quizzes?stats.accuracy+'%':'—'}</strong><span>ANSWER ACCURACY</span></div><div><strong>{stats.minutes}m</strong><span>RECORDED LEARNING TIME</span></div></div><div className="parent-total"><strong>{stats.total}</strong><span>DISCOVERIES COMPLETED</span></div><div className="parent-recent"><b>RECENT ACTIVITY</b>{stats.recent.length?stats.recent.map((item:any,i:number)=><span key={item.topicId+'-'+i}>{item.title}<small>{new Date(item.completedAt).toLocaleDateString()} · {Math.max(1,Math.round(Number(item.secondsSpent||0)/60))} min</small></span>):<p>Completed lessons and quiz practice will appear here as children explore.</p>}</div><small>Progress stays on this device. No child account required. Time is an estimate based on lesson sessions.</small></motion.section></motion.div>}</AnimatePresence>
  </main>
 }
