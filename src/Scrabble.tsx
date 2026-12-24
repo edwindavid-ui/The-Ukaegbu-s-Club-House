@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 
 type Tile={id:number;letter:string;points:number};
 type Cell={tile:Tile|null;premium?:string};
@@ -141,7 +141,7 @@ export default function Scrabble(){
  const reset=()=>{setGame(initial());setPending({});setSelected(null);setHistory([]);setBotThinking(false);setMessage(mode==="bot"?"New game. You play against the Clubhouse Coach.":"New two-player game.");};
  const changeMode=(m:"bot"|"two")=>{setMode(m);setGame(initial());setPending({});setSelected(null);setHistory([]);setBotThinking(false);setMessage(m==="bot"?"You play first against the Clubhouse Coach.":"Two players share this board.");};
  return <div className="scrabble-game">
-  <div className="scrabble-head"><div className="scrabble-mode"><button type="button" className={mode==="bot"?"selected":""} onClick={()=>changeMode("bot")}>Play the coach</button><button type="button" className={mode==="two"?"selected":""} onClick={()=>changeMode("two")}>Two players</button></div><div className="scrabble-score">{game.scores.map((score,i)=><div className={game.turn===i?'turn-active':''} key={i}>PLAYER {i+1}<b>{score}</b></div>)}</div>
+  <div className="scrabble-head"><div className="scrabble-mode"><button type="button" className={mode==="bot"?"selected":""} onClick={()=>changeMode("bot")}>Play the coach</button><button type="button" className={mode==="two"?"selected":""} onClick={()=>changeMode("two")}>Two players</button></div><div className="scrabble-score">{game.scores.map((score,i)=><div className={game.turn===i?'turn-active':''} key={i}>{i===0?"YOU":mode==="bot"?"CLUBHOUSE COACH":"PLAYER 2"}<b>{score}</b></div>)}</div>
   <p className="scrabble-message" aria-live="polite">{botThinking?"The Clubhouse Coach is studying the board…":message}</p>
   <div className="scrabble-board" role="grid" aria-label="Scrabble board">{game.board.map((row,r)=>row.map((cell,c)=>{const tile=pending[r+','+c]||cell.tile;return <button key={r+'-'+c} type="button" role="gridcell" aria-label={'row '+(r+1)+' column '+(c+1)+(tile?', '+tile.letter:'')} disabled={game.finished||botThinking||(mode==="bot"&&game.turn===1)||Boolean(cell.tile)||!pending[r+','+c]&&selected===null} className={'scrabble-cell '+(tile?'has-tile':cell.premium?.toLowerCase()||'')+(pending[r+','+c]?' provisional':'')} onClick={()=>place(r,c)}>{tile?<><b>{tile.letter}</b><small>{tile.points}</small></>:<span>{r===7&&c===7?'✦':cell.premium||''}</span>}</button>}))}</div>
   <p className="scrabble-rack-label">{game.turn===0?"YOUR LETTERS":mode==="bot"?"COACH IS THINKING":"PLAYER 2 · LETTERS"}</p>
