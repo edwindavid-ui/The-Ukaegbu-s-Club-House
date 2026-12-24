@@ -87,7 +87,7 @@ export default {
 
     try {
       if (url.pathname === "/api/voice-chat") {
-        const audioBase64 = String(body.audioBase64 || "").replace(/^data:audio\\/[^;]+;base64,/i, "");
+        const audioBase64 = String(body.audioBase64 || "").replace(/^data:audio\/[^;]+;base64,/i, "");
         const mimeType = String(body.mimeType || "audio/webm").toLowerCase().split(";")[0];
         if (!audioBase64 || audioBase64.length > 4_000_000) return json({ error: "Record a short voice question (maximum 20 seconds)." }, 400);
         if (!["audio/webm", "audio/mp4", "audio/wav", "audio/ogg", "audio/mpeg", "audio/aac"].includes(mimeType)) return json({ error: "This audio format is not supported on this device." }, 415);
