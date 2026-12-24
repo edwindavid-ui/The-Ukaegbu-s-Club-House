@@ -11,7 +11,7 @@ const START=draw(bag(),7);
 const board0=():Cell[][]=>Array.from({length:15},(_,r)=>Array.from({length:15},(_,c)=>({tile:null,premium:premiums[r+','+c]})));
 export default function Scrabble(){
  const [board,setBoard]=useState(board0),[bagState,setBag]=useState(()=>[...START.bag]),[rack,setRack]=useState(()=>[...START.out]),[pending,setPending]=useState<Record<string,Tile>>({}),[selected,setSelected]=useState<number|null>(null),[score,setScore]=useState([0,0]),[turn,setTurn]=useState(0),[history,setHistory]=useState<string[]>([]),[message,setMessage]=useState('Player 1 begins. Select a tile, then choose a square. Cover the centre star on your first turn.');
- const place=(r:number,c:number)=>{if(selected===null||board[r][c].tile)return;const t=rack.find(x=>x.id===selected);if(!t)return;setPending({...pending,[r+','+c]:t});setRack(rack.filter(x=>x.id!==selected));setSelected(null)};
+ const place=(r:number,c:number)=>{const key=r+','+c;if(pending[key]){setRack([...rack,pending[key]]);const next={...pending};delete next[key];setPending(next);setMessage('Tile returned to your rack.');return}if(selected===null||board[r][c].tile)return;const t=rack.find(x=>x.id===selected);if(!t)return;setPending({...pending,[key]:t});setRack(rack.filter(x=>x.id!==selected));setSelected(null)};
  const undoPending=()=>{setRack([...rack,...Object.values(pending)]);setPending({});setMessage('Unsubmitted tiles returned to your rack.')};
  const submit=()=>{
   const entries=Object.entries(pending).map(([k,t])=>{const [r,c]=k.split(',').map(Number);return {r,c,t}});
