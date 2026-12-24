@@ -24,6 +24,7 @@ export default{
   let body:any;try{body=JSON.parse(raw)}catch{return json({error:"Invalid JSON."},400)}
   try{
    if(url.pathname==="/api/live-token"){
+    if(!env.GEMINI_API_KEY)return json({error:"Gemini is not configured. Add GEMINI_API_KEY as a Cloudflare Worker secret."},503);
     const origin=request.headers.get("Origin");
     if(origin&&origin!==url.origin)return json({error:"This request is not allowed from this website."},403);
     const expires=new Date(Date.now()+30*60*1000).toISOString();
