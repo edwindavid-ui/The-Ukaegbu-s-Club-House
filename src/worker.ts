@@ -20,7 +20,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
    const fen=String(body.fen||'').slice(0,120),moves=Array.isArray(body.legalMoves)?body.legalMoves.slice(0,80).map((m:any)=>String(m).slice(0,8)):[];
    if(!fen||!moves.length)return json({error:'A chess position and legal moves are required.'},400);
    const prompt='You are the Black-side chess opponent in a friendly educational game for a child aged '+(body.ageBand==='5–7'?'5–7':'9–12')+'. Choose exactly one move from this legal move list: '+JSON.stringify(moves)+'. Position (FEN): '+fen+'. Play sensibly but kindly. You MUST return only JSON with key move whose value is exactly one of the supplied legal moves.';
-   const data:any=await googleRequest(env,'models/gemini-3.6-flash:generateContent',{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.2,maxOutputTokens:80,responseMimeType:'application/json'}});
+   const data:any=await googleRequest(env,'models/gemini-3.8-flash:generateContent',{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.2,maxOutputTokens:80,responseMimeType:'application/json'}});
    const rawMove=data.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||'').join('').trim()||'';
    let move='';try{move=JSON.parse(rawMove).move}catch{}
    if(!moves.includes(move))move=moves[Math.floor(Math.random()*moves.length)];
@@ -30,7 +30,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
    const question=String(body.question||'').trim().slice(0,600);if(!question)return json({error:'Write a question first.'},400);
    const age=body.ageBand==='5–7'?'5–7':'9–12',lesson=String(body.lesson||'').slice(0,350),game=String(body.game||'').slice(0,100);
    const prompt='You are a warm, patient learning companion inside The Ukaegbu’s Club House for children aged '+age+'. Explain with short, age-appropriate sentences, define new words and use an encouraging tone. For pronunciation questions, give syllable breaks and simple sound guidance. For game questions, teach strategy without making moves secretly. Ask one helpful follow-up question when useful. Stay within school learning and the current game. Never request a child’s name, location, contact details or other personal information. Do not pretend to be human. Teach homework reasoning rather than simply completing assignments. Current lesson: '+lesson+'. Current game: '+game+'. Child question: '+question;
-   const data:any=await googleRequest(env,'models/gemini-3.6-flash:generateContent',{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.45,maxOutputTokens:450}});
+   const data:any=await googleRequest(env,'models/gemini-3.8-flash:generateContent',{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.45,maxOutputTokens:450}});
    const answer=data.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||'').join('').trim();if(!answer)throw new Error('Gemini did not return a text answer.');return json({answer});
   }
   const text=String(body.text||'').trim().slice(0,650);if(!text)return json({error:'Provide a word or short passage to read.'},400);
