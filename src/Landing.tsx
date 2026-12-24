@@ -24,10 +24,10 @@ export default function Landing(){
     <p className="landing-prompt">Choose your world.</p>
    </motion.div>
    <div className="age-choices">
-    <motion.button className={`age-choice ${selected==='explorers'?'is-selected':''}`} onClick={()=>choose('explorers')} initial={{opacity:0,y:35}} animate={{opacity:1,y:0}} transition={{delay:.18,duration:.75,ease:[.22,1,.36,1]}} whileHover={{y:-7}} whileTap={{scale:.985}}>
+    <motion.button aria-label="Choose Little Explorers, ages 5 to 7" className={`age-choice ${selected==='explorers'?'is-selected':''}`} onClick={()=>choose('explorers')} initial={{opacity:0,y:35}} animate={{opacity:1,y:0}} transition={{delay:.18,duration:.75,ease:[.22,1,.36,1]}} whileHover={{y:-7}} whileTap={{scale:.985}}>
      <span className="age-index">01 / LITTLE EXPLORERS</span><span className="age-number">05<span>—</span>07</span><span className="age-bottom"><span>AGES FIVE TO SEVEN</span><span className="age-enter">↗</span></span><span className="age-orbit orbit-one"/><span className="age-orbit orbit-two"/>
     </motion.button>
-    <motion.button className={`age-choice age-choice-alt ${selected==='innovators'?'is-selected':''}`} onClick={()=>choose('innovators')} initial={{opacity:0,y:35}} animate={{opacity:1,y:0}} transition={{delay:.3,duration:.75,ease:[.22,1,.36,1]}} whileHover={{y:-7}} whileTap={{scale:.985}}>
+    <motion.button aria-label="Choose Young Innovators, ages 9 to 12" className={`age-choice age-choice-alt ${selected==='innovators'?'is-selected':''}`} onClick={()=>choose('innovators')} initial={{opacity:0,y:35}} animate={{opacity:1,y:0}} transition={{delay:.3,duration:.75,ease:[.22,1,.36,1]}} whileHover={{y:-7}} whileTap={{scale:.985}}>
      <span className="age-index">02 / YOUNG INNOVATORS</span><span className="age-number">09<span>—</span>12</span><span className="age-bottom"><span>AGES NINE TO TWELVE</span><span className="age-enter">↗</span></span><span className="age-orbit orbit-one"/><span className="age-orbit orbit-two"/>
     </motion.button>
    </div>
