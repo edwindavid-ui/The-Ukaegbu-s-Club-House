@@ -4,7 +4,7 @@ interface Env { ASSETS: AssetBinding; AI: AIChatBinding; GEMINI_API_KEY?: string
 
 const FALLBACK_MODEL = "@cf/zai-org/glm-4.7-flash";
 const VOICE_MODEL = "@cf/deepgram/aura-2-en";
-const GEMINI_MODELS = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash"];
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 function outputText(data: any): string {
   return typeof data === "string" ? data.trim() : String(data?.response ?? data?.choices?.[0]?.message?.content ?? data?.result?.response ?? "").trim();
