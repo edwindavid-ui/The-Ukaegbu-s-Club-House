@@ -23,8 +23,8 @@ class BoardScene extends Phaser.Scene{
  });
  }
 }
-export default function ClubhouseMonopoly(){
- const mount=useRef<HTMLDivElement>(null),game=useRef<Phaser.Game|null>(null),[state,setState]=useState<GameState>(initial);
+export default function ClubhouseMonopoly({age=9}:{age?:number}){
+ const mount=useRef<HTMLDivElement>(null),game=useRef<Phaser.Game|null>(null),[mode,setMode]=useState<'solo'|'two'>('solo'),[state,setState]=useState<GameState>(initial);
  useEffect(()=>{if(!mount.current)return;const g=new Phaser.Game({type:Phaser.CANVAS,parent:mount.current,width:700,height:700,backgroundColor:'#204a3c',scene:[BoardScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true,roundPixels:true}});game.current=g;return()=>{g.destroy(true);game.current=null}},[]);
  useEffect(()=>{game.current?.events.emit('clubhouse-board',state)},[state]);
  const current=state.players[state.turn],owned=useMemo(()=>Object.entries(state.owners).filter(([,p])=>p===state.turn).map(([i])=>tiles[Number(i)]),[state.owners,state.turn]);
