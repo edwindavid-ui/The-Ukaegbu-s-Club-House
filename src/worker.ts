@@ -10,10 +10,20 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
  const url=new URL(request.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
  if(request.method!=='POST')return json({error:'Use POST for this endpoint.'},405);
- if(!['/api/tutor','/api/voice'].includes(url.pathname))return json({error:'Not found.'},404);
+ if(!['/api/tutor','/api/voice','/api/chess-opponent'].includes(url.pathname))return json({error:'Not found.'},404);
  const size=Number(request.headers.get('content-length')||0);if(size>12000)return json({error:'Request is too large.'},413);
  let body:any;try{body=await request.json()}catch{return json({error:'Invalid JSON.'},400)}
  try{
+  if(url.pathname==='/api/chess-opponent'){
+   const fen=String(body.fen||'').slice(0,120),moves=Array.isArray(body.legalMoves)?body.legalMoves.slice(0,80).map((m:any)=>String(m).slice(0,8)):[];
+   if(!fen||!moves.length)return json({error:'A chess position and legal moves are required.'},400);
+   const prompt='You are the Black-side chess opponent in a friendly educational game for a child aged '+(body.ageBand==='5–7'?'5–7':'9–12')+'. Choose exactly one move from this legal move list: '+JSON.stringify(moves)+'. Position (FEN): '+fen+'. Play sensibly but not cruelly; prefer developing pieces, protecting your king, taking a free piece or giving a safe check. You MUST return only JSON with key move whose value is exactly one of the supplied legal moves.';
+   const data:any=await googleRequest(env,'models/gemini-2.5-flash:generateContent',{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.2,maxOutputTokens:80,responseMimeType:'application/json'}});
+   const raw=data.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||'').join('').trim()||'';
+   let move='';try{move=JSON.parse(raw).move}catch{}
+   if(!moves.includes(move))move=moves[Math.floor(Math.random()*moves.length)];
+   return json({move});
+  }
   if(url.pathname==='/api/tutor'){
    const question=String(body.question||'').trim().slice(0,600);if(!question)return json({error:'Write a question first.'},400);
    const age=body.ageBand==='5–7'?'5–7':'9–12',lesson=String(body.lesson||'').slice(0,350),game=String(body.game||'').slice(0,100);
