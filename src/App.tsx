@@ -18,6 +18,7 @@ export default function App(){
  const [page,setPage]=useState<Page>('home'),[active,setActive]=useState<(typeof lessons)[number]|null>(null),[step,setStep]=useState(0),[answer,setAnswer]=useState<number|null>(null);
  const [done,setDone]=useState<string[]>(JSON.parse(localStorage.getItem('club-done')||'[]'));
  const [chess,setChess]=useState(()=>new Chess()),[selected,setSelected]=useState<string|null>(null),[targets,setTargets]=useState<string[]>([]),[chessMsg,setChessMsg]=useState('White moves first. Select a piece to see its legal moves.');
+ const [chessMode,setChessMode]=useState<'solo'|'two'>('solo');
  const [rack,setRack]=useState(initialRack()),[word,setWord]=useState<string[]>([]),[wordMsg,setWordMsg]=useState('Build a word with your letter tiles.'),[wordScore,setWordScore]=useState(0);
  const [tab,setTab]=useState('All');
  const isLittle=age===5;
