@@ -4,6 +4,7 @@ interface Env { ASSETS: AssetBinding; AI: AIChatBinding; GEMINI_API_KEY?: string
 
 const FALLBACK_MODEL = "@cf/zai-org/glm-4.7-flash";
 const VOICE_MODEL = "@cf/deepgram/aura-2-en";
+const TRANSCRIPTION_MODEL = "@cf/openai/whisper-large-v3-turbo";
 const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 function outputText(data: any): string {
@@ -14,6 +15,12 @@ async function runFallback(env: Env, messages: any[], maxTokens = 900): Promise<
   const answer = outputText(result);
   if (!answer) throw new Error("The learning guide returned an empty answer.");
   return answer;
+}
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  return btoa(binary);
 }
 function extractGeminiText(data: any): string {
   if (typeof data?.output_text === "string" && data.output_text.trim()) return data.output_text.trim();
@@ -62,22 +69,58 @@ export default {
       geminiConfigured: Boolean(env.GEMINI_API_KEY),
       geminiTier: "Free tier (subject to Google project eligibility and quotas)",
       geminiModels: GEMINI_MODELS,
-      voiceProvider: "Cloudflare Deepgram speech with browser microphone recognition",
+      voiceProvider: "Two-way voice: Cloudflare Whisper speech-to-text + Workers AI tutor + Deepgram Aura-2 text-to-speech",
       contextualConversation: true,
-      routes: ["/api/tutor", "/api/voice", "/api/chess-opponent"]
+      routes: ["/api/tutor", "/api/voice", "/api/voice-chat", "/api/chess-opponent"]
     });
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Use POST." }, 405);
-    if (!["/api/tutor", "/api/voice", "/api/chess-opponent"].includes(url.pathname)) return json({ error: "Not found." }, 404);
+    if (!["/api/tutor", "/api/voice", "/api/voice-chat", "/api/chess-opponent"].includes(url.pathname)) return json({ error: "Not found." }, 404);
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
     let raw = "";
     try { raw = await request.text(); } catch { return json({ error: "Could not read request." }, 400); }
-    if (new TextEncoder().encode(raw).byteLength > 24000) return json({ error: "Request too large." }, 413);
+    const requestLimit = url.pathname === "/api/voice-chat" ? 5_500_000 : 24_000;
+    if (new TextEncoder().encode(raw).byteLength > requestLimit) return json({ error: "Request too large. Keep voice messages under 20 seconds." }, 413);
     let body: any;
     try { body = JSON.parse(raw); } catch { return json({ error: "Invalid JSON." }, 400); }
 
     try {
+      if (url.pathname === "/api/voice-chat") {
+        const audioBase64 = String(body.audioBase64 || "").replace(/^data:audio\\/[^;]+;base64,/i, "");
+        const mimeType = String(body.mimeType || "audio/webm").toLowerCase().split(";")[0];
+        if (!audioBase64 || audioBase64.length > 4_000_000) return json({ error: "Record a short voice question (maximum 20 seconds)." }, 400);
+        if (!["audio/webm", "audio/mp4", "audio/wav", "audio/ogg", "audio/mpeg", "audio/aac"].includes(mimeType)) return json({ error: "This audio format is not supported on this device." }, 415);
+        const age = body.ageBand === "5–7" ? "5–7" : "9–12";
+        const context = body.context && typeof body.context === "object" ? JSON.stringify(body.context).slice(0, 2500) : "";
+        const history = Array.isArray(body.history) ? body.history.slice(-8).filter((m: any) => ["user", "assistant"].includes(m?.role) && typeof m?.content === "string").map((m: any) => ({ role: m.role, content: m.content.slice(0, 900) })) : [];
+        const transcription: any = await env.AI.run(TRANSCRIPTION_MODEL, { audio: audioBase64, task: "transcribe", language: "en", vad_filter: true });
+        const transcript = String(transcription?.text || transcription?.transcription_info?.text || "").trim().slice(0, 1000);
+        if (!transcript) return json({ error: "I couldn't hear a clear question. Please try speaking a little closer to the microphone." }, 422);
+        const system = "You are the Club House Guide, a patient, child-safe voice learning companion for The Ukaegbu’s Club House. The learner is aged " + age + ". Respond naturally as if speaking aloud. Use short, clear sentences. For ages 5–7 use concrete examples and one idea at a time. For ages 9–12 explain cause and effect and encourage reasoning. Use the current lesson and recent conversation. Be accurate and inclusive, connect examples to Nigeria and the wider world, and never request personal information. Keep the spoken answer under 120 words.";
+        const conversation = [...history.map((m: any) => `${m.role === "assistant" ? "Guide" : "Learner"}: ${m.content}`), `Learner (voice): ${transcript}\nCurrent learning context: ${context}`].join("\n\n");
+        let answer = "";
+        let provider = "Club House backup AI";
+        if (env.GEMINI_API_KEY) {
+          try {
+            for (const model of GEMINI_MODELS) {
+              try {
+                const result = await requestGemini(env.GEMINI_API_KEY, model, conversation, system);
+                answer = result.answer;
+                provider = "Google Gemini";
+                break;
+              } catch { /* try the next eligible Gemini model, then the independent voice fallback */ }
+            }
+          } catch { /* handled by the Workers AI fallback below */ }
+        }
+        if (!answer) answer = await runFallback(env, [{ role: "system", content: system }, { role: "system", content: "CURRENT LEARNING CONTEXT: " + context }, ...history, { role: "user", content: transcript }], 240);
+        answer = answer.slice(0, 1500);
+        const generated = await env.AI.run(VOICE_MODEL, { text: answer, speaker: age === "5–7" ? "luna" : "asteria", encoding: "mp3" }, { returnRawResponse: true });
+        const audioResponse = generated instanceof Response ? generated : new Response(generated);
+        const audioBytes = new Uint8Array(await audioResponse.arrayBuffer());
+        if (!audioBytes.length) throw new Error("The voice guide could not create an audio reply.");
+        return json({ transcript, answer, audioBase64: bytesToBase64(audioBytes), mimeType: "audio/mpeg", provider, speechProvider: "Cloudflare Deepgram Aura-2" });
+      }
       if (url.pathname === "/api/voice") {
         const text = String(body.text || "").trim().slice(0, 1800);
         if (!text) return json({ error: "Text is required." }, 400);
