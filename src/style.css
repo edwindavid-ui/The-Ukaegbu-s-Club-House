@@ -51,3 +51,12 @@
 .monopoly-action button:not(:disabled):active,.scrabble-actions button:not(:disabled):active{transform:translateY(2px) scale(.98)}
 @keyframes board-arrive{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.guide-mascot,.monopoly-phaser canvas{animation:none!important}.monopoly-action button,.scrabble-actions button{transition:none!important}}
+
+.scrabble-head{display:grid;gap:10px}
+.scrabble-mode{display:flex;gap:6px;flex-wrap:wrap}
+.scrabble-mode button{border:1px solid #e4eae1;background:#f7f9f5;color:#607466;border-radius:8px;padding:8px 12px;font-size:9px;font-weight:800}
+.scrabble-mode button.selected{background:#2d6a4e;border-color:#2d6a4e;color:#fff}
+.scrabble-score{display:flex;gap:8px;flex-wrap:wrap}
+.scrabble-score>div{display:flex;align-items:center;gap:10px;background:#f4f6f0;border-radius:8px;padding:9px 12px;font-size:8px;letter-spacing:.8px;color:#718073}
+.scrabble-score>div b{font-size:14px;color:#294b3a}
+.scrabble-score>div.turn-active{background:#eaf2e7;box-shadow:inset 0 0 0 1px #d1e2ce}
