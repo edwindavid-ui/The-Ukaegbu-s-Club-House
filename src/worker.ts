@@ -34,7 +34,15 @@ export default{
      const response=await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens",{
       method:"POST",
       headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY||""},
-      body:JSON.stringify({uses:1,expireTime:expires,newSessionExpireTime:newSessionExpires}),
+      body:JSON.stringify({
+       uses:1,expireTime:expires,newSessionExpireTime:newSessionExpires,
+       bidiGenerateContentSetup:{
+        model:"models/gemini-live-1",
+        generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}},languageCode:"en-US"}},
+        inputAudioTranscription:{},outputAudioTranscription:{},
+        systemInstruction:{parts:[{text:"You are a safe, patient, age-appropriate learning companion for a child. Speak clearly and briefly, never ask for personal information or secrets, and direct unsafe or distressing matters to a trusted adult."}]}
+       }
+      }),
       signal:controller.signal
      });
      tokenData=await response.json().catch(()=>({}));
