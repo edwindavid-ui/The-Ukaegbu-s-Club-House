@@ -40,12 +40,14 @@ export default{
     const answer=outputText(data);if(!answer)throw new Error("Gemini did not return a text answer.");return json({answer});
    }
    const spokenText=String(body.text||"").trim().slice(0,650);if(!spokenText)return json({error:"Provide a word or short passage to read."},400);
-   if(!env.GEMINI_API_KEY)throw new Error("Gemini is not configured. Add GEMINI_API_KEY as a Cloudflare Worker secret.");
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
-   let speech:any;
-   try{const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:spokenText,speechMetadata:{style:"Warm, clear, friendly English pronunciation for a young learner. Speak at a gentle, steady pace with natural pauses."}}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice:"Kore"}}}}),signal:controller.signal});speech=await res.json().catch(()=>({}));if(!res.ok)throw new Error(speech.error?.message||"Gemini speech request failed ("+res.status+").")}finally{clearTimeout(timer)}
-   const audio=speech.candidates?.[0]?.content?.parts?.find((p:any)=>p.inlineData?.data)?.inlineData?.data;
-   if(!audio)throw new Error("Gemini returned no speech audio.");const audioPart=speech.candidates?.[0]?.content?.parts?.find((p:any)=>p.inlineData?.data)?.inlineData;return json({audio,mimeType:audioPart?.mimeType||"audio/pcm;rate=24000"});
+   const speech=await gemini(env,{
+    model:"gemini-3.8-flash-tts",
+    input:[{type:"user_input",content:[{type:"text",text:spokenText,annotations:[{type:"speech_metadata",style:"Warm, clear, friendly English pronunciation for a young learner. Speak at a gentle, steady pace with natural pauses."}]}]}],
+    response_format:{type:"audio"},
+    generation_config:{speech_config:[{voice:"Kore"}]}
+   });
+   const audio=speech.output_audio?.data||speech.steps?.filter((step:any)=>step.type==="model_output").flatMap((step:any)=>step.content||[]).find((part:any)=>part.type==="audio")?.data;
+   if(!audio)throw new Error("Gemini returned no speech audio.");return json({audio,mimeType:"audio/wav"});
   }catch(e){const message=e instanceof Error?e.message:"Gemini service error.";return json({error:message.includes("aborted")?"Gemini took too long to respond. Please try again.":message},503)}
  }
 };
