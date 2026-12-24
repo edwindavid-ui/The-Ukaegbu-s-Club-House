@@ -94,3 +94,15 @@ input:focus,textarea:focus,select:focus{border-color:#d47c59!important;box-shado
  :root{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* Clearer navigation and contextual learning actions */
+.app header{gap:12px}
+.app nav button{font-size:12px;padding:11px 15px;min-height:42px}
+.app nav button.active{background:#214f3c;color:#fff;box-shadow:0 4px 12px #214f3c24}
+.app nav button:focus-visible,.age-pill:focus-visible{outline:3px solid #f17b64;outline-offset:3px}
+.lesson-ai-link{display:inline-flex;align-items:center;gap:8px;margin:4px 0 18px;padding:11px 15px;border:1px solid #e7c99e;border-radius:999px;background:#fff4df;color:#79582e;font-size:12px;font-weight:800;transition:transform .18s,box-shadow .18s}
+.lesson-ai-link:hover{transform:translateY(-2px);box-shadow:0 8px 18px #79582e18}
+.lesson-ai-link:active{transform:scale(.98)}
+@media(max-width:900px){.app header{height:auto;min-height:68px;flex-wrap:wrap;padding:10px 16px}.app nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none;gap:6px;padding:3px 0 5px}.app nav::-webkit-scrollbar{display:none}.app nav button{white-space:nowrap;flex:0 0 auto}.age-pill{margin-left:auto}}
+@media(max-width:520px){.app header{gap:6px}.brand{font-size:10px}.app nav{margin:0 -2px}.app nav button{font-size:11px;padding:10px 13px}.lesson-ai-link{width:100%;justify-content:center;min-height:44px}}
