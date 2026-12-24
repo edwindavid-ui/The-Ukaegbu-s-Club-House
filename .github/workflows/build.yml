@@ -5,19 +5,34 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+# Cancel older checks when several quick commits are pushed.
+concurrency:
+  group: clubhouse-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
+
       - name: Type-check and production build
         run: npm run build
+
+      - name: Verify deployable assets exist
+        run: test -s dist/index.html
