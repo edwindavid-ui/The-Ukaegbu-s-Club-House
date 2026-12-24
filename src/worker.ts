@@ -18,12 +18,13 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
    const question=String(body.question||'').trim().slice(0,600);if(!question)return json({error:'Write a question first.'},400);
    const age=body.ageBand==='5–7'?'5–7':'9–12',lesson=String(body.lesson||'').slice(0,350),game=String(body.game||'').slice(0,100);
    const prompt='You are a warm, patient learning companion inside The Ukaegbu’s Club House for children aged '+age+'. Explain with short, age-appropriate sentences, define new words and use an encouraging tone. For pronunciation questions, give syllable breaks and simple sound guidance. For game questions, teach strategy without making moves secretly. Ask one helpful follow-up question when useful. Stay within school learning and the current game. Never request a child’s name, location, contact details or other personal information. Do not pretend to be human. Teach homework reasoning rather than simply completing assignments. Current lesson: '+lesson+'. Current game: '+game+'. Child question: '+question;
-   const data:any=await googleRequest(env,'models/gemini-3.8-flash:generateContent',{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.45,maxOutputTokens:450}});
+   const data:any=await googleRequest(env,'models/gemini-2.5-flash:generateContent',{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:.45,maxOutputTokens:450}});
    const answer=data.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||'').join('').trim();if(!answer)throw new Error('Gemini did not return a text answer.');return json({answer});
   }
   const text=String(body.text||'').trim().slice(0,650);if(!text)return json({error:'Provide a word or short passage to read.'},400);
-  const data:any=await googleRequest(env,'interactions',{model:'gemini-3.8-flash-tts',input:[{type:'user_input',content:[{type:'text',text,annotations:[{type:'speech_metadata',style:'warm, clear, patient teacher voice. Speak slowly and articulate each syllable for a young learner.'}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:'Kore'}]}});
-  const audio=data.output_audio?.data||data.steps?.flatMap((step:any)=>step.content||[]).find((part:any)=>part.type==='audio')?.data;
-  if(!audio)throw new Error('Gemini returned no speech audio.');return json({audio,mimeType:'audio/wav'});
+  const data:any=await googleRequest(env,'models/gemini-2.5-flash-preview-tts:generateContent',{contents:[{parts:[{text:'Read the following text exactly. Speak clearly and warmly for a young learner. Use a steady pace and careful English pronunciation. Text: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Aoede'}}}}});
+  const audio=data.candidates?.[0]?.content?.parts?.find((part:any)=>part.inlineData?.data)?.inlineData?.data;
+  if(!audio)throw new Error('Gemini returned no speech audio.');
+  return json({audio,mimeType:'audio/pcm;rate=24000'});
  }catch(e){return json({error:e instanceof Error?e.message:'Gemini service error.'},503)}
 }};
