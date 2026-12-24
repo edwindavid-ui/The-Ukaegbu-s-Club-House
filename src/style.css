@@ -116,3 +116,20 @@ input:focus,textarea:focus,select:focus{border-color:#d47c59!important;box-shado
 .live-voice>button{width:100%;margin-top:10px;min-height:46px;border:0;border-radius:999px;background:#285943;color:#fff;font-weight:800;padding:10px 15px;transition:transform .18s,background .18s}
 .live-voice>button:active{transform:scale(.98)}.live-voice>button:disabled{opacity:.6}
 .live-voice pre{max-height:160px;overflow:auto;white-space:pre-wrap;font:11px/1.6 inherit;color:#4f6657;background:#fffdf7;border-radius:9px;padding:10px;margin:10px 0 0}
+
+/* Clubhouse interaction polish: expressive but calm, touch-friendly and accessible */
+:root{scroll-behavior:smooth}
+button,.guide-card,.path-card,.primary,.lesson-tool,.answer-option{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s}
+button:active{transform:scale(.975)}
+.primary:hover,.age-card:hover,.guide-card:hover,.path-card:hover{box-shadow:0 14px 34px #284d3520}
+.lesson-tool,.learning-actions button,.resource-links a{transition:transform .2s,box-shadow .2s}
+.lesson-tool:hover,.learning-actions button:hover,.resource-links a:hover{transform:translateY(-2px);box-shadow:0 8px 18px #284d3518}
+.voice-orb{animation:clubhouse-pulse 3.8s ease-in-out infinite}
+@keyframes clubhouse-pulse{0%,100%{box-shadow:0 0 0 0 #e98b6130,0 8px 24px #284d3520}50%{box-shadow:0 0 0 12px #e98b6100,0 12px 28px #284d3525}}
+.lesson-sheet{animation:sheet-arrive .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sheet-arrive{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.answer-option.picked{box-shadow:inset 0 0 0 2px var(--forest);background:#e5eee2}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #df865f;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:700px){.app header{gap:8px;height:auto;min-height:66px;flex-wrap:wrap;padding:12px 15px}.app nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;padding-bottom:2px}.app nav button{flex:0 0 auto}.quick-paths,.featured,.page-intro,.filter-row,.library-grid,.lab-grid,.game-columns,.resource-band{margin-left:16px;margin-right:16px}.page-intro{padding-top:42px}.library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.guide-card img{height:120px}.guide-card div{padding:12px}.guide-card h3{font-size:18px}.guide-card p{font-size:10px}.resource-band{padding:22px}.lesson-sheet{width:min(100%,640px);max-height:94dvh;border-radius:20px 20px 0 0}.voice-panel{width:min(94vw,390px);right:3vw;bottom:85px}}
