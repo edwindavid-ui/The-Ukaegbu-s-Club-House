@@ -10,6 +10,27 @@ const tiles:Tile[]=[
 const coords=Array.from({length:7},(_,i)=>[6-i,6] as [number,number]).concat(Array.from({length:5},(_,i)=>[0,5-i] as [number,number]),Array.from({length:7},(_,i)=>[i,0] as [number,number]),Array.from({length:5},(_,i)=>[6,1+i] as [number,number]));
 const money=(n:number)=>'₦'+n.toLocaleString('en-NG');
 const initial=():GameState=>({players:[{name:'Explorer',cash:START,position:0,jailed:0},{name:'Innovator',cash:START,position:0,jailed:0}],owners:{},turn:0,lastRoll:[],message:'Roll the dice to begin your property adventure.',pending:null,finished:false});
+function botMove(previous:GameState):GameState{
+ const s={...previous,players:previous.players.map(p=>({...p})),owners:{...previous.owners}};
+ const p=s.players[1];
+ const dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
+ const old=p.position;
+ p.position=(p.position+dice[0]+dice[1])%tiles.length;
+ if(p.position<old)p.cash+=20000;
+ s.lastRoll=dice;
+ const t=tiles[p.position];
+ if(t.kind==='property'||t.kind==='rail'||t.kind==='utility'){
+  const owner=s.owners[p.position];
+  if(owner===undefined&&p.cash-(t.price||0)>35000){p.cash-=t.price||0;s.owners[p.position]=1;s.message='Computer bought '+t.name+'.';}
+  else if(owner===0){p.cash-=t.rent||5000;s.players[0].cash+=t.rent||5000;s.message='Computer paid rent on '+t.name+'.';}
+  else s.message='Computer landed on '+t.name+'.';
+ }else if(t.kind==='tax'){p.cash-=t.price||10000;s.message='Computer paid the school fund.';}
+ else{s.message='Computer rolled '+(dice[0]+dice[1])+' and landed on '+t.name+'.';}
+ s.turn=0;
+ if(p.cash<0){s.finished=true;s.message='You win the Property Quest!';}
+ else s.message+=' Your turn!';
+ return s;
+}
 class BoardScene extends Phaser.Scene{
  private labels:Phaser.GameObjects.Text[]=[];
  constructor(){super('Board')}
