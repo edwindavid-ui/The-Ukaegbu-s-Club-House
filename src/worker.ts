@@ -100,6 +100,8 @@ export default {
       ok: true,
       aiConfigured: Boolean(env.AI),
       ready: Boolean(env.AI && env.ASSETS),
+      rateLimitConfigured: Boolean(env.API_RATE_LIMITER),
+      rateLimitPolicy: env.API_RATE_LIMITER ? "Approximate per-location 90 units per 60 seconds; voice-chat requests cost 3 units." : "Not configured",
       apiVersion: "v1",
       provider: env.GEMINI_API_KEY ? "Google Gemini free-tier integration enabled" : "Cloudflare Workers AI fallback",
       model: env.GEMINI_API_KEY ? GEMINI_MODELS[0] : FALLBACK_MODEL,
@@ -110,7 +112,7 @@ export default {
       contextualConversation: true,
       routes: ["/api/v1/tutor", "/api/v1/voice", "/api/v1/voice-chat", "/api/v1/chess-opponent", "/api/health", "/api/ready"]
     });
-    if (pathname === "/api/ready" && request.method === "GET") return respond({ok:Boolean(env.AI && env.ASSETS),aiBindingAvailable:Boolean(env.AI),assetBindingAvailable:Boolean(env.ASSETS),geminiConfigured:Boolean(env.GEMINI_API_KEY)});
+    if (pathname === "/api/ready" && request.method === "GET") return respond({ok:Boolean(env.AI && env.ASSETS),aiBindingAvailable:Boolean(env.AI),assetBindingAvailable:Boolean(env.ASSETS),rateLimitBindingAvailable:Boolean(env.API_RATE_LIMITER),geminiConfigured:Boolean(env.GEMINI_API_KEY)});
     if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (request.method !== "POST") return respond({ error: "Use POST." }, 405);
     if (!["/api/tutor", "/api/voice", "/api/voice-chat", "/api/chess-opponent"].includes(pathname)) return respond({ error: "Not found." }, 404);
