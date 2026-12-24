@@ -73,3 +73,24 @@
  .activity-box,.fact-box{padding:15px;border-radius:8px}
 }
 @media(prefers-reduced-motion:reduce){.topic-card,.topic-image img,.world-tabs button,.subject-filter button{transition:none!important}}
+
+.lesson-reading{margin-top:25px}
+.lesson-reading>h3{margin:10px 0}
+.lesson-steps{list-style:none;padding:0;margin:20px 0;display:grid;gap:12px}
+.lesson-steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:15px;background:color-mix(in srgb,var(--card),transparent 10%);border:1px solid #343b271b;border-radius:8px}
+.lesson-steps li>span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent),white 82%);color:var(--accent);font:800 10px Manrope,sans-serif}
+.lesson-steps li b{display:block;font:800 13px Manrope,sans-serif;margin:3px 0 5px}
+.lesson-steps li p{margin:0!important;font-size:12px!important;line-height:1.7!important}
+.activity-box{border-radius:9px}
+.activity-box>b{display:block;margin-top:8px;font:800 15px Manrope,sans-serif;color:var(--ink)}
+.lesson-quiz{padding:20px;margin:18px 0;background:var(--card);border:1px solid #343b2720;border-radius:9px}
+.lesson-quiz h3{margin:10px 0 15px!important;font-size:18px!important;line-height:1.35}
+.lesson-quiz-options{display:grid;gap:8px}
+.lesson-quiz-options button{min-height:46px;padding:11px 14px;text-align:left;border:1px solid #343b2730;border-radius:6px;background:transparent;color:var(--ink);font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.lesson-quiz-options button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent),white 88%)}
+.lesson-quiz-options button.is-correct{border-color:#5d9565;background:#e3f0df;color:#315b37}
+.lesson-quiz-options button.is-wrong{border-color:#c37a68;background:#f7e8e2;color:#854b3e}
+.quiz-feedback{margin:12px 0 0!important;padding:11px 13px;border-radius:6px;background:#f7e8e2;color:#854b3e;font-size:12px!important;line-height:1.6!important}
+.quiz-feedback.correct{background:#e3f0df;color:#315b37}
+.lesson-sources{font-size:10px!important;line-height:1.6!important;color:var(--muted)!important;padding-top:8px;border-top:1px solid #343b2720}
+@media(max-width:700px){.lesson-steps li{grid-template-columns:28px 1fr;padding:12px;gap:9px}.lesson-steps li>span{width:27px;height:27px}.lesson-steps li p{font-size:12px!important}.lesson-quiz{padding:15px}.lesson-quiz-options button{min-height:48px;font-size:13px}}
