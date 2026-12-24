@@ -109,3 +109,10 @@ input:focus,textarea:focus,select:focus{border-color:#d47c59!important;box-shado
 
 /* Contextual learning controls */
 .learning-actions{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 4px}.learning-actions button,.lesson-tool{border:1px solid rgba(55,91,70,.2);border-radius:999px;background:#f1f6ed;color:#315b43;padding:10px 15px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}.learning-actions button:hover,.lesson-tool:hover{transform:translateY(-2px);background:#e3efdf;box-shadow:0 7px 18px rgba(38,71,48,.1)}.learning-actions button:focus-visible,.lesson-tool:focus-visible{outline:3px solid #d69d42;outline-offset:3px}@media(max-width:600px){.learning-actions{gap:7px}.learning-actions button,.lesson-tool{padding:9px 12px;font-size:.82rem}}
+
+/* Real-time voice conversation panel */
+.live-voice{margin-top:12px;padding:13px;border:1px solid #dce7d9;border-radius:14px;background:linear-gradient(145deg,#f0f7ed,#fff8e9)}
+.live-voice>div{display:grid;gap:4px}.live-voice b{font:600 16px var(--serif);color:#315b43}.live-voice small{font-size:10px;line-height:1.5;color:#718176}
+.live-voice>button{width:100%;margin-top:10px;min-height:46px;border:0;border-radius:999px;background:#285943;color:#fff;font-weight:800;padding:10px 15px;transition:transform .18s,background .18s}
+.live-voice>button:active{transform:scale(.98)}.live-voice>button:disabled{opacity:.6}
+.live-voice pre{max-height:160px;overflow:auto;white-space:pre-wrap;font:11px/1.6 inherit;color:#4f6657;background:#fffdf7;border-radius:9px;padding:10px;margin:10px 0 0}
