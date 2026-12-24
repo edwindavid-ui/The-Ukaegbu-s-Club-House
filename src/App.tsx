@@ -4,8 +4,8 @@ import Scrabble from './Scrabble';
 import ClubhouseMonopoly from './ClubhouseMonopoly';
 import ThreeWorld from './ThreeWorld';
 import VoiceCompanion from './VoiceCompanion';
-import {lessons} from './content';
-import {ageGuides,videos,funFacts} from './age-content';
+import {lessons,funFacts} from './content';
+import {ageGuides,videos} from './age-content';
 
 type Page='home'|'library'|'lab'|'games'|'monopoly'|'family'|'reading';
 const subjects=[['📚','Reading & language','Stories, words, comprehension'],['🔢','Mathematics','Number sense, patterns and problem-solving'],['🔬','Science laboratory','Living things, materials, forces and space'],['🌍','Our world','Nigerian history, geography and citizenship'],['💻','Digital discovery','Computing, design and making'],['🎨','Creative studio','Art, music and imagination']];
