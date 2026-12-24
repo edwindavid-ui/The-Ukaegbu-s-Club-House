@@ -69,20 +69,20 @@ export default {
       }
       const spokenText = String(body.text || "").trim().slice(0, 650);
       if (!spokenText) return json({ error: "Provide a word or short passage to read." }, 400);
-      // Gemini 2.5 preview TTS was retired; use the current 3.8 TTS Interactions API.
-      const speech = await googleRequest(env, "interactions", {
-        model: "gemini-3.8-flash-tts",
-        input: [{ type: "user_input", content: [{
-          type: "text",
+      // Gemini 3.8 TTS uses the documented Gemini Developer API generateContent endpoint.
+      const data: any = await googleRequest(env, "models/gemini-3.8-flash-tts:generateContent", {
+        contents: [{ role: "user", parts: [{
           text: spokenText,
-          annotations: [{ type: "speech_metadata", style: "Warm, clear, friendly English pronunciation for a young learner. Speak at a gentle, steady pace." }]
+          speechMetadata: { style: "Warm, clear, friendly English pronunciation for a young learner. Speak at a gentle, steady pace." }
         }] }],
-        response_format: { type: "audio" },
-        generation_config: { speech_config: [{ voice: "Kore" }] }
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: { voiceConfig: { voice: "Kore" } }
+        }
       });
-      const audio = speech.output_audio?.data || speech.steps?.flatMap((s: any) => s.type === "model_output" ? (s.content || []) : []).find((p: any) => p.type === "audio" && p.data)?.data;
-      if (!audio) throw new Error("Gemini returned no speech audio.");
-      return json({ audio, mimeType: "audio/wav" });
+      const part = data.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData?.data);
+      if (!part?.inlineData?.data) throw new Error("Gemini returned no speech audio.");
+      return json({ audio: part.inlineData.data, mimeType: part.inlineData.mimeType || "audio/wav" });
     } catch (e) {
       const message = e instanceof Error ? e.message : "Gemini service error.";
       return json({ error: message.includes("aborted") ? "Gemini took too long to respond. Please try again." : message }, 503);
