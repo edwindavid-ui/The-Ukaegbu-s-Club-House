@@ -6,10 +6,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Cancel older checks when several quick commits are pushed.
-concurrency:
-  group: clubhouse-build-${{ github.ref }}
-  cancel-in-progress: true
+# Do not cancel earlier pushes: every commit to main must receive a build result.
 
 permissions:
   contents: read
