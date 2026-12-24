@@ -15,7 +15,7 @@ function outputText(data:any){return data.steps?.filter((s:any)=>s.type==="model
 export default{
  async fetch(request:Request,env:Env):Promise<Response>{
   const url=new URL(request.url);
-  if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,geminiConfigured:Boolean(env.GEMINI_API_KEY),routes:["/api/tutor","/api/voice","/api/chess-opponent"],model:"gemini-3.8-flash",ttsModel:"gemini-3.8-flash-tts"});
+  if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,geminiConfigured:Boolean(env.GEMINI_API_KEY),routes:["/api/tutor","/api/voice","/api/chess-opponent"],model:"gemini-4-hydrogen",ttsModel:"gemini-3.8-flash-tts"});
   if(!url.pathname.startsWith("/api/"))return env.ASSETS.fetch(request);
   if(request.method!=="POST")return json({error:"Use POST for this endpoint."},405);
   if(!["/api/tutor","/api/voice","/api/chess-opponent"].includes(url.pathname))return json({error:"Not found."},404);
@@ -27,7 +27,7 @@ export default{
     const fen=String(body.fen||"").slice(0,120),moves=Array.isArray(body.legalMoves)?body.legalMoves.slice(0,80).map((m:any)=>String(m).slice(0,8)):[];
     if(!fen||!moves.length)return json({error:"A chess position and legal moves are required."},400);
     const prompt="You are the Black-side chess opponent in a friendly educational game for a child aged "+(body.ageBand==="5–7"?"5–7":"9–12")+". Choose exactly one move from this legal move list: "+JSON.stringify(moves)+". Position (FEN): "+fen+". Play sensibly but kindly. Return only JSON with key move whose value is exactly one supplied legal move.";
-    const data=await gemini(env,{model:"gemini-3.8-flash",store:false,input:prompt});
+    const data=await gemini(env,{model:"gemini-4-hydrogen",store:false,input:prompt});
     let move="";try{move=JSON.parse(outputText(data)).move}catch{}
     if(!moves.includes(move))return json({move:moves[Math.floor(Math.random()*moves.length)],source:"legal-fallback"});
     return json({move,source:"gemini"});
@@ -36,12 +36,15 @@ export default{
     const question=String(body.question||"").trim().slice(0,600);if(!question)return json({error:"Write a question first."},400);
     const age=body.ageBand==="5–7"?"5–7":"9–12",lesson=String(body.lesson||"").slice(0,350),game=String(body.game||"").slice(0,100);
     const prompt="You are a warm, patient learning companion inside The Ukaegbu’s Club House for children aged "+age+". Explain with short, age-appropriate sentences, define new words and use an encouraging tone. For pronunciation questions, give syllable breaks and simple sound guidance. For game questions, teach strategy without making moves secretly. Ask one helpful follow-up question when useful. Stay within school learning and the current game. Never request a child’s name, location, contact details or other personal information. Do not pretend to be human. Teach homework reasoning rather than simply completing assignments. Current lesson: "+lesson+". Current game: "+game+". Child question: "+question;
-    const data=await gemini(env,{model:"gemini-3.8-flash",store:false,input:prompt});
+    const data=await gemini(env,{model:"gemini-4-hydrogen",store:false,input:prompt});
     const answer=outputText(data);if(!answer)throw new Error("Gemini did not return a text answer.");return json({answer});
    }
    const spokenText=String(body.text||"").trim().slice(0,650);if(!spokenText)return json({error:"Provide a word or short passage to read."},400);
-   const speech=await gemini(env,{model:"gemini-3.8-flash-tts",store:false,input:[{type:"user_input",content:[{type:"text",text:spokenText,annotations:[{type:"speech_metadata",style:"Warm, clear, friendly English pronunciation for a young learner. Speak at a gentle, steady pace."}]}]}],response_format:{type:"audio"},generation_config:{speech_config:[{voice:"Kore"}]}});
-   const audio=speech.output_audio?.data||speech.steps?.filter((s:any)=>s.type==="model_output").flatMap((s:any)=>s.content||[]).find((p:any)=>p.type==="audio"&&p.data)?.data;
+   if(!env.GEMINI_API_KEY)throw new Error("Gemini is not configured. Add GEMINI_API_KEY as a Cloudflare Worker secret.");
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+   let speech:any;
+   try{const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:spokenText,speechMetadata:{style:"Warm, clear, friendly English pronunciation for a young learner. Speak at a gentle, steady pace."}}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice:"Kore"}}}}),signal:controller.signal});speech=await res.json().catch(()=>({}));if(!res.ok)throw new Error(speech.error?.message||"Gemini speech request failed ("+res.status+").")}finally{clearTimeout(timer)}
+   const audio=speech.candidates?.[0]?.content?.parts?.find((p:any)=>p.inlineData?.data)?.inlineData?.data;
    if(!audio)throw new Error("Gemini returned no speech audio.");return json({audio,mimeType:"audio/wav"});
   }catch(e){const message=e instanceof Error?e.message:"Gemini service error.";return json({error:message.includes("aborted")?"Gemini took too long to respond. Please try again.":message},503)}
  }
