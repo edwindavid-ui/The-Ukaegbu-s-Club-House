@@ -126,3 +126,29 @@ body{background:var(--bean-paper);color:var(--bean-ink)}
  .discovery-chapter p{font-size:11px;line-height:1.75}
 }
 @media(prefers-reduced-motion:reduce){.discovery-globe,.discovery-satellite,.discovery-scroll-hint span{animation:none!important}}
+
+/* Reference fidelity pass: dark roastery atmosphere, amber-lit 3D hero and scroll-led chapters */
+:root{--bean-ink:#f4e7d2;--bean-paper:#0d0806;--bean-cream:#24150f;--bean-olive:#a8a078;--bean-rust:#ff6a1f;--bean-gold:#e7a04a}
+body,.welcome{background:#0d0806;color:#f4e7d2}
+.discovery-scroll{background:#0d0806;color:#f4e7d2}
+.discovery-sticky{background:radial-gradient(ellipse at 72% 48%,#4a2112 0%,#21110b 37%,#0d0806 78%);color:#f4e7d2}
+.discovery-kicker,.discovery-scroll-hint,.discovery-stage-caption,.discovery-chapter>small{color:#c0a88b}
+.discovery-editorial h1 em{color:#ff8740}
+.discovery-editorial>p,.discovery-chapter p{color:#c1ad98}
+.discovery-chapter-index{color:#b6a18b}
+.discovery-chapter-index span{color:#ff6a1f}
+.discovery-chapter-index b,.discovery-stage-caption b{color:#ff8b43}
+.discovery-cta{background:#ff6a1f;color:#1a0c06;border-radius:2px}
+.discovery-cta:hover{background:#ff8b43}
+.discovery-halo{border-color:#e77b3b55}
+.discovery-globe{background:radial-gradient(circle at 30% 22%,#ffe0a2 0%,#ff9a3b 22%,#b64a16 55%,#4c1d0d 100%);box-shadow:inset -24px -25px 42px #19080399,inset 12px 12px 28px #fff0c766,0 24px 70px #ff6a1f30,0 0 80px #ff6a1f22}
+.globe-shine{background:#fff0cf}
+.discovery-glyph{color:#351609;text-shadow:0 5px 0 #ffd19b55}
+.discovery-orbit{border-color:#ff9b5b66}
+.satellite-one{background:#ff6a1f;color:#1b0c06}
+.satellite-two{background:#f2bf78}
+.satellite-three{color:#ff9b5b}
+.discovery-progress{background:#ff6a1f}
+.discovery-chapter>small{color:#ff9a5a}
+.chapter-number{color:#ffb06e}
+@media(prefers-reduced-motion:reduce){.discovery-object,.discovery-globe{animation:none!important}}
