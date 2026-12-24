@@ -34,7 +34,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
    const answer=data.candidates?.[0]?.content?.parts?.map((p:any)=>p.text||'').join('').trim();if(!answer)throw new Error('Gemini did not return a text answer.');return json({answer});
   }
   const text=String(body.text||'').trim().slice(0,650);if(!text)return json({error:'Provide a word or short passage to read.'},400);
-  const data:any=await googleRequest(env,'models/gemini-2.5-flash-preview-tts:generateContent',{contents:[{role:'user',parts:[{text:'Read the following text exactly. Speak clearly and warmly for a young learner, with careful English pronunciation and a gentle, steady pace. Text: '+text,speechMetadata:{style:'Warm, clear, encouraging teacher voice. Precise pronunciation, unhurried pace.'}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:'Kore'}}}});
+  const data:any=await googleRequest(env,'models/gemini-3.8-flash-lite-tts:generateContent',{contents:[{role:'user',parts:[{text:'Read the following text exactly. Speak clearly and warmly for a young learner, with careful English pronunciation and a gentle, steady pace. Text: '+text,speechMetadata:{style:'Warm, clear, encouraging teacher voice. Precise pronunciation, unhurried pace.'}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:'Kore'}}}});
   const part=data.candidates?.[0]?.content?.parts?.find((p:any)=>p.inlineData?.data);
   if(!part?.inlineData?.data)throw new Error('Gemini returned no speech audio.');
   return json({audio:part.inlineData.data,mimeType:part.inlineData.mimeType||'audio/wav'});
