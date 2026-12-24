@@ -6,3 +6,70 @@
 .curriculum-tags a{font:700 8px Manrope,sans-serif;letter-spacing:1px;border:1px solid #343b2733;padding:9px 11px;color:var(--ink);text-decoration:none}.curriculum-tags a:hover{border-color:var(--accent);color:var(--accent)}
 
 .scene-doodle{position:absolute;pointer-events:none;z-index:2;color:var(--accent);text-shadow:0 3px 14px #667c4033;animation:doodleBob 4.5s ease-in-out infinite}.doodle-star{top:18%;left:18%;font-size:26px;animation-delay:-1.2s}.doodle-flower{right:15%;top:28%;font-size:31px;color:#d99e6b;animation-delay:-2.6s}.doodle-orbit{left:25%;bottom:18%;font-size:21px;animation-delay:-.4s}@keyframes doodleBob{0%,100%{transform:translate3d(0,0,0) rotate(-8deg)}50%{transform:translate3d(0,-13px,0) rotate(12deg)}}.scene-loading{display:grid;place-items:center;color:var(--accent);font-size:35px;animation:doodleBob 2s infinite}
+
+/* Interaction and responsive usability refinements */
+.world button:focus-visible,.world a:focus-visible,.world input:focus-visible,.world textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent),white 18%);outline-offset:3px}
+.world-menu{min-width:44px;min-height:44px;font-size:17px;border-radius:3px;color:var(--ink)}
+.world-menu-panel{border-radius:8px;min-width:230px;padding:8px;box-shadow:0 18px 48px #20251520}
+.world-menu-panel button{min-height:44px;border-radius:5px;font-size:12px}
+.world-tabs{border:1px solid #343b2730;border-radius:8px;padding:4px;gap:3px}
+.world-tabs button{min-height:42px;border:0;border-radius:5px;padding:10px 15px;font-size:11px;white-space:nowrap}
+.world-tabs button.active{background:var(--ink);color:var(--paper)}
+.discovery-search{min-height:52px;border:1px solid #343b2730;border-radius:8px;padding:0 14px;background:color-mix(in srgb,var(--card),transparent 12%)}
+.discovery-search input{min-height:48px;font-size:14px}
+.discovery-search input:focus{outline:none}
+.subject-filter{padding:6px 2px 18px;scroll-snap-type:x proximity;overscroll-behavior-inline:contain}
+.subject-filter button{min-height:42px;border-radius:999px;padding:10px 15px;scroll-snap-align:start;font-size:11px;transition:background .18s,border-color .18s,color .18s}
+.topic-card{border-radius:9px;text-align:left;min-width:0}
+.topic-image{background:linear-gradient(135deg,#e6e8dc,#dce4d8)}
+.topic-copy h3{font-size:16px;line-height:1.35}
+.topic-copy p{font-size:12px;line-height:1.65;min-height:0}
+.topic-copy>span{display:inline-flex;align-items:center;min-height:28px}
+.encyclopedia-entry,.watch-card{border-radius:9px;overflow:hidden}
+.encyclopedia-entry{padding:22px}
+.encyclopedia-entry p{font-size:12px;line-height:1.75}
+.lesson-detail{border-radius:12px}
+.lesson-close{width:44px;height:44px;display:grid;place-items:center}
+.complete-button{min-height:48px;border-radius:6px;padding:14px 20px;font-size:11px}
+@media(max-width:700px){
+ .world{padding-inline:16px}
+ .world-top{height:68px;gap:8px}
+ .world-brand{font-size:8px;letter-spacing:.65px;gap:6px}
+ .world-brand span{font-size:19px}
+ .world-top-right{gap:7px}
+ .age-pill{font-size:7px;letter-spacing:.45px;padding:9px 8px;white-space:nowrap}
+ .world-hero{padding:36px 0 30px;min-height:0}
+ .hero-copy h1{font-size:clamp(48px,12vw,68px);line-height:.98}
+ .hero-actions{gap:12px;flex-wrap:wrap}
+ .hero-actions button{min-height:48px;border-radius:6px}
+ .hero-actions>span{font-size:11px}
+ .discovery-scene{height:245px}
+ .section-heading{display:flex;flex-direction:column;align-items:stretch;gap:17px}
+ .section-heading h2{font-size:clamp(30px,8vw,38px);line-height:1.08}
+ .world-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;overflow:visible}
+ .world-tabs button{padding:9px 5px;font-size:10px;white-space:normal;line-height:1.2}
+ .discovery-search{margin:20px 0 13px}
+ .discovery-search>span:last-child{display:none}
+ .subject-filter{margin-inline:-16px;padding-inline:16px}
+ .topic-grid{grid-template-columns:1fr;gap:11px}
+ .topic-card{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:stretch;min-height:124px}
+ .topic-image{height:100%;min-height:124px}
+ .topic-image>span{font-size:7px;left:6px;bottom:6px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .topic-copy{padding:13px 12px;display:flex;flex-direction:column;justify-content:center}
+ .topic-copy h3{font-size:14px;margin-bottom:5px}
+ .topic-copy p{font-size:11px;line-height:1.5;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .topic-copy>span{font-size:8px;min-height:22px}
+ .encyclopedia-grid,.watch-grid{grid-template-columns:1fr;gap:10px}
+ .encyclopedia-entry{min-height:0;padding:17px}
+ .watch-card{min-height:190px}
+ .world-footer-card{border-radius:9px}
+ .world-bottom{gap:14px;line-height:1.6}
+ .world-bottom button{min-height:44px}
+ .lesson-overlay{padding:10px;align-items:end}
+ .lesson-detail{width:100%;max-height:94dvh;border-radius:14px 14px 8px 8px}
+ .lesson-detail-copy{padding:22px 18px calc(24px + env(safe-area-inset-bottom))}
+ .lesson-detail-copy h2{font-size:clamp(28px,8vw,38px)}
+ .lesson-detail-copy>p:not(.lesson-summary){font-size:14px;line-height:1.8}
+ .activity-box,.fact-box{padding:15px;border-radius:8px}
+}
+@media(prefers-reduced-motion:reduce){.topic-card,.topic-image img,.world-tabs button,.subject-filter button{transition:none!important}}
