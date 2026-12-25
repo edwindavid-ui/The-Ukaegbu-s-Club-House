@@ -1,5 +1,7 @@
+import { lessons } from "./content";
+
 export type AgeGuide={intro:string;steps:[string,string][];try:string;q:string;opts:[string,string,string];a:number;why:string;src:string};
-export const ageGuides:Record<string,{little:AgeGuide;older:AgeGuide}>={
+const authoredAgeGuides:Record<string,{little:AgeGuide;older:AgeGuide}>={
 water:{
 little:{intro:'Have you ever wondered where rain comes from? Water goes on a never-ending trip around our planet. The Sun helps it travel, clouds gather tiny drops, and rain brings water back to the ground.',steps:[['The Sun warms water','The Sun warms rivers, puddles and the sea. Some water changes into an invisible gas called water vapour. This is evaporation.'],['Clouds gather tiny drops','High in the sky, water vapour cools. It changes into tiny drops of liquid water that gather to make clouds. This is condensation.'],['Rain falls down','When drops become heavy, water falls as rain. Snow and hail are other kinds of precipitation.'],['Water travels again','Rain can flow into streams and rivers, soak into soil or be taken up by plants. The journey keeps going!']],try:'With an adult, put a little water in a clear bowl near a sunny window. Observe it safely over time. Never drink the experiment water.',q:'What do we call water changing into invisible water vapour?',opts:['Evaporation','Freezing','Melting'],a:0,why:'The Sun warms liquid water and some of it evaporates into water vapour.',src:'NASA Earth Observatory; USGS Water Science School'},
 older:{intro:'Earth’s water is continually recycled through the atmosphere, oceans, land and living things. Solar energy drives evaporation and transpiration; gravity helps water return as precipitation and runoff.',steps:[['Energy drives evaporation','Water molecules at the surface gain enough energy to enter the atmosphere as water vapour. Evaporation is faster with greater warmth, airflow and exposed surface area.'],['Condensation forms clouds','Rising air expands and cools. When it reaches saturation, water vapour condenses onto tiny particles called condensation nuclei, forming cloud droplets or ice crystals.'],['Precipitation and storage','Droplets or crystals grow and fall as precipitation. Water may infiltrate soil, recharge groundwater, flow as runoff or remain stored in ice, lakes and oceans.'],['A connected Earth system','Transpiration releases water from plants. Evapotranspiration, groundwater flow and ocean-atmosphere exchange connect the water cycle to ecosystems and climate.']],try:'Draw and label a water-cycle model. Include evaporation, condensation, precipitation, runoff, infiltration and transpiration. Explain where the energy comes from.',q:'Which process returns water vapour to liquid droplets in clouds?',opts:['Infiltration','Condensation','Transpiration'],a:1,why:'Condensation occurs when water vapour cools and changes into liquid droplets or ice crystals.',src:'NASA Earth Observatory; USGS Water Science School'}},
@@ -37,6 +39,49 @@ health:{little:{intro:'Healthy habits help our bodies feel good and stay safer. 
 machines:{little:{intro:'Simple machines help people move or lift things. You can find them in playgrounds, homes and buildings.',steps:[['Levers help us lift','A seesaw is a lever. It turns around a middle point called a pivot or fulcrum.'],['Ramps make slopes','A ramp is an inclined plane. It helps move something up to a higher place along a longer path.'],['Wheels help things roll','Wheels reduce the effort needed to move many objects across a surface.'],['People design and test','Engineers make models, test ideas and improve designs when something does not work well.']],try:'Look for a lever, wheel or ramp near you. Draw it and explain how it helps someone.',q:'What is a ramp an example of?',opts:['An inclined plane','A battery','A magnet'],a:0,why:'A ramp is an inclined plane, a sloping surface that helps move objects between heights.',src:'NERDC Basic Science and Technology; England Science Programme of Study'},older:{intro:'Simple machines alter the magnitude or direction of an applied force. Engineering uses models, testing and iterative improvement to solve practical problems.',steps:[['Lever and fulcrum','A lever rotates around a pivot called a fulcrum. The positions of effort, load and pivot affect the force needed.'],['Pulleys and wheels','A fixed pulley can change the direction of a force. A system of pulleys can reduce the effort needed to lift a load.'],['Inclined planes','A ramp increases the distance over which work is done, reducing the force needed at any one moment (ignoring friction).'],['Engineering design cycle','Define a problem, identify constraints, sketch solutions, build a prototype, test it, record evidence and refine the design.']],try:'Design a small ramp to move a toy safely onto a low platform. Change the ramp angle and compare the effort needed.',q:'What trade-off does an inclined plane provide?',opts:['A longer distance for less force','More mass for less gravity','No work at all'],a:0,why:'A gentler ramp increases the distance travelled while reducing the force needed at a time.',src:'NERDC Basic Science and Technology; England Science Programme of Study'}}
 
 };
+
+function buildAgeGuide(lesson: typeof lessons[number], band: "little" | "older"): AgeGuide {
+  const steps: [string, string][] = lesson.steps.map(([heading, detail], index): [string, string] => [
+    heading,
+    band === "little"
+      ? detail + (index === 0 ? " Look closely and name one thing you notice." : " Try saying the important idea in your own words.")
+      : detail + " Connect this idea to the previous step. Use the key vocabulary and explain what evidence supports your thinking.",
+  ]);
+  if (band === "little") {
+    steps.push(
+      ["Make a real-world connection", "Where could you see this idea at home, at school or in your community? Describe one safe example to a trusted adult."],
+      ["Explain your discovery", "Tell the story of what you learned using a beginning, a middle and an ending. You can draw it if that helps."]
+    );
+  } else {
+    steps.push(
+      ["Connect the ideas", "Explain how the steps work together. Identify one cause, one effect and one example from everyday life."],
+      ["Think critically", "What evidence would help you check this idea? Describe a question you could investigate and what result you would expect."]
+    );
+  }
+  return {
+    intro: band === "little"
+      ? lesson.intro + " We will explore one small idea at a time, with examples you can picture and talk about."
+      : lesson.intro + " As you explore, connect the concepts, use accurate subject vocabulary and look for evidence that supports each explanation.",
+    steps,
+    try: lesson.try + (band === "little"
+      ? " Draw what you notice or explain it to a trusted grown-up."
+      : " Record what you observe, explain why it happens and suggest one way to improve or extend your investigation."),
+    q: lesson.q,
+    opts: [...lesson.opts] as [string, string, string],
+    a: lesson.a,
+    why: lesson.why,
+    src: lesson.src,
+  };
+}
+
+export const ageGuides: Record<string, { little: AgeGuide; older: AgeGuide }> = {
+  ...authoredAgeGuides,
+  ...Object.fromEntries(lessons.filter(lesson => !authoredAgeGuides[lesson.id]).map(lesson => [
+    lesson.id,
+    { little: buildAgeGuide(lesson, "little"), older: buildAgeGuide(lesson, "older") },
+  ])),
+};
+
 export const videos:Record<string,{title:string;provider:string;url:string;id?:string;note:string}>={
  water:{title:'The Great Aqua Adventure: The Water Cycle',provider:'Crash Course Kids',url:'https://www.youtube.com/watch?v=z5G4NCwWUxY',id:'z5G4NCwWUxY',note:'A guided explanation of evaporation, condensation and precipitation.'},
  plants:{title:'How Does a Seed Become a Plant?',provider:'SciShow Kids',url:'https://www.youtube.com/watch?v=tkFPyue5X3Q',id:'tkFPyue5X3Q',note:'A short seed-to-plant explainer.'},
