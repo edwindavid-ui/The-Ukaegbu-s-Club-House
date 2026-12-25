@@ -136,7 +136,7 @@ def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypat
                 "type": "model_output",
                 "content": [{
                     "type": "text",
-                    "text": "TRANSCRIPT: What is a star?\\nANSWER: A star is a huge ball of hot glowing gas."
+                    "text": "TRANSCRIPT: What is a star?\nANSWER: A star is a huge ball of hot glowing gas."
                 }]
             }]
         }, "test-text-model"
