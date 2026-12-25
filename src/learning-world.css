@@ -235,3 +235,29 @@
 .world-dark .lesson-visual-lab{background:#202923;border-color:#d7e4d52b}.world-dark .lesson-3d-canvas{background:#e9eee5}.world-dark .lesson-3d-controls button{background:#28342b;color:#f2f1e9}.world-dark .lesson-3d-controls button[aria-pressed=true]{background:var(--accent);color:#172016}
 @media(max-width:700px){.lesson-visual-lab{padding:14px;margin:18px 0}.lesson-3d-canvas{height:230px}.lesson-3d-loading{height:230px}}
 @media(prefers-reduced-motion:reduce){.lesson-3d-controls button{transition:none!important}}
+
+/* Persistent Liquid Glass navigation — the primary way into every learning area. */
+.world{padding-bottom:132px}
+.world-explore{scroll-margin-top:28px}
+.clubhouse-dock-wrap{position:fixed;z-index:80;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 28px));isolation:isolate}
+.clubhouse-dock{display:flex!important;align-items:center;gap:8px;padding:9px 12px!important;border:1px solid rgba(255,255,255,.72);border-radius:26px!important;background:rgba(250,252,246,.64)!important;box-shadow:0 18px 55px rgba(30,42,27,.2),inset 0 1px 0 rgba(255,255,255,.9);color:#253024;backdrop-filter:blur(22px) saturate(1.45);-webkit-backdrop-filter:blur(22px) saturate(1.45)}
+.dock-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1;min-width:0}
+.clubhouse-dock button{font:600 10px/1.2 'DM Sans',sans-serif;letter-spacing:.01em;color:#354133}
+.dock-items button,.dock-home,.dock-age{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;min-width:0;padding:6px 8px;border:0;border-radius:17px;background:transparent;cursor:pointer;transition:background .2s,transform .2s,color .2s}
+.dock-items button:hover,.dock-home:hover,.dock-age:hover{background:rgba(255,255,255,.62);transform:translateY(-2px)}
+.dock-items button.is-active{background:rgba(255,255,255,.84);color:#304d2b;box-shadow:0 4px 14px rgba(45,60,35,.1),inset 0 0 0 1px rgba(255,255,255,.9)}
+.dock-icon{width:21px;height:21px;display:grid;place-items:center}
+.dock-icon svg,.dock-home svg,.dock-age svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dock-home,.dock-age{flex:0 0 54px;flex-direction:column;gap:3px;font-size:9px!important}
+.dock-home{border-right:1px solid rgba(48,60,42,.12);border-radius:14px 0 0 14px}
+.dock-age{border-left:1px solid rgba(48,60,42,.12);border-radius:0 14px 14px 0}
+.world-dark .clubhouse-dock{background:rgba(31,39,34,.72)!important;border-color:rgba(255,255,255,.18);color:#f4f4e9}
+.world-dark .clubhouse-dock button{color:#eef1e8}
+.world-dark .dock-items button.is-active{background:rgba(255,255,255,.17);color:#d8edb6}
+.clubhouse-dock-wrap:before,.clubhouse-dock-wrap:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(.2px)}
+.clubhouse-dock-wrap:before{width:35px;height:35px;left:-9px;top:-17px;background:radial-gradient(circle at 35% 35%,#fff 0 12%,#f2c8a7 13% 42%,#d58f76 43% 60%,transparent 62%);box-shadow:0 5px 14px #3b392022;animation:dock-float 5.5s ease-in-out infinite}
+.clubhouse-dock-wrap:after{width:25px;height:25px;right:8px;top:-14px;background:radial-gradient(circle at 40% 35%,#fff 0 10%,#d9e9a8 11% 45%,#91ad76 46% 61%,transparent 63%);animation:dock-float 6.2s ease-in-out infinite reverse}
+@keyframes dock-float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-7px) rotate(9deg)}}
+@media(max-width:560px){.world{padding-bottom:118px}.clubhouse-dock-wrap{width:calc(100% - 18px);bottom:max(8px,env(safe-area-inset-bottom))}.clubhouse-dock{gap:3px;padding:7px 6px!important;border-radius:23px!important}.dock-items{gap:1px}.dock-items button{flex-direction:column;gap:3px;min-height:50px;padding:5px 2px;font-size:8px!important}.dock-icon{width:19px;height:19px}.dock-icon svg{width:19px;height:19px}.dock-home,.dock-age{flex-basis:39px;font-size:8px!important;padding:5px 2px}.dock-home svg,.dock-age svg{width:18px;height:18px}}
+@media(max-width:360px){.dock-items button{font-size:7px!important}.dock-home,.dock-age{flex-basis:34px}}
+@media(prefers-reduced-motion:reduce){.clubhouse-dock-wrap:before,.clubhouse-dock-wrap:after{animation:none}.dock-items button,.dock-home,.dock-age{transition:none}}
