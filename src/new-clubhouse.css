@@ -119,3 +119,50 @@
  .nc-bottom-dock{gap:1px;padding:5px}
  .nc-bottom-dock button{min-height:42px;padding:0 11px;font-size:10px}
 }
+
+/* Grouped lesson dictionary: search, pronunciation and meaning stay together. */
+.nc-dictionary{margin:22px 0 26px;padding:clamp(16px,3vw,24px);border:1px solid rgba(255,255,255,.88);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(238,246,237,.72));box-shadow:0 12px 34px rgba(36,57,42,.055),inset 0 1px 0 white;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.nc-dictionary-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
+.nc-dictionary-heading .nc-eyebrow{margin:0 0 5px}
+.nc-dictionary-heading h2{margin:0;font:600 clamp(21px,3vw,28px)/1.12 'Playfair Display',Georgia,serif;color:#294333}
+.nc-dictionary-heading p:not(.nc-eyebrow){margin:6px 0 0;color:#6d7c70;font-size:12px;line-height:1.5}
+.nc-dictionary-mark{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#e5f0e3,#cbdcc9);color:#3e6849;font:600 23px Georgia,serif;box-shadow:inset 0 1px 0 white}
+.nc-dictionary-search{display:flex;gap:8px;align-items:stretch}
+.nc-dictionary-search input{min-width:0;flex:1;height:46px;padding:0 14px;border:1px solid #d9e5d8;border-radius:12px;background:rgba(255,255,255,.86);color:#293c30;font:inherit;font-size:13px;outline:none}
+.nc-dictionary-search input:focus{border-color:#77977b;box-shadow:0 0 0 3px #77977b22}
+.nc-dictionary-search button,.nc-dictionary-wordline button{min-height:44px;padding:0 16px;border:1px solid #2e6042;border-radius:12px;background:#2e6042;color:white;font-size:12px;font-weight:700}
+.nc-dictionary-search button:disabled{opacity:.45}
+.nc-dictionary-result{margin-top:14px;padding:15px;border-radius:15px;background:rgba(255,255,255,.76);border:1px solid rgba(255,255,255,.95)}
+.nc-dictionary-wordline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #e6eee4}
+.nc-dictionary-wordline h3{margin:0;color:#294333;font:600 25px 'Playfair Display',Georgia,serif}
+.nc-dictionary-wordline span{display:block;margin-top:3px;color:#718174;font-size:12px}
+.nc-dictionary-wordline button{background:#eaf2e8;color:#386143;border-color:#d6e5d4;white-space:nowrap}
+.nc-dictionary-meaning{padding-top:11px}
+.nc-dictionary-meaning>b{font-size:11px;text-transform:capitalize;color:#507456}
+.nc-dictionary-meaning ol{margin:6px 0 0;padding-left:20px;color:#46594b;font-size:13px;line-height:1.55}
+.nc-dictionary-meaning li+li{margin-top:5px}
+.nc-dictionary-meaning em{display:block;margin-top:3px;color:#7c897e;font-size:11px}
+.nc-dictionary-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin-top:11px;color:#89948b;font-size:10px;line-height:1.5}
+.nc-dictionary-foot a{color:#47744f;text-decoration:underline;text-underline-offset:3px}
+.nc-dictionary-error{margin:9px 0 0;color:#a24e3d;font-size:12px}
+.nc-dictionary button:focus-visible{outline:3px solid #80a88a;outline-offset:3px}
+
+/* The eleventh interaction: a restrained tactile press response. */
+.nc-button:active,.nc-dictionary-search button:active,.nc-dictionary-wordline button:active,.nc-bottom-dock button:active{transform:translateY(1px) scale(.985)}
+@media(max-width:520px){
+ .nc-dictionary-search{flex-direction:column}
+ .nc-dictionary-search button{width:100%}
+ .nc-dictionary-wordline{align-items:flex-start;flex-direction:column}
+ .nc-dictionary-wordline button{width:100%}
+ .nc-dictionary-foot{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.nc-button:active,.nc-dictionary-search button:active,.nc-dictionary-wordline button:active,.nc-bottom-dock button:active{transform:none}}
+
+.nc-to-sent{min-width:74px;transition:background .2s,border-color .2s,transform .2s}
+.nc-to-sent:not(:disabled):active{transform:translateY(1px) scale(.97)}
+.nc-pen-underline{position:relative;text-decoration:none!important}
+.nc-pen-underline::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;border-radius:3px;background:currentColor;transform:scaleX(.12);transform-origin:left;opacity:.45;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.nc-pen-underline:hover::after,.nc-pen-underline:focus-visible::after{transform:scaleX(1);opacity:1}
+@media(prefers-reduced-motion:reduce){.nc-pen-underline::after{transition:none;transform:scaleX(1)}}
+
+@media(max-width:480px){.nc-home h1{font-size:clamp(38px,12vw,56px);max-width:100%;overflow-wrap:break-word}}
