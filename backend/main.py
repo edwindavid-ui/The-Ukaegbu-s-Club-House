@@ -1,0 +1,184 @@
+from __future__ import annotations
+import asyncio, base64, os, time
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager
+from typing import Any
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+from google import genai
+from google.genai import types
+
+API_KEY = os.getenv("GEMINI_API_KEY", "")
+TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
+LIVE_MODEL = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
+TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+ORIGINS = [v.strip() for v in os.getenv("ALLOWED_ORIGINS", "").split(",") if v.strip()]
+MAX_LIVE = int(os.getenv("MAX_ACTIVE_LIVE_SESSIONS", "12"))
+client = genai.Client(api_key=API_KEY) if API_KEY else None
+active_live = 0
+windows: dict[str, deque[float]] = defaultdict(deque)
+
+def prompt(age: str, context: dict[str, Any] | None = None) -> str:
+    band = "5–7" if age == "5–7" else "9–12"
+    style = ("Use warm, simple sentences, concrete examples and one idea at a time."
+             if band == "5–7" else
+             "Explain causes and effects, introduce useful vocabulary and invite evidence-based reasoning.")
+    return ("You are the Club House Guide, a patient AI learning companion inside The Ukaegbu’s Club House. "
+            f"The learner is aged {band}. {style} Adapt to the current lesson and conversation. "
+            "Help with reading, word meanings, spelling, pronunciation, maths, science, history, geography, "
+            "computing and creativity. Use Nigerian examples when useful and welcome the wider world. "
+            "Be accurate; acknowledge uncertainty. Never ask for a child's full name, address, school, phone, "
+            "password or other personal details. Do not generate sexual, hateful, frightening or dangerous content. "
+            "Teach methods rather than completing assessed homework. Current learning context: " + str(context or {})[:2500])
+
+def limiter(key: str, limit: int = 30) -> None:
+    now = time.monotonic()
+    q = windows[key]
+    while q and now - q[0] > 60:
+        q.popleft()
+    if len(q) >= limit:
+        raise HTTPException(429, "Please pause briefly before asking another question.")
+    q.append(now)
+
+def require_client():
+    if client is None:
+        raise HTTPException(503, "The Gemini learning companion is not configured yet.")
+    return client
+
+class TutorRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1200)
+    ageBand: str = "9–12"
+    context: dict[str, Any] = Field(default_factory=dict)
+    history: list[dict[str, str]] = Field(default_factory=list)
+
+class SpeechRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1800)
+    ageBand: str = "9–12"
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if not API_KEY:
+        print("GEMINI_API_KEY is missing; configure it in the hosting provider's secret settings.")
+    yield
+
+app = FastAPI(title="Ukaegbu Club House Learning API", version="1.0.0", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS or ["https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-Clubhouse-Session"])
+
+@app.get("/health")
+async def health():
+    return {"ok": True, "provider": "Google Gemini", "configured": client is not None, "textModel": TEXT_MODEL, "liveModel": LIVE_MODEL, "activeLiveSessions": active_live}
+
+@app.post("/api/v1/tutor")
+async def tutor(data: TutorRequest, request: Request):
+    sdk = require_client()
+    session = request.headers.get("X-Clubhouse-Session", "guest")[:80]
+    limiter(f"{request.client.host if request.client else 'unknown'}:{session}")
+    history = [{"role": "model" if x.get("role") == "assistant" else "user", "parts": [{"text": str(x.get("content", ""))[:900]}]} for x in data.history[-8:] if x.get("role") in ("user", "assistant") and x.get("content")]
+    try:
+        result = await asyncio.wait_for(sdk.aio.models.generate_content(model=TEXT_MODEL, contents=history + [{"role": "user", "parts": [{"text": data.question}]}], config=types.GenerateContentConfig(system_instruction=prompt(data.ageBand, data.context), temperature=0.55, max_output_tokens=700)), timeout=25)
+        answer = (result.text or "").strip()
+        if not answer:
+            raise RuntimeError("Empty Gemini response")
+        return {"answer": answer, "provider": "Google Gemini", "model": TEXT_MODEL, "contextUsed": bool(data.context)}
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "The learning guide took too long. Please try again.")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"Gemini tutor error: {type(exc).__name__}: {str(exc)[:180]}")
+        raise HTTPException(503, "The learning guide is taking a short break. Please try again.")
+
+@app.post("/api/v1/voice")
+async def voice(data: SpeechRequest):
+    sdk = require_client()
+    try:
+        result = await asyncio.wait_for(sdk.aio.models.generate_content(model=TTS_MODEL, contents=data.text, config=types.GenerateContentConfig(response_modalities=["AUDIO"], speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore" if data.ageBand == "5–7" else "Puck")))), timeout=25)
+        audio = next((p.inline_data.data for p in (result.candidates[0].content.parts if result.candidates else []) if getattr(p, "inline_data", None)), None)
+        if not audio:
+            raise RuntimeError("No audio generated")
+        return Response(content=audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "Speech generation took too long.")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"Gemini TTS error: {type(exc).__name__}: {str(exc)[:180]}")
+        raise HTTPException(503, "Speech is temporarily unavailable.")
+
+@app.websocket("/api/v1/live")
+async def live(websocket: WebSocket):
+    global active_live
+    await websocket.accept()
+    if client is None or active_live >= MAX_LIVE:
+        await websocket.send_json({"type": "error", "message": "The live voice room is unavailable. Please try again shortly."})
+        await websocket.close(code=1013 if client else 1011)
+        return
+    active_live += 1
+    age = websocket.query_params.get("ageBand", "9–12")
+    context = {"lesson": websocket.query_params.get("lesson", "General learning")[:180]}
+    try:
+        config = types.LiveConnectConfig(response_modalities=["AUDIO"], system_instruction=prompt(age, context), speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore" if age == "5–7" else "Puck"))), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())
+        async with client.aio.live.connect(model=LIVE_MODEL, config=config) as session:
+            await websocket.send_json({"type": "ready", "provider": "Google Gemini Live"})
+            async def send_input():
+                while True:
+                    msg = await websocket.receive_json()
+                    if msg.get("type") == "audio":
+                        chunk = base64.b64decode(msg.get("data", ""), validate=True)
+                        if len(chunk) > 96000:
+                            await websocket.send_json({"type": "error", "message": "Audio chunk too large."})
+                            continue
+                        await session.send_realtime_input(audio=types.Blob(data=chunk, mime_type="audio/pcm;rate=16000"))
+                    elif msg.get("type") == "text":
+                        text = str(msg.get("text", ""))[:1200]
+                        if text:
+                            await session.send_realtime_input(text=text)
+                    elif msg.get("type") == "end":
+                        await session.send_realtime_input(audio_stream_end=True)
+                        return
+            async def receive_output():
+                async for event in session.receive():
+                    part = getattr(event, "server_content", None)
+                    if not part:
+                        continue
+                    it = getattr(part, "input_transcription", None)
+                    ot = getattr(part, "output_transcription", None)
+                    if it and getattr(it, "text", None):
+                        await websocket.send_json({"type": "transcript", "role": "user", "text": it.text})
+                    if ot and getattr(ot, "text", None):
+                        await websocket.send_json({"type": "transcript", "role": "assistant", "text": ot.text})
+                    turn = getattr(part, "model_turn", None)
+                    if turn:
+                        for item in turn.parts or []:
+                            inline = getattr(item, "inline_data", None)
+                            if inline and inline.data:
+                                await websocket.send_json({"type": "audio", "mimeType": getattr(inline, "mime_type", "audio/pcm;rate=24000"), "data": base64.b64encode(inline.data).decode("ascii")})
+                    if getattr(part, "turn_complete", False):
+                        await websocket.send_json({"type": "turn_complete"})
+                    if getattr(part, "interrupted", False):
+                        await websocket.send_json({"type": "interrupted"})
+            sender = asyncio.create_task(send_input())
+            receiver = asyncio.create_task(receive_output())
+            done, pending = await asyncio.wait({sender, receiver}, return_when=asyncio.FIRST_COMPLETED)
+            for task in pending:
+                task.cancel()
+            for task in done:
+                error = task.exception()
+                if error:
+                    raise error
+    except WebSocketDisconnect:
+        pass
+    except Exception as exc:
+        print(f"Gemini Live error: {type(exc).__name__}: {str(exc)[:180]}")
+        try:
+            await websocket.send_json({"type": "error", "message": "The live voice connection ended. Please reconnect."})
+        except Exception:
+            pass
+    finally:
+        active_live = max(0, active_live - 1)
+        try:
+            await websocket.close()
+        except Exception:
+            pass
