@@ -101,8 +101,8 @@ export default {
       if (origin && origin !== url.origin) return respond({error:"Origin not allowed."},403);
       if (!env.FASTAPI_API_URL || !env.FASTAPI_PROXY_SECRET) return respond({error:"Live voice is not connected yet."},503);
       const target = new URL("/api/v1/live" + url.search, env.FASTAPI_API_URL);
-      const headers = new Headers(request.headers); headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown");
-      return fetch(new Request(target.toString(), {method:"GET",headers,body:undefined,redirect:"manual"}));
+      const upstream = new Request(target.toString(), request); upstream.headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); upstream.headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown");
+      return fetch(upstream);
     }
     if (pathname === "/api/health" && request.method === "GET") return respond({
       ok: true,
