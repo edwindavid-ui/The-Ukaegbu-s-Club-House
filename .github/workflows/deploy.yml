@@ -142,7 +142,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --retry 5 --retry-delay 5 --retry-all-errors -fsS "$PRODUCTION_URL/api/health?probe=1" -o /tmp/health.json
-          node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured || !h.modelAvailable) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key and model access verified."); console.log("Configured text model:",h.textModel,"| first available Interactions model:",h.availableTextModel||"not reported"); console.log("Gemini model probe attempts:",JSON.stringify(h.modelProbeAttempts||[]));'
+          node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured || !h.modelAvailable) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key and model access verified."); console.log("Configured text model:",h.textModel,"| first available Interactions model:",h.availableTextModel||"not reported"); console.log("Interactions probe attempts:",JSON.stringify(h.modelProbeAttempts||[])); console.log("GenerateContent model:",h.generateContentAvailableTextModel||"unavailable","| attempts:",JSON.stringify(h.generateContentModelProbeAttempts||[]));'
           curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$PRODUCTION_URL/api/ready" -o /tmp/ready.json
           node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.authConfigured) { console.error(r); process.exit(1); } console.log("Production readiness and D1/JWT checks passed.");' 
 
