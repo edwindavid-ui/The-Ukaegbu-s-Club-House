@@ -122,18 +122,18 @@ export default {
       rateLimitConfigured: Boolean(env.API_RATE_LIMITER),
       rateLimitPolicy: env.API_RATE_LIMITER ? "Approximate per-location 90 units per 60 seconds; voice-chat requests cost 3 units." : "Not configured",
       apiVersion: "v1",
-      provider: env.FASTAPI_API_URL ? "FastAPI + Google Gemini" : env.GEMINI_API_KEY ? "Google Gemini free-tier integration enabled" : "Cloudflare Workers AI fallback",
-      model: env.FASTAPI_API_URL ? "FastAPI Gemini service" : env.GEMINI_API_KEY ? GEMINI_MODELS[0] : FALLBACK_MODEL,
+      provider: env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET ? "FastAPI + Google Gemini" : env.GEMINI_API_KEY ? "Google Gemini free-tier integration enabled" : "Cloudflare Workers AI fallback",
+      model: env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET ? "FastAPI Gemini service" : env.GEMINI_API_KEY ? GEMINI_MODELS[0] : FALLBACK_MODEL,
       geminiConfigured: Boolean(env.GEMINI_API_KEY),
       fastApiConfigured: Boolean(env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET),
       liveVoiceConfigured: Boolean(env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET),
       geminiTier: "Free tier (subject to Google project eligibility and quotas)",
       geminiModels: GEMINI_MODELS,
-      voiceProvider: env.FASTAPI_API_URL ? "Google Gemini voice understanding and speech synthesis through FastAPI" : "Cloudflare Whisper speech-to-text + Workers AI tutor + Deepgram Aura-2 text-to-speech",
+      voiceProvider: env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET ? "Google Gemini voice understanding and speech synthesis through FastAPI" : "Cloudflare Whisper speech-to-text + Workers AI tutor + Deepgram Aura-2 text-to-speech",
       contextualConversation: true,
       routes: ["/api/v1/tutor", "/api/v1/voice", "/api/v1/voice-chat", "/api/v1/chess-opponent", "/api/health", "/api/ready"]
     });
-    if (pathname === "/api/ready" && request.method === "GET") return respond({ok:Boolean(env.AI && env.ASSETS),aiBindingAvailable:Boolean(env.AI),assetBindingAvailable:Boolean(env.ASSETS),rateLimitBindingAvailable:Boolean(env.API_RATE_LIMITER),geminiConfigured:Boolean(env.GEMINI_API_KEY || env.FASTAPI_API_URL),fastApiConfigured:Boolean(env.FASTAPI_API_URL)});
+    if (pathname === "/api/ready" && request.method === "GET") return respond({ok:Boolean(env.AI && env.ASSETS),aiBindingAvailable:Boolean(env.AI),assetBindingAvailable:Boolean(env.ASSETS),rateLimitBindingAvailable:Boolean(env.API_RATE_LIMITER),geminiConfigured:Boolean(env.GEMINI_API_KEY || (env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET)),fastApiConfigured:Boolean(env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET)});
     if (!pathname.startsWith("/api/")) {
       const assetResponse = await env.ASSETS.fetch(request);
       const headers = new Headers(assetResponse.headers);
