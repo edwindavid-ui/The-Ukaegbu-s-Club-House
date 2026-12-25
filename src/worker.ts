@@ -115,11 +115,11 @@ export default {
       geminiConfigured: Boolean(env.GEMINI_API_KEY || env.FASTAPI_API_URL),\n      fastApiConfigured: Boolean(env.FASTAPI_API_URL),\n      liveVoiceConfigured: Boolean(env.FASTAPI_API_URL),
       geminiTier: "Free tier (subject to Google project eligibility and quotas)",
       geminiModels: GEMINI_MODELS,
-      voiceProvider: "Two-way voice: Cloudflare Whisper speech-to-text + Workers AI tutor + Deepgram Aura-2 text-to-speech",
+      voiceProvider: env.FASTAPI_API_URL ? "Google Gemini voice understanding and speech synthesis through FastAPI" : "Cloudflare Whisper speech-to-text + Workers AI tutor + Deepgram Aura-2 text-to-speech",
       contextualConversation: true,
       routes: ["/api/v1/tutor", "/api/v1/voice", "/api/v1/voice-chat", "/api/v1/chess-opponent", "/api/health", "/api/ready"]
     });
-    if (pathname === "/api/ready" && request.method === "GET") return respond({ok:Boolean(env.AI && env.ASSETS),aiBindingAvailable:Boolean(env.AI),assetBindingAvailable:Boolean(env.ASSETS),rateLimitBindingAvailable:Boolean(env.API_RATE_LIMITER),geminiConfigured:Boolean(env.GEMINI_API_KEY)});
+    if (pathname === "/api/ready" && request.method === "GET") return respond({ok:Boolean(env.AI && env.ASSETS),aiBindingAvailable:Boolean(env.AI),assetBindingAvailable:Boolean(env.ASSETS),rateLimitBindingAvailable:Boolean(env.API_RATE_LIMITER),geminiConfigured:Boolean(env.GEMINI_API_KEY || env.FASTAPI_API_URL),fastApiConfigured:Boolean(env.FASTAPI_API_URL)});
     if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (request.method !== "POST") return respond({ error: "Use POST." }, 405);
     if (!["/api/tutor", "/api/voice", "/api/voice-chat", "/api/chess-opponent"].includes(pathname)) return respond({ error: "Not found." }, 404);
