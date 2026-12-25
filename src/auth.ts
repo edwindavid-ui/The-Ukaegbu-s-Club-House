@@ -166,7 +166,10 @@ async function getAuthenticatedUser(request: Request, env: AuthEnv): Promise<{ i
 
 export async function handleAuthRequest(request: Request, env: AuthEnv, path: string): Promise<Response | null> {
   if (!path.startsWith("/api/auth/")) return null;
-  if (!env.AUTH_DB || !env.AUTH_JWT_SECRET || env.AUTH_JWT_SECRET.length < 32) return response({ error: "Account services are temporarily unavailable. Please try again later." }, 503);
+  if (!env.AUTH_DB || !env.AUTH_JWT_SECRET || env.AUTH_JWT_SECRET.length < 32) {
+    console.error(JSON.stringify({ event: "auth_configuration_missing", databaseBound: Boolean(env.AUTH_DB), jwtSecretPresent: Boolean(env.AUTH_JWT_SECRET), jwtSecretLengthValid: Boolean(env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32) }));
+    return response({ error: "Account services are temporarily unavailable. Please try again later.", code: "AUTH_CONFIGURATION_MISSING" }, 503);
+  }
   const url = new URL(request.url);
   const route = path.slice("/api/auth".length);
   if (!["/me"].includes(route)) {
