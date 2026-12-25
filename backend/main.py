@@ -63,26 +63,29 @@ async def gemini(
     api_key: str,
     model: str,
     body: dict[str, Any],
-    timeout: float = 40,
+    timeout: float = 10,
 ) -> dict[str, Any]:
-    # Use the Cloudflare Workers runtime's Fetch wrapper. HTTPX's AsyncClient
-    # raises NotImplementedError in this deployed Pyodide runtime.
-    from js import AbortSignal
-    from workers import fetch as worker_fetch
+    # Use the native Workers Fetch API through Pyodide FFI. HTTPX's AsyncClient
+    # raises NotImplementedError in this deployed Python Worker runtime.
+    from js import AbortSignal, Object, fetch as js_fetch
+    from pyodide.ffi import to_js
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    try:
-        response = await worker_fetch(
-            url,
-            method="POST",
-            headers={
+    options = to_js(
+        {
+            "method": "POST",
+            "headers": {
                 "Content-Type": "application/json",
                 "x-goog-api-key": api_key,
             },
-            body=json.dumps(body, ensure_ascii=False),
-            redirect="error",
-            signal=AbortSignal.timeout(int(timeout * 1000)),
-        )
+            "body": json.dumps(body, ensure_ascii=False),
+            "signal": AbortSignal.timeout(int(timeout * 1000)),
+            "redirect": "error",
+        },
+        dict_converter=Object.fromEntries,
+    )
+    try:
+        response = await js_fetch(url, options)
         if response.status >= 400:
             error_text = await response.text()
             try:
@@ -100,20 +103,28 @@ async def gemini(
             if response.status == 429:
                 raise HTTPException(
                     status_code=429,
-                    detail="Gemini's current usage limit has been reached. Please try again later.",
+                    detail="Gemini's current usage limit has been reached. Trying an available backup model.",
                 )
             raise HTTPException(
                 status_code=503,
-                detail="Gemini could not complete that request. Check model access and API quota.",
+                detail="Gemini could not complete that request. Trying an available backup model.",
             )
-        return await response.json()
+        response_text_body = await response.text()
+        try:
+            return json.loads(response_text_body)
+        except json.JSONDecodeError:
+            print(f"Gemini returned invalid JSON: model={model}")
+            raise HTTPException(
+                status_code=502,
+                detail="Gemini returned an unreadable response. Please try again.",
+            )
     except HTTPException:
         raise
     except Exception as exc:
         print(f"Gemini Workers Fetch error: model={model} type={type(exc).__name__} message={str(exc)[:160]}")
         raise HTTPException(
             status_code=503,
-            detail="Unable to connect to Gemini from the Cloudflare Worker. Please try again shortly.",
+            detail="Gemini timed out or could not be reached. Trying an available backup model.",
         )
 
 
@@ -121,7 +132,7 @@ async def gemini_with_fallback(
     api_key: str,
     body: dict[str, Any],
     models: list[str],
-    timeout: float = 24,
+    timeout: float = 10,
 ) -> tuple[dict[str, Any], str]:
     last_error: HTTPException | None = None
     for model in dict.fromkeys(models):
@@ -351,6 +362,7 @@ async def voice(data: SpeechRequest, request: Request):
             },
         },
         TTS_FALLBACK_MODELS,
+        timeout=15,
     )
     audio = response_audio(payload)
     if not audio:
