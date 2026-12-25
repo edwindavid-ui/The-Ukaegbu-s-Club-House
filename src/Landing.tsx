@@ -39,13 +39,13 @@ export default function Landing({onSelect}:Props){
      <span className="age-illustration explorer-art" aria-hidden="true"><span className="sun-disc"/><span className="hill hill-a"/><span className="hill hill-b"/><span className="sparkle" aria-hidden="true"/></span>
      <span className="age-number">5–7</span>
      <span className="age-bottom"><span>PLAY · NOTICE · DISCOVER</span><span className="age-enter" aria-hidden="true">↗</span></span>
-    </motion.button>
-    <motion.button className="age-choice age-choice-alt" onClick={()=>choose('innovators')} initial={{opacity:0,y:22}} animate={{opacity:1,y:0}} transition={{delay:.22,duration:.6,ease:[.22,1,.36,1]}} whileHover={{y:-5}} whileTap={{scale:.985}}>
+    </motion.button></Glass>
+    <Glass className="age-choice-glass" optics={{strength:.13,depth:.86,curvature:.24,dispersion:.12,bend:.24,sheen:1.05,frost:1.1}}><motion.button className="age-choice age-choice-alt" onClick={()=>choose('innovators')} initial={{opacity:0,y:22}} animate={{opacity:1,y:0}} transition={{delay:.22,duration:.6,ease:[.22,1,.36,1]}} whileHover={{y:-5}} whileTap={{scale:.985}}>
      <span className="age-index">02 <i>·</i> YOUNG INNOVATORS</span><span className="guide-avatar-fan" aria-hidden="true"><i className="fan-face fan-face-one"/><i className="fan-face fan-face-two"/><i className="fan-face fan-face-three"/></span>
      <span className="age-illustration innovator-art" aria-hidden="true"><span className="orbit orbit-a"/><span className="orbit orbit-b"/><span className="orbit-core" aria-hidden="true"/><span className="orbit-dot"/></span>
      <span className="age-number">9–12</span>
      <span className="age-bottom"><span>QUESTION · CREATE · SOLVE</span><span className="age-enter" aria-hidden="true">↗</span></span>
-    </motion.button>
+    </motion.button></Glass>
    </div>
    <p className="landing-reassurance">A world made for their age, their pace and their kind of curious.</p>
   </section>
