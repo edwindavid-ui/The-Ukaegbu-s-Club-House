@@ -859,3 +859,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .nc-age-options button:active,
   .nc-feature-grid button:active { animation: none !important; transform: none !important; }
 }
+
+/* Lesson models: camera gestures stay inside the canvas and can always be reset. */
+.lesson-3d-canvas canvas { touch-action: none; cursor: grab; }
+.lesson-3d-canvas canvas:active { cursor: grabbing; }
+.lesson-3d-reset {
+  width: auto !important;
+  height: auto !important;
+  min-height: 36px !important;
+  padding: 7px 12px;
+  border-radius: 999px !important;
+  background: #f7faf5 !important;
+  color: #315a3e !important;
+  border: 1px solid #cbd9c8 !important;
+  box-shadow: var(--nc-shadow-1) !important;
+}
+.lesson-3d-reset:active { transform: scale(.96); }
+.lesson-3d-controls button[aria-pressed="true"] { animation: lesson-step-squash 240ms cubic-bezier(.2,.8,.25,1); }
+@keyframes lesson-step-squash { 0% { transform: scale(.92); } 65% { transform: scale(1.045); } 100% { transform: scale(1); } }
+@media(prefers-reduced-motion:reduce){.lesson-3d-controls button[aria-pressed="true"]{animation:none}.lesson-3d-reset{transition:none}}
