@@ -121,7 +121,7 @@ export default function App() {
   const [subject,setSubject]=useState("All");
   const [completed,setCompleted]=useState<string[]>(()=>loadCompleted(savedAge()||"explorers"));
   const [accountOpen,setAccountOpen]=useState(false);
-  const [quickNavOpen,setQuickNavOpen]=useState(false);
+  const [quickNavOpen,setQuickNavOpen]=useState(true);
   const navTouchStart=useRef<number|null>(null);
   const subjects=useMemo(()=>["All",...Array.from(new Set(lessons.map(l=>l.tag)))],[ ]);
   const visible=useMemo(()=>lessons.filter(l=>(subject==="All"||l.tag===subject)&&((l.title+" "+l.intro+" "+l.tag).toLowerCase().includes(search.toLowerCase()))),[subject,search]);
