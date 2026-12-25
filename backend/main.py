@@ -486,43 +486,18 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
     audio_out = None
     selected_tts_model = "browser-speech-fallback"
     try:
-        speech, selected_tts_model = await gemini_with_fallback(
-            api_key,
-            {
-                "contents": [
-                    {
-                        "role": "user",
-                        "parts": [
-                            {
-                                "text": answer,
-                                "speechMetadata": {
-                                    "style": VOICE_STYLE
-                                    + " Speak directly to a child with varied intonation, subtle warmth and realistic pauses."
-                                },
-                            }
-                        ],
-                    }
-                ],
-                "generationConfig": {
-                    "responseModalities": ["AUDIO"],
-                    "speechConfig": {"voiceConfig": {"voice": "Aoede"}},
-                },
-            },
-            TTS_FALLBACK_MODELS,
-        )
-        audio_out = response_audio(speech)
-    except HTTPException as exc:
-        if exc.status_code not in (429, 502, 503, 504):
-            raise
-        print(f"Voice-chat TTS fallback engaged after HTTP {exc.status_code}.")
+        # Return the recognised question and answer immediately. Do not make a
+    # second TTS model call here: the learner may have lost browser autoplay
+    # permission while the AI was processing. The UI requests /api/v1/voice
+    # only after the learner taps Play voice answer.
     return {
         "transcript": transcript,
         "answer": answer,
-        "audioBase64": base64.b64encode(audio_out).decode("ascii") if audio_out else "",
+        "audioBase64": "",
         "mimeType": "audio/wav",
         "provider": "Google Gemini",
         "model": selected_text_model,
-        "speechModel": selected_tts_model,
+        "speechModel": "on-demand",
     }
 
 
