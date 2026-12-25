@@ -416,6 +416,7 @@ async def health(request: Request, probe: bool = False):
             from js import AbortSignal
             from workers import fetch as worker_fetch
             result["modelAvailable"] = False
+            result["modelProbeAttempts"] = []
             for model in TEXT_FALLBACK_MODELS:
                 probe_body = {
                     "model": model,
@@ -436,10 +437,20 @@ async def health(request: Request, probe: bool = False):
                     redirect="error",
                 )
                 result["modelProbeStatus"] = model_response.status
+                attempt: dict[str, Any] = {"model": model, "status": model_response.status}
                 if model_response.status == 200:
                     result["modelAvailable"] = True
                     result["availableTextModel"] = model
+                    result["modelProbeAttempts"].append(attempt)
                     break
+                error_text = await model_response.text()
+                try:
+                    provider_error = (json.loads(error_text).get("error") or {})
+                    attempt["errorCode"] = provider_error.get("status") or provider_error.get("code")
+                    attempt["error"] = str(provider_error.get("message", ""))[:180]
+                except (json.JSONDecodeError, AttributeError):
+                    attempt["error"] = error_text[:180]
+                result["modelProbeAttempts"].append(attempt)
             if not result["modelAvailable"]:
                 result["interactionApiAvailable"] = False
         except Exception as exc:
