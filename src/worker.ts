@@ -83,6 +83,9 @@ export default {
         provider: "Google Gemini",
         textModel: data?.textModel || null,
         ttsModel: data?.ttsModel || null,
+        modelProbeStatus: data?.modelProbeStatus ?? null,
+        modelAvailable: data?.modelAvailable ?? null,
+        modelProbeError: data?.modelProbeError ?? null,
         liveVoiceConfigured: false,
         routes: ["/api/v1/tutor", "/api/v1/voice", "/api/v1/voice-chat", "/api/v1/chess-opponent", "/api/health", "/api/ready"],
         requestId
