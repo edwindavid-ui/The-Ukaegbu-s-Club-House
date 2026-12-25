@@ -92,6 +92,8 @@ jobs:
           path.write_text(text)
           PYTHON
           npx wrangler d1 migrations apply ukaegbu-club-house-auth --remote
+          # Idempotently ensure the auth tables exist even if the remote migration ledger is out of sync.
+          npx wrangler d1 execute ukaegbu-club-house-auth --remote --file migrations/0001_auth.sql
       - name: Create a persistent JWT signing secret once
         if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         env:
