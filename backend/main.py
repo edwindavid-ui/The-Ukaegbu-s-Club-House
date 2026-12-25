@@ -503,22 +503,23 @@ async def voice(data: SpeechRequest, request: Request):
         if data.ageBand == "5–7"
         else " Speak naturally, with confident warmth and a conversational pace."
     )
-    # Gemini 3.8 TTS models support generateContent, not the Interactions API.
-    # Keep TTS on its dedicated endpoint and use the documented REST request shape.
-    payload, selected_tts_model = await gemini_with_fallback(
+    # Gemini 3.8 Flash TTS is served through the Gemini Interactions API.
+    # Keep speech metadata separate from the transcript so the voice model does
+    # not read stage directions aloud.
+    payload, selected_tts_model = await gemini_interaction_with_fallback(
         api_key,
         {
-            "contents": [{
-                "role": "user",
-                "parts": [{
+            "input": [{
+                "type": "user_input",
+                "content": [{
+                    "type": "text",
                     "text": data.text,
-                    "speechMetadata": {"style": style},
+                    "annotations": [{"type": "speech_metadata", "style": style}],
                 }],
             }],
-            "generationConfig": {
-                "responseModalities": ["AUDIO"],
-                "speechConfig": {"voiceConfig": {"voice": "Kore"}},
-            },
+            "response_format": {"type": "audio"},
+            "generation_config": {"speech_config": [{"voice": "Kore"}]},
+            "store": False,
         },
         TTS_FALLBACK_MODELS,
         timeout=24,
