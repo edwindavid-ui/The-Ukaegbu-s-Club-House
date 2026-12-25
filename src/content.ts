@@ -43,6 +43,7 @@ engineering:'The first practical traffic light was installed in London in 1868, 
 french:'French is spoken on every inhabited continent, not only in France.',
 art:'Some pigments used in paintings can keep their colour for hundreds or even thousands of years.',
 movement:'Your brain uses signals travelling along nerves to coordinate muscles when you move.',
+music:'A higher-pitched sound has a faster vibration frequency than a lower-pitched sound.',
 farming:'Earthworms help improve soil by making tiny tunnels that let air and water move through it.',
 languages:'Papua New Guinea is home to more than 800 living languages.'
 };
