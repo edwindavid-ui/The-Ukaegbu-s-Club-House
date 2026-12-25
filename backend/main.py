@@ -1,8 +1,8 @@
 from __future__ import annotations
-import asyncio, base64, os, time
+import asyncio, base64, hmac, os, time, uuid
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Any, Literal
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
@@ -14,6 +14,8 @@ API_KEY = os.getenv("GEMINI_API_KEY", "")
 TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
 LIVE_MODEL = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
 TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+PROXY_SECRET = os.getenv("FASTAPI_PROXY_SECRET", "")
+VOICE_STYLE = "A natural, lifelike, warm and expressive English-speaking learning companion. Relaxed human conversational rhythm, clear diction, subtle emotional warmth, natural pitch variation, gentle pauses and realistic intonation. Friendly and encouraging, never synthetic, robotic, sing-song or overexcited. Clear internationally understandable English with light Nigerian-English familiarity without caricature."
 ORIGINS = [v.strip() for v in os.getenv("ALLOWED_ORIGINS", "").split(",") if v.strip()]
 MAX_LIVE = int(os.getenv("MAX_ACTIVE_LIVE_SESSIONS", "12"))
 client = genai.Client(api_key=API_KEY, http_options={"api_version": "v1beta"}) if API_KEY else None
@@ -62,9 +64,9 @@ def require_client():
 
 class TutorRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1200)
-    ageBand: str = "9–12"
+    ageBand: Literal["5–7", "9–12"] = "9–12"
     context: dict[str, Any] = Field(default_factory=dict)
-    history: list[dict[str, str]] = Field(default_factory=list)
+    history: list[dict[str, str]] = Field(default_factory=list, max_length=8)
 
 class SpeechRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1800)
@@ -77,7 +79,40 @@ async def lifespan(_: FastAPI):
     yield
 
 app = FastAPI(title="Ukaegbu Club House Learning API", version="1.0.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=ORIGINS or ["https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev"], allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-Clubhouse-Session"])
+
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-Clubhouse-Session", "X-Request-ID"])
+
+@app.middleware("http")
+async def security_boundary(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))[:80]
+    path = request.url.path
+    if path.startswith("/api/"):
+        if not PROXY_SECRET or not hmac.compare_digest(request.headers.get("X-Clubhouse-Proxy-Key", ""), PROXY_SECRET):
+            return Response("Service gateway authentication required.", status_code=503, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+        origin = request.headers.get("Origin")
+        if origin and origin not in ORIGINS:
+            return Response("Origin not allowed.", status_code=403, headers={"Cache-Control": "no-store"})
+        limit = 5_500_000 if path.endswith("/voice-chat") else 64_000
+        try:
+            if int(request.headers.get("content-length", "0")) > limit:
+                return Response("Request too large.", status_code=413)
+        except ValueError:
+            return Response("Invalid content length.", status_code=400)
+        ip = request.headers.get("X-Clubhouse-IP", "unknown")[:64]
+        session = request.headers.get("X-Clubhouse-Session", "guest")[:80]
+        try:
+            limiter(f"{ip}:{session}", 12 if path.endswith("/voice-chat") else 30)
+        except HTTPException as exc:
+            return Response(exc.detail, status_code=exc.status_code, headers={"Retry-After": "60"})
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "camera=(), geolocation=(), payment=(), microphone=(self)"
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Request-ID"] = request_id
+    return response
+
 
 @app.get("/health")
 async def health():
@@ -86,8 +121,6 @@ async def health():
 @app.post("/api/v1/tutor")
 async def tutor(data: TutorRequest, request: Request):
     sdk = require_client()
-    session = request.headers.get("X-Clubhouse-Session", "guest")[:80]
-    limiter(f"{request.client.host if request.client else 'unknown'}:{session}")
     history = [{"role": "model" if x.get("role") == "assistant" else "user", "parts": [{"text": str(x.get("content", ""))[:900]}]} for x in data.history[-8:] if x.get("role") in ("user", "assistant") and x.get("content")]
     try:
         result = await asyncio.wait_for(sdk.aio.models.generate_content(model=TEXT_MODEL, contents=history + [{"role": "user", "parts": [{"text": data.question}]}], config=types.GenerateContentConfig(system_instruction=prompt(data.ageBand, data.context), temperature=0.55, max_output_tokens=700)), timeout=25)
@@ -110,7 +143,7 @@ async def voice(data: SpeechRequest):
         result = await asyncio.wait_for(
             sdk.aio.models.generate_content(
                 model=TTS_MODEL,
-                contents=data.text,
+                contents=[{"role": "user", "parts": [{"text": data.text, "speech_metadata": {"style": VOICE_STYLE + (" Speak a little slower and extra gently for a young child." if data.ageBand == "5–7" else " Speak naturally, with confident warmth and a conversational pace.")}}]}],
                 config=types.GenerateContentConfig(
                     response_modalities=["AUDIO"],
                     speech_config=types.SpeechConfig(
@@ -147,8 +180,6 @@ class VoiceChatRequest(BaseModel):
 @app.post("/api/v1/voice-chat")
 async def voice_chat(data: VoiceChatRequest, request: Request):
     sdk = require_client()
-    session = request.headers.get("X-Clubhouse-Session", "guest")[:80]
-    limiter(f"{request.client.host if request.client else 'unknown'}:{session}", limit=12)
     mime = data.mimeType.split(";")[0].lower()
     if mime not in {"audio/webm", "audio/mp4", "audio/wav", "audio/ogg", "audio/mpeg", "audio/aac"}:
         raise HTTPException(415, "This microphone audio format is not supported.")
@@ -175,7 +206,7 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
         speech = await asyncio.wait_for(
             sdk.aio.models.generate_content(
                 model=TTS_MODEL,
-                contents=answer,
+                contents=[{"role": "user", "parts": [{"text": answer, "speech_metadata": {"style": VOICE_STYLE + " Speak directly to a child with varied intonation, subtle warmth and realistic pauses; do not sound like a narrator reading a script."}}]}],
                 config=types.GenerateContentConfig(
                     response_modalities=["AUDIO"],
                     speech_config=types.SpeechConfig(
@@ -203,6 +234,11 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
 @app.websocket("/api/v1/live")
 async def live(websocket: WebSocket):
     global active_live
+    origin = websocket.headers.get("Origin")
+    proxy_key = websocket.headers.get("X-Clubhouse-Proxy-Key", "")
+    if not PROXY_SECRET or not hmac.compare_digest(proxy_key, PROXY_SECRET) or (origin and origin not in ORIGINS):
+        await websocket.close(code=1008)
+        return
     await websocket.accept()
     if client is None or active_live >= MAX_LIVE:
         await websocket.send_json({"type": "error", "message": "The live voice room is unavailable. Please try again shortly."})
