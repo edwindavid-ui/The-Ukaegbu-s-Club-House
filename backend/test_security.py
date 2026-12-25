@@ -129,19 +129,19 @@ def test_child_guide_prompt_protects_private_data_and_treats_context_as_untruste
 def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypatch):
     calls = []
 
-    async def fake_gemini_with_fallback(api_key, body, models, timeout=10):
+    async def fake_interaction(api_key, body, models, timeout=20):
         calls.append(body)
         return {
-            "candidates": [{
-                "content": {
-                    "parts": [{
-                        "text": "TRANSCRIPT: What is a star?\nANSWER: A star is a huge ball of hot glowing gas."
-                    }]
-                }
+            "steps": [{
+                "type": "model_output",
+                "content": [{
+                    "type": "text",
+                    "text": "TRANSCRIPT: What is a star?\\nANSWER: A star is a huge ball of hot glowing gas."
+                }]
             }]
         }, "test-text-model"
 
-    monkeypatch.setattr(main, "gemini_with_fallback", fake_gemini_with_fallback)
+    monkeypatch.setattr(main, "gemini_interaction_with_fallback", fake_interaction)
     response = client.post(
         "/api/v1/voice-chat",
         headers=INTERNAL,
@@ -160,3 +160,5 @@ def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypat
     assert body["audioBase64"] == ""
     assert body["speechModel"] == "on-demand"
     assert len(calls) == 1
+    assert calls[0]["input"][1]["type"] == "audio"
+    assert calls[0]["store"] is False
