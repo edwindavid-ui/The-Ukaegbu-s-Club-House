@@ -73,11 +73,11 @@ function DictionaryLookup({ageBand}:{ageBand:AgeBand}) {
     else setError("Audio pronunciation is not available in this browser.");
   }
   return <section className="nc-dictionary" aria-label="Dictionary and pronunciation">
-    <div className="nc-dictionary-heading"><div><p className="nc-eyebrow">WORD EXPLORER</p><h2>Oxford-style word finder</h2><p>Discover a meaning, hear the word and practise saying it.</p></div><span className="nc-dictionary-mark" aria-hidden="true">Aa</span></div>
+    <div className="nc-dictionary-heading"><div><p className="nc-eyebrow">WORD EXPLORER</p><h2>Dictionary & pronunciation</h2><p>Find a meaning, hear the word and practise saying it. Open Oxford Learner’s Dictionaries for its own entry.</p></div><span className="nc-dictionary-mark" aria-hidden="true">Aa</span></div>
     <form className="nc-dictionary-search" onSubmit={lookup}><label className="nc-sr" htmlFor="nc-dictionary-word">Look up an English word</label><input id="nc-dictionary-word" value={word} onChange={e=>setWord(e.target.value)} maxLength={40} placeholder="Type any English word…" autoComplete="off"/><button type="submit" disabled={busy||!word.trim()}>{busy?"Looking…":"Look up"}</button></form>
     {error&&<p className="nc-dictionary-error" role="status">{error}</p>}
     {entry&&<div className="nc-dictionary-result" aria-live="polite"><div className="nc-dictionary-wordline"><div><h3>{entry.word}</h3><span>{entry.phonetic||entry.phonetics?.find(p=>p.text)?.text||"Pronunciation guide"}</span></div><button type="button" onClick={()=>void pronounce()} aria-label={"Hear "+entry.word+" pronounced"}>{audioBusy?"Playing…":"Hear pronunciation"}</button></div>{entry.meanings?.slice(0,3).map((meaning,i)=><div className="nc-dictionary-meaning" key={meaning.partOfSpeech+i}><b>{meaning.partOfSpeech}</b><ol>{meaning.definitions.slice(0,2).map((definition,j)=><li key={j}>{definition.definition}{definition.example&&<em>“{definition.example}”</em>}</li>)}</ol></div>)}</div>}
-    <div className="nc-dictionary-foot"><span>Definitions and recorded audio from an open dictionary; IPA may be supplied by Wiktionary.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q="+encodeURIComponent(word.trim()||"")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
+    <div className="nc-dictionary-foot"><span>Definitions and audio: Free Dictionary API. IPA fallback: Wiktionary. Oxford entries open separately.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q="+encodeURIComponent(word.trim()||"")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
   </section>;
 }
 
