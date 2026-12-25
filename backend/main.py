@@ -323,3 +323,10 @@ async def live(websocket: WebSocket):
             await websocket.close()
         except Exception:
             pass
+
+# Cloudflare Python Workers ASGI entrypoint; local Uvicorn remains supported.
+try:
+    from workers import asgi
+    Default = asgi.entrypoint(app)
+except ImportError:
+    Default = None
