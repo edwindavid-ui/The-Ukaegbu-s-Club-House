@@ -3,7 +3,9 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import io
 import os
+import wave
 import time
 import uuid
 from typing import Any, Literal
@@ -282,6 +284,18 @@ def response_text(payload: dict[str, Any]) -> str:
     return "\n".join(str(part.get("text", "")) for part in parts if part.get("text")).strip()
 
 
+def pcm_to_wav(pcm: bytes, sample_rate: int = 24000) -> bytes:
+    if pcm.startswith(b"RIFF"):
+        return pcm
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as audio_file:
+        audio_file.setnchannels(1)
+        audio_file.setsampwidth(2)
+        audio_file.setframerate(sample_rate)
+        audio_file.writeframes(pcm)
+    return buffer.getvalue()
+
+
 def response_audio(payload: dict[str, Any]) -> bytes | None:
     for step in payload.get("steps") or []:
         if step.get("type") == "model_output":
@@ -296,7 +310,13 @@ def response_audio(payload: dict[str, Any]) -> bytes | None:
     for part in parts:
         inline = part.get("inlineData") or part.get("inline_data")
         if inline and inline.get("data"):
-            return base64.b64decode(inline["data"], validate=True)
+            audio = base64.b64decode(inline["data"], validate=True)
+            mime = str(inline.get("mimeType") or inline.get("mime_type") or "").lower()
+            if audio.startswith(b"RIFF"):
+                return audio
+            if "pcm" in mime or "l16" in mime:
+                return pcm_to_wav(audio)
+            return audio
     return None
 
 

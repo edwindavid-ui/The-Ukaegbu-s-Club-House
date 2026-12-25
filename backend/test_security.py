@@ -244,3 +244,25 @@ def test_voice_falls_back_to_older_tts_model_after_newer_models_are_rate_limited
     legacy = calls[-1][1]
     assert legacy["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Callirrhoe"
     assert "warm, natural, expressive female educator voice" in legacy["contents"][0]["parts"][0]["text"]
+
+
+def test_legacy_gemini_tts_pcm_is_wrapped_as_a_valid_wav():
+    import base64
+
+    pcm = b"\\x00\\x00\\x01\\x00" * 12
+    payload = {
+        "candidates": [{
+            "content": {
+                "parts": [{
+                    "inlineData": {
+                        "data": base64.b64encode(pcm).decode("ascii"),
+                        "mimeType": "audio/pcm;rate=24000",
+                    }
+                }]
+            }
+        }]
+    }
+    audio = main.response_audio(payload)
+    assert audio is not None
+    assert audio.startswith(b"RIFF")
+    assert audio[8:12] == b"WAVE"
