@@ -130,7 +130,9 @@ export default {
         fastApiConnected: Boolean(response?.ok),
         geminiConfigured: Boolean(data?.configured && env.GEMINI_API_KEY),
         rateLimitConfigured: Boolean(env.API_RATE_LIMITER),
-        authConfigured: Boolean(env.AUTH_DB && env.AUTH_JWT_SECRET),
+        authConfigured: Boolean(env.AUTH_DB && env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32),
+        authDatabaseBound: Boolean(env.AUTH_DB),
+        jwtSecretLengthValid: Boolean(env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32),
         liveVoiceConfigured: false,
         requestId
       }, ready ? 200 : 503, { "X-Request-ID": requestId });
