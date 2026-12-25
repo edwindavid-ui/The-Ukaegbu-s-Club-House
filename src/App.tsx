@@ -23,62 +23,159 @@ function CursorRing(){const ref=useRef<HTMLSpanElement>(null);useEffect(()=>{con
 function RollLetters({text}:{text:string}){return <span className="nc-letter-roll" aria-label={text}>{Array.from(text).map((char,i)=><span aria-hidden="true" key={i} style={{'--letter-index':i} as React.CSSProperties}>{char===' '?'\u00a0':char}</span>)}</span>}
 function loadCompleted(band:AgeBand){try{const value=JSON.parse(localStorage.getItem(`ukaegbu-completed-${band}`)||"[]");return Array.isArray(value)?value.filter((x):x is string=>typeof x==="string"):[]}catch{return []}}
 
-type DictionaryEntry = { word:string; phonetic?:string; phonetics?:{text?:string;audio?:string}[]; meanings?:{partOfSpeech:string;definitions:{definition:string;example?:string}[]}[] };
-function DictionaryLookup({ageBand}:{ageBand:AgeBand}) {
-  const [word,setWord]=useState("");
-  const [entry,setEntry]=useState<DictionaryEntry|null>(null);
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState("");
-  const [audioBusy,setAudioBusy]=useState(false);
-  const audioRef=useRef<HTMLAudioElement|null>(null);
-  async function lookup(event:React.FormEvent) {
-    event.preventDefault();
-    const term=word.trim().toLowerCase();
-    if(!/^[a-z][a-z'-]{0,39}$/.test(term)){setError("Enter one English word using letters, an apostrophe or a hyphen.");return;}
-    setBusy(true);setError("");setEntry(null);
+type DictionaryEntry = {
+  word: string;
+  phonetic?: string;
+  phonetics?: { text?: string; audio?: string }[];
+  meanings?: { partOfSpeech: string; definitions: { definition: string; example?: string }[] }[];
+};
+type DictionarySuggestion = { word: string; score?: number };
+
+function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
+  const [word, setWord] = useState("");
+  const [entry, setEntry] = useState<DictionaryEntry | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [suggestions, setSuggestions] = useState<DictionarySuggestion[]>([]);
+  const [speaking, setSpeaking] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  useEffect(() => () => {
+    audioRef.current?.pause();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, []);
+
+  function normalizeWord(value: string) {
+    return value.trim().toLowerCase().replace(/[’‘]/g, "'");
+  }
+
+  async function lookupWord(rawTerm: string) {
+    const term = normalizeWord(rawTerm);
+    if (!/^[a-z]+(?:['-][a-z]+)*$/.test(term) || term.length > 40) {
+      setError("Enter one English word. Apostrophes and hyphens are welcome inside a word, for example don't or mother-in-law.");
+      setSuggestions([]);
+      return;
+    }
+    setWord(rawTerm);
+    setBusy(true);
+    setError("");
+    setSuggestions([]);
+    setEntry(null);
     try {
-      const key="clubhouse-dictionary-v1:"+term;
-      let data:DictionaryEntry[]|null=null;
-      try { const cached=localStorage.getItem(key); if(cached){const parsed=JSON.parse(cached);if(parsed.saved>Date.now()-86400000)data=parsed.data;} } catch {}
-      if(!data) {
-        const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(term),{headers:{Accept:"application/json"}});
-        if(!response.ok)throw new Error(response.status===404?"We couldn't find that word. Try checking the spelling.":"The dictionary is taking a little break. Please try again.");
-        data=await response.json();
-        if(!Array.isArray(data)||!data.length)throw new Error("No definition was found for that word.");
-        if(!data[0].phonetic&&!data[0].phonetics?.some((p:{text?:string})=>p.text)){
-          try{
-            const ipaResponse=await fetch("https://en.wiktionary.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*&titles="+encodeURIComponent(term));
-            if(ipaResponse.ok){
-              const ipaData=await ipaResponse.json();
-              const page=Object.values(ipaData?.query?.pages||{})[0] as {revisions?:{slots?:{main?:{content?:string;"*"?:string}}}[]} | undefined;
-              const wikiText=page?.revisions?.[0]?.slots?.main?.content||page?.revisions?.[0]?.slots?.main?.["*"]||"";
-              const match=wikiText.match(/\{\{IPA\|en\|([^}|]+)/i);
-              if(match)data[0].phonetic=match[1].replace(/<[^>]+>/g,"").trim();
-            }
-          }catch{}
+      const key = "clubhouse-dictionary-v1:" + term;
+      let data: DictionaryEntry[] | null = null;
+      try {
+        const cached = localStorage.getItem(key);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed.saved > Date.now() - 86400000 && Array.isArray(parsed.data)) data = parsed.data;
         }
-        try{localStorage.setItem(key,JSON.stringify({saved:Date.now(),data}));}catch{}
+      } catch {}
+
+      if (!data) {
+        const response = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(term), {
+          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(9000),
+        });
+        if (!response.ok) {
+          if (response.status === 404) {
+            try {
+              const correctionResponse = await fetch(
+                "https://api.datamuse.com/words?sp=" + encodeURIComponent(term) + "&max=5&md=d",
+                { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(6000) },
+              );
+              if (correctionResponse.ok) {
+                const candidates = await correctionResponse.json() as DictionarySuggestion[];
+                setSuggestions(Array.isArray(candidates) ? candidates.filter(item =>
+                  typeof item.word === "string" && /^[a-z]+(?:['-][a-z]+)*$/i.test(item.word) && item.word.toLowerCase() !== term
+                ).slice(0, 5) : []);
+              }
+            } catch {}
+            throw new Error("We couldn't find “" + term + "”. Check the spelling or choose a suggestion below.");
+          }
+          throw new Error("The dictionary is taking a little break. Please try again.");
+        }
+        data = await response.json() as DictionaryEntry[];
+        if (!Array.isArray(data) || !data.length) throw new Error("No definition was found for that word.");
+        try { localStorage.setItem(key, JSON.stringify({ saved: Date.now(), data })); } catch {}
       }
       setEntry(data[0]);
-    } catch(e){setError(e instanceof Error?e.message:"The dictionary could not be reached.");}
-    finally{setBusy(false);}
-  }
-  async function pronounce() {
-    if(!entry)return;
-    const source=entry.phonetics?.find(p=>p.audio)?.audio;
-    if(source){
-      try{setAudioBusy(true);if(audioRef.current){audioRef.current.pause();audioRef.current.currentTime=0;}const audio=new Audio(source.startsWith("//")?"https:"+source:source);audioRef.current=audio;await audio.play();audio.onended=()=>setAudioBusy(false);audio.onerror=()=>setAudioBusy(false);return;}catch{}
-      finally{setAudioBusy(false);}
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The dictionary could not be reached.");
+    } finally {
+      setBusy(false);
     }
-    if("speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(entry.word);utterance.lang="en-GB";utterance.rate=ageBand==="explorers"?.82:.92;window.speechSynthesis.speak(utterance);}
-    else setError("Audio pronunciation is not available in this browser.");
   }
+
+  async function lookup(event: React.FormEvent) {
+    event.preventDefault();
+    await lookupWord(word);
+  }
+
+  function stopSpeaking() {
+    audioRef.current?.pause();
+    if (audioRef.current) audioRef.current.currentTime = 0;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setSpeaking(false);
+  }
+
+  async function pronounce() {
+    if (!entry) return;
+    if (speaking) { stopSpeaking(); return; }
+    setSpeaking(true);
+    const source = entry.phonetics?.find(p => p.audio)?.audio;
+    if (source) {
+      try {
+        const audio = new Audio(source.startsWith("//") ? "https:" + source : source);
+        audioRef.current = audio;
+        audio.onended = () => setSpeaking(false);
+        audio.onerror = () => setSpeaking(false);
+        await audio.play();
+        return;
+      } catch {
+        audioRef.current = null;
+      }
+    }
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(entry.word);
+        utterance.lang = "en-GB";
+        utterance.rate = ageBand === "explorers" ? 0.78 : 0.9;
+        utterance.onend = () => setSpeaking(false);
+        utterance.onerror = () => setSpeaking(false);
+        utteranceRef.current = utterance;
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setSpeaking(false);
+        setError("Speech is not available on this device right now.");
+      }
+    } else {
+      setSpeaking(false);
+      setError("Speech is not available in this browser. Try the audio pronunciation when it is provided.");
+    }
+  }
+
   return <section className="nc-dictionary" aria-label="Dictionary and pronunciation">
-    <div className="nc-dictionary-heading"><div><p className="nc-eyebrow">WORD EXPLORER</p><h2>Dictionary & pronunciation</h2><p>Find a meaning, hear the word and practise saying it. Open Oxford Learner’s Dictionaries for its own entry.</p></div><span className="nc-dictionary-mark" aria-hidden="true">Aa</span></div>
-    <form className="nc-dictionary-search" onSubmit={lookup}><label className="nc-sr" htmlFor="nc-dictionary-word">Look up an English word</label><input id="nc-dictionary-word" value={word} onChange={e=>setWord(e.target.value)} maxLength={40} placeholder="Type any English word…" autoComplete="off"/><button type="submit" disabled={busy||!word.trim()}>{busy?"Looking…":"Look up"}</button></form>
-    {error&&<p className="nc-dictionary-error" role="status">{error}</p>}
-    {entry&&<div className="nc-dictionary-result" aria-live="polite"><div className="nc-dictionary-wordline"><div><h3>{entry.word}</h3><span>{entry.phonetic||entry.phonetics?.find(p=>p.text)?.text||"Pronunciation guide"}</span></div><button type="button" onClick={()=>void pronounce()} aria-label={"Hear "+entry.word+" pronounced"}>{audioBusy?"Playing…":"Hear pronunciation"}</button></div>{entry.meanings?.slice(0,3).map((meaning,i)=><div className="nc-dictionary-meaning" key={meaning.partOfSpeech+i}><b>{meaning.partOfSpeech}</b><ol>{meaning.definitions.slice(0,2).map((definition,j)=><li key={j}>{definition.definition}{definition.example&&<em>“{definition.example}”</em>}</li>)}</ol></div>)}</div>}
-    <div className="nc-dictionary-foot"><span>Definitions and audio: Free Dictionary API. IPA fallback: Wiktionary. Oxford entries open separately.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q="+encodeURIComponent(word.trim()||"")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
+    <div className="nc-dictionary-heading"><div><p className="nc-eyebrow">WORD EXPLORER</p><h2>Dictionary & pronunciation</h2><p>Look up words with apostrophes, fix spelling, hear clear pronunciation and practise speaking.</p></div><span className="nc-dictionary-mark" aria-hidden="true">Aa</span></div>
+    <form className="nc-dictionary-search" onSubmit={lookup}>
+      <label className="nc-sr" htmlFor="nc-dictionary-word">Look up an English word</label>
+      <input id="nc-dictionary-word" value={word} onChange={e => setWord(e.target.value)} maxLength={40} placeholder="Try ‘don't’, ‘children’s’ or ‘beautiful’…" autoComplete="off" autoCapitalize="none" spellCheck />
+      <button type="submit" disabled={busy || !word.trim()}>{busy ? "Looking…" : "Look up"}</button>
+    </form>
+    {error && <p className="nc-dictionary-error" role="status">{error}</p>}
+    {suggestions.length > 0 && <div className="nc-dictionary-suggestions" aria-label="Spelling suggestions">
+      <span>Did you mean?</span>
+      {suggestions.map(item => <button type="button" key={item.word} disabled={busy} onClick={() => void lookupWord(item.word)}>{item.word}</button>)}
+    </div>}
+    {entry && <div className="nc-dictionary-result" aria-live="polite">
+      <div className="nc-dictionary-wordline"><div><h3>{entry.word}</h3><span>{entry.phonetic || entry.phonetics?.find(p => p.text)?.text || "Pronunciation guide"}</span></div>
+        <button type="button" onClick={() => void pronounce()} aria-label={speaking ? "Stop pronunciation" : "Hear " + entry.word + " pronounced"}>{speaking ? "Stop speaking" : "Hear pronunciation"}</button>
+      </div>
+      {entry.meanings?.slice(0, 3).map((meaning, i) => <div className="nc-dictionary-meaning" key={meaning.partOfSpeech + i}><b>{meaning.partOfSpeech}</b><ol>{meaning.definitions.slice(0, 2).map((definition, j) => <li key={j}>{definition.definition}{definition.example && <em>“{definition.example}”</em>}</li>)}</ol></div>)}
+    </div>}
+    <div className="nc-dictionary-foot"><span>Definitions and pronunciation: Free Dictionary API. Spelling suggestions: Datamuse. Speech uses available device voices when audio is not supplied.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q=" + encodeURIComponent(normalizeWord(word) || "")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
   </section>;
 }
 
