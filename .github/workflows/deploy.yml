@@ -169,6 +169,7 @@ jobs:
           rm -f /tmp/auth-register.json /tmp/auth-cookies.txt /tmp/auth-register-response.json /tmp/auth-me.json /tmp/auth-refresh.json /tmp/auth-logout.json /tmp/auth-after-logout.json /tmp/auth-login-response.json /tmp/auth-login-me.json
           tutor_status=$(curl -sS --max-time 60 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/tutor" \
             -H "Content-Type: application/json" \
+            -H "X-Clubhouse-Session: ci-${GITHUB_RUN_ID}" \
             -d '{"question":"Reply with the exact phrase: Club House backend smoke test passed.","ageBand":"9–12","context":{"purpose":"automated production connectivity check"}}' \
             -o /tmp/tutor.json)
           echo "Tutor endpoint HTTP status: $tutor_status"
@@ -178,6 +179,7 @@ jobs:
 
           voice_status=$(curl -sS --max-time 60 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/voice" \
             -H "Content-Type: application/json" \
+            -H "X-Clubhouse-Session: ci-${GITHUB_RUN_ID}" \
             -d '{"text":"What is a star?","ageBand":"9–12"}' \
             -o /tmp/voice.wav)
           echo "Voice TTS endpoint HTTP status: $voice_status"
@@ -187,14 +189,16 @@ jobs:
           node -e 'const fs=require("fs"); const audio=fs.readFileSync("/tmp/voice.wav"); fs.writeFileSync("/tmp/voice-chat-request.json", JSON.stringify({audioBase64:audio.toString("base64"),mimeType:"audio/wav",ageBand:"9–12",context:{purpose:"automated voice endpoint check"},history:[]}));'
           voice_chat_status=$(curl -sS --max-time 90 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/voice-chat" \
             -H "Content-Type: application/json" \
+            -H "X-Clubhouse-Session: ci-${GITHUB_RUN_ID}" \
             --data-binary @/tmp/voice-chat-request.json \
             -o /tmp/voice-chat-response.json)
           echo "Voice-chat endpoint HTTP status: $voice_chat_status"
-          test "$voice_chat_status" = "200"
+          if [ "$voice_chat_status" != "200" ]; then jq . /tmp/voice-chat-response.json 2>/dev/null || cat /tmp/voice-chat-response.json; exit 1; fi
           node -e 'const v=require("/tmp/voice-chat-response.json"); if (!v.answer || !v.audioBase64 || v.mimeType !== "audio/wav") { console.error(v); process.exit(1); } console.log("Gemini voice-chat passed:", v.model, v.speechModel);'
 
           chess_status=$(curl -sS --max-time 60 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/chess-opponent" \
             -H "Content-Type: application/json" \
+            -H "X-Clubhouse-Session: ci-${GITHUB_RUN_ID}" \
             -d '{"fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","legalMoves":["e4","d4","Nf3"]}' \
             -o /tmp/chess.json)
           echo "Chess-opponent endpoint HTTP status: $chess_status"
