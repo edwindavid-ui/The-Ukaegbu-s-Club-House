@@ -26,6 +26,8 @@ export default function ChatDock({ ageBand, context }: Props) {
   const voiceTimer = useRef<number | null>(null);
   const playback = useRef<HTMLAudioElement | null>(null);
   const playbackUrl = useRef<string | null>(null);
+  const audioContext = useRef<AudioContext | null>(null);
+  const audioSource = useRef<AudioBufferSourceNode | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const age = ageBand === "explorers" ? "5–7" : "9–12";
   const clientSession = useRef<string>("");
@@ -43,6 +45,8 @@ export default function ChatDock({ ageBand, context }: Props) {
     if (recorder.current?.state === "recording") recorder.current.stop();
     activeStream.current?.getTracks().forEach(track => track.stop());
     playback.current?.pause();
+    audioSource.current?.stop();
+    void audioContext.current?.close();
     if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }, []);
@@ -82,7 +86,18 @@ export default function ChatDock({ ageBand, context }: Props) {
     setError("");
     setVoiceReady(false);
     playback.current?.pause();
+    audioSource.current?.stop();
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
+    // Unlock Web Audio synchronously in the learner's tap before awaiting Gemini.
+    let context: AudioContext | null = null;
+    try {
+      const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AudioContextClass) {
+        context = audioContext.current || new AudioContextClass();
+        audioContext.current = context;
+        void context.resume();
+      }
+    } catch { context = null; }
     try {
       const response = await fetch("/api/v1/voice", {
         method: "POST", headers: { ...sessionHeaders(), Accept: "audio/wav" },
@@ -92,16 +107,28 @@ export default function ChatDock({ ageBand, context }: Props) {
       if (!response.ok) { const detail = await response.json().catch(() => ({})); throw new Error(detail.error || "Voice playback is temporarily unavailable."); }
       const blob = await response.blob();
       if (!blob.size || !blob.type.includes("audio")) throw new Error("The voice service returned an invalid audio file.");
+      if (context) {
+        if (context.state !== "running") await context.resume();
+        const buffer = await context.decodeAudioData(await blob.arrayBuffer());
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.connect(context.destination);
+        audioSource.current = source;
+        source.onended = () => { if (audioSource.current === source) audioSource.current = null; };
+        source.start(0);
+        return;
+      }
       playbackUrl.current = URL.createObjectURL(blob);
       playback.current = new Audio(playbackUrl.current);
       await playback.current.play();
-    } catch {
+    } catch (err) {
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "en-GB"; utterance.rate = ageBand === "explorers" ? .84 : .96;
         window.speechSynthesis.speak(utterance);
-      } else setError("Audio playback is not supported in this browser. You can still read the answer.");
+        setError("Using the device voice because the studio voice could not play.");
+      } else setError(err instanceof Error ? err.message : "Audio playback is not supported in this browser.");
     }
   }
   useEffect(() => {
@@ -216,7 +243,7 @@ export default function ChatDock({ ageBand, context }: Props) {
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide">−</button></header>
         <div className="nc-guide-messages" aria-live="polite">
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
-          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceResponse(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
+          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void speak(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
           {busy && <p className="nc-guide-thinking" role="status">Thinking about that…</p>}
           {error && <p className="nc-error" role="alert">{error}</p>}<div ref={bottom}/>
         </div>
