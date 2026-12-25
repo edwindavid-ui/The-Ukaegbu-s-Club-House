@@ -28,7 +28,7 @@ export default function ChatDock({ ageBand, context }: Props) {
   const age = ageBand === "explorers" ? "5–7" : "9–12";
   const contextLabel = useMemo(() => context.lessonTitle || context.pageLabel || "the Club House", [context]);
 
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, busy, open]);
+  useEffect(() => { const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; bottom.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" }); }, [messages, busy, open]);
   useEffect(() => () => {
     if (voiceTimer.current !== null) window.clearTimeout(voiceTimer.current);
     if (recorder.current?.state === "recording") recorder.current.stop();
@@ -45,6 +45,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     try {
       const response = await fetch("/api/v1/voice", {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "audio/wav" },
+        signal: AbortSignal.timeout(45000),
         body: JSON.stringify({ text: text.slice(0, 1800), ageBand: age })
       });
       if (!response.ok) { const detail = await response.json().catch(() => ({})); throw new Error(detail.error || "Voice playback is temporarily unavailable."); }
@@ -84,6 +85,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     try {
       const response = await fetch("/api/v1/tutor", {
         method: "POST", headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(45000),
         body: JSON.stringify({
           question: q, ageBand: age, history: messages.slice(-8),
           context: {
@@ -129,6 +131,7 @@ export default function ChatDock({ ageBand, context }: Props) {
           });
           const response = await fetch("/api/v1/voice-chat", {
             method: "POST", headers: { "Content-Type": "application/json" },
+            signal: AbortSignal.timeout(90000),
             body: JSON.stringify({ audioBase64, mimeType: blob.type.split(";")[0], ageBand: age, context, history: messages.slice(-6) })
           });
           const data = await response.json();
