@@ -63,28 +63,24 @@ async def gemini(
     body: dict[str, Any],
     timeout: float = 40,
 ) -> dict[str, Any]:
-    # Python Workers run on Pyodide. Use the native Workers Fetch API via FFI:
-    # HTTPX's AsyncClient raises NotImplementedError in this deployed runtime.
-    from js import AbortSignal, Object, fetch as js_fetch
-    from pyodide.ffi import to_js
+    # Use the Cloudflare Workers runtime's Fetch wrapper. HTTPX's AsyncClient
+    # raises NotImplementedError in this deployed Pyodide runtime.
+    from js import AbortSignal
+    from workers import fetch as worker_fetch
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    options = to_js(
-        {
-            "method": "POST",
-            "headers": {
+    try:
+        response = await worker_fetch(
+            url,
+            method="POST",
+            headers={
                 "Content-Type": "application/json",
                 "x-goog-api-key": api_key,
             },
-            "body": json.dumps(body, ensure_ascii=False),
-            "signal": AbortSignal.timeout(int(timeout * 1000)),
-            "redirect": "error",
-        },
-        dict_converter=Object.fromEntries,
-    )
-    try:
-        response = await js_fetch(url, options)
-        response_body = await response.text()
+            body=json.dumps(body, ensure_ascii=False),
+            redirect="error",
+            signal=AbortSignal.timeout(int(timeout * 1000)),
+        )
         if response.status >= 400:
             print(f"Gemini request failed: model={model} status={response.status}")
             if response.status == 429:
@@ -96,18 +92,11 @@ async def gemini(
                 status_code=503,
                 detail="Gemini could not complete that request. Check model access and API quota.",
             )
-        try:
-            return json.loads(response_body)
-        except json.JSONDecodeError:
-            print(f"Gemini returned invalid JSON: model={model}")
-            raise HTTPException(
-                status_code=502,
-                detail="Gemini returned an unreadable response. Please try again.",
-            )
+        return await response.json()
     except HTTPException:
         raise
     except Exception as exc:
-        print(f"Gemini Fetch API error: model={model} type={type(exc).__name__}")
+        print(f"Gemini Workers Fetch error: model={model} type={type(exc).__name__}")
         raise HTTPException(
             status_code=503,
             detail="Unable to connect to Gemini from the Cloudflare Worker. Please try again shortly.",
