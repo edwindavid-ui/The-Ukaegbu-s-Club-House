@@ -18,6 +18,7 @@ export default function ChatDock({ ageBand, context }: Props) {
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
   const [justSent, setJustSent] = useState(false);
+  const [voiceReady, setVoiceReady] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const activeStream = useRef<MediaStream | null>(null);
@@ -55,8 +56,17 @@ export default function ChatDock({ ageBand, context }: Props) {
     setOpen(false);
   }
 
+  async function playVoiceResponse() {
+    if (!playbackUrl.current) return;
+    playback.current?.pause();
+    playback.current = new Audio(playbackUrl.current);
+    try { await playback.current.play(); setError(""); }
+    catch { setError("Your spoken answer is ready, but playback was blocked. Tap Read aloud to use the browser voice instead."); }
+  }
+
   async function speak(text: string) {
     setError("");
+    setVoiceReady(false);
     playback.current?.pause();
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     try {
@@ -98,7 +108,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     const q = value.trim();
     if (!q || busy) return;
     const next = [...messages, { role: "user" as const, content: q }];
-    setMessages(next); setQuestion(""); setBusy(true); setError("");
+    setMessages(next); setQuestion(""); setBusy(true); setError(""); setVoiceReady(false);
     try {
       const response = await fetch("/api/v1/tutor", {
         method: "POST", headers: sessionHeaders(),
@@ -169,9 +179,7 @@ export default function ChatDock({ ageBand, context }: Props) {
             const audioBlob = new Blob([bytes], { type: data.mimeType || "audio/wav" });
             if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current);
             playbackUrl.current = URL.createObjectURL(audioBlob);
-            playback.current = new Audio(playbackUrl.current);
-            try { await playback.current.play(); }
-            catch { setError("Your answer is ready, but audio playback was blocked. Use Read aloud to hear it."); }
+            setVoiceReady(true);
           } else if (data.answer) {
             void speak(data.answer);
           }
@@ -190,7 +198,7 @@ export default function ChatDock({ ageBand, context }: Props) {
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide">−</button></header>
         <div className="nc-guide-messages" aria-live="polite">
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
-          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <button onClick={() => void speak(message.content)}>Read aloud</button>}</article>)}
+          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceResponse()}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
           {busy && <p className="nc-guide-thinking" role="status">Thinking about that…</p>}
           {error && <p className="nc-error" role="alert">{error}</p>}<div ref={bottom}/>
         </div>
