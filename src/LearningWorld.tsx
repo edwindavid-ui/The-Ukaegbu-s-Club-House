@@ -1,5 +1,6 @@
 import {Suspense,lazy,useEffect,useMemo,useRef,useState} from 'react';
 const DiscoveryScene=lazy(()=>import('./DiscoveryScene'));
+const Lesson3D=lazy(()=>import('./Lesson3D'));
 import {motion,AnimatePresence} from 'motion/react';
 import ClubhouseBuddy from './ClubhouseBuddy';
 const GameArcade=lazy(()=>import('./GameArcade'));
@@ -137,6 +138,10 @@ function LessonPanel({topic,band,onClose,onToast}:{topic:Topic;band:Band;onClose
      <p>{little?topic.summary+' '+topic.body.split('. ').slice(0,2).join('. ')+'.':topic.body}</p>
      <button type="button" className="lesson-read-aloud" onClick={()=>speakLearningText(topic.title+". "+topic.summary+" "+topic.body,little?"5–7":"9–12",little?.86:.94)}>🔊 Read this lesson aloud</button>
      {steps.length>0&&<ol className="lesson-steps">{steps.map((step:any,index:number)=><li key={step[0]}><span>{String(index+1).padStart(2,'0')}</span><div><b>{step[0]}</b><p>{step[1]}</p></div></li>)}</ol>}
+    </section>
+    <section className="lesson-visual-lab" aria-label="Interactive three-dimensional lesson model">
+     <div><span className="eyebrow">EXPLORE IN 3D</span><h3>{little?'Touch, turn and discover':'Explore the model'}</h3><p>{little?'Drag to look around. Choose a step to see what happens next.':'Rotate and zoom the model, then select a stage to inspect the process.'}</p></div>
+     <Suspense fallback={<div className="lesson-3d-loading">Preparing your interactive model…</div>}><Lesson3D topicId={topic.id} ageBand={little?'5–7':'9–12'}/></Suspense>
     </section>
     <div className="vocab-list" aria-label="Key words">{topic.vocab.map(v=><button type="button" key={v} title={"Hear "+v} onClick={()=>speakLearningText(v,little?"5–7":"9–12",little?.78:.86)}>{v} <span aria-hidden="true">🔊</span></button>)}</div>
     <ActivityLab topic={topic} lesson={lesson} little={little} band={band} onComplete={recordActivity}/>
