@@ -68,3 +68,24 @@ Progress is saved in localStorage on the current browser/device only. Gemini req
 - GitHub Actions runs every `main` push; earlier pushes are not cancelled by newer commits. Dependencies are installed with `npm ci` from the committed lockfile.
 
 See [the engineering and design reference map](docs/reference-implementation.md) for the complete list of supplied backend concepts and their implementation status.
+
+
+## FastAPI + Gemini learning companion
+
+The learning companion now has a dedicated Python FastAPI service in `backend/`, using Google's official `google-genai` Python SDK. The Cloudflare Worker remains the public same-origin gateway and can proxy tutor and speech requests to FastAPI when its `FASTAPI_API_URL` secret is configured.
+
+- `POST /api/v1/tutor`: age-aware text conversation with lesson context and recent turns.
+- `POST /api/v1/voice-chat`: child speaks; Gemini understands the audio, responds, and returns generated speech.
+- `POST /api/v1/voice`: Gemini text-to-speech for spoken answers and reading.
+- `GET /health`: service readiness.
+- `WS /api/v1/live`: low-latency bidirectional Gemini Live audio/text session (PCM16, 16 kHz input).
+
+### Deployment
+
+A Render free-service blueprint is provided in `render.yaml`. Deploy the repository as a new Render service, add `GEMINI_API_KEY` as a private environment secret, and wait for the `/health` check to pass. Then add `FASTAPI_API_URL` to the Cloudflare Worker as the HTTPS base URL of that FastAPI service (no trailing path), and redeploy the Worker. Never put the Gemini key in frontend code, Vite variables, or Git.
+
+The Render free instance may sleep when idle, so the first request after inactivity can be slow. Gemini API free-tier access is quota-limited by model, region, and project eligibility; it is not unlimited or guaranteed. Monitor Google AI Studio usage and quotas. Live voice also consumes audio quota more quickly than short text questions.
+
+### Child reading and pronunciation
+
+The learning pages include a read-aloud control for lesson text, tap-to-hear controls for vocabulary and encyclopedia entries, and the floating Club House Guide remains available throughout the learning world. Browser speech synthesis is the instant no-API fallback for reading and individual word pronunciation; the FastAPI speech route supplies Gemini-generated spoken responses when configured. The microphone is opt-in and voice history stays in the current browser session.
