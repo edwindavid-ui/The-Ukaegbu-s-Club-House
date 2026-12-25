@@ -16,10 +16,12 @@ from pydantic import BaseModel, ConfigDict, Field
 # The public TypeScript Worker is only a gateway. It forwards this key over
 # a private Cloudflare Service Binding; the browser never receives it.
 ENV_API_KEY = os.getenv("GEMINI_API_KEY", "")
-TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
-TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
-TEXT_FALLBACK_MODELS = [TEXT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
-TTS_FALLBACK_MODELS = [TTS_MODEL, "gemini-3.8-flash-lite-tts"]
+TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-4-hydrogen")
+VOICE_MODEL = os.getenv("GEMINI_VOICE_MODEL", "gemini-3.8-flash-lite")
+TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts")
+TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.8-flash", "gemini-3.8-flash-lite"]))
+VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-4-hydrogen", "gemini-3.8-flash"]))
+TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-tts"]))
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
     "A natural, lifelike, warm and expressive English-speaking learning companion. "
@@ -465,7 +467,8 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
                 {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
             ],
         },
-        TEXT_FALLBACK_MODELS,
+        VOICE_FALLBACK_MODELS,
+        timeout=18,
     )
     voice_output = response_text(result)
     if not voice_output:
