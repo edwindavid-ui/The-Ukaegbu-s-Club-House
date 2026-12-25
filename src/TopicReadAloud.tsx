@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { speakWithNaturalVoice, stopNaturalVoice } from "./naturalSpeech";
 
 type Props = { text: string; ageBand: "5–7" | "9–12" };
 
@@ -15,6 +16,7 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
     mountedRef.current = false;
     requestRef.current?.abort();
     try { sourceRef.current?.stop(); } catch {}
+    stopNaturalVoice();
     void contextRef.current?.close();
   }, []);
 
@@ -22,6 +24,7 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
     requestRef.current?.abort();
     requestRef.current = null;
     try { sourceRef.current?.stop(); } catch {}
+    stopNaturalVoice();
     sourceRef.current = null;
     setLoading(false);
     setPlaying(false);
@@ -79,7 +82,18 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
       setPlaying(true);
     } catch (cause) {
       if (mountedRef.current && !(cause instanceof DOMException && cause.name === "AbortError")) {
-        setError(cause instanceof Error ? cause.message : "The Club House voice could not play. Please try again.");
+        const usedNaturalVoice = await speakWithNaturalVoice(
+          text,
+          ageBand,
+          () => { if (mountedRef.current) setPlaying(false); },
+          () => { if (mountedRef.current) setPlaying(false); },
+        );
+        if (usedNaturalVoice) {
+          setPlaying(true);
+          setError("Studio voice is temporarily at capacity. Using the best natural English voice available on this device.");
+        } else {
+          setError(cause instanceof Error ? cause.message : "The Club House voice could not play. Please try again.");
+        }
       }
     } finally {
       if (mountedRef.current) setLoading(false);

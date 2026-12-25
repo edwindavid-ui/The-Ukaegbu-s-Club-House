@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
+import { speakWithNaturalVoice, stopNaturalVoice } from "./naturalSpeech";
 
 const GUIDE_GLASS: Partial<GlassOptics> = { mapSize: 256, depth: 0.3, curvature: 0.42, strength: 0.18, dispersion: 0.2, bend: 0.38, bendWidth: 0.09, frost: 2.4, brightness: 0.16, specular: 1.2, sheen: 1, sheenWidth: 2.4, glow: 0.2, clipToShape: true, softEdge: true };
 
@@ -47,6 +48,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     playback.current?.pause();
     audioSource.current?.stop();
     void audioContext.current?.close();
+    stopNaturalVoice();
     if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current);
   }, []);
 
@@ -55,6 +57,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     setRecording(false);
     playback.current?.pause();
     audioSource.current?.stop();
+    stopNaturalVoice();
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     setVoiceReady(false);
     setOpen(false);
@@ -100,9 +103,17 @@ export default function ChatDock({ ageBand, context }: Props) {
       playback.current = new Audio(playbackUrl.current);
       await playback.current.play();
     } catch (err) {
-      // Never fall back to the device's robotic system voice. Keep one consistent
-      // studio voice for lesson narration and the Guide, and report a retryable error.
-      setError(err instanceof Error ? err.message : "The Club House voice is temporarily unavailable. Please try again.");
+      // If Google is rate-limited, use only a recognised high-quality English
+      // voice (for example Samantha/Ava on iOS), never an arbitrary male default.
+      const usedNaturalVoice = await speakWithNaturalVoice(
+        text,
+        age,
+        () => setError(""),
+        () => setError(""),
+      );
+      setError(usedNaturalVoice
+        ? "Studio voice is temporarily at capacity. Using the best natural English voice available on this device."
+        : (err instanceof Error ? err.message : "The Club House voice is temporarily unavailable. Please try again."));
     }
   }
   async function playVoiceAnswer(text: string) {

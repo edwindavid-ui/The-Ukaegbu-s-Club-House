@@ -325,3 +325,5 @@
 .nc-read-aloud-button svg{width:18px;height:18px}
 .nc-read-aloud-note{font-size:12px;line-height:1.5;color:#718072}
 @media(prefers-reduced-motion:reduce){.nc-read-aloud-button{transition:none}}
+
+.nc-read-aloud-note{max-width:640px}
