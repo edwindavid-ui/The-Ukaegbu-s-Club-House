@@ -166,22 +166,34 @@ export default {
     }
 
     const maxBytes = path === "/api/voice-chat" ? 5_500_000 : 64_000;
-    const contentLength = Number(request.headers.get("Content-Length") || 0);
-    if (contentLength > maxBytes) {
+    let body: ArrayBuffer;
+    try {
+      body = await request.arrayBuffer();
+    } catch {
+      log(400);
+      return json({ error: "The request body could not be read.", requestId }, 400, { "X-Request-ID": requestId });
+    }
+    if (body.byteLength > maxBytes) {
       log(413);
       return json({ error: "Request is too large. Please shorten the voice recording or question.", requestId }, 413, { "X-Request-ID": requestId });
     }
 
     const target = new URL(`/api/v1${path.slice(4)}${url.search}`, "https://fastapi.internal");
-    const headers = new Headers(request.headers);
-    headers.set("X-Request-ID", requestId);
-    headers.set("X-Internal-Gemini-Key", env.GEMINI_API_KEY);
-    headers.set("X-Clubhouse-IP", network);
+    // Build a clean internal request rather than forwarding browser hop-by-hop headers.
+    const headers = new Headers({
+      "Content-Type": request.headers.get("Content-Type") || "application/json",
+      "Accept": request.headers.get("Accept") || "application/json",
+      "X-Request-ID": requestId,
+      "X-Internal-Gemini-Key": env.GEMINI_API_KEY,
+      "X-Clubhouse-IP": network
+    });
+    const sessionHeader = request.headers.get("X-Clubhouse-Session");
+    if (sessionHeader) headers.set("X-Clubhouse-Session", sessionHeader.slice(0, 80));
     try {
       const upstream = await env.FASTAPI.fetch(new Request(target.toString(), {
         method: "POST",
         headers,
-        body: request.body,
+        body,
         redirect: "manual"
       }));
       const safeHeaders = new Headers(upstream.headers);
