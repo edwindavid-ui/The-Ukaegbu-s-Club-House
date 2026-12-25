@@ -3,6 +3,7 @@ import{createRoot}from'react-dom/client';
 import{MotionConfig}from'motion/react';
 import App from './App';
 import landingStyles from './landing.css?inline';
+import overhaulStyles from './clubhouse-overhaul.css?inline';
 
 class AppErrorBoundary extends Component<{children:ReactNode},{failed:boolean}>{
   state={failed:false};
@@ -15,4 +16,4 @@ class AppErrorBoundary extends Component<{children:ReactNode},{failed:boolean}>{
 }
 const root=document.getElementById('root');
 if(!root)throw new Error('The Club House root element is missing.');
-createRoot(root).render(<React.StrictMode><MotionConfig reducedMotion="user"><AppErrorBoundary><><style>{landingStyles}</style><App/></></AppErrorBoundary></MotionConfig></React.StrictMode>);
+createRoot(root).render(<React.StrictMode><MotionConfig reducedMotion="user"><AppErrorBoundary><><style>{landingStyles}</style><style>{overhaulStyles}</style><App/></></AppErrorBoundary></MotionConfig></React.StrictMode>);
