@@ -157,8 +157,11 @@ export default {
       const network = request.headers.get("CF-Connecting-IP") || "unknown-network";
       const session = (request.headers.get("X-Clubhouse-Session") || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0,64) || "guest";
       try {
-        const decision = await env.API_RATE_LIMITER.limit({key:`${network}:${session}`,delta:pathname === "/api/voice-chat" ? 3 : 1});
-        if (!decision.success) return respond({error:"That is a lot of questions at once. Please pause for a moment, then try again."},429,{"Retry-After":"60"});
+        const units = pathname === "/api/voice-chat" ? 3 : 1;
+        const ipDecision = await env.API_RATE_LIMITER.limit({key:`network:${network}`,delta:units});
+        if (!ipDecision.success) return respond({error:"This network has reached its short-term learning limit. Please pause, then try again."},429,{"Retry-After":"60"});
+        const sessionDecision = await env.API_RATE_LIMITER.limit({key:`session:${network}:${session}`,delta:units});
+        if (!sessionDecision.success) return respond({error:"That is a lot of questions at once. Please pause for a moment, then try again."},429,{"Retry-After":"60"});
       } catch (error) { console.error(JSON.stringify({event:"rate_limit_binding_error",requestId,reason:error instanceof Error?error.message:"unknown"})); return respond({error:"The safety limiter is temporarily unavailable. Please try again shortly."},503); }
     }
     if (env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET && ["/api/tutor", "/api/voice", "/api/voice-chat"].includes(pathname)) {
