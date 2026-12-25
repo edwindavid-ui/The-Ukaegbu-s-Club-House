@@ -148,16 +148,10 @@ async def voice(data: SpeechRequest):
             sdk.aio.models.generate_content(
                 model=TTS_MODEL,
                 contents=[{"role": "user", "parts": [{"text": data.text, "speech_metadata": {"style": VOICE_STYLE + (" Speak a little slower and extra gently for a young child." if data.ageBand == "5–7" else " Speak naturally, with confident warmth and a conversational pace.")}}]}],
-                config=types.GenerateContentConfig(
-                    response_modalities=["AUDIO"],
-                    speech_config=types.SpeechConfig(
-                        voice_config=types.VoiceConfig(
-                            prebuilt_voice_config=types.PrebuiltVoiceConfig(
-                                voice_name="Kore" if data.ageBand == "5–7" else "Puck"
-                            )
-                        )
-                    ),
-                ),
+                config={
+                    "response_modalities": ["AUDIO"],
+                    "speech_config": {"voice_config": {"voice": "Kore" if data.ageBand == "5–7" else "Puck"}},
+                },
             ),
             timeout=25,
         )
@@ -211,16 +205,10 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
             sdk.aio.models.generate_content(
                 model=TTS_MODEL,
                 contents=[{"role": "user", "parts": [{"text": answer, "speech_metadata": {"style": VOICE_STYLE + " Speak directly to a child with varied intonation, subtle warmth and realistic pauses; do not sound like a narrator reading a script."}}]}],
-                config=types.GenerateContentConfig(
-                    response_modalities=["AUDIO"],
-                    speech_config=types.SpeechConfig(
-                        voice_config=types.VoiceConfig(
-                            prebuilt_voice_config=types.PrebuiltVoiceConfig(
-                                voice_name="Kore" if data.ageBand == "5–7" else "Puck"
-                            )
-                        )
-                    ),
-                ),
+                config={
+                    "response_modalities": ["AUDIO"],
+                    "speech_config": {"voice_config": {"voice": "Kore" if data.ageBand == "5–7" else "Puck"}},
+                },
             ),
             timeout=25,
         )
