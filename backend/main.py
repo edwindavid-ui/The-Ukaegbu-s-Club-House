@@ -143,7 +143,7 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
             ("Guide: " if item.get("role") == "assistant" else "Learner: ") + str(item.get("content", ""))[:700]
             for item in data.history[-6:] if item.get("role") in {"user", "assistant"}
         )
-        prompt_text = prompt(data.ageBand, data.context) + "\\nContinue this conversation naturally. Keep the spoken answer under 100 words. Recent conversation:\\n" + history_text + "\\nListen to the learner's audio question and answer it."
+        prompt_text = prompt(data.ageBand, data.context) + "\nContinue this conversation naturally. Keep the spoken answer under 100 words. Recent conversation:\n" + history_text + "\nListen to the learner's audio question and answer it."
         result = await asyncio.wait_for(
             sdk.aio.models.generate_content(
                 model=TEXT_MODEL,
