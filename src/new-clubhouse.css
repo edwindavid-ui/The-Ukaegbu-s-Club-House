@@ -225,3 +225,43 @@
 .nc-auth-fullpage .nc-auth-panel{width:min(490px,100%);padding:clamp(28px,6vw,48px);border-radius:26px;box-shadow:0 28px 90px rgba(31,61,42,.13)}
 .nc-auth-fullpage .nc-auth-panel:before{content:"A thoughtful space for curious minds";display:block;margin:-6px 0 24px;color:#6b806d;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){.nc-auth-fullpage{animation:none}}
+
+
+/* Integrated visual language: decorative techniques remain restrained and readable. */
+:root{--nc-ink:#20372c;--nc-forest:#315d43;--nc-moss:#8fae8b;--nc-sand:#f4efdf;--nc-surface:rgba(255,255,250,.84);--nc-ease:cubic-bezier(.2,.78,.22,1.12)}
+.nc-app{background:radial-gradient(ellipse at 8% 8%,rgba(195,220,191,.42),transparent 34%),radial-gradient(ellipse at 92% 38%,rgba(243,218,166,.3),transparent 38%),linear-gradient(145deg,#f6f4e9,#f2f4eb 58%,#f8f1e4);background-attachment:fixed}
+.nc-home h1{font-variation-settings:"wght" 680;letter-spacing:-.055em;text-wrap:balance;animation:nc-title-arrive .75s var(--nc-ease) both}
+.nc-home h1 em{text-shadow:1px 0 rgba(209,92,76,.18),-1px 0 rgba(61,118,155,.12)}
+.nc-wordmark{position:relative;isolation:isolate;text-shadow:.45px 0 rgba(196,89,72,.18),-.45px 0 rgba(69,117,153,.14)}
+.nc-header-glass,.nc-guide-panel-glass{backdrop-filter:blur(18px) saturate(1.16);-webkit-backdrop-filter:blur(18px) saturate(1.16)}
+.nc-header{align-items:center}
+.nc-wordmark span,.nc-age-switch{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.nc-card,.nc-feature-grid>button,.nc-age-options>button{border-radius:22px;transition:transform .28s var(--nc-ease),box-shadow .28s,border-color .28s;overflow:hidden}
+@supports(corner-shape:squircle){.nc-card,.nc-feature-grid>button,.nc-age-options>button,.nc-button{corner-shape:squircle;border-radius:24px}}
+.nc-card{position:relative;isolation:isolate;animation:nc-mask-reveal .72s var(--nc-ease) both}
+.nc-card:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 1px 1px,rgba(49,93,67,.07) .7px,transparent .9px);background-size:7px 7px;mask-image:linear-gradient(135deg,#000,transparent 75%)}
+.nc-card img{filter:saturate(.82) contrast(1.02);transition:filter .3s,transform .55s var(--nc-ease)}
+.nc-card:hover img{filter:saturate(1.05) contrast(1.04);transform:scale(1.035)}
+.nc-card:after{content:"";position:absolute;inset:0 0 auto;height:42%;pointer-events:none;background:linear-gradient(180deg,rgba(25,44,31,.18),transparent);opacity:.22}
+.nc-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.nc-feature-grid>button{min-height:168px;padding:22px;text-align:left;background:linear-gradient(145deg,rgba(255,255,250,.96),rgba(232,241,227,.82));box-shadow:inset 0 1px rgba(255,255,255,.9),0 10px 24px rgba(31,57,39,.055)}
+.nc-feature-grid>button:nth-child(2){transform:translateY(12px)}
+.nc-feature-grid>button:nth-child(1){animation-delay:70ms}.nc-feature-grid>button:nth-child(2){animation-delay:150ms}.nc-feature-grid>button:nth-child(3){animation-delay:230ms}
+.nc-feature-grid>button:hover,.nc-card:hover,.nc-age-options>button:hover{transform:translateY(-4px);box-shadow:0 18px 34px rgba(31,57,39,.12)}
+.nc-button{box-shadow:inset 0 1px rgba(255,255,255,.22),0 5px 12px rgba(31,57,39,.12);transition:transform .22s var(--nc-ease),box-shadow .22s}
+.nc-button:active,.nc-options button:active{transform:scale(.975) translateY(1px)}
+.nc-progress b,.nc-step-count,.nc-progress span{font-variant-numeric:tabular-nums lining-nums}
+.nc-lesson-image,.nc-video-frame{position:relative;isolation:isolate}
+.nc-lesson-image{border-radius:24px;box-shadow:0 18px 40px rgba(27,51,35,.12)}
+.nc-lesson-image:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(20,39,27,.25));pointer-events:none}
+.nc-age-options>button{background:linear-gradient(145deg,#fffef8,#edf3e9);box-shadow:inset 0 1px rgba(255,255,255,.95),inset 0 -2px 5px rgba(45,73,51,.045),0 12px 26px rgba(37,64,44,.07)}
+.nc-quick-nav{background:rgba(250,252,248,.82);border-color:rgba(210,225,210,.8);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
+.nc-guide-panel{box-shadow:inset 0 1px rgba(255,255,255,.8)}
+.nc-entry{min-height:100svh;background:radial-gradient(circle at 12% 15%,rgba(190,218,190,.32),transparent 34%),radial-gradient(circle at 90% 84%,rgba(241,210,151,.3),transparent 36%),#f5f4ea}
+.nc-home,.nc-discover,.nc-games,.nc-lesson{padding-top:clamp(26px,5vw,62px);padding-bottom:clamp(40px,7vw,90px)}
+.nc-eyebrow{letter-spacing:.16em;text-wrap:balance}
+.nc-lesson h1,.nc-discover h1,.nc-games h1{letter-spacing:-.045em;text-wrap:balance}
+@keyframes nc-title-arrive{from{opacity:0;transform:translateY(12px);clip-path:inset(0 0 45%)}to{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes nc-mask-reveal{from{opacity:0;clip-path:inset(0 0 12% round 20px);transform:translateY(10px)}to{opacity:1;clip-path:inset(0 0 0 round 20px);transform:none}}
+@media(max-width:680px){.nc-feature-grid{grid-template-columns:1fr}.nc-feature-grid>button:nth-child(2){transform:none}.nc-feature-grid>button{min-height:112px}.nc-home,.nc-discover,.nc-games,.nc-lesson{padding-top:28px}}
+@media(prefers-reduced-motion:reduce){.nc-home h1,.nc-card,.nc-feature-grid>button{animation:none!important}.nc-card,.nc-feature-grid>button,.nc-button,.nc-card img{transition:none!important}.nc-card:hover,.nc-feature-grid>button:hover,.nc-age-options>button:hover{transform:none}}
