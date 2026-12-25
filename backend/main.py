@@ -151,7 +151,7 @@ async def gemini_with_fallback(
 ) -> tuple[dict[str, Any], str]:
     last_error: HTTPException | None = None
     for model_index, model in enumerate(dict.fromkeys(models)):
-        model_timeout = timeout if model_index == 0 else min(timeout, 8)
+        model_timeout = timeout if model_index == 0 else min(timeout, 12 if model_index == 1 else 8)
         try:
             return await gemini(api_key, model, body, model_timeout), model
         except HTTPException as exc:
@@ -362,7 +362,7 @@ async def tutor(data: TutorRequest, request: Request):
         {
             "systemInstruction": {"parts": [{"text": child_prompt(data.ageBand, context)}]},
             "contents": contents,
-            "generationConfig": {"temperature": 0.55, "maxOutputTokens": 700},
+            "generationConfig": {"temperature": 0.55, "maxOutputTokens": 360, "thinkingConfig": {"thinkingLevel": "minimal"}},
             "safetySettings": [
                 {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
                 {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
@@ -371,7 +371,7 @@ async def tutor(data: TutorRequest, request: Request):
             ],
         },
         TEXT_FALLBACK_MODELS,
-        timeout=18,
+        timeout=22,
     )
     answer = response_text(payload)
     if not answer:
@@ -472,7 +472,7 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
                     ],
                 }
             ],
-            "generationConfig": {"temperature": 0.35, "maxOutputTokens": 420},
+            "generationConfig": {"temperature": 0.35, "maxOutputTokens": 300, "thinkingConfig": {"thinkingLevel": "minimal"}},
             "safetySettings": [
                 {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
                 {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
@@ -481,7 +481,7 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
             ],
         },
         VOICE_FALLBACK_MODELS,
-        timeout=18,
+        timeout=22,
     )
     voice_output = response_text(result)
     if not voice_output:
