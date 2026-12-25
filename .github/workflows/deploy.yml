@@ -144,6 +144,11 @@ jobs:
           node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.authConfigured) { console.error(r); process.exit(1); } console.log("Production readiness and D1/JWT checks passed.");' 
 
           auth_email="clubhouse-ci-${GITHUB_RUN_ID}@example.invalid"
+          cleanup_ci_data() {
+            npx wrangler d1 execute ukaegbu-club-house-auth --remote --command "DELETE FROM auth_users WHERE email = '${auth_email}'" >/dev/null || echo "::warning::Could not remove the temporary production smoke-test account."
+            rm -f /tmp/auth-register.json /tmp/auth-cookies.txt /tmp/auth-register-response.json /tmp/auth-me.json /tmp/auth-refresh.json /tmp/auth-logout.json /tmp/auth-after-logout.json /tmp/auth-login-response.json /tmp/auth-login-me.json /tmp/tutor.json /tmp/voice.wav /tmp/voice-chat-request.json /tmp/voice-chat-response.json /tmp/chess.json
+          }
+          trap cleanup_ci_data EXIT
           auth_password=$(openssl rand -hex 16)
           jq -n --arg email "$auth_email" --arg password "$auth_password" '{email:$email,password:$password}' > /tmp/auth-register.json
           register_status=$(curl -sS --max-time 30 -w '%{http_code}' -c /tmp/auth-cookies.txt -b /tmp/auth-cookies.txt -X POST "$PRODUCTION_URL/api/auth/register" -H "Origin: $PRODUCTION_URL" -H 'Content-Type: application/json' --data-binary @/tmp/auth-register.json -o /tmp/auth-register-response.json)
