@@ -62,9 +62,20 @@ export default function ChatDock({ ageBand, context }: Props) {
       playback.current?.pause();
       playback.current = new Audio(playbackUrl.current);
       try { await playback.current.play(); setError(""); return; }
-      catch { setError("Audio playback was blocked. Trying your browser's built-in voice instead."); }
+      catch { setError("Audio playback was blocked. Using your browser's built-in voice instead."); }
     }
-    await speak(text);
+    // Start the built-in voice synchronously inside the learner's tap. A
+    // network round-trip to Gemini here would outlive iOS Safari's user gesture.
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-GB";
+      utterance.rate = ageBand === "explorers" ? .84 : .96;
+      window.speechSynthesis.speak(utterance);
+      setError("");
+    } else {
+      setError("Spoken playback is not supported in this browser. You can still read the answer.");
+    }
   }
 
   async function speak(text: string) {
