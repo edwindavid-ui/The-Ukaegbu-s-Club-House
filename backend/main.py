@@ -582,7 +582,7 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
         "mimeType": "audio/wav",
         "provider": "Google Gemini",
         "model": selected_text_model,
-        "speechModel": "on-demand browser speech fallback",
+        "speechModel": "on-demand",
     }
 
 
