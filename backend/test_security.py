@@ -162,3 +162,38 @@ def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypat
     assert len(calls) == 1
     assert calls[0]["input"][1]["type"] == "audio"
     assert calls[0]["store"] is False
+
+
+def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
+    calls = []
+
+    async def fake_gemini(api_key, model, body, timeout=10):
+        calls.append((model, body, timeout))
+        return {
+            "candidates": [{
+                "content": {
+                    "parts": [{
+                        "inlineData": {"data": "UklGRg==", "mimeType": "audio/wav"}
+                    }]
+                }
+            }]
+        }
+
+    monkeypatch.setattr(main, "gemini", fake_gemini)
+    response = client.post(
+        "/api/v1/voice",
+        headers=INTERNAL,
+        json={"text": "A star makes its own light.", "ageBand": "9–12"},
+    )
+
+    assert response.status_code == 200
+    assert response.content == b"RIFF"
+    assert response.headers["content-type"].startswith("audio/wav")
+    assert response.headers["x-ai-model"] == "gemini-3.8-flash-tts"
+    assert len(calls) == 1
+    model, body, _ = calls[0]
+    assert model == "gemini-3.8-flash-tts"
+    assert body["generationConfig"]["responseModalities"] == ["AUDIO"]
+    assert body["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == "Kore"
+    assert body["contents"][0]["parts"][0]["text"] == "A star makes its own light."
+    assert "speechMetadata" in body["contents"][0]["parts"][0]
