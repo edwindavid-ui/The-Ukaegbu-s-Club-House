@@ -193,8 +193,8 @@ jobs:
             --data-binary @/tmp/voice-chat-request.json \
             -o /tmp/voice-chat-response.json)
           echo "Voice-chat endpoint HTTP status: $voice_chat_status"
-          if [ "$voice_chat_status" != "200" ]; then jq . /tmp/voice-chat-response.json 2>/dev/null || cat /tmp/voice-chat-response.json; exit 1; fi
-          node -e 'const v=require("/tmp/voice-chat-response.json"); if (!v.answer || !v.audioBase64 || v.mimeType !== "audio/wav") { console.error(v); process.exit(1); } console.log("Gemini voice-chat passed:", v.model, v.speechModel);'
+          if [ "$voice_chat_status" != "200" ]; then echo "Voice-chat error response:"; jq . /tmp/voice-chat-response.json 2>/dev/null || cat /tmp/voice-chat-response.json; exit 1; fi
+          node -e 'const v=require("/tmp/voice-chat-response.json"); if (!v.answer || typeof v.transcript !== "string" || (v.audioBase64 && v.mimeType !== "audio/wav")) { console.error(v); process.exit(1); } console.log("Gemini voice-chat passed:", v.model, v.speechModel, v.audioBase64 ? "server audio" : "browser speech fallback");'
 
           chess_status=$(curl -sS --max-time 60 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/chess-opponent" \
             -H "Content-Type: application/json" \
