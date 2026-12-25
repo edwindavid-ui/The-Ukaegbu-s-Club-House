@@ -11,6 +11,5 @@ dependencies = [
 dev = [
   "workers-py",
   "workers-runtime-sdk",
-  "uvicorn[standard]>=0.34.0,<1.0.0",
   "pytest>=9.0.3,<10.0.0",
 ]

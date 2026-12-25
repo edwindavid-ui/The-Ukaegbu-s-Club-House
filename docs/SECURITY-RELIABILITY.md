@@ -18,8 +18,8 @@ This is a child-facing, public learning website with a stateless content fronten
 
 These are secrets/settings, not source-code changes:
 
-1. In Render, privately set `GEMINI_API_KEY` and a long random `FASTAPI_PROXY_SECRET`; keep the configured allowed origin and health check.
-2. In Cloudflare Worker secrets/vars, set `FASTAPI_API_URL` to the Render HTTPS origin and set the exact same `FASTAPI_PROXY_SECRET`.
+1. Keep `GEMINI_API_KEY` as a secret on the public Cloudflare Worker.
+2. The public Worker forwards the key only over its private `FASTAPI` Service Binding. The FastAPI Worker has `workers_dev` and preview URLs disabled; do not expose it through a public route.
 3. In GitHub repository Actions secrets, set `CLOUDFLARE_API_TOKEN` (Workers deploy permission only) and `CLOUDFLARE_ACCOUNT_ID`. Without both, the deploy workflow intentionally skips deployment and warns; a green build does not mean production changed.
 4. Enable and review Cloudflare managed WAF rules and account-level DDoS protections. These zone/account controls cannot be switched on by a repository commit.
 
