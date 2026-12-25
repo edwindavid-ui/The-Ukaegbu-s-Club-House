@@ -66,10 +66,13 @@ def test_rate_limiter_blocks_bursts():
     windows.pop(key, None)
 
 
-def test_tutor_history_is_bounded():
-    from main import TutorRequest
-    data = TutorRequest(
-        question="Explain a river",
-        history=[{"role": "user", "content": str(i)} for i in range(20)],
+def test_tutor_rejects_oversized_conversation_history():
+    response = client.post(
+        "/api/v1/tutor",
+        headers=AUTH,
+        json={
+            "question": "Explain a river",
+            "history": [{"role": "user", "content": str(i)} for i in range(20)],
+        },
     )
-    assert len(data.history) == 8
+    assert response.status_code == 422
