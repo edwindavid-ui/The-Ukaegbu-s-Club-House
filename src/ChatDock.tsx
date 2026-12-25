@@ -57,12 +57,14 @@ export default function ChatDock({ ageBand, context }: Props) {
     setOpen(false);
   }
 
-  async function playVoiceResponse() {
-    if (!playbackUrl.current) return;
-    playback.current?.pause();
-    playback.current = new Audio(playbackUrl.current);
-    try { await playback.current.play(); setError(""); }
-    catch { setError("Your spoken answer is ready, but playback was blocked. Tap Read aloud to use the browser voice instead."); }
+  async function playVoiceResponse(text: string) {
+    if (playbackUrl.current) {
+      playback.current?.pause();
+      playback.current = new Audio(playbackUrl.current);
+      try { await playback.current.play(); setError(""); return; }
+      catch { setError("Audio playback was blocked. Trying your browser's built-in voice instead."); }
+    }
+    await speak(text);
   }
 
   async function speak(text: string) {
@@ -184,7 +186,9 @@ export default function ChatDock({ ageBand, context }: Props) {
             playbackUrl.current = URL.createObjectURL(audioBlob);
             setVoiceReady(true);
           } else if (data.answer) {
-            void speak(data.answer);
+            // Playback must start from a fresh user gesture. The recording gesture
+            // expires while the AI is processing, so expose a clear Play control.
+            setVoiceReady(true);
           }
         } catch (err) { setError(err instanceof Error ? err.message : "Voice connection problem."); }
         finally { setBusy(false); }
@@ -201,7 +205,7 @@ export default function ChatDock({ ageBand, context }: Props) {
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide">−</button></header>
         <div className="nc-guide-messages" aria-live="polite">
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
-          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceResponse()}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
+          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceResponse(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
           {busy && <p className="nc-guide-thinking" role="status">Thinking about that…</p>}
           {error && <p className="nc-error" role="alert">{error}</p>}<div ref={bottom}/>
         </div>
