@@ -23,4 +23,8 @@
       "simple": { "limit": 90, "period": 60 }
     }
   ]
+,
+  "services": [
+    { "binding": "FASTAPI", "service": "ukaegbu-club-house-fastapi" }
+  ]
 }
