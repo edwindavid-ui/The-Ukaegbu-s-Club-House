@@ -254,15 +254,26 @@ async def live(websocket: WebSocket):
     try:
         config = types.LiveConnectConfig(response_modalities=["AUDIO"], system_instruction=prompt(age, context), speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore" if age == "5–7" else "Puck"))), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())
         async with client.aio.live.connect(model=LIVE_MODEL, config=config) as session:
+            session_started = time.monotonic()
+            audio_bytes_received = 0
             await websocket.send_json({"type": "ready", "provider": "Google Gemini Live"})
             async def send_input():
                 while True:
                     msg = await websocket.receive_json()
+                    if time.monotonic() - session_started > 600:
+                        await websocket.send_json({"type": "error", "message": "This live session has reached its 10-minute limit. Please start a new one."})
+                        await websocket.close(code=1008)
+                        return
                     if msg.get("type") == "audio":
                         chunk = base64.b64decode(msg.get("data", ""), validate=True)
                         if len(chunk) > 96000:
                             await websocket.send_json({"type": "error", "message": "Audio chunk too large."})
                             continue
+                        audio_bytes_received += len(chunk)
+                        if audio_bytes_received > 16_000_000:
+                            await websocket.send_json({"type": "error", "message": "The live voice session has reached its audio limit."})
+                            await websocket.close(code=1008)
+                            return
                         await session.send_realtime_input(audio=types.Blob(data=chunk, mime_type="audio/pcm;rate=16000"))
                     elif msg.get("type") == "text":
                         text = str(msg.get("text", ""))[:1200]
