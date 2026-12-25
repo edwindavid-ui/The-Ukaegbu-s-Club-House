@@ -77,12 +77,19 @@ jobs:
           node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key available.");'
           curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$PRODUCTION_URL/api/ready" -o /tmp/ready.json
           node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured) { console.error(r); process.exit(1); } console.log("Production readiness checks passed.");'
+          npx wrangler tail ukaegbu-club-house-fastapi --format json > /tmp/fastapi-tail.log 2>&1 &
+          tail_pid=$!
+          sleep 5
           tutor_status=$(curl -sS --max-time 60 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/tutor" \
             -H "Content-Type: application/json" \
             -d '{"question":"Reply with the exact phrase: Club House backend smoke test passed.","ageBand":"9–12","context":{"purpose":"automated production connectivity check"}}' \
             -o /tmp/tutor.json)
           echo "Tutor endpoint HTTP status: $tutor_status"
           cat /tmp/tutor.json
+          sleep 4
+          kill "$tail_pid" 2>/dev/null || true
+          echo "Private FastAPI Worker diagnostic tail:"
+          cat /tmp/fastapi-tail.log || true
           test "$tutor_status" = "200"
           node -e 'const t=require("/tmp/tutor.json"); if (!t.answer || t.provider !== "Google Gemini") { console.error(t); process.exit(1); } console.log("Gemini tutor request passed:", t.model);'
       - name: Report stale build skipped
