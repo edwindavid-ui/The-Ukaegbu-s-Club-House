@@ -127,7 +127,7 @@ export default function App() {
   const visible=useMemo(()=>lessons.filter(l=>(subject==="All"||l.tag===subject)&&((l.title+" "+l.intro+" "+l.tag).toLowerCase().includes(search.toLowerCase()))),[subject,search]);
   function chooseAge(v:AgeBand){setAgeBand(v);setCompleted(loadCompleted(v));try{localStorage.setItem("ukaegbu-age-band",v)}catch{}}
   function completeLesson(id:string){const next=completed.includes(id)?completed:[...completed,id];setCompleted(next);try{localStorage.setItem(`ukaegbu-completed-${ageBand||"explorers"}`,JSON.stringify(next))}catch{}}
-  function navigate(p:Page){setSelected(null);setPage(p);window.scrollTo({top:0,behavior:"smooth"})}
+  function navigate(p:Page){setSelected(null);setPage(p);window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
   if(!authenticated)return <Suspense fallback={<Loading/>}><AuthPanel fullPage onAuthenticated={()=>setAuthenticated(true)}/></Suspense>;
   if(!ageBand)return <main className="nc-entry"><div className="nc-entry-inner"><p className="nc-eyebrow">THE UKAEGBU’S CLUB HOUSE</p><h1>A place to learn, play and wonder.</h1><p className="nc-lead">Choose your learning group to get started.</p><div className="nc-age-options"><button onClick={()=>chooseAge("explorers")}><span>05—07</span><strong>Little Explorers</strong><small>Discover the world, one question at a time.</small></button><button onClick={()=>chooseAge("innovators")}><span>09—12</span><strong>Young Innovators</strong><small>Build ideas, test them and go deeper.</small></button></div></div></main>;
   return <div className="nc-app"><CursorRing/>
