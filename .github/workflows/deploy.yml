@@ -67,6 +67,21 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+      - name: Verify production FastAPI and Gemini end to end
+        if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          PRODUCTION_URL: https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev
+        run: |
+          set -euo pipefail
+          curl --retry 5 --retry-delay 5 --retry-all-errors -fsS "$PRODUCTION_URL/api/health" -o /tmp/health.json
+          node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key available.");'
+          curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$PRODUCTION_URL/api/ready" -o /tmp/ready.json
+          node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured) { console.error(r); process.exit(1); } console.log("Production readiness checks passed.");'
+          curl -fsS --max-time 60 -X POST "$PRODUCTION_URL/api/v1/tutor" \
+            -H "Content-Type: application/json" \
+            -d '{"question":"Reply with the exact phrase: Club House backend smoke test passed.","ageBand":"9–12","context":{"purpose":"automated production connectivity check"}}' \
+            -o /tmp/tutor.json
+          node -e 'const t=require("/tmp/tutor.json"); if (!t.answer || t.provider !== "Google Gemini") { console.error(t); process.exit(1); } console.log("Gemini tutor request passed:", t.model);'
       - name: Report stale build skipped
         if: steps.freshness.outputs.current != 'true'
         run: echo "A newer commit is on main; this older build was not deployed."
