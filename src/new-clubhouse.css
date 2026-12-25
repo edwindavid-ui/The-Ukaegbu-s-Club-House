@@ -90,3 +90,7 @@
 .world-toolbar{position:sticky;top:76px;z-index:12;padding:9px 0;background:rgba(248,248,244,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .world-back,.world-reset{min-height:42px;padding:11px 16px}
 @media(max-width:600px){.world-toolbar{top:66px}.world-back,.world-reset{min-height:44px;padding:11px 13px}}
+
+.nc-video-frame{position:relative;width:100%;aspect-ratio:16/9;margin:12px 0;border-radius:14px;overflow:hidden;background:#1b3027;box-shadow:0 12px 30px #203a2b18}
+.nc-video-frame iframe{width:100%;height:100%;border:0;display:block}
+.nc-video-task{display:block;margin-top:8px;padding:10px 12px;border-radius:9px;background:#edf4eb;color:#47654b!important;line-height:1.5}
