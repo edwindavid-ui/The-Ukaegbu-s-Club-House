@@ -479,17 +479,8 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
     if not answer:
         raise HTTPException(503, "Gemini could not prepare an answer. Please try again.")
 
-    # Speech synthesis is an enhancement, not a dependency of the voice
-    # conversation. If the text answer succeeded but TTS is temporarily
-    # rate-limited, return the transcript and answer; the browser client uses
-    # its accessible speechSynthesis fallback.
-    audio_out = None
-    selected_tts_model = "browser-speech-fallback"
-    try:
-        # Return the recognised question and answer immediately. Do not make a
-    # second TTS model call here: the learner may have lost browser autoplay
-    # permission while the AI was processing. The UI requests /api/v1/voice
-    # only after the learner taps Play voice answer.
+    # Speech synthesis is requested only after the learner taps Play voice answer.
+    # This avoids a second model call and autoplay failures after processing.
     return {
         "transcript": transcript,
         "answer": answer,
