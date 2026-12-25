@@ -716,3 +716,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .nc-card img { filter: grayscale(.22) sepia(.18) saturate(.9) contrast(1.03); }
 .nc-card:hover img { filter: grayscale(0) sepia(0) saturate(1.02) contrast(1.04); }
 @media (prefers-reduced-motion: reduce) { .nc-entry::after { animation: none !important; } }
+
+/* Preserve the duotone source luminance beneath its two-colour overlay. */
+.nc-card:has(> img) > img { filter: grayscale(1) contrast(1.08); }
+.nc-card:has(> img):hover > img { filter: grayscale(.35) contrast(1.04); }
