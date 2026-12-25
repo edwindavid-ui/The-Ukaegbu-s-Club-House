@@ -102,12 +102,14 @@ jobs:
         run: |
           set -euo pipefail
           secret_list=$(npx wrangler secret list --format json)
-          if ! printf '%s' "$secret_list" | jq -e 'any(.[]; .name == "AUTH_JWT_SECRET")' >/dev/null; then
-            openssl rand -hex 32 | npx wrangler secret put AUTH_JWT_SECRET
-            echo "Created the persistent JWT signing secret in Cloudflare."
-          else
-            echo "Persistent JWT signing secret already exists; leaving it unchanged."
-          fi
+          for secret_name in AUTH_JWT_SECRET AUTH_PASSWORD_PEPPER; do
+            if ! printf '%s' "$secret_list" | jq -e --arg name "$secret_name" 'any(.[]; .name == $name)' >/dev/null; then
+              openssl rand -hex 32 | npx wrangler secret put "$secret_name"
+              echo "Created persistent $secret_name in Cloudflare."
+            else
+              echo "Persistent $secret_name already exists; leaving it unchanged."
+            fi
+          done
       - name: Set up uv for the FastAPI Python Worker
         if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         uses: astral-sh/setup-uv@v5
