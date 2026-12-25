@@ -11,3 +11,12 @@
 .world-action,.world-reset,.world-back{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease,background-color .16s ease}
 .world-action:active:not(:disabled),.world-reset:active,.world-back:active{transform:translateY(1px) scale(.98)}
 @media(prefers-reduced-motion:reduce){.world-mode-switch button,.world-action,.world-reset,.world-back{transition:none}}
+
+/* A visible hold affordance prevents accidental destructive taps. */
+.world-action.hold-delete{position:relative;overflow:hidden;background:#fff8f6;color:#8d4038;border:1px solid #e5c7c1}
+.world-action.hold-delete:active:not(:disabled)::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:#a64d42;transform:scaleX(0);transform-origin:left;animation:hold-delete-progress .65s linear forwards}
+@keyframes hold-delete-progress{to{transform:scaleX(1)}}
+.world-scene-loading{position:relative;overflow:hidden}
+.world-scene-loading::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#ffffff24,transparent);animation:world-skeleton-sweep 1.35s ease-in-out infinite;pointer-events:none}
+@keyframes world-skeleton-sweep{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.world-action.hold-delete:active:not(:disabled)::after,.world-scene-loading::after{animation:none}}
