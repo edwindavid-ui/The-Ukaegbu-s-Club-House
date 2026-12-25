@@ -203,5 +203,6 @@ def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
     assert body["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == "Callirrhoe"
     text_part = body["contents"][0]["parts"][0]
     assert text_part["text"] == "A star makes its own light."
-    assert "natural conversational phrasing" in text_part["speechMetadata"]["style"]
+    assert "warm, natural, expressive female educator" in text_part["speechMetadata"]["style"]
+    assert "sitting beside one child" in text_part["speechMetadata"]["style"]
     assert timeout >= 20
