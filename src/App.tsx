@@ -4,6 +4,7 @@ import { ageGuides, videos } from "./age-content";
 import ChatDock from "./ChatDock";
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
 import "./new-clubhouse.css";
+import "./design-system.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask";

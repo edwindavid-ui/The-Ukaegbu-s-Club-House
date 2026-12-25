@@ -1,0 +1,355 @@
+/*
+ * Club House visual system — depth, surfaces and affordance.
+ * One upper-left light source; four restrained elevation levels.
+ * Content uses tonal separation. Translucency is reserved for navigation.
+ */
+:root {
+  color-scheme: light;
+  --nc-canvas: #f5f7f2;
+  --nc-surface: #ffffff;
+  --nc-surface-soft: #f0f4ed;
+  --nc-surface-raised: #fbfdf9;
+  --nc-ink: #24362b;
+  --nc-ink-muted: #5d6e61;
+  --nc-ink-subtle: #748277;
+  --nc-line: #dce5da;
+  --nc-line-strong: #c8d6c7;
+  --nc-green: #285b40;
+  --nc-green-hover: #214c35;
+  --nc-green-soft: #e8f1e6;
+  --nc-focus: #4c8a60;
+  --nc-danger: #a13f35;
+  --nc-success: #2f7047;
+  --nc-shadow-1: 0 1px 2px rgb(28 48 34 / 7%), 0 1px 1px rgb(28 48 34 / 4%);
+  --nc-shadow-2: 0 2px 5px rgb(28 48 34 / 7%), 0 8px 20px rgb(28 48 34 / 6%);
+  --nc-shadow-3: 0 5px 12px rgb(28 48 34 / 8%), 0 18px 36px rgb(28 48 34 / 8%);
+  --nc-shadow-overlay: 0 12px 28px rgb(18 34 23 / 12%), 0 32px 64px rgb(18 34 23 / 18%);
+  --nc-inset-highlight: inset 0 1px 0 rgb(255 255 255 / 88%);
+  --nc-radius-sm: 9px;
+  --nc-radius-md: 14px;
+  --nc-radius-lg: 20px;
+  --nc-ease: cubic-bezier(.2, .75, .25, 1);
+  --nc-fast: 160ms;
+}
+
+html { background: var(--nc-canvas); }
+body, .nc-app { background: var(--nc-canvas); color: var(--nc-ink); }
+body { -webkit-font-smoothing: antialiased; }
+::selection { background: #cfe2cf; color: #1d3c29; }
+
+/* Typography and page rhythm */
+.nc-main { padding-top: clamp(38px, 6vw, 76px); }
+.nc-eyebrow { color: #5f8066; }
+.nc-lead { color: var(--nc-ink-muted); line-height: 1.75; }
+.nc-home h1 em { color: var(--nc-green); }
+.nc-footer { color: var(--nc-ink-subtle); border-color: var(--nc-line); }
+.nc-footer button { min-height: 40px; padding: 8px 10px; border-radius: 8px; color: var(--nc-green); }
+.nc-footer button:hover { background: var(--nc-green-soft); }
+
+/* A surface should look raised before it needs a shadow. */
+.nc-progress,
+.nc-step,
+.nc-quiz,
+.nc-try,
+.nc-video-resource,
+.nc-sources,
+.nc-ask-page,
+.nc-dictionary,
+.nc-auth-panel {
+  background: var(--nc-surface);
+  border: 1px solid var(--nc-line);
+  box-shadow: var(--nc-shadow-1), var(--nc-inset-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.nc-progress { border-radius: var(--nc-radius-md); }
+.nc-step, .nc-quiz, .nc-try { border-radius: var(--nc-radius-lg); }
+.nc-video-resource, .nc-sources { border-radius: var(--nc-radius-md); }
+.nc-ask-page { border-radius: 24px; }
+.nc-dictionary {
+  background: linear-gradient(155deg, #ffffff 0%, #f7faf5 100%);
+  border-color: var(--nc-line);
+  border-radius: var(--nc-radius-lg);
+}
+.nc-dictionary-result { background: #f8faf7; border-color: var(--nc-line); }
+.nc-dictionary-mark { background: var(--nc-green-soft); box-shadow: var(--nc-inset-highlight); }
+
+/* Cards: quiet at rest; the border and movement communicate clickability. */
+.nc-card,
+.nc-feature-grid button,
+.nc-age-options button {
+  position: relative;
+  background: var(--nc-surface);
+  border: 1px solid var(--nc-line);
+  border-radius: var(--nc-radius-lg);
+  box-shadow: var(--nc-shadow-1);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: transform var(--nc-fast) var(--nc-ease), box-shadow var(--nc-fast) ease, border-color var(--nc-fast) ease, background-color var(--nc-fast) ease;
+}
+.nc-card { overflow: hidden; }
+.nc-card:hover,
+.nc-feature-grid button:hover,
+.nc-age-options button:hover {
+  transform: translateY(-2px);
+  border-color: var(--nc-line-strong);
+  box-shadow: var(--nc-shadow-2);
+}
+.nc-card:active,
+.nc-feature-grid button:active,
+.nc-age-options button:active { transform: translateY(0); box-shadow: var(--nc-shadow-1); }
+.nc-card span { color: #5d8065; }
+.nc-card strong, .nc-feature-grid strong { color: var(--nc-ink); }
+.nc-card small, .nc-feature-grid small { color: var(--nc-ink-muted); }
+.nc-card b { color: var(--nc-green); }
+.nc-feature-grid button { padding: 23px; }
+.nc-feature-grid button > span { color: #6b8b70; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.nc-age-options button { padding: 25px; text-align: left; }
+.nc-age-options button > span { color: #62836a; }
+.nc-age-options button strong { color: var(--nc-ink); }
+.nc-age-options button small { color: var(--nc-ink-muted); }
+
+/* Controls: make the affordance explicit without decorative clutter. */
+.nc-button,
+.nc-dictionary-search button,
+.nc-dictionary-wordline button,
+.lesson-3d-next button,
+.world-back,
+.world-reset,
+.lesson-3d-controls button,
+.nc-guide-compose button,
+.nc-auth-submit {
+  min-height: 44px;
+  border-radius: 11px;
+  font-weight: 650;
+  transition: transform var(--nc-fast) var(--nc-ease), background-color var(--nc-fast) ease, border-color var(--nc-fast) ease, box-shadow var(--nc-fast) ease;
+}
+.nc-primary,
+.nc-dictionary-search button,
+.nc-guide-compose button[type="submit"],
+.nc-auth-submit,
+.lesson-3d-next button:last-child {
+  background: var(--nc-green);
+  color: #fff;
+  border: 1px solid var(--nc-green);
+  box-shadow: 0 1px 2px rgb(19 48 29 / 15%), inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+.nc-primary:hover,
+.nc-dictionary-search button:hover:not(:disabled),
+.nc-guide-compose button[type="submit"]:hover:not(:disabled),
+.nc-auth-submit:hover:not(:disabled),
+.lesson-3d-next button:last-child:hover:not(:disabled) {
+  background: var(--nc-green-hover);
+  border-color: var(--nc-green-hover);
+  box-shadow: var(--nc-shadow-2);
+  transform: translateY(-1px);
+}
+.nc-secondary,
+.nc-dictionary-wordline button,
+.lesson-3d-next button,
+.world-back,
+.world-reset,
+.nc-guide-compose button {
+  background: var(--nc-surface);
+  color: #365744;
+  border: 1px solid var(--nc-line-strong);
+  box-shadow: var(--nc-shadow-1);
+}
+.nc-secondary:hover:not(:disabled),
+.nc-dictionary-wordline button:hover,
+.lesson-3d-next button:hover:not(:disabled),
+.world-back:hover,
+.world-reset:hover,
+.nc-guide-compose button:hover:not(:disabled) {
+  background: var(--nc-surface-soft);
+  border-color: #aebfae;
+  box-shadow: var(--nc-shadow-2);
+  transform: translateY(-1px);
+}
+.nc-button:active:not(:disabled),
+.nc-dictionary-search button:active:not(:disabled),
+.nc-dictionary-wordline button:active,
+.lesson-3d-next button:active:not(:disabled),
+.world-back:active,
+.world-reset:active,
+.nc-guide-compose button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+button:disabled, .nc-button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Inputs have a clear resting edge and a visible focus ring. */
+.nc-filters input, .nc-filters select, .nc-ask-form textarea,
+.nc-dictionary-search input, .nc-guide-compose textarea,
+.nc-auth-form > input, .nc-auth-password {
+  min-height: 46px;
+  border: 1px solid #cfdccd;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--nc-ink);
+  box-shadow: inset 0 1px 2px rgb(27 47 32 / 4%);
+  transition: border-color var(--nc-fast) ease, box-shadow var(--nc-fast) ease;
+}
+.nc-filters input:focus, .nc-filters select:focus, .nc-ask-form textarea:focus,
+.nc-dictionary-search input:focus, .nc-guide-compose textarea:focus,
+.nc-auth-form input:focus, .nc-auth-password:focus-within {
+  border-color: var(--nc-focus);
+  box-shadow: 0 0 0 3px rgb(76 138 96 / 17%), inset 0 1px 2px rgb(27 47 32 / 3%);
+  outline: none;
+}
+input::placeholder, textarea::placeholder { color: #879389; opacity: 1; }
+
+/* Selected choices look selected; hover alone never looks like selection. */
+.nc-option {
+  min-height: 48px;
+  border: 1px solid var(--nc-line-strong);
+  border-radius: 11px;
+  background: #fff;
+  color: #344b3a;
+  box-shadow: var(--nc-shadow-1);
+  transition: border-color var(--nc-fast) ease, background-color var(--nc-fast) ease, box-shadow var(--nc-fast) ease, transform var(--nc-fast) ease;
+}
+.nc-option:hover:not(.selected) { background: #f7faf6; border-color: #9db59f; }
+.nc-option.selected {
+  background: #eaf3e8;
+  border-color: #5d9168;
+  color: #214b30;
+  box-shadow: inset 3px 0 #3f7a4e, 0 0 0 1px rgb(63 122 78 / 8%);
+}
+.nc-correct { color: var(--nc-success) !important; }
+.nc-error, .nc-dictionary-error { color: var(--nc-danger) !important; }
+
+/* 3D lesson surfaces: inset stage, raised physical controls. */
+.nc-visual-lab {
+  background: linear-gradient(145deg, #edf3ea, #e7eee4);
+  border: 1px solid #d4e0d1;
+  border-radius: var(--nc-radius-lg);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), var(--nc-shadow-1);
+}
+.lesson-3d-canvas {
+  background: linear-gradient(145deg, #e7eee4, #dfe8dc);
+  border: 1px solid #d3dfd0;
+  box-shadow: inset 0 2px 7px rgb(32 57 38 / 7%);
+}
+.lesson-3d-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #bdcfbd;
+  background: #fff;
+  color: #365f40;
+  box-shadow: var(--nc-shadow-1), var(--nc-inset-highlight);
+}
+.lesson-3d-controls button:hover { border-color: #7da183; box-shadow: var(--nc-shadow-2); }
+.lesson-3d-controls button[aria-pressed="true"] { background: var(--nc-green); border-color: var(--nc-green); color: #fff; }
+.nc-fun-fact { background: #edf4e9; border-left-color: #6f9871; border-radius: 0 var(--nc-radius-md) var(--nc-radius-md) 0; }
+.nc-video-frame { box-shadow: var(--nc-shadow-2); }
+
+/* Header and bottom dock: these are the only persistent glass layers. */
+.nc-header-glass {
+  border-bottom: 1px solid rgb(213 226 213 / 74%);
+  box-shadow: 0 2px 9px rgb(25 48 31 / 6%), 0 10px 24px rgb(25 48 31 / 4%);
+}
+.nc-header { color: var(--nc-ink); }
+.nc-header nav button {
+  min-height: 42px;
+  border-radius: 10px;
+  color: #53675a;
+  font-weight: 600;
+}
+.nc-header nav button:hover { background: rgb(255 255 255 / 55%); color: var(--nc-green); }
+.nc-header nav button.active,
+.nc-header nav button[aria-current="page"] {
+  background: #e8f1e6;
+  color: #245638;
+}
+.nc-age-switch {
+  min-height: 40px;
+  background: rgb(255 255 255 / 76%);
+  border: 1px solid #d2dfd1;
+  color: #365c40;
+  font-weight: 650;
+  box-shadow: var(--nc-shadow-1);
+}
+.nc-age-switch:hover { background: #fff; border-color: #aebfae; box-shadow: var(--nc-shadow-2); }
+.nc-bottom-dock-glass {
+  border: 1px solid rgb(212 225 212 / 90%);
+  box-shadow: 0 3px 8px rgb(25 48 31 / 9%), 0 14px 32px rgb(25 48 31 / 12%);
+}
+.nc-bottom-dock { gap: 4px; }
+.nc-bottom-dock button {
+  min-height: 44px;
+  padding-inline: clamp(12px, 2vw, 18px);
+  border-radius: 999px;
+  color: #53665a;
+  font-weight: 650;
+}
+.nc-bottom-dock button:hover:not(.active) { background: rgb(255 255 255 / 65%); color: #2b5c3d; }
+.nc-bottom-dock button.active {
+  background: #285b40;
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(20 48 29 / 15%), inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+
+/* Guide: floating surface with clear separation from lesson content. */
+.nc-guide-launch-glass {
+  border: 1px solid #d4e2d2;
+  box-shadow: var(--nc-shadow-3);
+}
+.nc-guide-launch { color: #294333; }
+.nc-guide-launch:hover { background: rgb(255 255 255 / 22%); }
+.nc-guide-panel-glass {
+  border: 1px solid #d5e2d4;
+  box-shadow: var(--nc-shadow-overlay);
+}
+.nc-guide-panel { color: var(--nc-ink); }
+.nc-guide-head { background: #f5f8f3; border-color: var(--nc-line); }
+.nc-guide-welcome, .nc-guide-message { background: #fff; border: 1px solid var(--nc-line); box-shadow: var(--nc-shadow-1); }
+.nc-guide-message.user { background: #eaf3e8; border-color: #d1e2cf; box-shadow: none; }
+.nc-guide-compose { background: #f7faf6; border-color: var(--nc-line); }
+.nc-guide-compose textarea { background: #fff; }
+.nc-guide-suggestions button { min-height: 36px; background: #fff; border-color: #d4e2d2; color: #315d3d; }
+.nc-guide-suggestions button:hover { background: #edf4ea; border-color: #a9c0a9; }
+
+/* Parent account: deliberate modal hierarchy, not a floating pile of shadows. */
+.nc-auth-backdrop { background: rgb(20 35 26 / 48%); backdrop-filter: blur(4px); }
+.nc-auth-panel {
+  border: 1px solid #d8e3d6;
+  border-radius: 24px;
+  background: #fbfdf9;
+  box-shadow: var(--nc-shadow-overlay), var(--nc-inset-highlight);
+}
+.nc-auth-close { background: #fff; border-color: var(--nc-line); box-shadow: var(--nc-shadow-1); }
+.nc-auth-close:hover { background: var(--nc-surface-soft); box-shadow: var(--nc-shadow-2); }
+.nc-auth-tabs { background: #edf2ea; border-color: #dce5da; border-radius: 11px; }
+.nc-auth-tabs button { min-height: 40px; border-radius: 8px; }
+.nc-auth-tabs button.active { background: #fff; box-shadow: var(--nc-shadow-1); color: var(--nc-green); }
+.nc-auth-profile { background: #fff; border-color: var(--nc-line); border-radius: 14px; box-shadow: var(--nc-shadow-1); }
+
+/* Clear keyboard affordance across all interactive components. */
+:where(button, a, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid rgb(76 138 96 / 72%);
+  outline-offset: 3px;
+}
+.nc-header button:focus-visible, .nc-bottom-dock button:focus-visible { outline-offset: 2px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 600px) {
+  .nc-main { padding-bottom: 116px; }
+  .nc-bottom-dock-glass { bottom: 10px !important; }
+  .nc-bottom-dock { gap: 2px; }
+  .nc-bottom-dock button { min-height: 44px; padding-inline: 10px; }
+  .nc-guide-dock { bottom: 92px; }
+  .nc-card:hover, .nc-feature-grid button:hover, .nc-age-options button:hover { transform: none; box-shadow: var(--nc-shadow-1); }
+}
+@media (hover: none) {
+  .nc-card:hover, .nc-feature-grid button:hover, .nc-age-options button:hover { transform: none; box-shadow: var(--nc-shadow-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-card, .nc-feature-grid button, .nc-age-options button, .nc-button,
+  .nc-bottom-dock button, .nc-guide-compose button, .nc-option { transition: none !important; }
+}
