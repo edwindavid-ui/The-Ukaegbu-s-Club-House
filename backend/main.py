@@ -157,11 +157,11 @@ async def gemini_with_fallback(
             last_error = exc
             if exc.status_code not in (429, 502, 503, 504):
                 raise
-            # Gemini can return a short-lived per-model RPM 429. A single
-            # bounded retry avoids failing the whole voice turn during a brief
-            # quota window, while the fallback list still protects availability.
-            if exc.status_code == 429:
-                await asyncio.sleep(2)
+            # Retry one short-lived provider overload/timeout before switching
+            # models. Keep the retry bounded so a slow model cannot stall a child.
+            if exc.status_code in (429, 502, 503, 504):
+                delay = 1.2 if exc.status_code == 429 else 0.55
+                await asyncio.sleep(delay)
                 try:
                     return await gemini(api_key, model, body, timeout), model
                 except HTTPException as retry_exc:
