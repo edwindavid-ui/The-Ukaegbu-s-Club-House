@@ -94,3 +94,28 @@
 .nc-video-frame{position:relative;width:100%;aspect-ratio:16/9;margin:12px 0;border-radius:14px;overflow:hidden;background:#1b3027;box-shadow:0 12px 30px #203a2b18}
 .nc-video-frame iframe{width:100%;height:100%;border:0;display:block}
 .nc-video-task{display:block;margin-top:8px;padding:10px 12px;border-radius:9px;background:#edf4eb;color:#47654b!important;line-height:1.5}
+
+
+/* Real refraction surfaces powered by @samasante/liquid-glass */
+.nc-header-glass{width:100%;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.68);box-shadow:0 8px 30px rgba(37,58,43,.06)}
+.nc-header{position:relative;top:auto;z-index:auto;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.nc-guide-dock{bottom:98px}
+.nc-guide-launch-glass{display:block;width:max-content;max-width:calc(100vw - 24px);overflow:hidden;border:1px solid rgba(255,255,255,.88);box-shadow:0 14px 42px rgba(22,45,30,.18),inset 0 1px 0 white}
+.nc-guide-launch{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.nc-guide-panel-glass{display:block;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100svh - 120px));overflow:hidden;border:1px solid rgba(255,255,255,.9)}
+.nc-guide-panel{width:100%;height:100%;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.nc-guide-orb{overflow:hidden;padding:2px}
+.nc-guide-orb svg{width:100%;height:100%;display:block}
+.nc-bottom-dock-glass{width:max-content;max-width:calc(100vw - 24px);overflow:hidden;border:1px solid rgba(255,255,255,.88);box-shadow:0 12px 36px rgba(23,48,31,.17),inset 0 1px 0 white}
+.nc-bottom-dock{display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 9px}
+.nc-bottom-dock button{min-height:42px;padding:0 clamp(12px,2.2vw,22px);border:0;border-radius:999px;background:transparent;color:#516458;font-size:12px;font-weight:700;white-space:nowrap;transition:background .18s,color .18s}
+.nc-bottom-dock button:hover{background:rgba(255,255,255,.38)}
+.nc-bottom-dock button.active{background:rgba(255,255,255,.64);color:#245638;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 8px rgba(37,68,44,.1)}
+.nc-bottom-dock button:focus-visible{outline:3px solid #80a88a;outline-offset:2px}
+@media(max-width:600px){
+ .nc-guide-dock{right:12px;bottom:91px}
+ .nc-guide-panel-glass{height:min(66svh,540px);width:calc(100vw - 24px)}
+ .nc-bottom-dock-glass{bottom:10px!important}
+ .nc-bottom-dock{gap:1px;padding:5px}
+ .nc-bottom-dock button{min-height:42px;padding:0 11px;font-size:10px}
+}
