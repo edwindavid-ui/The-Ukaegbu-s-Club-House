@@ -112,7 +112,7 @@ export default {
       apiVersion: "v1",
       provider: env.FASTAPI_API_URL ? "FastAPI + Google Gemini" : env.GEMINI_API_KEY ? "Google Gemini free-tier integration enabled" : "Cloudflare Workers AI fallback",
       model: env.FASTAPI_API_URL ? "FastAPI Gemini service" : env.GEMINI_API_KEY ? GEMINI_MODELS[0] : FALLBACK_MODEL,
-      geminiConfigured: Boolean(env.GEMINI_API_KEY || env.FASTAPI_API_URL),
+      geminiConfigured: Boolean(env.GEMINI_API_KEY),
       fastApiConfigured: Boolean(env.FASTAPI_API_URL),
       liveVoiceConfigured: Boolean(env.FASTAPI_API_URL),
       geminiTier: "Free tier (subject to Google project eligibility and quotas)",
