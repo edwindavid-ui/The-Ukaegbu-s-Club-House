@@ -42,6 +42,19 @@ def limiter(key: str, limit: int = 30) -> None:
         raise HTTPException(429, "Please pause briefly before asking another question.")
     q.append(now)
 
+def normalize_audio(raw: bytes, mime_type: str | None) -> bytes:
+    mime = (mime_type or "").lower()
+    if "wav" in mime or "wave" in mime:
+        return raw
+    import re, struct
+    match = re.search(r"rate=(\\d+)", mime)
+    sample_rate = int(match.group(1)) if match else 24000
+    channels, bits = 1, 16
+    byte_rate = sample_rate * channels * bits // 8
+    block_align = channels * bits // 8
+    header = struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(raw), b"WAVE", b"fmt ", 16, 1, channels, sample_rate, byte_rate, block_align, bits, b"data", len(raw))
+    return header + raw
+
 def require_client():
     if client is None:
         raise HTTPException(503, "The Gemini learning companion is not configured yet.")
@@ -95,7 +108,7 @@ async def voice(data: SpeechRequest):
     sdk = require_client()
     try:
         result = await asyncio.wait_for(sdk.aio.models.generate_content(model=TTS_MODEL, contents=data.text, config=types.GenerateContentConfig(response_modalities=["AUDIO"], speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore" if data.ageBand == "5–7" else "Puck")))), timeout=25)
-        audio = next((p.inline_data.data for p in (result.candidates[0].content.parts if result.candidates else []) if getattr(p, "inline_data", None)), None)
+        audio_part = next((p.inline_data for p in (result.candidates[0].content.parts if result.candidates else []) if getattr(p, "inline_data", None)), None)\n        audio = normalize_audio(audio_part.data, audio_part.mime_type) if audio_part else None
         if not audio:
             raise RuntimeError("No audio generated")
         return Response(content=audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
@@ -159,7 +172,7 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
             ),
             timeout=25,
         )
-        audio_out = next((p.inline_data.data for p in (speech.candidates[0].content.parts if speech.candidates else []) if getattr(p, "inline_data", None)), None)
+        audio_part = next((p.inline_data for p in (speech.candidates[0].content.parts if speech.candidates else []) if getattr(p, "inline_data", None)), None)\n        audio_out = normalize_audio(audio_part.data, audio_part.mime_type) if audio_part else None
         return {"transcript": "", "answer": answer, "audioBase64": base64.b64encode(audio_out).decode("ascii") if audio_out else "", "mimeType": "audio/wav", "provider": "Google Gemini"}
     except asyncio.TimeoutError:
         raise HTTPException(504, "The voice guide took too long to respond.")
