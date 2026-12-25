@@ -79,28 +79,25 @@ async def gemini(
     body: dict[str, Any],
     timeout: float = 10,
 ) -> dict[str, Any]:
-    # Cloudflare Python Workers use the native JavaScript Fetch API.
-    # Keep setup and execution inside the same exception boundary so runtime
-    # compatibility errors become actionable JSON instead of opaque HTTP 500s.
+    # Use the Cloudflare Python Worker fetch adapter, the same supported
+    # outbound-request path used by the production health probe. This avoids
+    # hand-converting RequestInit objects through Pyodide for every model call.
     try:
-        from js import AbortSignal, Object, fetch as js_fetch
-        from pyodide.ffi import to_js
+        from js import AbortSignal
+        from workers import fetch as worker_fetch
 
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        options = to_js(
-            {
-                "method": "POST",
-                "headers": {
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key,
-                },
-                "body": json.dumps(body, ensure_ascii=False),
-                "signal": AbortSignal.timeout(int(timeout * 1000)),
-                "redirect": "error",
+        response = await worker_fetch(
+            url,
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
             },
-            dict_converter=Object.fromEntries,
+            body=json.dumps(body, ensure_ascii=False),
+            signal=AbortSignal.timeout(int(timeout * 1000)),
+            redirect="error",
         )
-        response = await js_fetch(url, options)
         if response.status >= 400:
             error_text = await response.text()
             try:
