@@ -82,10 +82,28 @@ The learning companion now has a dedicated Python FastAPI service in `backend/`,
 
 ### Deployment
 
-A Render free-service blueprint is provided in `render.yaml`. Deploy the repository as a new Render service, add `GEMINI_API_KEY` as a private environment secret, and wait for the `/health` check to pass. Then add `FASTAPI_API_URL` to the Cloudflare Worker as the HTTPS base URL of that FastAPI service (no trailing path), and redeploy the Worker. Never put the Gemini key in frontend code, Vite variables, or Git.
+A Render free-service blueprint is provided in `render.yaml`. Deploy the repository as a new Render service, add `GEMINI_API_KEY` as a private environment secret, and wait for the `/health` check to pass. Then add `FASTAPI_API_URL` to the Cloudflare Worker as the HTTPS base URL of that FastAPI service (no trailing path). Generate a long random secret and add the exact same value as `FASTAPI_PROXY_SECRET` in Render and as a **Worker secret** in Cloudflare. Redeploy the Worker after setting both. The FastAPI service rejects AI routes unless this private gateway secret matches, so do not omit it. Never put the Gemini key or proxy secret in frontend code, Vite variables, or Git.
 
 The Render free instance may sleep when idle, so the first request after inactivity can be slow. Gemini API free-tier access is quota-limited by model, region, and project eligibility; it is not unlimited or guaranteed. Free-tier prompts and responses may be used by Google to improve its products; do not send children's names, school details, addresses or other identifying information. A parent or guardian should review and approve voice use before a child records anything. For stronger data-use protections, Google's paid tier states that submitted content is not used to improve its products, but that is not a free option. Monitor Google AI Studio usage and quotas. Live voice also consumes audio quota more quickly than short text questions.
 
 ### Child reading and pronunciation
 
 The learning pages include a read-aloud control for lesson text, tap-to-hear controls for vocabulary and encyclopedia entries, and the floating Club House Guide remains available throughout the learning world. Browser speech synthesis is the instant no-API fallback for reading and individual word pronunciation; the FastAPI speech route supplies Gemini-generated spoken responses when configured. The microphone is opt-in and voice history stays in the current browser session.
+
+
+### Voice quality and live conversation
+
+The companion uses Gemini 3.8 Flash TTS with explicit speech direction for natural human cadence, warm conversational intonation, subtle emotion and age-adjusted pacing. Lesson and encyclopedia read-aloud use the same Gemini speech endpoint; short single-word pronunciation can use the device's instant speech engine to avoid an unnecessary paid/quota-consuming generation. The companion also includes a real-time **Live chat** microphone mode over a WebSocket, with PCM audio resampling, transcript updates, output buffering and interruption handling. Gemini Live uses native conversational audio; generated speech quality depends on the selected prebuilt voice and model availability.
+
+### Security controls included
+
+- Cloudflare Worker acts as the public reverse proxy/API gateway; FastAPI is protected by a shared secret held only in hosting secrets.
+- Cloudflare rate limiting covers normal API requests and live-session creation; a limiter outage fails closed.
+- FastAPI independently validates the gateway secret, origin, payload sizes, age-band values and history lengths, and applies per-session limits.
+- WebSocket origin and gateway-secret checks, concurrency limits, 10-minute session duration and total audio caps.
+- Request timeouts, bounded input sizes, no-store responses, secure response headers and request-ID observability without logging learner prompts/audio.
+- Gemini fallback retry/backoff and circuit-breaker logic in the Worker.
+- Docker runs as a non-root user; GitHub Actions compiles the Python backend and type-checks/builds the frontend on every push and pull request.
+- Secrets are not stored in source control. Keep Cloudflare WAF/DDoS protections enabled at the edge and review rate-limit events and AI quota use.
+
+Kubernetes, multi-region load balancing, service discovery, database replicas/sharding, distributed locks, queues and saga transactions are intentionally not introduced: this application currently has no database-backed workflow or service scale that justifies their operational complexity. Revisit them when traffic and product requirements warrant them.
