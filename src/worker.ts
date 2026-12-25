@@ -39,10 +39,10 @@ function internalHeaders(env: Env, requestId: string): Headers {
   return headers;
 }
 
-async function backendHealth(env: Env, requestId: string): Promise<{ response: Response | null; data: any }> {
+async function backendHealth(env: Env, requestId: string, probe = false): Promise<{ response: Response | null; data: any }> {
   if (!env.FASTAPI) return { response: null, data: { ok: false, error: "FastAPI service binding is missing." } };
   try {
-    const response = await env.FASTAPI.fetch(new Request("https://fastapi.internal/health", {
+    const response = await env.FASTAPI.fetch(new Request(`https://fastapi.internal/health${probe ? "?probe=true" : ""}`, {
       method: "GET",
       headers: internalHeaders(env, requestId)
     }));
@@ -69,7 +69,7 @@ export default {
     }));
 
     if (path === "/api/health" && request.method === "GET") {
-      const { response, data } = await backendHealth(env, requestId);
+      const { response, data } = await backendHealth(env, requestId, url.searchParams.get("probe") === "1");
       const configured = Boolean(data?.configured);
       const connected = Boolean(response?.ok);
       log(connected ? 200 : 503);
