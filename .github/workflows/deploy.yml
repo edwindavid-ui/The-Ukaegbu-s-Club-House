@@ -1,6 +1,8 @@
 name: Deploy Club House to Cloudflare
 on:
-  push:
+  workflow_run:
+    workflows: ["Build and type-check"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -9,14 +11,17 @@ permissions:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - name: Check out the exact pushed commit
+      - name: Check out the exact tested commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
