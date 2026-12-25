@@ -152,7 +152,8 @@ export default {
     if (!["/api/tutor", "/api/voice", "/api/voice-chat", "/api/chess-opponent"].includes(pathname)) return respond({ error: "Not found." }, 404);
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return respond({ error: "Origin not allowed." }, 403);
-    if (env.API_RATE_LIMITER) {
+    if (!env.API_RATE_LIMITER) return respond({error:"The safety limiter is not configured. Please try again later."},503);
+    {
       const network = request.headers.get("CF-Connecting-IP") || "unknown-network";
       const session = (request.headers.get("X-Clubhouse-Session") || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0,64) || "guest";
       try {
