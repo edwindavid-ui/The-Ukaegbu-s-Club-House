@@ -33,5 +33,16 @@ literacy:'The word “alphabet” comes from the names of the first two Greek le
 measurement:'A kilometre is 1,000 metres, while a centimetre is one hundredth of a metre.',
 civics:'Nigeria’s national flag was designed by Michael Taiwo Akinkunmi in 1959.',
 health:'Soap helps lift oils and dirt from skin so water can wash them away.',
-machines:'A ramp is a simple machine: it trades a longer distance for less force at a time.'
+machines:'A ramp is a simple machine: it trades a longer distance for less force at a time.',
+electricity:'Lightning is a giant electrical spark caused by a build-up of electric charge in clouds and the ground.',
+animals:'An octopus has three hearts, and two of them send blood to the gills.',
+history:'The ancient city of Benin was famous for its skilled bronze and brass artists.',
+stories:'The world’s oldest surviving story epic is the Epic of Gilgamesh, preserved on clay tablets.',
+citizenship:'The United Nations Convention on the Rights of the Child describes rights that belong to every child.',
+engineering:'The first practical traffic light was installed in London in 1868, before electric traffic lights became common.',
+french:'French is spoken on every inhabited continent, not only in France.',
+art:'Some pigments used in paintings can keep their colour for hundreds or even thousands of years.',
+movement:'Your brain uses signals travelling along nerves to coordinate muscles when you move.',
+farming:'Earthworms help improve soil by making tiny tunnels that let air and water move through it.',
+languages:'Papua New Guinea is home to more than 800 living languages.'
 };
