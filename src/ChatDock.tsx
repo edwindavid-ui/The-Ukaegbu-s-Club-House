@@ -52,6 +52,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     setRecording(false);
     playback.current?.pause();
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
+    setVoiceReady(false);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setOpen(false);
   }
@@ -109,6 +110,8 @@ export default function ChatDock({ ageBand, context }: Props) {
     if (!q || busy) return;
     const next = [...messages, { role: "user" as const, content: q }];
     setMessages(next); setQuestion(""); setBusy(true); setError(""); setVoiceReady(false);
+    playback.current?.pause();
+    if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     try {
       const response = await fetch("/api/v1/tutor", {
         method: "POST", headers: sessionHeaders(),
