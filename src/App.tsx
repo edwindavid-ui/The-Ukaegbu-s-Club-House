@@ -125,7 +125,7 @@ export default function App() {
   const navTouchStart=useRef<number|null>(null);
   const subjects=useMemo(()=>["All",...Array.from(new Set(lessons.map(l=>l.tag)))],[ ]);
   const visible=useMemo(()=>lessons.filter(l=>(subject==="All"||l.tag===subject)&&((l.title+" "+l.intro+" "+l.tag).toLowerCase().includes(search.toLowerCase()))),[subject,search]);
-  function chooseAge(v:AgeBand){setAgeBand(v);setCompleted(loadCompleted(v));try{localStorage.setItem("ukaegbu-age-band",v)}catch{}}
+  function chooseAge(v:AgeBand){setAgeBand(v);setPage("home");setSelected(null);setQuickNavOpen(true);setCompleted(loadCompleted(v));try{localStorage.setItem("ukaegbu-age-band",v)}catch{}}
   function completeLesson(id:string){const next=completed.includes(id)?completed:[...completed,id];setCompleted(next);try{localStorage.setItem(`ukaegbu-completed-${ageBand||"explorers"}`,JSON.stringify(next))}catch{}}
   function navigate(p:Page){setSelected(null);setPage(p);window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
   if(!authenticated)return <Suspense fallback={<Loading/>}><AuthPanel fullPage onAuthenticated={()=>setAuthenticated(true)}/></Suspense>;
