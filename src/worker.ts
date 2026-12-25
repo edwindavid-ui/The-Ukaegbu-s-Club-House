@@ -111,7 +111,7 @@ export default {
         }
       }
       const target = new URL("/api/v1/live" + url.search, env.FASTAPI_API_URL);
-      const upstream = new Request(target.toString(), request); upstream.headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); upstream.headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown");
+      const upstream = new Request(target.toString(), request); upstream.headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); upstream.headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown"); upstream.headers.set("X-Request-ID", requestId);
       return fetch(upstream);
     }
     if (pathname === "/api/health" && request.method === "GET") return respond({
@@ -148,7 +148,7 @@ export default {
     }
     if (env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET && ["/api/tutor", "/api/voice", "/api/voice-chat"].includes(pathname)) {
       const target = new URL("/api/v1" + pathname.slice(4), env.FASTAPI_API_URL);
-      const headers = new Headers(request.headers); headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown");
+      const headers = new Headers(request.headers); headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown"); headers.set("X-Request-ID", requestId);
       return fetch(new Request(target.toString(), {method:request.method,headers,body:request.body,redirect:"manual"}));
     }
     let raw = "";
