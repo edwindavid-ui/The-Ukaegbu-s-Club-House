@@ -7,7 +7,7 @@ const FALLBACK_MODEL = "@cf/zai-org/glm-4.7-flash";
 const VOICE_MODEL = "@cf/deepgram/aura-2-en";
 const TRANSCRIPTION_MODEL = "@cf/openai/whisper-large-v3-turbo";
 const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
-const json = (body: unknown, status = 200, extraHeaders: Record<string,string> = {}) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...extraHeaders } });
+const json = (body: unknown, status = 200, extraHeaders: Record<string,string> = {}) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "Permissions-Policy": "camera=(), geolocation=(), payment=(), microphone=(self)", "Strict-Transport-Security": "max-age=31536000; includeSubDomains", "X-Permitted-Cross-Domain-Policies": "none", ...extraHeaders } });
 function outputText(data: any): string {
   return typeof data === "string" ? data.trim() : String(data?.response ?? data?.choices?.[0]?.message?.content ?? data?.result?.response ?? "").trim();
 }
@@ -100,7 +100,8 @@ export default {
       const origin = request.headers.get("Origin");
       if (origin && origin !== url.origin) return respond({error:"Origin not allowed."},403);
       if (!env.FASTAPI_API_URL || !env.FASTAPI_PROXY_SECRET) return respond({error:"Live voice is not connected yet."},503);
-      if (env.API_RATE_LIMITER) {
+      if (!env.API_RATE_LIMITER) return respond({error:"The safety limiter is not configured. Please try again later."},503);
+      {
         const network = request.headers.get("CF-Connecting-IP") || "unknown-network";
         try {
           const decision = await env.API_RATE_LIMITER.limit({key:"live:"+network,delta:10});
@@ -133,7 +134,20 @@ export default {
       routes: ["/api/v1/tutor", "/api/v1/voice", "/api/v1/voice-chat", "/api/v1/chess-opponent", "/api/health", "/api/ready"]
     });
     if (pathname === "/api/ready" && request.method === "GET") return respond({ok:Boolean(env.AI && env.ASSETS),aiBindingAvailable:Boolean(env.AI),assetBindingAvailable:Boolean(env.ASSETS),rateLimitBindingAvailable:Boolean(env.API_RATE_LIMITER),geminiConfigured:Boolean(env.GEMINI_API_KEY || env.FASTAPI_API_URL),fastApiConfigured:Boolean(env.FASTAPI_API_URL)});
-    if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!pathname.startsWith("/api/")) {
+      const assetResponse = await env.ASSETS.fetch(request);
+      const headers = new Headers(assetResponse.headers);
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("X-Frame-Options", "DENY");
+      headers.set("Referrer-Policy", "no-referrer");
+      headers.set("Permissions-Policy", "camera=(), geolocation=(), payment=(), microphone=(self)");
+      headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+      headers.set("X-Permitted-Cross-Domain-Policies", "none");
+      headers.set("Cross-Origin-Opener-Policy", "same-origin");
+      headers.set("Cross-Origin-Resource-Policy", "same-origin");
+      headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://images.unsplash.com https://*.unsplash.com https://i.ytimg.com https://*.ytimg.com; media-src 'self' data: blob:; connect-src 'self' wss:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests");
+      return new Response(assetResponse.body, {status:assetResponse.status,statusText:assetResponse.statusText,headers});
+    }
     if (request.method !== "POST") return respond({ error: "Use POST." }, 405);
     if (!["/api/tutor", "/api/voice", "/api/voice-chat", "/api/chess-opponent"].includes(pathname)) return respond({ error: "Not found." }, 404);
     const origin = request.headers.get("Origin");
