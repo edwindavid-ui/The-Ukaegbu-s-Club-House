@@ -26,6 +26,12 @@ export default function ChatDock({ ageBand, context }: Props) {
   const playbackUrl = useRef<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const age = ageBand === "explorers" ? "5–7" : "9–12";
+  const clientSession = useRef<string>("");
+  if (!clientSession.current) {
+    try { const key = "clubhouse-guide-session"; const existing = sessionStorage.getItem(key); clientSession.current = existing || crypto.randomUUID(); if (!existing) sessionStorage.setItem(key, clientSession.current); }
+    catch { clientSession.current = crypto.randomUUID(); }
+  }
+  const sessionHeaders = () => ({ "Content-Type": "application/json", "X-Clubhouse-Session": clientSession.current });
   const contextLabel = useMemo(() => context.lessonTitle || context.pageLabel || "the Club House", [context]);
 
   useEffect(() => { const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; bottom.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" }); }, [messages, busy, open]);
