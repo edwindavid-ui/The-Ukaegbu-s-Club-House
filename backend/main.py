@@ -96,7 +96,7 @@ async def gemini(
     except HTTPException:
         raise
     except Exception as exc:
-        print(f"Gemini Workers Fetch error: model={model} type={type(exc).__name__}")
+        print(f"Gemini Workers Fetch error: model={model} type={type(exc).__name__} message={str(exc)[:160]}")
         raise HTTPException(
             status_code=503,
             detail="Unable to connect to Gemini from the Cloudflare Worker. Please try again shortly.",
