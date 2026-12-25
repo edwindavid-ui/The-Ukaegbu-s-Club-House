@@ -84,7 +84,7 @@ The learning companion now has a dedicated Python FastAPI service in `backend/`,
 
 A Render free-service blueprint is provided in `render.yaml`. Deploy the repository as a new Render service, add `GEMINI_API_KEY` as a private environment secret, and wait for the `/health` check to pass. Then add `FASTAPI_API_URL` to the Cloudflare Worker as the HTTPS base URL of that FastAPI service (no trailing path), and redeploy the Worker. Never put the Gemini key in frontend code, Vite variables, or Git.
 
-The Render free instance may sleep when idle, so the first request after inactivity can be slow. Gemini API free-tier access is quota-limited by model, region, and project eligibility; it is not unlimited or guaranteed. Monitor Google AI Studio usage and quotas. Live voice also consumes audio quota more quickly than short text questions.
+The Render free instance may sleep when idle, so the first request after inactivity can be slow. Gemini API free-tier access is quota-limited by model, region, and project eligibility; it is not unlimited or guaranteed. Free-tier prompts and responses may be used by Google to improve its products; do not send children's names, school details, addresses or other identifying information. A parent or guardian should review and approve voice use before a child records anything. For stronger data-use protections, Google's paid tier states that submitted content is not used to improve its products, but that is not a free option. Monitor Google AI Studio usage and quotas. Live voice also consumes audio quota more quickly than short text questions.
 
 ### Child reading and pronunciation
 
