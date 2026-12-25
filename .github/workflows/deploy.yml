@@ -73,8 +73,8 @@ jobs:
           PRODUCTION_URL: https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev
         run: |
           set -euo pipefail
-          curl --retry 5 --retry-delay 5 --retry-all-errors -fsS "$PRODUCTION_URL/api/health" -o /tmp/health.json
-          node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key available.");'
+          curl --retry 5 --retry-delay 5 --retry-all-errors -fsS "$PRODUCTION_URL/api/health?probe=1" -o /tmp/health.json
+          node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured || !h.modelAvailable) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key and model access verified.");'
           curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$PRODUCTION_URL/api/ready" -o /tmp/ready.json
           node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured) { console.error(r); process.exit(1); } console.log("Production readiness checks passed.");'
           npx wrangler tail ukaegbu-club-house-fastapi --format json > /tmp/fastapi-tail.log 2>&1 &
