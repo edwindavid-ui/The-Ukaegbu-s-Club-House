@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import os
@@ -154,7 +155,18 @@ async def gemini_with_fallback(
             last_error = exc
             if exc.status_code not in (429, 502, 503, 504):
                 raise
-            print(f"Trying next Gemini model after {model} returned HTTP {exc.status_code}.")
+            # Gemini can return a short-lived per-model RPM 429. A single
+            # bounded retry avoids failing the whole voice turn during a brief
+            # quota window, while the fallback list still protects availability.
+            if exc.status_code == 429:
+                await asyncio.sleep(2)
+                try:
+                    return await gemini(api_key, model, body, timeout), model
+                except HTTPException as retry_exc:
+                    last_error = retry_exc
+                    if retry_exc.status_code not in (429, 502, 503, 504):
+                        raise
+            print(f"Trying next Gemini model after {model} returned HTTP {last_error.status_code}.")
     if last_error:
         raise last_error
     raise HTTPException(503, "No Gemini models are configured.")
@@ -467,31 +479,42 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
     if not answer:
         raise HTTPException(503, "Gemini could not prepare an answer. Please try again.")
 
-    speech, selected_tts_model = await gemini_with_fallback(
-        api_key,
-        {
-            "contents": [
-                {
-                    "role": "user",
-                    "parts": [
-                        {
-                            "text": answer,
-                            "speechMetadata": {
-                                "style": VOICE_STYLE
-                                + " Speak directly to a child with varied intonation, subtle warmth and realistic pauses."
-                            },
-                        }
-                    ],
-                }
-            ],
-            "generationConfig": {
-                "responseModalities": ["AUDIO"],
-                "speechConfig": {"voiceConfig": {"voice": "Aoede"}},
+    # Speech synthesis is an enhancement, not a dependency of the voice
+    # conversation. If the text answer succeeded but TTS is temporarily
+    # rate-limited, return the transcript and answer; the browser client uses
+    # its accessible speechSynthesis fallback.
+    audio_out = None
+    selected_tts_model = "browser-speech-fallback"
+    try:
+        speech, selected_tts_model = await gemini_with_fallback(
+            api_key,
+            {
+                "contents": [
+                    {
+                        "role": "user",
+                        "parts": [
+                            {
+                                "text": answer,
+                                "speechMetadata": {
+                                    "style": VOICE_STYLE
+                                    + " Speak directly to a child with varied intonation, subtle warmth and realistic pauses."
+                                },
+                            }
+                        ],
+                    }
+                ],
+                "generationConfig": {
+                    "responseModalities": ["AUDIO"],
+                    "speechConfig": {"voiceConfig": {"voice": "Aoede"}},
+                },
             },
-        },
-        TTS_FALLBACK_MODELS,
-    )
-    audio_out = response_audio(speech)
+            TTS_FALLBACK_MODELS,
+        )
+        audio_out = response_audio(speech)
+    except HTTPException as exc:
+        if exc.status_code not in (429, 502, 503, 504):
+            raise
+        print(f"Voice-chat TTS fallback engaged after HTTP {exc.status_code}.")
     return {
         "transcript": transcript,
         "answer": answer,
