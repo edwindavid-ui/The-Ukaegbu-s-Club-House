@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 type ParentUser = { id: string; email: string; role: "parent" };
 type Mode = "login" | "register";
 
-export default function AuthPanel({ onClose }: { onClose: () => void }) {
+export default function AuthPanel({ onClose = () => {}, onAuthenticated, fullPage = false }: { onClose?: () => void; onAuthenticated?: () => void; fullPage?: boolean }) {
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,7 +16,9 @@ export default function AuthPanel({ onClose }: { onClose: () => void }) {
   const emailRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
+  const authenticatedRef = useRef(onAuthenticated);
   closeRef.current = onClose;
+  authenticatedRef.current = onAuthenticated;
 
   useEffect(() => {
     let active = true;
@@ -34,7 +36,7 @@ export default function AuthPanel({ onClose }: { onClose: () => void }) {
             data = response.ok ? await response.json() : null;
           }
         }
-        if (active && data?.authenticated) setUser(data.user);
+        if (active && data?.authenticated) { setUser(data.user); authenticatedRef.current?.(); }
       } catch {
         if (active) setError("We could not check your account. Please try again.");
       } finally {
@@ -69,6 +71,7 @@ export default function AuthPanel({ onClose }: { onClose: () => void }) {
       if (!response.ok) throw new Error(data.error || "We could not complete that request.");
       if (data.user) {
         setUser(data.user);
+        authenticatedRef.current?.();
         setPassword("");
         setMessage(mode === "register" ? "Your parent or guardian account is ready." : "You are signed in.");
       } else {
@@ -90,9 +93,9 @@ export default function AuthPanel({ onClose }: { onClose: () => void }) {
     finally { setBusy(false); }
   }
 
-  return <div className="nc-auth-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <section ref={dialogRef} className="nc-auth-panel" role="dialog" aria-modal="true" aria-labelledby="nc-auth-title">
-      <button className="nc-auth-close" type="button" onClick={onClose} aria-label="Close account panel">×</button>
+  return <div className={"nc-auth-backdrop " + (fullPage ? "nc-auth-fullpage" : "")} role="presentation" onMouseDown={event => { if (!fullPage && event.target === event.currentTarget) onClose(); }}>
+    <section ref={dialogRef} className="nc-auth-panel" role={fullPage ? "region" : "dialog"} aria-modal={fullPage ? undefined : true} aria-labelledby="nc-auth-title">
+      {!fullPage && <button className="nc-auth-close" type="button" onClick={onClose} aria-label="Close account panel">×</button>}
       <p className="nc-eyebrow">THE UKAEGBU’S CLUB HOUSE</p>
       <h2 id="nc-auth-title">{user ? "Your account" : mode === "login" ? "Welcome back." : "Create a parent account."}</h2>
       <p className="nc-auth-intro">{user ? "Your learning space is connected to this parent or guardian account." : "A simple, secure account for parents and guardians. Children do not need to enter personal details."}</p>
@@ -109,6 +112,7 @@ export default function AuthPanel({ onClose }: { onClose: () => void }) {
         </form>
       </>}
       {user && message && <p className="nc-auth-success" role="status">{message}</p>}
+      {user && fullPage && <button className="nc-button nc-primary nc-auth-submit" type="button" onClick={() => authenticatedRef.current?.()}>Continue to age selection</button>}
       <p className="nc-auth-privacy">Passwords are protected with a one-way password hash. Session cookies are secure and unavailable to page scripts.</p>
     </section>
   </div>;
