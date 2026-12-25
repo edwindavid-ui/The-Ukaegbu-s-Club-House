@@ -4,6 +4,7 @@ import { ageGuides, videos } from "./age-content";
 import { topicVocabulary } from "./vocabulary";
 import { playChime } from "./sounds";
 import ChatDock from "./ChatDock";
+import TopicReadAloud from "./TopicReadAloud";
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
 import "./new-clubhouse.css";
 import "./design-system.css";
@@ -215,13 +216,15 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
   const activity=ageGuide?.try||lesson.try;
   const video=videos[lesson.id];
   const keyVocabulary=topicVocabulary[lesson.id]||[];
+  const narration=[lesson.title,intro,...steps.flatMap(([heading,body])=>[heading,body]),"Try it yourself",activity,funFacts[lesson.id]].filter((part):part is string=>Boolean(part)).join(". ");
   return <article className="nc-lesson">
     <button className="nc-back" onClick={onBack}>← Back to discoveries</button>
     <DictionaryLookup ageBand={ageBand}/>
     <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
+    <TopicReadAloud text={narration} ageBand={ageBand==="explorers"?"5–7":"9–12"}/>
     <button className="nc-button nc-secondary nc-lesson-guide-cta" type="button" onClick={()=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:`Help me understand ${lesson.title}. Give me one age-appropriate explanation and a fun fact.`}))}>Ask the Guide about this lesson</button>
     {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
-    {visualTopics.has(lesson.id)&&<Suspense fallback={<Loading/>}><section className="nc-visual-lab"><p className="nc-eyebrow">INTERACTIVE 3D EXPLORER</p><Lesson3D topicId={lesson.id} image={lesson.img} alt={lesson.title} ageBand={ageBand==="explorers"?"5–7":"9–12"}/></section></Suspense>}
+    {visualTopics.has(lesson.id)&&<Suspense fallback={<Loading/>}><section className="nc-visual-lab"><p className="nc-eyebrow">THREE IMMERSIVE LOOKS</p><Lesson3D topicId={lesson.id} image={lesson.img} alt={lesson.title} ageBand={ageBand==="explorers"?"5–7":"9–12"}/></section></Suspense>}
     {funFacts[lesson.id]&&<aside className="nc-fun-fact"><span>ONE MORE THING</span><p>{funFacts[lesson.id]}</p></aside>}
     {keyVocabulary.length>0&&<section className="nc-vocabulary" aria-label="Key words for this lesson"><p className="nc-eyebrow">WORDS TO KNOW</p><h2>Build your vocabulary</h2><div>{keyVocabulary.map(item=><article key={item.term}><strong>{item.term}</strong><p>{ageBand==="explorers"?item.little:item.older}</p></article>)}</div></section>}
     <div className="nc-step-count">{step<steps.length?`PART ${step+1} OF ${steps.length}`:"QUICK CHECK"}</div>

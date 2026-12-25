@@ -200,7 +200,7 @@ def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
     model, body, timeout = calls[0]
     assert model == "gemini-3.8-flash-tts"
     assert body["generationConfig"]["responseModalities"] == ["AUDIO"]
-    assert body["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == "Aoede"
+    assert body["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == "Callirrhoe"
     text_part = body["contents"][0]["parts"][0]
     assert text_part["text"] == "A star makes its own light."
     assert "natural conversational phrasing" in text_part["speechMetadata"]["style"]

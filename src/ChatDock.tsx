@@ -10,42 +10,6 @@ type Message = { role: "user" | "assistant"; content: string };
 type Props = { ageBand: AgeBand; context: Record<string, string> };
 const suggestions = ["Explain this simply", "Give me a fun fact", "Quiz me on this"];
 
-async function speakWithPreferredVoice(text: string, age: "5–7" | "9–12"): Promise<void> {
-  const synth = window.speechSynthesis;
-  let available = synth.getVoices();
-  if (!available.length) {
-    await new Promise<void>(resolve => {
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        synth.removeEventListener("voiceschanged", finish);
-        resolve();
-      };
-      const timer = window.setTimeout(finish, 800);
-      synth.addEventListener("voiceschanged", finish, { once: true });
-    });
-    available = synth.getVoices();
-  }
-  const voices = available.filter(voice => /^en([_-]|$)/i.test(voice.lang));
-  const preferred = voices.find(voice => /samantha|ava|serena|moira|tessa|karen|fiona|zoe|susan|victoria|sonia|google uk english female/i.test(voice.name))
-    || voices.find(voice => /enhanced|premium/i.test(voice.name))
-    || voices.find(voice => /^en-GB/i.test(voice.lang))
-    || voices[0];
-  return new Promise((resolve, reject) => {
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    if (preferred) { utterance.voice = preferred; utterance.lang = preferred.lang; }
-    else utterance.lang = "en-GB";
-    utterance.rate = age === "5–7" ? 0.9 : 0.96;
-    utterance.pitch = 1.04;
-    utterance.onend = () => resolve();
-    utterance.onerror = () => reject(new Error("Device speech playback failed."));
-    synth.speak(utterance);
-  });
-}
-
 export default function ChatDock({ ageBand, context }: Props) {
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState("");
@@ -84,7 +48,6 @@ export default function ChatDock({ ageBand, context }: Props) {
     audioSource.current?.stop();
     void audioContext.current?.close();
     if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current);
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }, []);
 
   function closeGuide() {
@@ -94,7 +57,6 @@ export default function ChatDock({ ageBand, context }: Props) {
     audioSource.current?.stop();
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     setVoiceReady(false);
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setOpen(false);
   }
 
@@ -138,10 +100,9 @@ export default function ChatDock({ ageBand, context }: Props) {
       playback.current = new Audio(playbackUrl.current);
       await playback.current.play();
     } catch (err) {
-      if ("speechSynthesis" in window) {
-        await speakWithPreferredVoice(text, age);
-        setError("The studio voice is temporarily unavailable, so the clearest available English voice on this device is being used.");
-      } else setError(err instanceof Error ? err.message : "Audio playback is not supported in this browser.");
+      // Never fall back to the device's robotic system voice. Keep one consistent
+      // studio voice for lesson narration and the Guide, and report a retryable error.
+      setError(err instanceof Error ? err.message : "The Club House voice is temporarily unavailable. Please try again.");
     }
   }
   async function playVoiceAnswer(text: string) {

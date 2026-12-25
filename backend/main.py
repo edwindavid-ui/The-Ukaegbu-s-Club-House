@@ -27,12 +27,13 @@ VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.5-flash-lite"
 TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts"]))
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
-    "Speak like a warm, lively, genuinely human primary-school teacher who enjoys explaining discoveries. "
-    "Use natural conversational phrasing, varied sentence melody, expressive but believable pitch movement, "
-    "short thoughtful pauses, gentle emphasis on important words and clear relaxed diction. Sound friendly, "
-    "present and encouraging rather than like a formal narrator or automated announcement. Avoid a flat, "
-    "monotone, clipped, robotic or sing-song delivery. Use clear English with a subtle Nigerian-English rhythm "
-    "where natural; never imitate or exaggerate an accent.",
+    "Perform as a warm, natural, expressive female educator and friendly conversation partner. "
+    "Speak as though you are sitting beside one child, not reading a script into a microphone. "
+    "Use fluid connected phrasing, natural breath-sized pauses, varied intonation, gentle emphasis, "
+    "and a relaxed, lively rhythm. Let questions sound genuinely curious and explanations sound reassuring. "
+    "Avoid a metronomic cadence, identical sentence endings, over-enunciation, clipped syllables, "
+    "announcer delivery, exaggerated cheerfulness or a synthetic sing-song tone. Use clear English; "
+    "a subtle Nigerian-English rhythm is welcome when natural, but never imitate or exaggerate an accent.",
 )
 
 
@@ -549,7 +550,7 @@ async def synthesize_speech(api_key: str, text: str, age_band: str) -> tuple[byt
     style = VOICE_STYLE + (
         " Keep the pace gentle but lively, use a bright reassuring tone, and sound like a warm, expressive educator speaking directly to one child."
         if age_band == "5–7"
-        else " Use a warm, expressive educator voice with natural pacing, varied emphasis and an easy conversational rhythm."
+        else " Keep a relaxed, conversational pace with connected phrasing, expressive emphasis and natural pauses."
     )
     payload, selected_tts_model = await gemini_with_fallback(
         api_key,
@@ -564,7 +565,7 @@ async def synthesize_speech(api_key: str, text: str, age_band: str) -> tuple[byt
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {
-                    "voiceConfig": {"voice": "Aoede"},
+                    "voiceConfig": {"voice": "Callirrhoe"},
                 },
             },
         },

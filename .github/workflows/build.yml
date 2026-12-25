@@ -28,6 +28,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Audit npm dependencies (including development tooling)
+        run: npm audit --audit-level=high
+
       - name: Type-check and production build
         run: npm run build
 
@@ -43,6 +46,10 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: uv sync --group dev
+
+      - name: Audit Python dependencies
+        working-directory: backend
+        run: uv run --with pip-audit pip-audit --strict
 
       - name: Validate FastAPI source
         working-directory: backend
