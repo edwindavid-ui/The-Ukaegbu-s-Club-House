@@ -1,13 +1,15 @@
 interface D1Result<T = unknown> { results?: T[]; success?: boolean; meta?: { changes?: number } }
 interface D1Statement { bind(...values: unknown[]): D1Statement; first<T = unknown>(): Promise<T | null>; run<T = unknown>(): Promise<D1Result<T>> }
 export interface AuthDatabase { prepare(query: string): D1Statement }
-export interface AuthEnv { AUTH_DB?: AuthDatabase; AUTH_JWT_SECRET?: string; API_RATE_LIMITER?: { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> } }
+export interface AuthEnv { AUTH_DB?: AuthDatabase; AUTH_JWT_SECRET?: string; AUTH_PASSWORD_PEPPER?: string; API_RATE_LIMITER?: { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> } }
 
 const ISSUER = "https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev";
 const AUDIENCE = "ukaegbu-club-house-web";
 const ACCESS_SECONDS = 15 * 60;
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
-const ITERATIONS = 210_000;
+// Cloudflare production WebCrypto currently caps PBKDF2 at 100,000 iterations.
+// A separately stored HMAC pepper adds defence if the D1 password table is exposed.
+const ITERATIONS = 100_000;
 const encoder = new TextEncoder();
 
 function b64url(bytes: Uint8Array): string {
@@ -34,21 +36,36 @@ function asArrayBuffer(value: Uint8Array): ArrayBuffer {
 async function sha256(value: string): Promise<string> {
   return b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(value))));
 }
-async function derivePassword(password: string, salt: Uint8Array, iterations = ITERATIONS): Promise<Uint8Array> {
+async function derivePassword(password: string, salt: Uint8Array, iterations: number, hash: "SHA-256" | "SHA-512"): Promise<Uint8Array> {
   const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: asArrayBuffer(salt), iterations }, key, 256));
+  const length = hash === "SHA-512" ? 512 : 256;
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash, salt: asArrayBuffer(salt), iterations }, key, length));
 }
-async function hashPassword(password: string): Promise<string> {
+async function pepperPassword(password: string, pepper: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(pepper), { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+  return b64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(password))));
+}
+async function hashPassword(password: string, pepper: string): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const hash = await derivePassword(password, salt);
-  return `pbkdf2-sha256$${ITERATIONS}$${b64url(salt)}$${b64url(hash)}`;
+  const peppered = await pepperPassword(password, pepper);
+  const hash = await derivePassword(peppered, salt, ITERATIONS, "SHA-512");
+  return `pbkdf2-sha512-peppered${ITERATIONS}${b64url(salt)}${b64url(hash)}`;
 }
-async function verifyPassword(password: string, encoded: string): Promise<boolean> {
+async function verifyPassword(password: string, encoded: string, pepper: string): Promise<boolean> {
   const [algorithm, iterationText, saltText, hashText] = encoded.split("$");
   const iterations = Number(iterationText);
-  if (algorithm !== "pbkdf2-sha256" || !Number.isInteger(iterations) || iterations < 100_000 || iterations > 500_000 || !saltText || !hashText) return false;
-  try { return constantTimeEqual(await derivePassword(password, unb64url(saltText), iterations), unb64url(hashText)); }
-  catch { return false; }
+  if (!Number.isInteger(iterations) || iterations < 100_000 || iterations > ITERATIONS || !saltText || !hashText) return false;
+  try {
+    const salt = unb64url(saltText);
+    const expected = unb64url(hashText);
+    if (algorithm === "pbkdf2-sha512-peppered") {
+      const peppered = await pepperPassword(password, pepper);
+      return constantTimeEqual(await derivePassword(peppered, salt, iterations, "SHA-512"), expected);
+    }
+    // Backward compatibility for any earlier low-cost SHA-256 records.
+    if (algorithm === "pbkdf2-sha256") return constantTimeEqual(await derivePassword(password, salt, iterations, "SHA-256"), expected);
+    return false;
+  } catch { return false; }
 }
 async function jwtKey(secret: string, usage: KeyUsage[]): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, usage);
@@ -171,8 +188,8 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
   let stage = "configuration";
   try {
   if (!path.startsWith("/api/auth/")) return null;
-  if (!env.AUTH_DB || !env.AUTH_JWT_SECRET || env.AUTH_JWT_SECRET.length < 32) {
-    console.error(JSON.stringify({ event: "auth_configuration_missing", databaseBound: Boolean(env.AUTH_DB), jwtSecretPresent: Boolean(env.AUTH_JWT_SECRET), jwtSecretLengthValid: Boolean(env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32) }));
+  if (!env.AUTH_DB || !env.AUTH_JWT_SECRET || env.AUTH_JWT_SECRET.length < 32 || !env.AUTH_PASSWORD_PEPPER || env.AUTH_PASSWORD_PEPPER.length < 32) {
+    console.error(JSON.stringify({ event: "auth_configuration_missing", databaseBound: Boolean(env.AUTH_DB), jwtSecretPresent: Boolean(env.AUTH_JWT_SECRET), jwtSecretLengthValid: Boolean(env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32), passwordPepperPresent: Boolean(env.AUTH_PASSWORD_PEPPER), passwordPepperLengthValid: Boolean(env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32) }));
     return response({ error: "Account services are temporarily unavailable. Please try again later.", code: "AUTH_CONFIGURATION_MISSING" }, 503);
   }
   stage = "request_validation";
@@ -238,7 +255,7 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
 
   if (route === "/register") {
     stage = "password_hash";
-    const passwordHash = await hashPassword(password);
+    const passwordHash = await hashPassword(password, env.AUTH_PASSWORD_PEPPER);
     const userId = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
     try {
@@ -272,11 +289,11 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
   stage = "user_lookup";
   const user = await env.AUTH_DB.prepare("SELECT id, email, password_hash, role FROM auth_users WHERE email = ? LIMIT 1").bind(email).first<{ id: string; email: string; password_hash: string; role: string }>();
   if (!user || user.role !== "parent") {
-    await derivePassword(password, new Uint8Array(16)); // Keep unknown-account login timing close to a real password check.
+    await derivePassword(await pepperPassword(password, env.AUTH_PASSWORD_PEPPER), new Uint8Array(16), ITERATIONS, "SHA-512"); // Keep unknown-account login timing close to a real password check.
     return response({ error: "Email or password is incorrect." }, 401);
   }
   stage = "password_verify";
-  const valid = await verifyPassword(password, user.password_hash);
+  const valid = await verifyPassword(password, user.password_hash, env.AUTH_PASSWORD_PEPPER);
   if (!valid) return response({ error: "Email or password is incorrect." }, 401);
   stage = "login_session_create";
   const session = await createSession(env.AUTH_DB, user);
