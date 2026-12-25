@@ -143,7 +143,12 @@ jobs:
           auth_password=$(openssl rand -hex 16)
           jq -n --arg email "$auth_email" --arg password "$auth_password" '{email:$email,password:$password}' > /tmp/auth-register.json
           register_status=$(curl -sS --max-time 30 -w '%{http_code}' -c /tmp/auth-cookies.txt -b /tmp/auth-cookies.txt -X POST "$PRODUCTION_URL/api/auth/register" -H "Origin: $PRODUCTION_URL" -H 'Content-Type: application/json' --data-binary @/tmp/auth-register.json -o /tmp/auth-register-response.json)
-          test "$register_status" = "201"
+          echo "Parent registration HTTP status: $register_status"
+          if [ "$register_status" != "201" ]; then
+            echo "Parent registration response (synthetic CI account; credentials redacted):"
+            jq 'del(.user.email, .user.id)' /tmp/auth-register-response.json 2>/dev/null || echo "Response was not valid JSON."
+            exit 1
+          fi
           node -e 'const x=require("/tmp/auth-register-response.json"); if (!x.ok || !x.user || x.user.role !== "parent") process.exit(1); console.log("Parent account registration passed.");'
           curl -fsS -b /tmp/auth-cookies.txt "$PRODUCTION_URL/api/auth/me" -o /tmp/auth-me.json
           node -e 'const x=require("/tmp/auth-me.json"); if (!x.authenticated || x.user.role !== "parent") process.exit(1); console.log("JWT identity and session lookup passed.");'
