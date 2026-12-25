@@ -190,7 +190,9 @@ def test_voice_uses_gemini_interactions_tts_api(monkeypatch):
     body, models, timeout = calls[0]
     assert models[0] == "gemini-3.8-flash-tts"
     assert body["response_format"] == {"type": "audio"}
-    assert body["generation_config"]["speech_config"] == [{"voice": "Kore"}]
+    assert body["generation_config"]["speech_config"] == [{"voice": "Callirrhoe"}]
+    assert "natural conversational phrasing" in main.VOICE_STYLE
+    assert "monotone" in main.VOICE_STYLE
     text_part = body["input"][0]["content"][0]
     assert text_part["text"] == "A star makes its own light."
     assert text_part["annotations"][0]["type"] == "speech_metadata"

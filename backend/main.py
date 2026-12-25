@@ -27,11 +27,12 @@ VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.5-flash-lite"
 TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts"]))
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
-    "A natural, lifelike, warm and expressive English-speaking learning companion. "
-    "Relaxed human conversational rhythm, clear diction, subtle emotional warmth, "
-    "natural pitch variation, gentle pauses and realistic intonation. Friendly and "
-    "encouraging, never synthetic, robotic, sing-song or overexcited. Use clear "
-    "international English with light Nigerian-English familiarity without caricature.",
+    "Speak like a warm, lively, genuinely human primary-school teacher who enjoys explaining discoveries. "
+    "Use natural conversational phrasing, varied sentence melody, expressive but believable pitch movement, "
+    "short thoughtful pauses, gentle emphasis on important words and clear relaxed diction. Sound friendly, "
+    "present and encouraging rather than like a formal narrator or automated announcement. Avoid a flat, "
+    "monotone, clipped, robotic or sing-song delivery. Use clear English with a subtle Nigerian-English rhythm "
+    "where natural; never imitate or exaggerate an accent.",
 )
 
 
@@ -548,9 +549,9 @@ async def tutor(data: TutorRequest, request: Request):
 async def voice(data: SpeechRequest, request: Request):
     api_key = api_key_for(request)
     style = VOICE_STYLE + (
-        " Speak a little slower and extra gently for a young child."
+        " Keep the pace gentle but not slow, use a bright reassuring tone, and make explanations sound like a real person talking to one child."
         if data.ageBand == "5–7"
-        else " Speak naturally, with confident warmth and a conversational pace."
+        else " Use an easy-going, engaging teacher voice with a confident natural pace and a little more energy on surprising facts."
     )
     # Gemini 3.8 Flash TTS is served through the Gemini Interactions API.
     # Keep speech metadata separate from the transcript so the voice model does
@@ -567,7 +568,7 @@ async def voice(data: SpeechRequest, request: Request):
                 }],
             }],
             "response_format": {"type": "audio"},
-            "generation_config": {"speech_config": [{"voice": "Kore"}]},
+            "generation_config": {"speech_config": [{"voice": "Callirrhoe"}]},
             "store": False,
         },
         TTS_FALLBACK_MODELS,

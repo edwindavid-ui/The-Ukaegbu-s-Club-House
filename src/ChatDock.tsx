@@ -10,6 +10,26 @@ type Message = { role: "user" | "assistant"; content: string };
 type Props = { ageBand: AgeBand; context: Record<string, string> };
 const suggestions = ["Explain this simply", "Give me a fun fact", "Quiz me on this"];
 
+function speakWithPreferredVoice(text: string, age: "5–7" | "9–12"): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = synth.getVoices().filter(voice => /^en([_-]|$)/i.test(voice.lang));
+    const preferred = voices.find(voice => /samantha|ava|serena|moira|tessa|karen|fiona|zoe|susan|victoria|sonia|google uk english female/i.test(voice.name))
+      || voices.find(voice => /enhanced|premium/i.test(voice.name))
+      || voices.find(voice => /^en-GB/i.test(voice.lang))
+      || voices[0];
+    if (preferred) { utterance.voice = preferred; utterance.lang = preferred.lang; }
+    else utterance.lang = "en-GB";
+    utterance.rate = age === "5–7" ? 0.9 : 0.96;
+    utterance.pitch = 1.04;
+    utterance.onend = () => resolve();
+    utterance.onerror = () => reject(new Error("Device speech playback failed."));
+    synth.speak(utterance);
+  });
+}
+
 export default function ChatDock({ ageBand, context }: Props) {
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState("");
@@ -103,11 +123,8 @@ export default function ChatDock({ ageBand, context }: Props) {
       await playback.current.play();
     } catch (err) {
       if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "en-GB"; utterance.rate = ageBand === "explorers" ? .84 : .96;
-        window.speechSynthesis.speak(utterance);
-        setError("Using the device voice because the studio voice could not play.");
+        await speakWithPreferredVoice(text, age);
+        setError("The studio voice is temporarily unavailable, so the clearest available English voice on this device is being used.");
       } else setError(err instanceof Error ? err.message : "Audio playback is not supported in this browser.");
     }
   }

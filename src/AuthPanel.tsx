@@ -97,6 +97,7 @@ export default function AuthPanel({ onClose = () => {}, onAuthenticated, onSigne
   }
 
   return <div className={"nc-auth-backdrop " + (fullPage ? "nc-auth-fullpage" : "")} role="presentation" onMouseDown={event => { if (!fullPage && event.target === event.currentTarget) onClose(); }}>
+    {fullPage && <aside className="nc-auth-story"><p className="nc-eyebrow">THE UKAEGBU’S CLUB HOUSE</p><h1>Big questions.<br/><em>Bright discoveries.</em></h1><p>A thoughtful learning space where children explore at their own pace and parents stay in control.</p><div className="nc-auth-story-image"><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1000&q=85" alt="Children learning together" loading="eager"/></div><ul><li><strong>Age-aware learning</strong><span>Activities shaped for ages 5–7 and 9–12.</span></li><li><strong>Learn by doing</strong><span>Lessons, games, experiments and guided practice.</span></li><li><strong>Parent-first privacy</strong><span>Children do not need to enter personal details.</span></li></ul></aside>}
     <section ref={dialogRef} className="nc-auth-panel" role={fullPage ? "region" : "dialog"} aria-modal={fullPage ? undefined : true} aria-labelledby="nc-auth-title">
       {!fullPage && <button className="nc-auth-close" type="button" onClick={onClose} aria-label="Close account panel">×</button>}
       <p className="nc-eyebrow">THE UKAEGBU’S CLUB HOUSE</p>
