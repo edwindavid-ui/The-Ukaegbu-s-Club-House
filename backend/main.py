@@ -16,12 +16,15 @@ from pydantic import BaseModel, ConfigDict, Field
 # The public TypeScript Worker is only a gateway. It forwards this key over
 # a private Cloudflare Service Binding; the browser never receives it.
 ENV_API_KEY = os.getenv("GEMINI_API_KEY", "")
-TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-4-hydrogen")
-VOICE_MODEL = os.getenv("GEMINI_VOICE_MODEL", "gemini-3.8-flash-lite")
-TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts")
-TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.8-flash", "gemini-3.8-flash-lite"]))
-VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-4-hydrogen", "gemini-3.8-flash"]))
-TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-tts"]))
+# Pin production to the stable Gemini 3.8 Flash generation endpoint that has
+# passed the live Worker smoke test. Keep Gemini 4 as a last-resort fallback
+# until its generateContent behavior is verified against this Worker runtime.
+TEXT_MODEL = "gemini-3.8-flash"
+VOICE_MODEL = "gemini-3.8-flash"
+TTS_MODEL = "gemini-3.8-flash-tts"
+TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.8-flash-lite", "gemini-4-hydrogen"]))
+VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.8-flash-lite", "gemini-4-hydrogen"]))
+TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts"]))
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
     "A natural, lifelike, warm and expressive English-speaking learning companion. "
