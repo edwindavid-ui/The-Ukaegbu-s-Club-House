@@ -1,7 +1,8 @@
 interface AssetBinding { fetch(request: Request): Promise<Response> }
 interface AIChatBinding { run(model: string, input: unknown, options?: unknown): Promise<any> }
 interface RateLimitBinding { limit(input:{key:string;delta?:number}):Promise<{success:boolean}> }
-interface Env { ASSETS: AssetBinding; AI: AIChatBinding; GEMINI_API_KEY?: string; FASTAPI_API_URL?: string; FASTAPI_PROXY_SECRET?: string; API_RATE_LIMITER?: RateLimitBinding }
+interface ServiceBinding { fetch(request: Request): Promise<Response> }
+interface Env { ASSETS: AssetBinding; AI: AIChatBinding; FASTAPI: ServiceBinding; GEMINI_API_KEY?: string; FASTAPI_PROXY_SECRET?: string; API_RATE_LIMITER?: RateLimitBinding }
 
 const FALLBACK_MODEL = "@cf/zai-org/glm-4.7-flash";
 const VOICE_MODEL = "@cf/deepgram/aura-2-en";
@@ -99,7 +100,7 @@ export default {
     if (pathname === "/api/live" && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
       const origin = request.headers.get("Origin");
       if (origin && origin !== url.origin) return respond({error:"Origin not allowed."},403);
-      if (!env.FASTAPI_API_URL || !env.FASTAPI_PROXY_SECRET) return respond({error:"Live voice is not connected yet."},503);
+      if (!env.FASTAPI || !env.FASTAPI_PROXY_SECRET) return respond({error:"Live voice is not connected yet."},503);
       if (!env.API_RATE_LIMITER) return respond({error:"The safety limiter is not configured. Please try again later."},503);
       {
         const network = request.headers.get("CF-Connecting-IP") || "unknown-network";
@@ -111,9 +112,9 @@ export default {
           return respond({error:"The voice safety limiter is unavailable. Please try again shortly."},503);
         }
       }
-      const target = new URL("/api/v1/live" + url.search, env.FASTAPI_API_URL);
-      const upstream = new Request(target.toString(), request); upstream.headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); upstream.headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown"); upstream.headers.set("X-Request-ID", requestId);
-      return fetch(upstream);
+      const target = new URL("/api/v1/live" + url.search, "https://fastapi.internal");
+      const headers = new Headers(request.headers); headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown"); headers.set("X-Request-ID", requestId);
+      return env.FASTAPI.fetch(new Request(target.toString(), { method: request.method, headers, body: request.body }));
     }
     if (pathname === "/api/health" && request.method === "GET") return respond({
       ok: true,
@@ -122,18 +123,18 @@ export default {
       rateLimitConfigured: Boolean(env.API_RATE_LIMITER),
       rateLimitPolicy: env.API_RATE_LIMITER ? "Approximate per-location 90 units per 60 seconds; voice-chat requests cost 3 units." : "Not configured",
       apiVersion: "v1",
-      provider: env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET ? "FastAPI + Google Gemini" : env.GEMINI_API_KEY ? "Google Gemini free-tier integration enabled" : "Cloudflare Workers AI fallback",
-      model: env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET ? "FastAPI Gemini service" : env.GEMINI_API_KEY ? GEMINI_MODELS[0] : FALLBACK_MODEL,
+      provider: env.FASTAPI && env.FASTAPI_PROXY_SECRET ? "FastAPI + Google Gemini" : env.GEMINI_API_KEY ? "Google Gemini free-tier integration enabled" : "Cloudflare Workers AI fallback",
+      model: env.FASTAPI && env.FASTAPI_PROXY_SECRET ? "FastAPI Gemini service" : env.GEMINI_API_KEY ? GEMINI_MODELS[0] : FALLBACK_MODEL,
       geminiConfigured: Boolean(env.GEMINI_API_KEY),
-      fastApiConfigured: Boolean(env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET),
-      liveVoiceConfigured: Boolean(env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET),
+      fastApiConfigured: Boolean(env.FASTAPI && env.FASTAPI_PROXY_SECRET),
+      liveVoiceConfigured: Boolean(env.FASTAPI && env.FASTAPI_PROXY_SECRET),
       geminiTier: "Free tier (subject to Google project eligibility and quotas)",
       geminiModels: GEMINI_MODELS,
-      voiceProvider: env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET ? "Google Gemini voice understanding and speech synthesis through FastAPI" : "Cloudflare Whisper speech-to-text + Workers AI tutor + Deepgram Aura-2 text-to-speech",
+      voiceProvider: env.FASTAPI && env.FASTAPI_PROXY_SECRET ? "Google Gemini voice understanding and speech synthesis through FastAPI" : "Cloudflare Whisper speech-to-text + Workers AI tutor + Deepgram Aura-2 text-to-speech",
       contextualConversation: true,
       routes: ["/api/v1/tutor", "/api/v1/voice", "/api/v1/voice-chat", "/api/v1/chess-opponent", "/api/health", "/api/ready"]
     });
-    if (pathname === "/api/ready" && request.method === "GET") return respond({ok:Boolean(env.AI && env.ASSETS),aiBindingAvailable:Boolean(env.AI),assetBindingAvailable:Boolean(env.ASSETS),rateLimitBindingAvailable:Boolean(env.API_RATE_LIMITER),geminiConfigured:Boolean(env.GEMINI_API_KEY || (env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET)),fastApiConfigured:Boolean(env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET)});
+    if (pathname === "/api/ready" && request.method === "GET") return respond({ok:Boolean(env.AI && env.ASSETS),aiBindingAvailable:Boolean(env.AI),assetBindingAvailable:Boolean(env.ASSETS),rateLimitBindingAvailable:Boolean(env.API_RATE_LIMITER),geminiConfigured:Boolean(env.GEMINI_API_KEY || (env.FASTAPI && env.FASTAPI_PROXY_SECRET)),fastApiConfigured:Boolean(env.FASTAPI && env.FASTAPI_PROXY_SECRET)});
     if (!pathname.startsWith("/api/")) {
       const assetResponse = await env.ASSETS.fetch(request);
       const headers = new Headers(assetResponse.headers);
@@ -164,10 +165,10 @@ export default {
         if (!sessionDecision.success) return respond({error:"That is a lot of questions at once. Please pause for a moment, then try again."},429,{"Retry-After":"60"});
       } catch (error) { console.error(JSON.stringify({event:"rate_limit_binding_error",requestId,reason:error instanceof Error?error.message:"unknown"})); return respond({error:"The safety limiter is temporarily unavailable. Please try again shortly."},503); }
     }
-    if (env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET && ["/api/tutor", "/api/voice", "/api/voice-chat"].includes(pathname)) {
-      const target = new URL("/api/v1" + pathname.slice(4), env.FASTAPI_API_URL);
+    if (env.FASTAPI && env.FASTAPI_PROXY_SECRET && ["/api/tutor", "/api/voice", "/api/voice-chat"].includes(pathname)) {
+      const target = new URL("/api/v1" + pathname.slice(4), "https://fastapi.internal");
       const headers = new Headers(request.headers); headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown"); headers.set("X-Request-ID", requestId);
-      const upstream = await fetch(new Request(target.toString(), {method:request.method,headers,body:request.body,redirect:"manual"}), {signal:AbortSignal.timeout(35000)});
+      const upstream = await env.FASTAPI.fetch(new Request(target.toString(), {method:request.method,headers,body:request.body,redirect:"manual"}));
       const safeHeaders = new Headers(upstream.headers);
       safeHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
       safeHeaders.set("X-Content-Type-Options", "nosniff");
