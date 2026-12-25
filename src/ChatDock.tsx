@@ -20,11 +20,48 @@ export default function ChatDock({ ageBand, context }: Props) {
   const [justSent, setJustSent] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
+  const activeStream = useRef<MediaStream | null>(null);
+  const voiceTimer = useRef<number | null>(null);
+  const playback = useRef<HTMLAudioElement | null>(null);
+  const playbackUrl = useRef<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const age = ageBand === "explorers" ? "5–7" : "9–12";
   const contextLabel = useMemo(() => context.lessonTitle || context.pageLabel || "the Club House", [context]);
 
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, busy, open]);
+  useEffect(() => () => {
+    if (voiceTimer.current !== null) window.clearTimeout(voiceTimer.current);
+    if (recorder.current?.state === "recording") recorder.current.stop();
+    activeStream.current?.getTracks().forEach(track => track.stop());
+    playback.current?.pause();
+    if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current);
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, []);
+
+  async function speak(text: string) {
+    setError("");
+    playback.current?.pause();
+    if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
+    try {
+      const response = await fetch("/api/v1/voice", {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "audio/wav" },
+        body: JSON.stringify({ text: text.slice(0, 1800), ageBand: age })
+      });
+      if (!response.ok) { const detail = await response.json().catch(() => ({})); throw new Error(detail.error || "Voice playback is temporarily unavailable."); }
+      const blob = await response.blob();
+      if (!blob.size || !blob.type.includes("audio")) throw new Error("The voice service returned an invalid audio file.");
+      playbackUrl.current = URL.createObjectURL(blob);
+      playback.current = new Audio(playbackUrl.current);
+      await playback.current.play();
+    } catch {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-GB"; utterance.rate = ageBand === "explorers" ? .84 : .96;
+        window.speechSynthesis.speak(utterance);
+      } else setError("Audio playback is not supported in this browser. You can still read the answer.");
+    }
+  }
   useEffect(() => {
     const prefill = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
@@ -71,13 +108,16 @@ export default function ChatDock({ ageBand, context }: Props) {
       setError("Voice recording is not supported here. You can type your question instead."); return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      activeStream.current = stream;
       const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(type => MediaRecorder.isTypeSupported(type));
       const media = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       recorder.current = media; chunks.current = [];
       media.ondataavailable = event => { if (event.data.size) chunks.current.push(event.data); };
       media.onstop = async () => {
         stream.getTracks().forEach(track => track.stop());
+        if (activeStream.current === stream) activeStream.current = null;
+        if (voiceTimer.current !== null) { window.clearTimeout(voiceTimer.current); voiceTimer.current = null; }
         const blob = new Blob(chunks.current, { type: media.mimeType || "audio/webm" });
         if (blob.size > 3_000_000) { setError("That recording is too large. Please try a shorter question."); return; }
         setBusy(true);
@@ -104,10 +144,10 @@ export default function ChatDock({ ageBand, context }: Props) {
         finally { setBusy(false); }
       };
       media.start(); setRecording(true);
-      window.setTimeout(() => { if (media.state === "recording") { media.stop(); setRecording(false); } }, 12000);
+      voiceTimer.current = window.setTimeout(() => { if (media.state === "recording") { media.stop(); setRecording(false); } }, 12000);
     } catch { setError("Microphone access was blocked. Ask a trusted adult to help with permission, or type your question."); }
   }
-  function stopVoice() { if (recorder.current?.state === "recording") recorder.current.stop(); setRecording(false); }
+  function stopVoice() { if (voiceTimer.current !== null) { window.clearTimeout(voiceTimer.current); voiceTimer.current = null; } if (recorder.current?.state === "recording") recorder.current.stop(); setRecording(false); }
 
   if (!open) return null;
   return <aside className="nc-guide-dock is-open" aria-label="Club House learning guide">
@@ -115,7 +155,7 @@ export default function ChatDock({ ageBand, context }: Props) {
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={() => setOpen(false)} aria-label="Minimise learning guide">−</button></header>
         <div className="nc-guide-messages" aria-live="polite">
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
-          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <button onClick={() => { const speech = new SpeechSynthesisUtterance(message.content); speech.lang = "en-GB"; speechSynthesis.cancel(); speechSynthesis.speak(speech); }}>Read aloud</button>}</article>)}
+          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <button onClick={() => void speak(message.content)}>Read aloud</button>}</article>)}
           {busy && <p className="nc-guide-thinking" role="status">Thinking about that…</p>}
           {error && <p className="nc-error" role="alert">{error}</p>}<div ref={bottom}/>
         </div>
