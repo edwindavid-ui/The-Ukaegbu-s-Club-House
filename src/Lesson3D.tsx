@@ -13,6 +13,18 @@ const stages: Record<string, string[]> = {
   machines: ["Find the effort", "Locate the pivot", "Observe the load", "Test the simple machine"],
   nigeria: ["Explore the coast", "Follow the rivers", "Compare the landscapes", "Meet the communities"],
   materials: ["Observe the material", "Compare its shape", "Explore its state", "Notice a change"],
+  money: ["Identify a need", "Compare prices", "Plan a budget", "Make a thoughtful choice"],
+  coding: ["Understand the task", "Arrange the instructions", "Run the program", "Find and fix a bug"],
+  history: ["Look closely at a source", "Place events in time", "Compare the evidence", "Explain what changed"],
+  french: ["Listen to the greeting", "Notice the new words", "Practise the phrase", "Use it in a conversation"],
+  art: ["Notice colour and shape", "Explore texture", "Compare the composition", "Create your own idea"],
+  movement: ["Prepare your body", "Practise the movement", "Find your balance", "Reflect on progress"],
+  farming: ["Prepare the soil", "Plant the crop", "Care for growing plants", "Harvest responsibly"],
+  languages: ["Listen to the sounds", "Break words into syllables", "Compare meanings", "Use words in a sentence"],
+  measurement: ["Choose a unit", "Estimate the amount", "Measure carefully", "Compare the results"],
+  citizenship: ["Notice the community", "Explore shared rights", "Practise responsibility", "Make a positive difference"],
+  health: ["Choose nourishing food", "Practise healthy habits", "Notice wellbeing", "Ask a trusted adult"],
+  stories: ["Meet the characters", "Explore the setting", "Follow the plot", "Share your interpretation"],
   default: ["Look closely", "Explore the details", "Compare what you see", "Explain your discovery"],
 };
 const positions: [number, number][] = [[22, 30], [72, 26], [48, 65], [78, 72]];
@@ -21,12 +33,13 @@ export default function Lesson3D({ topicId, image, alt, ageBand }: Props) {
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [tilt, setTilt] = useState(0);
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const mapped = ({ weather: "water", forces: "machines", engineering: "machines" } as Record<string, string>)[topicId];
   const labels = stages[topicId] || stages[mapped || ""] || stages.default;
   const title = labels[stage];
   const fallback = "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1400&q=85";
   return <div className="lesson-3d-widget nc-photo-explorer">
-    <div className="lesson-3d-canvas nc-photo-explorer-stage" role="group" aria-label={`Immersive photo exploration: ${alt}. Use the stage buttons and image controls to inspect the scene.`}>
+    <div className="lesson-3d-canvas nc-photo-explorer-stage" role="group" aria-label={`Immersive photo exploration: ${alt}. Drag the image to look around, or use the stage buttons and image controls.`} onPointerDown={event => { if (event.pointerType === "mouse") event.currentTarget.setPointerCapture(event.pointerId); setDrag({ x: event.clientX, y: event.clientY }); }} onPointerMove={event => { if (!drag) return; const dx = event.clientX - drag.x; const dy = event.clientY - drag.y; setRotation(value => Math.max(-12, Math.min(12, value + dx * 0.06))); setTilt(value => Math.max(-8, Math.min(8, value - dy * 0.04))); setDrag({ x: event.clientX, y: event.clientY }); }} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)} style={{ cursor: drag ? "grabbing" : "grab", touchAction: "pan-y" }}>
       <div className="nc-photo-depth" style={{ transform: `perspective(1100px) rotateX(${tilt}deg) rotateY(${rotation}deg) scale(${zoom})` }}>
         <img src={image || fallback} alt={alt} loading="lazy" onError={event => { event.currentTarget.src = fallback; }} />
         <div className="nc-photo-shade" />

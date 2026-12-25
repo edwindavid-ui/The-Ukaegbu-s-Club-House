@@ -204,7 +204,7 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
   const [step,setStep]=useState(0);const [choice,setChoice]=useState<number|null>(null);
   const guideKey:Record<string,string>={electricity:"circuit",engineering:"machines",forces:"machines"};
   const ageGuide=ageGuides[guideKey[lesson.id]||lesson.id]?.[ageBand==="explorers"?"little":"older"];
-  const visualTopics=new Set(["water","plants","space","fractions","foodweb","animals","electricity","weather","forces","materials","nigeria","engineering","music","shapes"]);
+  const visualTopics=new Set(["water","plants","space","foodweb","fractions","nigeria","electricity","weather","forces","materials","money","coding","history","animals","shapes","stories","measurement","citizenship","health","engineering","music","french","art","movement","farming","languages"]);
   const steps=ageGuide?.steps||lesson.steps||[];
   const intro=ageGuide?.intro||lesson.intro;
   const question=ageGuide?.q||lesson.q;
