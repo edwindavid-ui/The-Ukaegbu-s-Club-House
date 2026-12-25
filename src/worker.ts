@@ -97,12 +97,10 @@ export default {
       return json({...body,requestId},status,{"X-Request-ID":requestId,...headers});
     };
     if (pathname === "/api/live" && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return respond({error:"Origin not allowed."},403);
       if (!env.FASTAPI_API_URL) return respond({error:"Live voice is not connected yet."},503);
       const target = new URL("/api/v1/live" + url.search, env.FASTAPI_API_URL);
-      return fetch(new Request(target.toString(), request));
-    }
-    if ((pathname === "/api/tutor" || pathname === "/api/voice") && env.FASTAPI_API_URL) {
-      const target = new URL("/api/v1" + pathname.slice(4), env.FASTAPI_API_URL);
       return fetch(new Request(target.toString(), request));
     }
     if (pathname === "/api/health" && request.method === "GET") return respond({
@@ -134,6 +132,10 @@ export default {
         const decision = await env.API_RATE_LIMITER.limit({key:`${network}:${session}`,delta:pathname === "/api/voice-chat" ? 3 : 1});
         if (!decision.success) return respond({error:"That is a lot of questions at once. Please pause for a moment, then try again."},429,{"Retry-After":"60"});
       } catch (error) { console.warn(JSON.stringify({event:"rate_limit_binding_error",requestId,reason:error instanceof Error?error.message:"unknown"})); }
+    }
+    if (env.FASTAPI_API_URL && ["/api/tutor", "/api/voice", "/api/voice-chat"].includes(pathname)) {
+      const target = new URL("/api/v1" + pathname.slice(4), env.FASTAPI_API_URL);
+      return fetch(new Request(target.toString(), request));
     }
     let raw = "";
     try { raw = await request.text(); } catch { return respond({ error: "Could not read request." }, 400); }
