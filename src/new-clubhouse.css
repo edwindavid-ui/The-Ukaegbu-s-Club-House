@@ -265,3 +265,21 @@
 @keyframes nc-mask-reveal{from{opacity:0;clip-path:inset(0 0 12% round 20px);transform:translateY(10px)}to{opacity:1;clip-path:inset(0 0 0 round 20px);transform:none}}
 @media(max-width:680px){.nc-feature-grid{grid-template-columns:1fr}.nc-feature-grid>button:nth-child(2){transform:none}.nc-feature-grid>button{min-height:112px}.nc-home,.nc-discover,.nc-games,.nc-lesson{padding-top:28px}}
 @media(prefers-reduced-motion:reduce){.nc-home h1,.nc-card,.nc-feature-grid>button{animation:none!important}.nc-card,.nc-feature-grid>button,.nc-button,.nc-card img{transition:none!important}.nc-card:hover,.nc-feature-grid>button:hover,.nc-age-options>button:hover{transform:none}}
+
+
+/* Motion, texture and depth details used only where they improve hierarchy. */
+.nc-home{position:relative;isolation:isolate}
+.nc-home:before{content:"";position:absolute;z-index:-1;inset:-4% -8%;pointer-events:none;background:radial-gradient(ellipse at 18% 22%,rgba(175,211,176,.24),transparent 38%),radial-gradient(ellipse at 82% 56%,rgba(238,205,139,.2),transparent 42%),radial-gradient(ellipse at 52% 95%,rgba(192,213,190,.2),transparent 44%);filter:blur(2px)}
+.nc-feature-grid>button{position:relative;isolation:isolate}
+.nc-feature-grid>button:before{content:"";position:absolute;inset:auto -10% -40% 35%;height:85%;z-index:-1;opacity:.5;background:radial-gradient(circle,rgba(76,119,80,.17) 1px,transparent 1.6px);background-size:8px 8px;mask-image:radial-gradient(ellipse,#000,transparent 70%)}
+.nc-fun-fact{position:relative;overflow:hidden}
+.nc-fun-fact:after{content:"";position:absolute;inset:0 0 0 auto;width:32%;pointer-events:none;opacity:.17;background:radial-gradient(circle,#527c55 1px,transparent 1.6px);background-size:7px 7px;mask-image:linear-gradient(90deg,transparent,#000)}
+.nc-lesson-image{filter:saturate(.86) contrast(1.02)}
+.nc-lesson-image:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 54%,rgba(18,37,26,.28));z-index:1}
+.nc-card,.nc-feature-grid>button{will-change:transform}
+.nc-card:nth-child(3n+1){animation-delay:50ms}.nc-card:nth-child(3n+2){animation-delay:110ms}.nc-card:nth-child(3n){animation-delay:170ms}
+.nc-button:focus-visible,.nc-card:focus-visible,.nc-feature-grid>button:focus-visible{outline:3px solid #6f9b73;outline-offset:4px}
+.nc-progress-track span{transition:width .55s var(--nc-ease)}
+.nc-age-options>button span,.nc-step-count,.nc-progress b{font-variant-numeric:tabular-nums}
+@media(hover:hover) and (pointer:fine){.nc-home{background-attachment:fixed}.nc-card:hover{transform:translateY(-4px) scale(1.006)}}
+@media(prefers-reduced-motion:reduce){.nc-card:nth-child(n),.nc-feature-grid>button:nth-child(n){animation-delay:0s!important;will-change:auto}.nc-progress-track span{transition:none}}
