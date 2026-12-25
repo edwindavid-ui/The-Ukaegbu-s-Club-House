@@ -82,3 +82,11 @@
  .nc-guide-launch{padding:9px 12px 9px 9px;border-radius:16px}
 }
 @media(prefers-reduced-motion:reduce){.nc-guide-dock *{scroll-behavior:auto!important;transition:none!important}}
+
+.lesson-3d-next{display:flex;justify-content:space-between;gap:9px;margin-top:12px}
+.lesson-3d-next button{border:1px solid #d7e3d5;border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.78);color:#426349;font-size:11px;font-weight:700}
+.lesson-3d-next button:last-child{background:#2e6042;border-color:#2e6042;color:white}
+.lesson-3d-next button:disabled{opacity:.42;cursor:not-allowed}
+.world-toolbar{position:sticky;top:76px;z-index:12;padding:9px 0;background:rgba(248,248,244,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.world-back,.world-reset{min-height:42px;padding:11px 16px}
+@media(max-width:600px){.world-toolbar{top:66px}.world-back,.world-reset{min-height:44px;padding:11px 13px}}
