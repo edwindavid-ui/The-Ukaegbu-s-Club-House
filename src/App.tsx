@@ -51,7 +51,7 @@ function DictionaryLookup({ageBand}:{ageBand:AgeBand}) {
               const ipaData=await ipaResponse.json();
               const page=Object.values(ipaData?.query?.pages||{})[0] as {revisions?:{slots?:{main?:{content?:string;"*"?:string}}}[]} | undefined;
               const wikiText=page?.revisions?.[0]?.slots?.main?.content||page?.revisions?.[0]?.slots?.main?.["*"]||"";
-              const match=wikiText.match(/\\{\\{IPA\\|en\\|([^}|]+)/i);
+              const match=wikiText.match(/\{\{IPA\|en\|([^}|]+)/i);
               if(match)data[0].phonetic=match[1].replace(/<[^>]+>/g,"").trim();
             }
           }catch{}
