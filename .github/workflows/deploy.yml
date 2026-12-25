@@ -191,8 +191,8 @@ jobs:
             -d '{"text":"What is a star?","ageBand":"9–12"}' \
             -o /tmp/voice.wav)
           echo "Voice TTS endpoint HTTP status: $voice_status"
-          if [ "$voice_status" = "429" ]; then
-            echo "::warning::Gemini TTS quota is temporarily exhausted; the client will use its built-in device speech fallback."
+          if [[ "$voice_status" =~ ^(429|502|503|504)$ ]]; then
+            echo "::warning::Gemini TTS is temporarily rate-limited or unavailable (HTTP $voice_status); the client will use its selected device voice fallback."
           elif [ "$voice_status" != "200" ]; then
             cat /tmp/voice.wav
             exit 1
