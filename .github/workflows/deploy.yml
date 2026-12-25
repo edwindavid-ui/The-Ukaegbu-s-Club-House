@@ -45,6 +45,21 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build production assets
         run: npm run build
+      - name: Set up uv for the FastAPI Python Worker
+        if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/pyproject.toml
+      - name: Deploy private FastAPI Worker first
+        if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          uv sync --group dev
+          uv run pywrangler deploy
       - name: Deploy the exact commit to Cloudflare
         if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         uses: cloudflare/wrangler-action@v3
