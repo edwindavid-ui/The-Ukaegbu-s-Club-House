@@ -235,7 +235,17 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
       if (/unique|constraint/i.test(message)) return response({ ok: true, message: "If this email can be registered, the account is ready. Try signing in." }, 201);
       return response({ error: "We could not create the account right now. Please try again.", code: "ACCOUNT_CREATE_FAILED" }, 503);
     }
-    const session = await createSession(env.AUTH_DB, { id: userId, email });
+    let session: { sid: string; refresh: string; expiresAt: number };
+    try {
+      session = await createSession(env.AUTH_DB, { id: userId, email });
+    } catch (error) {
+      console.error(JSON.stringify({
+        event: "auth_register_session_failed",
+        errorType: error instanceof Error ? error.name : "unknown",
+        reason: error instanceof Error ? error.message.slice(0, 240) : "unknown"
+      }));
+      return response({ error: "The account was created, but its secure session could not be started. Please try signing in.", code: "SESSION_CREATE_FAILED" }, 503);
+    }
     const nowSeconds = Math.floor(Date.now() / 1000);
     const access = await signAccessToken({ sub: userId, sid: session.sid, email, role: "parent", iss: ISSUER, aud: AUDIENCE, iat: nowSeconds, exp: nowSeconds + ACCESS_SECONDS, jti: crypto.randomUUID() }, env.AUTH_JWT_SECRET);
     return response({ ok: true, user: { id: userId, email, role: "parent" } }, 201, authCookies(access, session.refresh));
