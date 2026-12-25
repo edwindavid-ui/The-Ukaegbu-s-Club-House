@@ -8,6 +8,10 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
+      - key: FASTAPI_PROXY_SECRET
+        sync: false
+      - key: GEMINI_VOICE_STYLE
+        value: "A natural, lifelike, warm and expressive English-speaking learning companion. Relaxed human conversational rhythm, clear diction, subtle emotional warmth, natural pitch variation, gentle pauses and realistic intonation. Friendly, never robotic."
       - key: ALLOWED_ORIGINS
         value: http://localhost:5173,https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev
       - key: GEMINI_TEXT_MODEL
