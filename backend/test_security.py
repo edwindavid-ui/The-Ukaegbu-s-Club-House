@@ -163,19 +163,22 @@ def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypat
     assert calls[0]["input"][1]["type"] == "audio"
     assert calls[0]["store"] is False
 
-def test_voice_uses_gemini_interactions_tts_api(monkeypatch):
+def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
     calls = []
 
-    async def fake_interaction(api_key, body, models, timeout=20):
-        calls.append((body, models, timeout))
+    async def fake_gemini(api_key, model, body, timeout=10):
+        calls.append((model, body, timeout))
         return {
-            "steps": [{
-                "type": "model_output",
-                "content": [{"type": "audio", "data": "UklGRg=="}],
+            "candidates": [{
+                "content": {
+                    "parts": [{
+                        "inlineData": {"data": "UklGRg==", "mimeType": "audio/wav"}
+                    }]
+                }
             }]
-        }, models[0]
+        }
 
-    monkeypatch.setattr(main, "gemini_interaction_with_fallback", fake_interaction)
+    monkeypatch.setattr(main, "gemini", fake_gemini)
     response = client.post(
         "/api/v1/voice",
         headers=INTERNAL,
@@ -187,13 +190,11 @@ def test_voice_uses_gemini_interactions_tts_api(monkeypatch):
     assert response.headers["content-type"].startswith("audio/wav")
     assert response.headers["x-ai-model"] == "gemini-3.8-flash-tts"
     assert len(calls) == 1
-    body, models, timeout = calls[0]
-    assert models[0] == "gemini-3.8-flash-tts"
-    assert body["response_format"] == {"type": "audio"}
-    assert body["generation_config"]["speech_config"] == [{"voice": "Callirrhoe"}]
-    assert "natural conversational phrasing" in main.VOICE_STYLE
-    assert "monotone" in main.VOICE_STYLE
-    text_part = body["input"][0]["content"][0]
+    model, body, timeout = calls[0]
+    assert model == "gemini-3.8-flash-tts"
+    assert body["generationConfig"]["responseModalities"] == ["AUDIO"]
+    assert body["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == "Callirrhoe"
+    text_part = body["contents"][0]["parts"][0]
     assert text_part["text"] == "A star makes its own light."
-    assert text_part["annotations"][0]["type"] == "speech_metadata"
+    assert "natural conversational phrasing" in text_part["speechMetadata"]["style"]
     assert timeout >= 20

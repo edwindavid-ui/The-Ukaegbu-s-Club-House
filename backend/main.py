@@ -553,23 +553,24 @@ async def voice(data: SpeechRequest, request: Request):
         if data.ageBand == "5–7"
         else " Use an easy-going, engaging teacher voice with a confident natural pace and a little more energy on surprising facts."
     )
-    # Gemini 3.8 Flash TTS is served through the Gemini Interactions API.
-    # Keep speech metadata separate from the transcript so the voice model does
-    # not read stage directions aloud.
-    payload, selected_tts_model = await gemini_interaction_with_fallback(
+    # Gemini 3.8 Flash TTS uses the documented GenerateContent audio response.
+    # Speech metadata controls delivery without being read as part of the transcript.
+    payload, selected_tts_model = await gemini_with_fallback(
         api_key,
         {
-            "input": [{
-                "type": "user_input",
-                "content": [{
-                    "type": "text",
+            "contents": [{
+                "role": "user",
+                "parts": [{
                     "text": data.text,
-                    "annotations": [{"type": "speech_metadata", "style": style}],
+                    "speechMetadata": {"style": style},
                 }],
             }],
-            "response_format": {"type": "audio"},
-            "generation_config": {"speech_config": [{"voice": "Callirrhoe"}]},
-            "store": False,
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {
+                    "voiceConfig": {"voice": "Callirrhoe"},
+                },
+            },
         },
         TTS_FALLBACK_MODELS,
         timeout=24,
