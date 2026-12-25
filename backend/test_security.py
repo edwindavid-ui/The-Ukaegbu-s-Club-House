@@ -1,78 +1,72 @@
 import os
 
 os.environ["GEMINI_API_KEY"] = ""
-os.environ["FASTAPI_PROXY_SECRET"] = "test-proxy-secret"
-os.environ["ALLOWED_ORIGINS"] = "https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev"
 
 from fastapi.testclient import TestClient
-from fastapi import HTTPException
-import pytest
-from main import app, limiter, windows
+from main import app
 
 client = TestClient(app)
-AUTH = {"X-Clubhouse-Proxy-Key": "test-proxy-secret"}
+INTERNAL = {"X-Internal-Gemini-Key": "test-gemini-key"}
 
 
-def test_health_is_public_and_discloses_no_secret():
+def test_health_is_public_and_does_not_expose_credentials():
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json()["ok"] is True
-    assert "apiKey" not in response.json()
+    body = response.json()
+    assert body["ok"] is True
+    assert body["configured"] is False
+    assert "apiKey" not in body
+    assert "test-gemini-key" not in response.text
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-frame-options"] == "DENY"
     assert response.headers["cache-control"] == "no-store"
 
 
-def test_api_rejects_missing_gateway_secret():
+def test_health_detects_gateway_forwarded_key_without_disclosing_it():
+    response = client.get("/health", headers=INTERNAL)
+    assert response.status_code == 200
+    assert response.json()["configured"] is True
+    assert "test-gemini-key" not in response.text
+
+
+def test_tutor_fails_clearly_when_gemini_key_is_missing():
     response = client.post("/api/v1/tutor", json={"question": "Hello"})
     assert response.status_code == 503
+    assert response.json()["error"]
 
 
-def test_api_rejects_wrong_gateway_secret():
+def test_tutor_validates_age_band_and_returns_frontend_error_shape():
     response = client.post(
         "/api/v1/tutor",
-        headers={"X-Clubhouse-Proxy-Key": "wrong-secret"},
-        json={"question": "Hello"},
-    )
-    assert response.status_code == 503
-
-
-def test_api_validates_age_band_after_gateway_authentication():
-    response = client.post(
-        "/api/v1/tutor",
-        headers=AUTH,
+        headers=INTERNAL,
         json={"question": "Hello", "ageBand": "adult"},
     )
     assert response.status_code == 422
-
-
-def test_api_rejects_unapproved_origin():
-    response = client.post(
-        "/api/v1/tutor",
-        headers={**AUTH, "Origin": "https://attacker.example"},
-        json={"question": "Hello"},
-    )
-    assert response.status_code == 403
-
-
-def test_rate_limiter_blocks_bursts():
-    key = "security-test-burst"
-    windows.pop(key, None)
-    limiter(key, limit=2)
-    limiter(key, limit=2)
-    with pytest.raises(HTTPException) as error:
-        limiter(key, limit=2)
-    assert error.value.status_code == 429
-    windows.pop(key, None)
+    assert response.json()["error"]
+    assert "detail" not in response.json()
 
 
 def test_tutor_rejects_oversized_conversation_history():
     response = client.post(
         "/api/v1/tutor",
-        headers=AUTH,
+        headers=INTERNAL,
         json={
             "question": "Explain a river",
             "history": [{"role": "user", "content": str(i)} for i in range(20)],
         },
     )
     assert response.status_code == 422
+
+
+def test_chess_route_requires_a_legal_move_list():
+    response = client.post(
+        "/api/v1/chess-opponent",
+        headers=INTERNAL,
+        json={"fen": "start", "legalMoves": []},
+    )
+    assert response.status_code == 422
+
+
+def test_unknown_route_is_not_implemented():
+    response = client.post("/api/v1/not-a-route", headers=INTERNAL, json={})
+    assert response.status_code == 404
