@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lessons, funFacts } from "./content";
 import { ageGuides, videos } from "./age-content";
+import { topicVocabulary } from "./vocabulary";
 import ChatDock from "./ChatDock";
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
 import "./new-clubhouse.css";
@@ -212,6 +213,7 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
   const explanation=ageGuide?.why||lesson.why;
   const activity=ageGuide?.try||lesson.try;
   const video=videos[lesson.id];
+  const keyVocabulary=topicVocabulary[lesson.id]||[];
   return <article className="nc-lesson">
     <button className="nc-back" onClick={onBack}>← Back to discoveries</button>
     <DictionaryLookup ageBand={ageBand}/>
@@ -220,6 +222,7 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
     {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
     {visualTopics.has(lesson.id)&&<Suspense fallback={<Loading/>}><section className="nc-visual-lab"><p className="nc-eyebrow">INTERACTIVE 3D EXPLORER</p><Lesson3D topicId={lesson.id} image={lesson.img} alt={lesson.title} ageBand={ageBand==="explorers"?"5–7":"9–12"}/></section></Suspense>}
     {funFacts[lesson.id]&&<aside className="nc-fun-fact"><span>ONE MORE THING</span><p>{funFacts[lesson.id]}</p></aside>}
+    {keyVocabulary.length>0&&<section className="nc-vocabulary" aria-label="Key words for this lesson"><p className="nc-eyebrow">WORDS TO KNOW</p><h2>Build your vocabulary</h2><div>{keyVocabulary.map(item=><article key={item.term}><strong>{item.term}</strong><p>{ageBand==="explorers"?item.little:item.older}</p></article>)}</div></section>}
     <div className="nc-step-count">{step<steps.length?`PART ${step+1} OF ${steps.length}`:"QUICK CHECK"}</div>
     {steps[step]&&<section className="nc-step"><h2>{steps[step][0]}</h2><p>{steps[step][1]}</p><div className="nc-step-actions"><button className="nc-button nc-secondary" disabled={step===0} onClick={()=>setStep(s=>s-1)}>Previous</button><button className="nc-button nc-primary" onClick={()=>{setStep(s=>Math.min(s+1,steps.length));setChoice(null)}}>{step===steps.length-1?"Try a question":"Next"}</button></div></section>}
     {step===steps.length&&<section className="nc-quiz"><p className="nc-eyebrow">QUICK CHECK</p><h2>{question}</h2><div className="nc-options">{options?.map((opt,i)=><button key={opt} className={"nc-option nc-square-fill "+(choice===i?"selected nc-selection-hop":"")} aria-pressed={choice===i} onClick={()=>setChoice(i)}>{opt}</button>)}</div>{choice!==null&&<div className="nc-solution" aria-live="polite"><p className={choice===answer?"nc-correct":"nc-error"}>{choice===answer?"Correct. Well done.":"Let's work it out together."}</p><h3>Answer and working</h3><p><strong>Correct answer: {options?.[answer]||"See the explanation below."}</strong></p><ol><li>Read the question and identify the idea or calculation it is testing.</li><li>Use the lesson rule: {explanation}</li><li>Compare your result with the choices. The correct answer is <strong>{options?.[answer]}</strong>.</li></ol></div>}<button className="nc-button nc-primary" onClick={onComplete} disabled={choice!==answer||completed}>{completed?"Discovery completed":"Mark discovery complete"}</button><button className="nc-button nc-secondary" onClick={()=>{setStep(0);setChoice(null)}}>Review the lesson</button></section>}
