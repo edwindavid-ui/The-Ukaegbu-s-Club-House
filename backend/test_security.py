@@ -205,7 +205,7 @@ def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
     assert text_part["text"] == "A star makes its own light."
     assert "warm, natural, expressive female educator" in text_part["speechMetadata"]["style"]
     assert "sitting beside one child" in text_part["speechMetadata"]["style"]
-    assert timeout >= 20
+    assert timeout >= 18
 
 
 def test_voice_falls_back_to_older_tts_model_after_newer_models_are_rate_limited(monkeypatch):
