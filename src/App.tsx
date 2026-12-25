@@ -1,17 +1,20 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { lessons } from "./content";
+import { lessons, funFacts } from "./content";
+import { ageGuides, videos } from "./age-content";
 import "./new-clubhouse.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask";
 type Lesson = (typeof lessons)[number];
-const GameArcade = lazy(() => import("./GameArcade"));
+const GameWorlds = lazy(() => import("./GameWorlds"));
+const Lesson3D = lazy(() => import("./Lesson3D"));
 
 function savedAge(): AgeBand | null {
   try { const v = localStorage.getItem("ukaegbu-age-band"); return v === "explorers" || v === "innovators" ? v : null; }
   catch { return null; }
 }
 function Loading() { return <div className="nc-loading" role="status">Opening the Club House…</div>; }
+function loadCompleted(band:AgeBand){try{const value=JSON.parse(localStorage.getItem(`ukaegbu-completed-${band}`)||"[]");return Array.isArray(value)?value.filter((x):x is string=>typeof x==="string"):[]}catch{return []}}
 
 function Tutor({ ageBand }: { ageBand: AgeBand }) {
   const [question,setQuestion]=useState("");
@@ -22,6 +25,7 @@ function Tutor({ ageBand }: { ageBand: AgeBand }) {
   const recorder=useRef<MediaRecorder|null>(null);
   const chunks=useRef<Blob[]>([]);
   const age=ageBand==="explorers"?"5–7":"9–12";
+  useEffect(()=>{const handler=(event:Event)=>{const detail=(event as CustomEvent<string>).detail;if(detail)setQuestion(detail)};window.addEventListener("clubhouse-prefill-question",handler);return()=>window.removeEventListener("clubhouse-prefill-question",handler)},[]);
   async function ask(q:string) {
     if(!q.trim()||busy)return;
     setBusy(true);setError("");setAnswer("");
@@ -76,17 +80,31 @@ function Tutor({ ageBand }: { ageBand: AgeBand }) {
   </section>;
 }
 
-function LessonView({lesson,onBack,ageBand}:{lesson:Lesson;onBack:()=>void;ageBand:AgeBand}) {
+function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;onBack:()=>void;ageBand:AgeBand;completed:boolean;onComplete:()=>void}) {
   const [step,setStep]=useState(0);const [choice,setChoice]=useState<number|null>(null);
-  const steps=lesson.steps||[];
+  const guideKey:Record<string,string>={foodweb:"habitats",animals:"habitats",nigeria:"history",stories:"literacy",citizenship:"civics",engineering:"machines",forces:"machines"};
+  const ageGuide=ageGuides[guideKey[lesson.id]||lesson.id]?.[ageBand==="explorers"?"little":"older"];
+  const visualTopics=new Set(["water","plants","space","fractions","foodweb","animals","electricity","weather","forces","materials","nigeria","engineering","music","shapes"]);
+  const steps=ageGuide?.steps||lesson.steps||[];
+  const intro=ageGuide?.intro||lesson.intro;
+  const question=ageGuide?.q||lesson.q;
+  const options=ageGuide?.opts||lesson.opts;
+  const answer=ageGuide?.a??lesson.a;
+  const explanation=ageGuide?.why||lesson.why;
+  const activity=ageGuide?.try||lesson.try;
+  const video=videos[lesson.id];
   return <article className="nc-lesson">
-    <button className="nc-back" onClick={onBack}>Back to discoveries</button>
-    <p className="nc-eyebrow">{lesson.tag}</p><h1>{lesson.title}</h1><p className="nc-lead">{lesson.intro}</p>
-    {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy"/>}
-    <div className="nc-step-count">PART {Math.min(step+1,steps.length)} OF {steps.length}</div>
+    <button className="nc-back" onClick={onBack}>← Back to discoveries</button>
+    <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
+    {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
+    {visualTopics.has(lesson.id)&&<Suspense fallback={<Loading/>}><section className="nc-visual-lab"><p className="nc-eyebrow">INTERACTIVE 3D EXPLORER</p><Lesson3D topicId={lesson.id} ageBand={ageBand==="explorers"?"5–7":"9–12"}/></section></Suspense>}
+    {funFacts[lesson.id]&&<aside className="nc-fun-fact"><span>ONE MORE THING</span><p>{funFacts[lesson.id]}</p></aside>}
+    <div className="nc-step-count">{step<steps.length?`PART ${step+1} OF ${steps.length}`:"QUICK CHECK"}</div>
     {steps[step]&&<section className="nc-step"><h2>{steps[step][0]}</h2><p>{steps[step][1]}</p><div className="nc-step-actions"><button className="nc-button nc-secondary" disabled={step===0} onClick={()=>setStep(s=>s-1)}>Previous</button><button className="nc-button nc-primary" onClick={()=>{setStep(s=>Math.min(s+1,steps.length));setChoice(null)}}>{step===steps.length-1?"Try a question":"Next"}</button></div></section>}
-    {step===steps.length&&<section className="nc-quiz"><p className="nc-eyebrow">QUICK CHECK</p><h2>{lesson.q}</h2><div className="nc-options">{lesson.opts?.map((opt,i)=><button key={opt} className={"nc-option "+(choice===i?"selected":"")} onClick={()=>setChoice(i)}>{opt}</button>)}</div>{choice!==null&&<p className={choice===lesson.a?"nc-correct":"nc-error"}>{choice===lesson.a?"That’s right. ": "Not quite. "}{lesson.why}</p>}<button className="nc-button nc-primary" onClick={onBack}>Back to discoveries</button></section>}
-    {lesson.try&&<aside className="nc-try"><p className="nc-eyebrow">TRY IT YOURSELF</p><p>{lesson.try}</p></aside>}
+    {step===steps.length&&<section className="nc-quiz"><p className="nc-eyebrow">QUICK CHECK</p><h2>{question}</h2><div className="nc-options">{options?.map((opt,i)=><button key={opt} className={"nc-option "+(choice===i?"selected":"")} aria-pressed={choice===i} onClick={()=>setChoice(i)}>{opt}</button>)}</div>{choice!==null&&<p className={choice===answer?"nc-correct":"nc-error"} role="status">{choice===answer?"That’s right. ": "Not quite. "}{explanation}</p>}<button className="nc-button nc-primary" onClick={onComplete} disabled={choice!==answer||completed}>{completed?"Discovery completed":"Mark discovery complete"}</button><button className="nc-button nc-secondary" onClick={onBack}>Back to discoveries</button></section>}
+    {activity&&<aside className="nc-try"><p className="nc-eyebrow">TRY IT YOURSELF</p><p>{activity}</p></aside>}
+    {video&&<aside className="nc-video-resource"><span>WATCH A RELATED EXPLAINER</span><a href={video.url} target="_blank" rel="noreferrer">{video.title} · {video.provider} ↗</a><small>{video.note}</small></aside>}
+    <details className="nc-sources"><summary>Sources and further reading</summary><p>{ageGuide?.src||lesson.src||"Learning library reference material."}</p></details>
   </article>;
 }
 
@@ -96,17 +114,19 @@ export default function App() {
   const [selected,setSelected]=useState<Lesson|null>(null);
   const [search,setSearch]=useState("");
   const [subject,setSubject]=useState("All");
+  const [completed,setCompleted]=useState<string[]>(()=>loadCompleted(savedAge()||"explorers"));
   const subjects=useMemo(()=>["All",...Array.from(new Set(lessons.map(l=>l.tag)))],[ ]);
   const visible=useMemo(()=>lessons.filter(l=>(subject==="All"||l.tag===subject)&&((l.title+" "+l.intro+" "+l.tag).toLowerCase().includes(search.toLowerCase()))),[subject,search]);
-  function chooseAge(v:AgeBand){setAgeBand(v);try{localStorage.setItem("ukaegbu-age-band",v)}catch{}}
+  function chooseAge(v:AgeBand){setAgeBand(v);setCompleted(loadCompleted(v));try{localStorage.setItem("ukaegbu-age-band",v)}catch{}}
+  function completeLesson(id:string){const next=completed.includes(id)?completed:[...completed,id];setCompleted(next);try{localStorage.setItem(`ukaegbu-completed-${ageBand||"explorers"}`,JSON.stringify(next))}catch{}}
   function navigate(p:Page){setSelected(null);setPage(p);window.scrollTo({top:0,behavior:"smooth"})}
   if(!ageBand)return <main className="nc-entry"><div className="nc-entry-inner"><p className="nc-eyebrow">THE UKAEGBU’S CLUB HOUSE</p><h1>A place to learn, play and wonder.</h1><p className="nc-lead">Choose your learning group to get started.</p><div className="nc-age-options"><button onClick={()=>chooseAge("explorers")}><span>05—07</span><strong>Little Explorers</strong><small>Discover the world, one question at a time.</small></button><button onClick={()=>chooseAge("innovators")}><span>09—12</span><strong>Young Innovators</strong><small>Build ideas, test them and go deeper.</small></button></div></div></main>;
   return <div className="nc-app">
-    <header className="nc-header"><button className="nc-wordmark" onClick={()=>navigate("home")}>THE UKAEGBU’S <span>CLUB HOUSE</span></button><nav aria-label="Main navigation"><button className={page==="learn"?"active":""} onClick={()=>navigate("learn")}>Discover</button><button className={page==="play"?"active":""} onClick={()=>navigate("play")}>Games</button><button className={page==="ask"?"active":""} onClick={()=>navigate("ask")}>Ask</button></nav><button className="nc-age-switch" onClick={()=>{setAgeBand(null);setSelected(null)}}>{ageBand==="explorers"?"Ages 5–7":"Ages 9–12"}</button></header>
-    <main className="nc-main">
-      {selected?<LessonView lesson={selected} ageBand={ageBand} onBack={()=>setSelected(null)}/>:page==="home"?<section className="nc-home"><p className="nc-eyebrow">A WORLD OF CURIOSITY</p><h1>What will you<br/><em>discover today?</em></h1><p className="nc-lead">Explore ideas, learn something new, and put your knowledge to the test.</p><div className="nc-home-actions"><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Explore lessons</button><button className="nc-button nc-secondary" onClick={()=>navigate("play")}>Go to games</button></div><div className="nc-feature-grid"><button onClick={()=>navigate("learn")}><span>01</span><strong>Discover</strong><small>Stories, science, maths and more.</small></button><button onClick={()=>navigate("play")}><span>02</span><strong>Play</strong><small>Think ahead, solve and compete.</small></button><button onClick={()=>navigate("ask")}><span>03</span><strong>Ask</strong><small>Talk through a question with your guide.</small></button></div></section>
-      :page==="learn"?<section className="nc-discover"><p className="nc-eyebrow">THE LEARNING LIBRARY</p><h1>Choose a discovery.</h1><div className="nc-filters"><label className="nc-sr" htmlFor="nc-search">Search lessons</label><input id="nc-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search a topic…"/><label className="nc-sr" htmlFor="nc-subject">Filter by subject</label><select id="nc-subject" value={subject} onChange={e=>setSubject(e.target.value)}>{subjects.map(s=><option key={s}>{s}</option>)}</select></div><div className="nc-lesson-grid">{visible.map(l=><button className="nc-card" key={l.id} onClick={()=>{setSelected(l);window.scrollTo(0,0)}}>{l.img&&<img src={l.img} alt="" loading="lazy"/>}<span>{l.tag}</span><strong>{l.title}</strong><small>{l.intro}</small><b>Open discovery</b></button>)}</div>{visible.length===0&&<p className="nc-muted">No lessons match that search. Try another word.</p>}</section>
-      :page==="play"?<section className="nc-games"><p className="nc-eyebrow">THE GAME ROOM</p><h1>Play with purpose.</h1><p className="nc-lead">Take a break, practise strategy and challenge yourself.</p><Suspense fallback={<Loading/>}><GameArcade ageBand={ageBand==="explorers"?"5–7":"9–12"} onGuide={()=>navigate("ask")}/></Suspense></section>
+    <a className="nc-skip" href="#main-content">Skip to content</a><header className="nc-header"><button className="nc-wordmark" onClick={()=>navigate("home")}>THE UKAEGBU’S <span>CLUB HOUSE</span></button><nav aria-label="Main navigation"><button className={page==="learn"?"active":""} aria-current={page==="learn"?"page":undefined} onClick={()=>navigate("learn")}>Discover</button><button className={page==="play"?"active":""} aria-current={page==="play"?"page":undefined} onClick={()=>navigate("play")}>Games</button><button className={page==="ask"?"active":""} aria-current={page==="ask"?"page":undefined} onClick={()=>navigate("ask")}>Ask</button></nav><button className="nc-age-switch" onClick={()=>{setAgeBand(null);setSelected(null)}}>{ageBand==="explorers"?"Ages 5–7":"Ages 9–12"}</button></header>
+    <main className="nc-main" id="main-content">
+      {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="home"?<section className="nc-home"><p className="nc-eyebrow">A WORLD OF CURIOSITY</p><h1>What will you<br/><em>discover today?</em></h1><p className="nc-lead">Explore ideas, learn something new, and put your knowledge to the test.</p><div className="nc-progress"><div><span>YOUR DISCOVERIES</span><b>{completed.length} / {lessons.length} completed</b></div><div className="nc-progress-track"><span style={{width:`${Math.min(100,completed.length/lessons.length*100)}%`}}/></div></div><div className="nc-home-actions"><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Explore lessons</button><button className="nc-button nc-secondary" onClick={()=>navigate("play")}>Go to games</button></div><div className="nc-feature-grid"><button onClick={()=>navigate("learn")}><span>01</span><strong>Discover</strong><small>Stories, science, maths and more.</small></button><button onClick={()=>navigate("play")}><span>02</span><strong>Play</strong><small>Think ahead, solve and compete.</small></button><button onClick={()=>navigate("ask")}><span>03</span><strong>Ask</strong><small>Talk through a question with your guide.</small></button></div></section>
+      :page==="learn"?<section className="nc-discover"><p className="nc-eyebrow">THE LEARNING LIBRARY</p><h1>Choose a discovery.</h1><div className="nc-filters"><label className="nc-sr" htmlFor="nc-search">Search lessons</label><input id="nc-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search a topic…"/><label className="nc-sr" htmlFor="nc-subject">Filter by subject</label><select id="nc-subject" value={subject} onChange={e=>setSubject(e.target.value)}>{subjects.map(s=><option key={s}>{s}</option>)}</select></div><div className="nc-lesson-grid">{visible.map(l=><button className="nc-card" key={l.id} onClick={()=>{setSelected(l);window.scrollTo(0,0)}}>{l.img&&<img src={l.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}<span>{l.tag}</span><strong>{l.title}</strong><small>{l.intro}</small><b>{completed.includes(l.id)?"Completed":"Open discovery"}</b></button>)}</div>{visible.length===0&&<p className="nc-muted">No lessons match that search. Try another word.</p>}</section>
+      :page==="play"?<section className="nc-games"><p className="nc-eyebrow">THE GAME ROOM</p><h1>Play with purpose.</h1><p className="nc-lead">Take a break, practise strategy and challenge yourself.</p><Suspense fallback={<Loading/>}><GameWorlds ageBand={ageBand==="explorers"?"5–7":"9–12"} onGuide={(question)=>{navigate("ask");window.setTimeout(()=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:question})),0)}}/></Suspense></section>
       :<Tutor ageBand={ageBand}/>}
     </main><footer className="nc-footer"><span>THE UKAEGBU’S CLUB HOUSE</span><button onClick={()=>{try{localStorage.removeItem("ukaegbu-age-band")}catch{}setAgeBand(null)}}>Change learning group</button></footer>
   </div>;
