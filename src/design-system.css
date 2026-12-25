@@ -494,3 +494,50 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .nc-feature-grid button:active, .nc-age-options button:active,
   .nc-button:active, .nc-option:active { transform: none; }
 }
+
+
+/* Layered card imagery: a soft scrim protects nearby labels; duotone is decorative only. */
+.nc-card { isolation: isolate; }
+.nc-card img {
+  position: relative;
+  z-index: 0;
+  aspect-ratio: 16 / 9;
+}
+.nc-card img::selection { background: transparent; }
+.nc-card > span { display: inline-block; margin-top: 13px; }
+.nc-card > strong { display: block; text-wrap: balance; }
+.nc-card > small { display: block; line-height: 1.6; }
+.nc-card > b { display: inline-block; margin-top: 12px; }
+.nc-card img {
+  filter: grayscale(.12) sepia(.06) saturate(.92) contrast(1.03);
+}
+.nc-card:hover img { filter: grayscale(0) sepia(0) saturate(1.02) contrast(1.04); }
+
+/* Stagger is one-shot, brief and limited to the first visible row. */
+@media (prefers-reduced-motion: no-preference) {
+  .nc-lesson-grid > .nc-card:nth-child(1),
+  .nc-feature-grid > button:nth-child(1) { animation: nc-card-enter 360ms cubic-bezier(.2, .9, .25, 1.08) both; }
+  .nc-lesson-grid > .nc-card:nth-child(2),
+  .nc-feature-grid > button:nth-child(2) { animation: nc-card-enter 360ms cubic-bezier(.2, .9, .25, 1.08) 55ms both; }
+  .nc-lesson-grid > .nc-card:nth-child(3),
+  .nc-feature-grid > button:nth-child(3) { animation: nc-card-enter 360ms cubic-bezier(.2, .9, .25, 1.08) 110ms both; }
+}
+@keyframes nc-card-enter {
+  from { opacity: 0; transform: translateY(9px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Low-amplitude scroll parallax is an optional desktop enhancement only. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 900px) {
+    .nc-home::before {
+      animation: nc-mesh-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 620px;
+    }
+  }
+}
+@keyframes nc-mesh-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-22px); }
+}
