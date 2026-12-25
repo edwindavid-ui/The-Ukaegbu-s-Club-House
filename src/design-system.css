@@ -353,3 +353,144 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .nc-card, .nc-feature-grid button, .nc-age-options button, .nc-button,
   .nc-bottom-dock button, .nc-guide-compose button, .nc-option { transition: none !important; }
 }
+
+
+/* Editorial depth and purposeful motion: decorative layers never sit over controls. */
+.nc-home,
+.nc-entry-inner {
+  position: relative;
+  isolation: isolate;
+}
+.nc-home::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -28px -20px auto;
+  height: min(620px, 72vw);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 16% 18%, rgb(198 222 190 / 56%), transparent 48%),
+    radial-gradient(ellipse at 86% 12%, rgb(245 224 177 / 45%), transparent 42%),
+    radial-gradient(ellipse at 55% 78%, rgb(212 231 213 / 40%), transparent 54%);
+  filter: saturate(.88);
+}
+.nc-home h1,
+.nc-entry h1 {
+  font-optical-sizing: auto;
+  text-wrap: balance;
+  letter-spacing: -.045em;
+}
+.nc-letter-roll { display: inline-block; }
+.nc-letter-roll > span {
+  display: inline-block;
+  font-variation-settings: "wght" 650;
+  animation: nc-letter-arrive 520ms cubic-bezier(.2, 1.25, .35, 1) both;
+  animation-delay: calc(var(--letter-index, 0) * 18ms);
+}
+@keyframes nc-letter-arrive {
+  from { opacity: 0; transform: translateY(.42em) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Bento hierarchy, aligned numerals and optical centring. */
+.nc-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 20px);
+  align-items: stretch;
+}
+.nc-feature-grid button,
+.nc-age-options button,
+.nc-card {
+  border-radius: 22px;
+  text-align: left;
+}
+.nc-progress b,
+.nc-progress span,
+.nc-card > span,
+.nc-feature-grid > button > span,
+.nc-quick-nav-panel button {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.nc-feature-grid button,
+.nc-age-options button,
+.nc-button,
+.nc-option {
+  box-shadow: var(--nc-shadow-1), inset 0 1px 0 rgb(255 255 255 / 86%);
+  transition-timing-function: cubic-bezier(.2, .85, .25, 1.12);
+}
+.nc-feature-grid button:active,
+.nc-age-options button:active,
+.nc-button:active,
+.nc-option:active {
+  transform: translateY(1px) scale(.985);
+}
+.nc-card img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  filter: saturate(.86) contrast(1.02);
+  transition: clip-path 420ms cubic-bezier(.2, .8, .2, 1), filter 260ms ease;
+  clip-path: inset(0 round 14px);
+}
+.nc-card:hover img {
+  clip-path: inset(2.5% 2.5% 2.5% round 18px);
+  filter: saturate(1) contrast(1.04);
+}
+
+/* Fine halftone texture and a restrained duotone accent stay decorative. */
+.nc-entry::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .11;
+  background-image: radial-gradient(rgb(49 83 55 / 36%) .55px, transparent .7px);
+  background-size: 5px 5px;
+  mask-image: linear-gradient(135deg, #000, transparent 72%);
+}
+.nc-dictionary-mark,
+.nc-auth-avatar {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 88%), 0 2px 6px rgb(34 60 39 / 8%);
+}
+.nc-wordmark span {
+  text-shadow: 1px 0 rgb(70 115 78 / 18%), -1px 0 rgb(176 131 72 / 12%);
+}
+.nc-guide-panel-glass,
+.nc-header-glass,
+.nc-quick-nav {
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+.nc-guide-head button,
+.nc-auth-close,
+.nc-quick-nav-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nc-home .nc-progress { margin-block: clamp(28px, 5vw, 52px); }
+.nc-main { padding-inline: clamp(18px, 4vw, 44px); }
+.nc-home, .nc-discover, .nc-games, .nc-ask-page { max-width: 1120px; margin-inline: auto; }
+.nc-age-options { gap: clamp(14px, 2.4vw, 24px); }
+
+/* Squircle corners are progressive enhancement; conventional radii remain the fallback. */
+@supports (corner-shape: squircle) {
+  .nc-card, .nc-feature-grid button, .nc-age-options button,
+  .nc-button, .nc-auth-panel, .nc-quick-nav {
+    corner-shape: squircle;
+  }
+}
+
+/* Parallax is intentionally not enabled for the learning canvas: static layered depth
+   gives the same sense of space without scroll-linked movement or vestibular load. */
+@media (max-width: 700px) {
+  .nc-feature-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-letter-roll > span { animation: none; transform: none; opacity: 1; }
+  .nc-card img { transition: none; clip-path: none; }
+  .nc-feature-grid button:active, .nc-age-options button:active,
+  .nc-button:active, .nc-option:active { transform: none; }
+}
