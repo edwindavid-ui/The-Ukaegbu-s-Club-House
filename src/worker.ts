@@ -167,7 +167,15 @@ export default {
     if (env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET && ["/api/tutor", "/api/voice", "/api/voice-chat"].includes(pathname)) {
       const target = new URL("/api/v1" + pathname.slice(4), env.FASTAPI_API_URL);
       const headers = new Headers(request.headers); headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown"); headers.set("X-Request-ID", requestId);
-      return fetch(new Request(target.toString(), {method:request.method,headers,body:request.body,redirect:"manual"}));
+      const upstream = await fetch(new Request(target.toString(), {method:request.method,headers,body:request.body,redirect:"manual"}), {signal:AbortSignal.timeout(35000)});
+      const safeHeaders = new Headers(upstream.headers);
+      safeHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+      safeHeaders.set("X-Content-Type-Options", "nosniff");
+      safeHeaders.set("X-Frame-Options", "DENY");
+      safeHeaders.set("Referrer-Policy", "no-referrer");
+      safeHeaders.set("Permissions-Policy", "camera=(), geolocation=(), payment=(), microphone=(self)");
+      safeHeaders.set("Cache-Control", "no-store");
+      return new Response(upstream.body, {status:upstream.status,statusText:upstream.statusText,headers:safeHeaders});
     }
     let raw = "";
     try { raw = await request.text(); } catch { return respond({ error: "Could not read request." }, 400); }
