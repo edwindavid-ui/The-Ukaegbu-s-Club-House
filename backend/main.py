@@ -107,6 +107,68 @@ async def voice(data: SpeechRequest):
         print(f"Gemini TTS error: {type(exc).__name__}: {str(exc)[:180]}")
         raise HTTPException(503, "Speech is temporarily unavailable.")
 
+class VoiceChatRequest(BaseModel):
+    audioBase64: str = Field(min_length=1, max_length=4_200_000)
+    mimeType: str = "audio/webm"
+    ageBand: str = "9–12"
+    context: dict[str, Any] = Field(default_factory=dict)
+    history: list[dict[str, str]] = Field(default_factory=list)
+
+@app.post("/api/v1/voice-chat")
+async def voice_chat(data: VoiceChatRequest, request: Request):
+    sdk = require_client()
+    session = request.headers.get("X-Clubhouse-Session", "guest")[:80]
+    limiter(f"{request.client.host if request.client else 'unknown'}:{session}", limit=12)
+    mime = data.mimeType.split(";")[0].lower()
+    if mime not in {"audio/webm", "audio/mp4", "audio/wav", "audio/ogg", "audio/mpeg", "audio/aac"}:
+        raise HTTPException(415, "This microphone audio format is not supported.")
+    try:
+        audio = base64.b64decode(data.audioBase64, validate=True)
+        if not audio or len(audio) > 3_000_000:
+            raise HTTPException(413, "Please record a shorter voice question.")
+        history_text = "\\n".join(
+            ("Guide: " if item.get("role") == "assistant" else "Learner: ") + str(item.get("content", ""))[:700]
+            for item in data.history[-6:] if item.get("role") in {"user", "assistant"}
+        )
+        prompt_text = prompt(data.ageBand, data.context) + "\\nContinue this conversation naturally. Keep the spoken answer under 100 words. Recent conversation:\\n" + history_text + "\\nListen to the learner's audio question and answer it."
+        result = await asyncio.wait_for(
+            sdk.aio.models.generate_content(
+                model=TEXT_MODEL,
+                contents=[types.Part.from_bytes(data=audio, mime_type=mime), prompt_text],
+                config=types.GenerateContentConfig(temperature=0.5, max_output_tokens=320),
+            ),
+            timeout=25,
+        )
+        answer = (result.text or "").strip()
+        if not answer:
+            raise RuntimeError("Gemini did not understand the voice question.")
+        speech = await asyncio.wait_for(
+            sdk.aio.models.generate_content(
+                model=TTS_MODEL,
+                contents=answer,
+                config=types.GenerateContentConfig(
+                    response_modalities=["AUDIO"],
+                    speech_config=types.SpeechConfig(
+                        voice_config=types.VoiceConfig(
+                            prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                                voice_name="Kore" if data.ageBand == "5–7" else "Puck"
+                            )
+                        )
+                    ),
+                ),
+            ),
+            timeout=25,
+        )
+        audio_out = next((p.inline_data.data for p in (speech.candidates[0].content.parts if speech.candidates else []) if getattr(p, "inline_data", None)), None)
+        return {"transcript": "", "answer": answer, "audioBase64": base64.b64encode(audio_out).decode("ascii") if audio_out else "", "mimeType": "audio/wav", "provider": "Google Gemini"}
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "The voice guide took too long to respond.")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"Gemini voice-chat error: {type(exc).__name__}: {str(exc)[:180]}")
+        raise HTTPException(503, "The voice conversation is temporarily unavailable.")
+
 @app.websocket("/api/v1/live")
 async def live(websocket: WebSocket):
     global active_live
