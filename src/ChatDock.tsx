@@ -10,16 +10,32 @@ type Message = { role: "user" | "assistant"; content: string };
 type Props = { ageBand: AgeBand; context: Record<string, string> };
 const suggestions = ["Explain this simply", "Give me a fun fact", "Quiz me on this"];
 
-function speakWithPreferredVoice(text: string, age: "5–7" | "9–12"): Promise<void> {
+async function speakWithPreferredVoice(text: string, age: "5–7" | "9–12"): Promise<void> {
+  const synth = window.speechSynthesis;
+  let available = synth.getVoices();
+  if (!available.length) {
+    await new Promise<void>(resolve => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        synth.removeEventListener("voiceschanged", finish);
+        resolve();
+      };
+      const timer = window.setTimeout(finish, 800);
+      synth.addEventListener("voiceschanged", finish, { once: true });
+    });
+    available = synth.getVoices();
+  }
+  const voices = available.filter(voice => /^en([_-]|$)/i.test(voice.lang));
+  const preferred = voices.find(voice => /samantha|ava|serena|moira|tessa|karen|fiona|zoe|susan|victoria|sonia|google uk english female/i.test(voice.name))
+    || voices.find(voice => /enhanced|premium/i.test(voice.name))
+    || voices.find(voice => /^en-GB/i.test(voice.lang))
+    || voices[0];
   return new Promise((resolve, reject) => {
-    const synth = window.speechSynthesis;
     synth.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    const voices = synth.getVoices().filter(voice => /^en([_-]|$)/i.test(voice.lang));
-    const preferred = voices.find(voice => /samantha|ava|serena|moira|tessa|karen|fiona|zoe|susan|victoria|sonia|google uk english female/i.test(voice.name))
-      || voices.find(voice => /enhanced|premium/i.test(voice.name))
-      || voices.find(voice => /^en-GB/i.test(voice.lang))
-      || voices[0];
     if (preferred) { utterance.voice = preferred; utterance.lang = preferred.lang; }
     else utterance.lang = "en-GB";
     utterance.rate = age === "5–7" ? 0.9 : 0.96;
@@ -228,6 +244,10 @@ export default function ChatDock({ ageBand, context }: Props) {
           const transcript = data.transcript?.trim();
           const next = [...messages, { role: "user" as const, content: transcript || "Voice question" }, { role: "assistant" as const, content: data.answer || "I couldn't understand that recording." }];
           setMessages(next);
+          if (playbackUrl.current) {
+            URL.revokeObjectURL(playbackUrl.current);
+            playbackUrl.current = null;
+          }
           if (data.audioBase64) {
             // Decode once into a Blob URL instead of a large data: URL; revoke it on
             // the next playback or when the Guide unmounts.
@@ -235,7 +255,6 @@ export default function ChatDock({ ageBand, context }: Props) {
             const bytes = new Uint8Array(binary.length);
             for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
             const audioBlob = new Blob([bytes], { type: data.mimeType || "audio/wav" });
-            if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current);
             playbackUrl.current = URL.createObjectURL(audioBlob);
             setVoiceReady(true);
           } else if (data.answer) {

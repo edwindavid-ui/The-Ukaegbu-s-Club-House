@@ -127,7 +127,15 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           uv sync --group dev
-          uv run pywrangler deploy
+          deploy_log="$(mktemp)"
+          uv run pywrangler deploy 2>&1 | tee "$deploy_log"
+          fastapi_version="$(sed -n 's/^Current Version ID: *//p' "$deploy_log" | tail -n 1 | tr -d '\r')"
+          if [ -z "$fastapi_version" ]; then
+            echo "::error::Pywrangler did not report the FastAPI Worker version ID."
+            exit 1
+          fi
+          echo "Promoting private FastAPI Worker version $fastapi_version to 100% traffic."
+          uv run pywrangler versions deploy "${fastapi_version}@100%" --yes
       - name: Deploy the exact commit to Cloudflare
         if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         uses: cloudflare/wrangler-action@v3
@@ -209,7 +217,7 @@ jobs:
               -o /tmp/voice-chat-response.json)
             echo "Voice-chat endpoint HTTP status: $voice_chat_status"
             if [ "$voice_chat_status" != "200" ]; then echo "Voice-chat error response:"; jq . /tmp/voice-chat-response.json 2>/dev/null || cat /tmp/voice-chat-response.json; exit 1; fi
-            node -e 'const v=require("/tmp/voice-chat-response.json"); if (!v.answer || typeof v.transcript !== "string" || (v.audioBase64 && v.mimeType !== "audio/wav")) { console.error(v); process.exit(1); } console.log("Gemini voice-chat passed:", v.model, v.speechModel, v.audioBase64 ? "server audio" : "browser speech fallback");'
+            node -e 'const v=require("/tmp/voice-chat-response.json"); const tts=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts"]; if (!v.answer || typeof v.transcript !== "string" || (v.audioBase64 && (v.mimeType !== "audio/wav" || !tts.includes(v.speechModel))) || (!v.audioBase64 && v.speechModel !== "browser-fallback")) { console.error("Unexpected voice-chat response; this may indicate a stale private Worker deployment:",v); process.exit(1); } console.log("Gemini voice-chat passed:", v.model, v.speechModel, v.audioBase64 ? "server audio" : "browser speech fallback");'
           else
             echo "::warning::Skipping the dependent voice-chat round trip because Gemini TTS returned HTTP $voice_status (quota or provider availability). The voice-chat route remains covered by backend tests."
           fi
