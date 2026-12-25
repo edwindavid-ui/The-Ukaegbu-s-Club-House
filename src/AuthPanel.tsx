@@ -24,15 +24,18 @@ export default function AuthPanel({ onClose = () => {}, onAuthenticated, onSigne
     let active = true;
     async function restoreSession() {
       try {
-        let response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+        let response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(10000) });
+        if (response.status >= 500) throw new Error("Parent account services are temporarily unavailable. Please try again shortly.");
         let data = response.ok ? await response.json() : null;
         if (data && !data.authenticated && data.canRefresh) {
           const renewed = await fetch("/api/auth/refresh", {
-            method: "POST", credentials: "same-origin", cache: "no-store",
+            method: "POST", credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(10000),
             headers: { "Content-Type": "application/json", Accept: "application/json" }, body: "{}"
           });
+          if (renewed.status >= 500) throw new Error("Your session could not be renewed because account services are unavailable. Please try signing in.");
           if (renewed.ok) {
-            response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+            response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(10000) });
+            if (response.status >= 500) throw new Error("Parent account services are temporarily unavailable. Please try again shortly.");
             data = response.ok ? await response.json() : null;
           }
         }
