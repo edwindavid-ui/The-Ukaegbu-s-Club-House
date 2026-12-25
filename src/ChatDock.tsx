@@ -55,6 +55,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     if (recorder.current?.state === "recording") { cancelVoiceOnStop.current = true; recorder.current.stop(); }
     setRecording(false);
     playback.current?.pause();
+    audioSource.current?.stop();
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     setVoiceReady(false);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
