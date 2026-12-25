@@ -7,7 +7,8 @@ const fallbackSessionId=`session-${Date.now().toString(36)}-${Math.random().toSt
 function clubhouseSessionId(){try{let id=localStorage.getItem('ukaegbu-session-id');if(!id){id=typeof crypto!=='undefined'&&'randomUUID'in crypto?crypto.randomUUID():`session-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;localStorage.setItem('ukaegbu-session-id',id)}return id}catch{return fallbackSessionId}}
 const apiHeaders=()=>({'Content-Type':'application/json','X-Clubhouse-Session':clubhouseSessionId()});
 function toBase64(buffer:ArrayBuffer){const bytes=new Uint8Array(buffer);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
-export default function ClubhouseBuddy({age,lesson}:{age:number;lesson:string}){
+export default function ClubhouseBuddy({age,lesson,openSignal=0}:{age:number;lesson:string;openSignal?:number}){
+ useEffect(()=>{if(openSignal>0)setOpen(true)},[openSignal]);
  const [open,setOpen]=useState(false),[question,setQuestion]=useState(''),[answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[recording,setRecording]=useState(false),[speaking,setSpeaking]=useState(false),[liveActive,setLiveActive]=useState(false),[status,setStatus]=useState('Ask by voice or type a question.');
  const recorder=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),chunks=useRef<Blob[]>([]),player=useRef<HTMLAudioElement|null>(null),history=useRef<Turn[]>([]),timer=useRef<number|undefined>(undefined);
  const liveSocket=useRef<WebSocket|null>(null),liveStream=useRef<MediaStream|null>(null),liveContext=useRef<AudioContext|null>(null),liveProcessor=useRef<ScriptProcessorNode|null>(null),liveInput=useRef<MediaStreamAudioSourceNode|null>(null),liveSources=useRef<AudioBufferSourceNode[]>([]),livePlayAt=useRef(0),liveUserText=useRef(""),liveAssistantText=useRef("");
