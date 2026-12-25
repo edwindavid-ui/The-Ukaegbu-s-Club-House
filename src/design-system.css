@@ -679,3 +679,23 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .nc-guide-message-actions button:hover { background:var(--nc-green-soft); border-color:#a9c0a9; }
 .nc-guide-message-actions button:focus-visible { outline:3px solid var(--nc-focus); outline-offset:2px; }
 @media(prefers-reduced-motion:reduce){.nc-guide-message-actions button{transition:none}}
+
+/* Real duotone treatment: imagery shifts to the Club House palette on hover. */
+.nc-card:has(> img) { position:relative; }
+.nc-card:has(> img)::before {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:0 0 auto;
+  aspect-ratio:16/9;
+  pointer-events:none;
+  background:linear-gradient(135deg,#244f3b 0%,#6c9270 52%,#e3c77f 100%);
+  mix-blend-mode:color;
+  opacity:.48;
+  transition:opacity 240ms ease;
+}
+.nc-card:has(> img):hover::before { opacity:.18; }
+.nc-card > img { filter:grayscale(1) contrast(1.08); }
+.nc-card:hover > img { filter:grayscale(.35) contrast(1.04); }
+.nc-card > span, .nc-card > strong, .nc-card > small, .nc-card > b { position:relative; z-index:2; }
+@media(prefers-reduced-motion:reduce){.nc-card:has(> img)::before{transition:none}}
