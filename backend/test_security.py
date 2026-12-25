@@ -163,23 +163,19 @@ def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypat
     assert calls[0]["input"][1]["type"] == "audio"
     assert calls[0]["store"] is False
 
-
-def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
+def test_voice_uses_gemini_interactions_tts_api(monkeypatch):
     calls = []
 
-    async def fake_gemini(api_key, model, body, timeout=10):
-        calls.append((model, body, timeout))
+    async def fake_interaction(api_key, body, models, timeout=20):
+        calls.append((body, models, timeout))
         return {
-            "candidates": [{
-                "content": {
-                    "parts": [{
-                        "inlineData": {"data": "UklGRg==", "mimeType": "audio/wav"}
-                    }]
-                }
+            "steps": [{
+                "type": "model_output",
+                "content": [{"type": "audio", "data": "UklGRg=="}],
             }]
-        }
+        }, models[0]
 
-    monkeypatch.setattr(main, "gemini", fake_gemini)
+    monkeypatch.setattr(main, "gemini_interaction_with_fallback", fake_interaction)
     response = client.post(
         "/api/v1/voice",
         headers=INTERNAL,
@@ -191,9 +187,11 @@ def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
     assert response.headers["content-type"].startswith("audio/wav")
     assert response.headers["x-ai-model"] == "gemini-3.8-flash-tts"
     assert len(calls) == 1
-    model, body, _ = calls[0]
-    assert model == "gemini-3.8-flash-tts"
-    assert body["generationConfig"]["responseModalities"] == ["AUDIO"]
-    assert body["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == "Kore"
-    assert body["contents"][0]["parts"][0]["text"] == "A star makes its own light."
-    assert "speechMetadata" in body["contents"][0]["parts"][0]
+    body, models, timeout = calls[0]
+    assert models[0] == "gemini-3.8-flash-tts"
+    assert body["response_format"] == {"type": "audio"}
+    assert body["generation_config"]["speech_config"] == [{"voice": "Kore"}]
+    text_part = body["input"][0]["content"][0]
+    assert text_part["text"] == "A star makes its own light."
+    assert text_part["annotations"][0]["type"] == "speech_metadata"
+    assert timeout >= 20
