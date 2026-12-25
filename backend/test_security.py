@@ -1,8 +1,10 @@
+import asyncio
 import os
 
 os.environ["GEMINI_API_KEY"] = ""
 
 from fastapi.testclient import TestClient
+import main
 from main import app
 
 client = TestClient(app)
@@ -70,3 +72,23 @@ def test_chess_route_requires_a_legal_move_list():
 def test_unknown_route_is_not_implemented():
     response = client.post("/api/v1/not-a-route", headers=INTERNAL, json={})
     assert response.status_code == 404
+
+
+
+def test_gemini_fallback_uses_next_model_after_temporary_overload(monkeypatch):
+    async def fake_gemini(api_key, model, body, timeout=24):
+        if model == "primary-model":
+            from fastapi import HTTPException
+            raise HTTPException(status_code=503, detail="temporary overload")
+        return {"candidates": [{"content": {"parts": [{"text": "fallback worked"}]}}]}
+
+    monkeypatch.setattr(main, "gemini", fake_gemini)
+    payload, selected = asyncio.run(
+        main.gemini_with_fallback(
+            "test-key",
+            {"contents": []},
+            ["primary-model", "fallback-model"],
+        )
+    )
+    assert selected == "fallback-model"
+    assert main.response_text(payload) == "fallback worked"
