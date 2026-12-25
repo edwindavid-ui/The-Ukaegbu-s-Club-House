@@ -47,7 +47,7 @@ def normalize_audio(raw: bytes, mime_type: str | None) -> bytes:
     if "wav" in mime or "wave" in mime:
         return raw
     import re, struct
-    match = re.search(r"rate=(\\d+)", mime)
+    match = re.search(r"rate=(\d+)", mime)
     sample_rate = int(match.group(1)) if match else 24000
     channels, bits = 1, 16
     byte_rate = sample_rate * channels * bits // 8
@@ -139,7 +139,7 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
         audio = base64.b64decode(data.audioBase64, validate=True)
         if not audio or len(audio) > 3_000_000:
             raise HTTPException(413, "Please record a shorter voice question.")
-        history_text = "\\n".join(
+        history_text = "\n".join(
             ("Guide: " if item.get("role") == "assistant" else "Learner: ") + str(item.get("content", ""))[:700]
             for item in data.history[-6:] if item.get("role") in {"user", "assistant"}
         )
