@@ -65,26 +65,27 @@ async def gemini(
     body: dict[str, Any],
     timeout: float = 10,
 ) -> dict[str, Any]:
-    # Use the native Workers Fetch API through Pyodide FFI. HTTPX's AsyncClient
-    # raises NotImplementedError in this deployed Python Worker runtime.
-    from js import AbortSignal, Object, fetch as js_fetch
-    from pyodide.ffi import to_js
-
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    options = to_js(
-        {
-            "method": "POST",
-            "headers": {
-                "Content-Type": "application/json",
-                "x-goog-api-key": api_key,
-            },
-            "body": json.dumps(body, ensure_ascii=False),
-            "signal": AbortSignal.timeout(int(timeout * 1000)),
-            "redirect": "error",
-        },
-        dict_converter=Object.fromEntries,
-    )
+    # Cloudflare Python Workers use the native JavaScript Fetch API.
+    # Keep setup and execution inside the same exception boundary so runtime
+    # compatibility errors become actionable JSON instead of opaque HTTP 500s.
     try:
+        from js import AbortSignal, Object, fetch as js_fetch
+        from pyodide.ffi import to_js
+
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        options = to_js(
+            {
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key,
+                },
+                "body": json.dumps(body, ensure_ascii=False),
+                "signal": AbortSignal.timeout(int(timeout * 1000)),
+                "redirect": "error",
+            },
+            dict_converter=Object.fromEntries,
+        )
         response = await js_fetch(url, options)
         if response.status >= 400:
             error_text = await response.text()
@@ -121,10 +122,13 @@ async def gemini(
     except HTTPException:
         raise
     except Exception as exc:
-        print(f"Gemini Workers Fetch error: model={model} type={type(exc).__name__} message={str(exc)[:160]}")
+        print(
+            f"Gemini Workers Fetch error: model={model} "
+            f"type={type(exc).__name__} message={str(exc)[:160]}"
+        )
         raise HTTPException(
             status_code=503,
-            detail="Gemini timed out or could not be reached. Trying an available backup model.",
+            detail=f"Gemini backend transport error ({type(exc).__name__}).",
         )
 
 
