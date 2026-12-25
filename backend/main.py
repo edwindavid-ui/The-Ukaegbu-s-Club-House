@@ -108,7 +108,8 @@ async def voice(data: SpeechRequest):
     sdk = require_client()
     try:
         result = await asyncio.wait_for(sdk.aio.models.generate_content(model=TTS_MODEL, contents=data.text, config=types.GenerateContentConfig(response_modalities=["AUDIO"], speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore" if data.ageBand == "5–7" else "Puck")))), timeout=25)
-        audio_part = next((p.inline_data for p in (result.candidates[0].content.parts if result.candidates else []) if getattr(p, "inline_data", None)), None)\n        audio = normalize_audio(audio_part.data, audio_part.mime_type) if audio_part else None
+        audio_part = next((p.inline_data for p in (result.candidates[0].content.parts if result.candidates else []) if getattr(p, "inline_data", None)), None)
+        audio = normalize_audio(audio_part.data, audio_part.mime_type) if audio_part else None
         if not audio:
             raise RuntimeError("No audio generated")
         return Response(content=audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
@@ -172,7 +173,8 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
             ),
             timeout=25,
         )
-        audio_part = next((p.inline_data for p in (speech.candidates[0].content.parts if speech.candidates else []) if getattr(p, "inline_data", None)), None)\n        audio_out = normalize_audio(audio_part.data, audio_part.mime_type) if audio_part else None
+        audio_part = next((p.inline_data for p in (speech.candidates[0].content.parts if speech.candidates else []) if getattr(p, "inline_data", None)), None)
+        audio_out = normalize_audio(audio_part.data, audio_part.mime_type) if audio_part else None
         return {"transcript": "", "answer": answer, "audioBase64": base64.b64encode(audio_out).decode("ascii") if audio_out else "", "mimeType": "audio/wav", "provider": "Google Gemini"}
     except asyncio.TimeoutError:
         raise HTTPException(504, "The voice guide took too long to respond.")
