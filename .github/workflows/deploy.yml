@@ -142,14 +142,14 @@ jobs:
         run: |
           set -euo pipefail
           curl --retry 5 --retry-delay 5 --retry-all-errors -fsS "$PRODUCTION_URL/api/health?probe=1" -o /tmp/health.json
-          node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured || !h.modelAvailable) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key and model access verified.");'
+          node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured || !h.modelAvailable) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key and model access verified."); console.log("Configured text model:",h.textModel,"| first available Interactions model:",h.availableTextModel||"not reported");'
           curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$PRODUCTION_URL/api/ready" -o /tmp/ready.json
           node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.authConfigured) { console.error(r); process.exit(1); } console.log("Production readiness and D1/JWT checks passed.");' 
 
           auth_email="clubhouse-ci-${GITHUB_RUN_ID}@example.invalid"
           cleanup_ci_data() {
             npx wrangler d1 execute ukaegbu-club-house-auth --remote --command "DELETE FROM auth_users WHERE email = '${auth_email}'" >/dev/null || echo "::warning::Could not remove the temporary production smoke-test account."
-            rm -f /tmp/auth-register.json /tmp/auth-cookies.txt /tmp/auth-register-response.json /tmp/auth-me.json /tmp/auth-refresh.json /tmp/auth-logout.json /tmp/auth-after-logout.json /tmp/auth-login-response.json /tmp/auth-login-me.json /tmp/tutor.json /tmp/voice.wav /tmp/voice-chat-request.json /tmp/voice-chat-response.json /tmp/chess.json
+            rm -f /tmp/auth-register.json /tmp/auth-cookies.txt /tmp/auth-register-response.json /tmp/auth-me.json /tmp/auth-refresh.json /tmp/auth-logout.json /tmp/auth-after-logout.json /tmp/auth-login-response.json /tmp/auth-login-me.json /tmp/tutor.json /tmp/voice.wav /tmp/voice-chat-request.json /tmp/voice-chat-response.json /tmp/voice-headers /tmp/health.json /tmp/ready.json /tmp/chess.json
           }
           trap cleanup_ci_data EXIT
           auth_password=$(openssl rand -hex 16)
@@ -185,14 +185,14 @@ jobs:
           test "$tutor_status" = "200"
           node -e 'const t=require("/tmp/tutor.json"); if (!t.answer || t.provider !== "Google Gemini") { console.error(t); process.exit(1); } console.log("Gemini tutor request passed:", t.model);'
 
-          voice_status=$(curl -sS --max-time 60 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/voice" \
+          voice_status=$(curl -sS --max-time 60 -D /tmp/voice-headers -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/voice" \
             -H "Content-Type: application/json" \
             -H "X-Clubhouse-Session: ci-${GITHUB_RUN_ID}" \
             -d '{"text":"What is a star?","ageBand":"9–12"}' \
             -o /tmp/voice.wav)
           echo "Voice TTS endpoint HTTP status: $voice_status"
           if [ "$voice_status" != "200" ]; then cat /tmp/voice.wav; exit 1; fi
-          node -e 'const b=require("fs").readFileSync("/tmp/voice.wav"); if (b.length < 1000 || b.toString("ascii",0,4) !== "RIFF") { console.error("Invalid WAV response", b.length); process.exit(1); } console.log("Gemini TTS WAV passed:", b.length, "bytes.");'
+          node -e 'const b=require("fs").readFileSync("/tmp/voice.wav"); if (b.length < 1000 || b.toString("ascii",0,4) !== "RIFF") { console.error("Invalid WAV response", b.length); process.exit(1); } const h=require("fs").readFileSync("/tmp/voice-headers","utf8"); const m=h.match(/^x-ai-model:\s*(.+)$/im); const model=m?.[1]?.trim(); if (!["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts"].includes(model)) { console.error("Unexpected TTS model:",model||"missing"); process.exit(1); } console.log("Gemini TTS WAV passed:", b.length, "bytes; model:",model);'
 
           node -e 'const fs=require("fs"); const audio=fs.readFileSync("/tmp/voice.wav"); fs.writeFileSync("/tmp/voice-chat-request.json", JSON.stringify({audioBase64:audio.toString("base64"),mimeType:"audio/wav",ageBand:"9–12",context:{purpose:"automated voice endpoint check"},history:[]}));'
           voice_chat_status=$(curl -sS --max-time 90 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/voice-chat" \
