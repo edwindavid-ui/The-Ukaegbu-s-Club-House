@@ -311,14 +311,21 @@ async def health(request: Request, probe: bool = False):
         try:
             from js import AbortSignal
             from workers import fetch as worker_fetch
-            model_response = await worker_fetch(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{TEXT_MODEL}",
-                headers={"x-goog-api-key": key},
-                signal=AbortSignal.timeout(10000),
-                redirect="error",
-            )
-            result["modelProbeStatus"] = model_response.status
-            result["modelAvailable"] = model_response.status == 200
+            result["modelAvailable"] = False
+            for model in TEXT_FALLBACK_MODELS:
+                model_response = await worker_fetch(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}",
+                    headers={"x-goog-api-key": key},
+                    signal=AbortSignal.timeout(8000),
+                    redirect="error",
+                )
+                if model_response.status == 200:
+                    result["modelAvailable"] = True
+                    result["availableTextModel"] = model
+                    result["modelProbeStatus"] = 200
+                    break
+            if not result["modelAvailable"]:
+                result["modelProbeStatus"] = model_response.status
         except Exception as exc:
             result["modelProbeError"] = type(exc).__name__
             result["modelAvailable"] = False
