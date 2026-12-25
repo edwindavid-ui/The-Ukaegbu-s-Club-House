@@ -114,6 +114,7 @@ export default {
         availableTextModel: data?.availableTextModel || null,
         ttsModel: data?.ttsModel || null,
         modelProbeStatus: data?.modelProbeStatus ?? null,
+        modelProbeAttempts: data?.modelProbeAttempts ?? [],
         modelAvailable: data?.modelAvailable ?? null,
         interactionApiAvailable: data?.interactionApiAvailable ?? null,
         modelProbeError: data?.modelProbeError ?? null,
