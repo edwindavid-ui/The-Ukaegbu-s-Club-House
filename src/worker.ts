@@ -1,11 +1,12 @@
+import { handleAuthRequest, type AuthEnv } from "./auth";
+
 interface AssetBinding { fetch(request: Request): Promise<Response> }
 interface RateLimitBinding { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> }
 interface ServiceBinding { fetch(request: Request): Promise<Response> }
-interface Env {
+interface Env extends AuthEnv {
   ASSETS: AssetBinding;
   FASTAPI?: ServiceBinding;
   GEMINI_API_KEY?: string;
-  API_RATE_LIMITER?: RateLimitBinding;
 }
 
 const API_ROUTES = new Set(["/api/tutor", "/api/voice", "/api/voice-chat", "/api/chess-opponent"]);
@@ -122,16 +123,31 @@ export default {
 
     if (path === "/api/ready" && request.method === "GET") {
       const { response, data } = await backendHealth(env, requestId);
-      const ready = Boolean(response?.ok && data?.configured && env.GEMINI_API_KEY && env.API_RATE_LIMITER);
+      const ready = Boolean(response?.ok && data?.configured && env.GEMINI_API_KEY && env.API_RATE_LIMITER && env.AUTH_DB && env.AUTH_JWT_SECRET);
       log(ready ? 200 : 503);
       return json({
         ok: ready,
         fastApiConnected: Boolean(response?.ok),
         geminiConfigured: Boolean(data?.configured && env.GEMINI_API_KEY),
         rateLimitConfigured: Boolean(env.API_RATE_LIMITER),
+        authConfigured: Boolean(env.AUTH_DB && env.AUTH_JWT_SECRET),
         liveVoiceConfigured: false,
         requestId
       }, ready ? 200 : 503, { "X-Request-ID": requestId });
+    }
+
+    if (path.startsWith("/api/auth/")) {
+      try {
+        const authResponse = await handleAuthRequest(request, env, path);
+        if (authResponse) {
+          log(authResponse.status);
+          return authResponse;
+        }
+      } catch (error) {
+        console.error(JSON.stringify({ event: "auth_request_failed", requestId, reason: error instanceof Error ? error.message : "unknown" }));
+        log(503);
+        return json({ error: "Account services are temporarily unavailable. Please try again." }, 503, { "X-Request-ID": requestId });
+      }
     }
 
     if (path === "/api/live") {

@@ -1,0 +1,115 @@
+import { useEffect, useRef, useState } from "react";
+
+type ParentUser = { id: string; email: string; role: "parent" };
+type Mode = "login" | "register";
+
+export default function AuthPanel({ onClose }: { onClose: () => void }) {
+  const [mode, setMode] = useState<Mode>("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [user, setUser] = useState<ParentUser | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    let active = true;
+    async function restoreSession() {
+      try {
+        let response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+        let data = response.ok ? await response.json() : null;
+        if (data && !data.authenticated && data.canRefresh) {
+          const renewed = await fetch("/api/auth/refresh", {
+            method: "POST", credentials: "same-origin", cache: "no-store",
+            headers: { "Content-Type": "application/json", Accept: "application/json" }, body: "{}"
+          });
+          if (renewed.ok) {
+            response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+            data = response.ok ? await response.json() : null;
+          }
+        }
+        if (active && data?.authenticated) setUser(data.user);
+      } catch {
+        if (active) setError("We could not check your account. Please try again.");
+      } finally {
+        if (active) setChecking(false);
+      }
+    }
+    void restoreSession();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { closeRef.current(); return; }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])'));
+      if (!focusable.length) return;
+      const first = focusable[0]; const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    emailRef.current?.focus();
+    return () => { active = false; window.removeEventListener("keydown", onKeyDown); };
+  }, []);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch(`/api/auth/${mode}`, {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "We could not complete that request.");
+      if (data.user) {
+        setUser(data.user);
+        setPassword("");
+        setMessage(mode === "register" ? "Your parent or guardian account is ready." : "You are signed in.");
+      } else {
+        setMessage(data.message || "You can now try signing in.");
+        setMode("login"); setPassword("");
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
+    } finally { setBusy(false); }
+  }
+
+  async function signOut() {
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" } });
+      if (!response.ok) throw new Error("We could not sign you out. Please try again.");
+      setUser(null); setMessage("You have signed out.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Sign out failed."); }
+    finally { setBusy(false); }
+  }
+
+  return <div className="nc-auth-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <section ref={dialogRef} className="nc-auth-panel" role="dialog" aria-modal="true" aria-labelledby="nc-auth-title">
+      <button className="nc-auth-close" type="button" onClick={onClose} aria-label="Close account panel">×</button>
+      <p className="nc-eyebrow">THE UKAEGBU’S CLUB HOUSE</p>
+      <h2 id="nc-auth-title">{user ? "Your account" : mode === "login" ? "Welcome back." : "Create a parent account."}</h2>
+      <p className="nc-auth-intro">{user ? "Your learning space is connected to this parent or guardian account." : "A simple, secure account for parents and guardians. Children do not need to enter personal details."}</p>
+      {checking ? <p className="nc-auth-status" role="status">Checking your account…</p> : user ? <div className="nc-auth-profile"><span className="nc-auth-avatar" aria-hidden="true">{user.email.slice(0, 1).toUpperCase()}</span><div><strong>{user.email}</strong><small>Parent / guardian account</small></div><button className="nc-button nc-secondary" type="button" disabled={busy} onClick={signOut}>{busy ? "Signing out…" : "Sign out"}</button></div> : <>
+        <div className="nc-auth-tabs" role="tablist" aria-label="Account access"><button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setError(""); setMessage(""); }}>Sign in</button><button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "active" : ""} onClick={() => { setMode("register"); setError(""); setMessage(""); }}>Create account</button></div>
+        <form className="nc-auth-form" onSubmit={submit}>
+          <label htmlFor="nc-auth-email">Email address</label>
+          <input ref={emailRef} id="nc-auth-email" type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" maxLength={254} required placeholder="you@example.com" />
+          <label htmlFor="nc-auth-password">Password</label>
+          <div className="nc-auth-password"><input id="nc-auth-password" type={showPassword ? "text" : "password"} value={password} onChange={event => setPassword(event.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={12} maxLength={128} required placeholder="At least 12 characters"/><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg></button></div>
+          <p className="nc-auth-hint">Use 12–128 characters. A longer passphrase is easier to remember and harder to guess.</p>
+          {error && <p className="nc-auth-error" role="alert">{error}</p>}{message && <p className="nc-auth-success" role="status">{message}</p>}
+          <button className="nc-button nc-primary nc-auth-submit" type="submit" disabled={busy || !email.trim() || password.length < 12}>{busy ? "Please wait…" : mode === "login" ? "Sign in securely" : "Create parent account"}</button>
+        </form>
+      </>}
+      {user && message && <p className="nc-auth-success" role="status">{message}</p>}
+      <p className="nc-auth-privacy">Passwords are protected with a one-way password hash. Session cookies are secure and unavailable to page scripts.</p>
+    </section>
+  </div>;
+}

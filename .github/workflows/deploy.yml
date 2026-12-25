@@ -45,6 +45,43 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build production assets
         run: npm run build
+      - name: Provision the persistent auth database and apply migrations
+        if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/d1/database"
+          databases=$(curl -fsS "$api" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          database_id=$(printf '%s' "$databases" | jq -r '.result[]? | select(.name == "ukaegbu-club-house-auth") | .uuid' | head -n 1)
+          if [ -z "$database_id" ]; then
+            created=$(curl -fsS -X POST "$api" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '{"name":"ukaegbu-club-house-auth"}')
+            database_id=$(printf '%s' "$created" | jq -r '.result.uuid // empty')
+            if [ -z "$database_id" ]; then echo "$created" | jq '{success,errors}'; exit 1; fi
+          fi
+          python3 - "$database_id" <<'PYTHON'
+          import pathlib, sys
+          path = pathlib.Path('wrangler.jsonc')
+          text = path.read_text()
+          text = text.replace('00000000-0000-0000-0000-000000000000', sys.argv[1])
+          path.write_text(text)
+          PYTHON
+          npx wrangler d1 migrations apply ukaegbu-club-house-auth --remote
+      - name: Create a persistent JWT signing secret once
+        if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          secret_list=$(npx wrangler secret list --format json)
+          if ! printf '%s' "$secret_list" | jq -e 'any(.[]; .name == "AUTH_JWT_SECRET")' >/dev/null; then
+            openssl rand -hex 32 | npx wrangler secret put AUTH_JWT_SECRET
+            echo "Created the persistent JWT signing secret in Cloudflare."
+          else
+            echo "Persistent JWT signing secret already exists; leaving it unchanged."
+          fi
       - name: Set up uv for the FastAPI Python Worker
         if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         uses: astral-sh/setup-uv@v5
@@ -76,7 +113,27 @@ jobs:
           curl --retry 5 --retry-delay 5 --retry-all-errors -fsS "$PRODUCTION_URL/api/health?probe=1" -o /tmp/health.json
           node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured || !h.modelAvailable) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key and model access verified.");'
           curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$PRODUCTION_URL/api/ready" -o /tmp/ready.json
-          node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured) { console.error(r); process.exit(1); } console.log("Production readiness checks passed.");'
+          node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.authConfigured) { console.error(r); process.exit(1); } console.log("Production readiness and D1/JWT checks passed.");' 
+
+          auth_email="clubhouse-ci-${GITHUB_RUN_ID}@example.invalid"
+          auth_password=$(openssl rand -hex 16)
+          jq -n --arg email "$auth_email" --arg password "$auth_password" '{email:$email,password:$password}' > /tmp/auth-register.json
+          register_status=$(curl -sS --max-time 30 -w '%{http_code}' -c /tmp/auth-cookies.txt -b /tmp/auth-cookies.txt -X POST "$PRODUCTION_URL/api/auth/register" -H "Origin: $PRODUCTION_URL" -H 'Content-Type: application/json' --data-binary @/tmp/auth-register.json -o /tmp/auth-register-response.json)
+          test "$register_status" = "201"
+          node -e 'const x=require("/tmp/auth-register-response.json"); if (!x.ok || !x.user || x.user.role !== "parent") process.exit(1); console.log("Parent account registration passed.");'
+          curl -fsS -b /tmp/auth-cookies.txt "$PRODUCTION_URL/api/auth/me" -o /tmp/auth-me.json
+          node -e 'const x=require("/tmp/auth-me.json"); if (!x.authenticated || x.user.role !== "parent") process.exit(1); console.log("JWT identity and session lookup passed.");'
+          curl -fsS -b /tmp/auth-cookies.txt -c /tmp/auth-cookies.txt -X POST "$PRODUCTION_URL/api/auth/refresh" -H "Origin: $PRODUCTION_URL" -H 'Content-Type: application/json' -o /tmp/auth-refresh.json
+          node -e 'const x=require("/tmp/auth-refresh.json"); if (!x.ok) process.exit(1); console.log("Refresh-token rotation passed.");'
+          curl -fsS -b /tmp/auth-cookies.txt -c /tmp/auth-cookies.txt -X POST "$PRODUCTION_URL/api/auth/logout" -H "Origin: $PRODUCTION_URL" -H 'Content-Type: application/json' -o /tmp/auth-logout.json
+          after_logout=$(curl -sS -o /tmp/auth-after-logout.json -w '%{http_code}' -b /tmp/auth-cookies.txt "$PRODUCTION_URL/api/auth/me")
+          test "$after_logout" = "200"
+          node -e 'const x=require("/tmp/auth-after-logout.json"); if (x.authenticated !== false) process.exit(1); console.log("JWT logout and session revocation passed.");'
+          login_status=$(curl -sS --max-time 30 -w '%{http_code}' -b /tmp/auth-cookies.txt -c /tmp/auth-cookies.txt -X POST "$PRODUCTION_URL/api/auth/login" -H "Origin: $PRODUCTION_URL" -H 'Content-Type: application/json' --data-binary @/tmp/auth-register.json -o /tmp/auth-login-response.json)
+          test "$login_status" = "200"
+          curl -fsS -b /tmp/auth-cookies.txt "$PRODUCTION_URL/api/auth/me" -o /tmp/auth-login-me.json
+          node -e 'const x=require("/tmp/auth-login-me.json"); if (!x.authenticated) process.exit(1); console.log("Parent sign-in flow passed.");'
+          rm -f /tmp/auth-register.json /tmp/auth-cookies.txt /tmp/auth-register-response.json /tmp/auth-me.json /tmp/auth-refresh.json /tmp/auth-logout.json /tmp/auth-after-logout.json /tmp/auth-login-response.json /tmp/auth-login-me.json
           tutor_status=$(curl -sS --max-time 60 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/tutor" \
             -H "Content-Type: application/json" \
             -d '{"question":"Reply with the exact phrase: Club House backend smoke test passed.","ageBand":"9–12","context":{"purpose":"automated production connectivity check"}}' \
