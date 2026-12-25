@@ -206,3 +206,41 @@ def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
     assert "warm, natural, expressive female educator" in text_part["speechMetadata"]["style"]
     assert "sitting beside one child" in text_part["speechMetadata"]["style"]
     assert timeout >= 20
+
+
+def test_voice_falls_back_to_older_tts_model_after_newer_models_are_rate_limited(monkeypatch):
+    calls = []
+
+    async def fake_gemini(api_key, model, body, timeout=10):
+        calls.append((model, body, timeout))
+        if model in {"gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"}:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=429, detail="daily quota reached")
+        return {
+            "candidates": [{
+                "content": {
+                    "parts": [{
+                        "inlineData": {"data": "UklGRg==", "mimeType": "audio/wav"}
+                    }]
+                }
+            }]
+        }
+
+    monkeypatch.setattr(main, "gemini", fake_gemini)
+    response = client.post(
+        "/api/v1/voice",
+        headers=INTERNAL,
+        json={"text": "A star makes its own light.", "ageBand": "9–12"},
+    )
+
+    assert response.status_code == 200
+    assert response.content == b"RIFF"
+    assert response.headers["x-ai-model"] == "gemini-2.5-flash-tts"
+    assert [call[0] for call in calls] == [
+        "gemini-3.8-flash-tts",
+        "gemini-3.8-flash-lite-tts",
+        "gemini-2.5-flash-tts",
+    ]
+    legacy = calls[-1][1]
+    assert legacy["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Callirrhoe"
+    assert "warm, natural, expressive female educator voice" in legacy["contents"][0]["parts"][0]["text"]

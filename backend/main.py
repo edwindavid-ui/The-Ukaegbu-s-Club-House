@@ -24,7 +24,7 @@ VOICE_MODEL = "gemini-3.8-flash"
 TTS_MODEL = "gemini-3.8-flash-tts"
 TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.5-flash-lite"]))
 VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.5-flash-lite"]))
-TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts"]))
+TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-tts", "gemini-2.5-flash-lite-preview-tts"]))
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
     "Perform as a warm, natural, expressive female educator and friendly conversation partner. "
@@ -552,30 +552,63 @@ async def synthesize_speech(api_key: str, text: str, age_band: str) -> tuple[byt
         if age_band == "5–7"
         else " Keep a relaxed, conversational pace with connected phrasing, expressive emphasis and natural pauses."
     )
-    payload, selected_tts_model = await gemini_with_fallback(
-        api_key,
-        {
-            "contents": [{
-                "role": "user",
-                "parts": [{
-                    "text": text[:1800],
-                    "speechMetadata": {"style": style},
+    last_error: HTTPException | None = None
+    for model_index, model in enumerate(TTS_FALLBACK_MODELS):
+        # Gemini 3.8 uses turn-level speech metadata and the new voice field.
+        # Gemini 2.5 uses the earlier prompt-in-text and prebuiltVoiceConfig schema.
+        if model.startswith("gemini-3.8-"):
+            payload = {
+                "contents": [{
+                    "role": "user",
+                    "parts": [{
+                        "text": text[:1800],
+                        "speechMetadata": {"style": style},
+                    }],
                 }],
-            }],
-            "generationConfig": {
-                "responseModalities": ["AUDIO"],
-                "speechConfig": {
-                    "voiceConfig": {"voice": "Callirrhoe"},
+                "generationConfig": {
+                    "responseModalities": ["AUDIO"],
+                    "speechConfig": {"voiceConfig": {"voice": "Callirrhoe"}},
                 },
-            },
-        },
-        TTS_FALLBACK_MODELS,
-        timeout=24,
-    )
-    audio = response_audio(payload)
-    if not audio:
-        raise HTTPException(503, "Gemini did not return speech audio. Please try again.")
-    return audio, selected_tts_model
+            }
+        else:
+            payload = {
+                "contents": [{
+                    "role": "user",
+                    "parts": [{
+                        "text": (
+                            "Say the following exactly in a warm, natural, expressive female educator voice. "
+                            "Use fluid connected phrasing, natural pauses, varied intonation and a relaxed "
+                            "conversational rhythm. Avoid a flat, robotic or announcer-like delivery. "
+                            f"Delivery direction: {style}\n\nTranscript: {text[:1800]}"
+                        )
+                    }],
+                }],
+                "generationConfig": {
+                    "responseModalities": ["AUDIO"],
+                    "speechConfig": {
+                        "voiceConfig": {
+                            "prebuiltVoiceConfig": {"voiceName": "Callirrhoe"}
+                        }
+                    },
+                },
+            }
+        timeout = 22 if model_index == 0 else 9
+        try:
+            generated = await gemini(api_key, model, payload, timeout=timeout)
+            audio = response_audio(generated)
+            if audio:
+                return audio, model
+            last_error = HTTPException(503, "Gemini did not return speech audio.")
+        except HTTPException as exc:
+            last_error = exc
+            if exc.status_code not in (429, 502, 503, 504):
+                raise
+            # A daily quota response will not recover by retrying the same model.
+            # Move directly to the next supported TTS generation instead.
+            print(f"Trying TTS fallback after {model} returned HTTP {exc.status_code}.")
+    if last_error:
+        raise last_error
+    raise HTTPException(503, "No Gemini speech models are available.")
 
 
 @app.post("/api/v1/voice")

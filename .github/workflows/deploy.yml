@@ -205,7 +205,7 @@ jobs:
             cat /tmp/voice.wav
             exit 1
           else
-            node -e 'const b=require("fs").readFileSync("/tmp/voice.wav"); if (b.length < 1000 || b.toString("ascii",0,4) !== "RIFF") { console.error("Invalid WAV response", b.length); process.exit(1); } const h=require("fs").readFileSync("/tmp/voice-headers","utf8"); const m=h.match(/^x-ai-model:\s*(.+)$/im); const model=m?.[1]?.trim(); if (!["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts"].includes(model)) { console.error("Unexpected TTS model:",model||"missing"); process.exit(1); } console.log("Gemini TTS WAV passed:", b.length, "bytes; model:",model);'
+            node -e 'const b=require("fs").readFileSync("/tmp/voice.wav"); if (b.length < 1000 || b.toString("ascii",0,4) !== "RIFF") { console.error("Invalid WAV response", b.length); process.exit(1); } const h=require("fs").readFileSync("/tmp/voice-headers","utf8"); const m=h.match(/^x-ai-model:\s*(.+)$/im); const model=m?.[1]?.trim(); if (!["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-2.5-flash-tts","gemini-2.5-flash-lite-preview-tts"].includes(model)) { console.error("Unexpected TTS model:",model||"missing"); process.exit(1); } console.log("Gemini TTS WAV passed:", b.length, "bytes; model:",model);'
           fi
 
           if [ "$voice_status" = "200" ]; then
@@ -217,7 +217,7 @@ jobs:
               -o /tmp/voice-chat-response.json)
             echo "Voice-chat endpoint HTTP status: $voice_chat_status"
             if [ "$voice_chat_status" != "200" ]; then echo "Voice-chat error response:"; jq . /tmp/voice-chat-response.json 2>/dev/null || cat /tmp/voice-chat-response.json; exit 1; fi
-            node -e 'const v=require("/tmp/voice-chat-response.json"); const tts=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts"]; if (!v.answer || typeof v.transcript !== "string" || (v.audioBase64 && (v.mimeType !== "audio/wav" || !tts.includes(v.speechModel))) || (!v.audioBase64 && v.speechModel !== "browser-fallback")) { console.error("Unexpected voice-chat response; this may indicate a stale private Worker deployment:",v); process.exit(1); } console.log("Gemini voice-chat passed:", v.model, v.speechModel, v.audioBase64 ? "server audio" : "browser speech fallback");'
+            node -e 'const v=require("/tmp/voice-chat-response.json"); const tts=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-2.5-flash-tts","gemini-2.5-flash-lite-preview-tts"]; if (!v.answer || typeof v.transcript !== "string" || (v.audioBase64 && (v.mimeType !== "audio/wav" || !tts.includes(v.speechModel))) || (!v.audioBase64 && v.speechModel !== "browser-fallback")) { console.error("Unexpected voice-chat response; this may indicate a stale private Worker deployment:",v); process.exit(1); } console.log("Gemini voice-chat passed:", v.model, v.speechModel, v.audioBase64 ? "server audio" : "browser speech fallback");'
           else
             echo "::warning::Skipping the dependent voice-chat round trip because Gemini TTS returned HTTP $voice_status (quota or provider availability). The voice-chat route remains covered by backend tests."
           fi
