@@ -1,0 +1,9 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "ukaegbu-club-house-fastapi",
+  "main": "./main.py",
+  "compatibility_date": "2026-12-25",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": false,
+  "preview_urls": false
+}
