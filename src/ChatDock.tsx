@@ -137,8 +137,19 @@ export default function ChatDock({ ageBand, context }: Props) {
           const next = [...messages, { role: "user" as const, content: transcript || "Voice question" }, { role: "assistant" as const, content: data.answer || "I couldn't understand that recording." }];
           setMessages(next);
           if (data.audioBase64) {
-            const audio = new Audio("data:" + (data.mimeType || "audio/wav") + ";base64," + data.audioBase64);
-            await audio.play().catch(() => {});
+            // Decode once into a Blob URL instead of a large data: URL; revoke it on
+            // the next playback or when the Guide unmounts.
+            const binary = atob(data.audioBase64);
+            const bytes = new Uint8Array(binary.length);
+            for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+            const audioBlob = new Blob([bytes], { type: data.mimeType || "audio/wav" });
+            if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current);
+            playbackUrl.current = URL.createObjectURL(audioBlob);
+            playback.current = new Audio(playbackUrl.current);
+            try { await playback.current.play(); }
+            catch { setError("Your answer is ready, but audio playback was blocked. Use Read aloud to hear it."); }
+          } else if (data.answer) {
+            void speak(data.answer);
           }
         } catch (err) { setError(err instanceof Error ? err.message : "Voice connection problem."); }
         finally { setBusy(false); }
@@ -162,7 +173,7 @@ export default function ChatDock({ ageBand, context }: Props) {
         <form className="nc-guide-compose" onSubmit={event => { event.preventDefault(); void ask(); }}>
           <label className="nc-sr" htmlFor="nc-guide-question">Ask the learning guide</label>
           <textarea id="nc-guide-question" rows={2} maxLength={1200} value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about what you're exploring…" onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void ask(); } }} />
-          <div><button type="button" className={recording ? "recording" : ""} onClick={recording ? stopVoice : () => void startVoice()} disabled={busy}>{recording ? "Stop voice" : "Voice"}</button><button type="submit" className="nc-to-sent" disabled={busy || !question.trim()}>{busy ? "Thinking…" : justSent ? "Sent" : "Send"}</button></div>
+          <div><button type="button" className={recording ? "recording" : ""} onClick={recording ? stopVoice : () => void startVoice()} disabled={busy} aria-pressed={recording} aria-label={recording ? "Stop recording" : "Start voice question"}>{recording ? "Stop voice" : "Voice"}</button><button type="submit" className="nc-to-sent" disabled={busy || !question.trim()}>{busy ? "Thinking…" : justSent ? "Sent" : "Send"}</button></div>
         </form>
         <p className="nc-guide-privacy">Don't share your full name, address, school or other private details. Ask a trusted adult before using the microphone.</p>
       </section></Glass>
