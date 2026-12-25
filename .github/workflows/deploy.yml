@@ -100,7 +100,6 @@ jobs:
             --data-binary @/tmp/voice-chat-request.json \
             -o /tmp/voice-chat-response.json)
           echo "Voice-chat endpoint HTTP status: $voice_chat_status"
-          cat /tmp/voice-chat-response.json
           test "$voice_chat_status" = "200"
           node -e 'const v=require("/tmp/voice-chat-response.json"); if (!v.answer || !v.audioBase64 || v.mimeType !== "audio/wav") { console.error(v); process.exit(1); } console.log("Gemini voice-chat passed:", v.model, v.speechModel);'
 
