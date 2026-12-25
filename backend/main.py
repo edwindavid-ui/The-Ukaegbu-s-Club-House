@@ -161,6 +161,7 @@ async def gemini_interaction(
             headers={
                 "Content-Type": "application/json",
                 "x-goog-api-key": api_key,
+                "Api-Revision": "2026-05-20",
             },
             body=json.dumps(request_body, ensure_ascii=False),
             signal=AbortSignal.timeout(int(timeout * 1000)),
@@ -428,6 +429,7 @@ async def health(request: Request, probe: bool = False):
                     headers={
                         "Content-Type": "application/json",
                         "x-goog-api-key": key,
+                        "Api-Revision": "2026-05-20",
                     },
                     body=json.dumps(probe_body),
                     signal=AbortSignal.timeout(12000),
