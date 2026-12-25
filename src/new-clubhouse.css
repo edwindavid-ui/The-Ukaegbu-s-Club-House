@@ -166,3 +166,41 @@
 @media(prefers-reduced-motion:reduce){.nc-pen-underline::after{transition:none;transform:scaleX(1)}}
 
 @media(max-width:480px){.nc-home h1{font-size:clamp(38px,12vw,56px);max-width:100%;overflow-wrap:break-word}}
+
+/* Parent account: lazy-loaded, quiet modal that does not block public learning. */
+.nc-bottom-dock{display:flex;align-items:center;gap:3px;padding:7px 9px;border:1px solid #dce6dc;border-radius:28px;background:rgba(250,253,249,.78);box-shadow:0 8px 30px #233b2d18;backdrop-filter:blur(18px)}
+.nc-bottom-dock button{border:0;background:transparent;color:#56685c;border-radius:20px;padding:10px 13px;font-size:12px;white-space:nowrap;transition:background .18s,color .18s}
+.nc-bottom-dock button.active{background:#285b40;color:#fff}
+.nc-bottom-dock button:focus-visible,.nc-auth-close:focus-visible,.nc-auth-tabs button:focus-visible,.nc-auth-password button:focus-visible{outline:3px solid #78a985;outline-offset:3px}
+.nc-auth-backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:rgba(20,35,26,.38);backdrop-filter:blur(8px);animation:nc-auth-fade .16s ease-out}
+.nc-auth-panel{position:relative;width:min(470px,100%);max-height:min(90svh,760px);overflow:auto;padding:clamp(25px,6vw,40px);border:1px solid #e0e9df;border-radius:20px;background:#fbfcf8;box-shadow:0 24px 90px #172b1d38}
+.nc-auth-close{position:absolute;top:16px;right:17px;width:36px;height:36px;border:1px solid #e0e8df;border-radius:50%;background:#fff;color:#4b6251;font-size:22px;line-height:1}
+.nc-auth-panel h2{margin:12px 0 9px;font-family:'Playfair Display',Georgia,serif;font-size:clamp(31px,7vw,42px);font-weight:600;letter-spacing:-.035em;color:#263b2d}
+.nc-auth-intro{margin:0 0 25px;color:#6e7c71;font-size:13px;line-height:1.7}
+.nc-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;margin:0 0 23px;border:1px solid #e0e8df;border-radius:9px;background:#f0f4ee}
+.nc-auth-tabs button{padding:10px 8px;border:0;border-radius:6px;background:transparent;color:#637467;font-size:12px;font-weight:600}
+.nc-auth-tabs button.active{background:#fff;color:#285b40;box-shadow:0 1px 4px #203b2915}
+.nc-auth-form{display:grid;gap:9px}
+.nc-auth-form label{margin-top:6px;color:#3e5344;font-size:12px;font-weight:700}
+.nc-auth-form>input,.nc-auth-password input{width:100%;min-width:0;padding:13px 14px;border:1px solid #dce5dc;border-radius:8px;background:#fff;color:#26382e;font-size:14px;outline:none}
+.nc-auth-form input:focus{border-color:#548665;box-shadow:0 0 0 3px #5486651c}
+.nc-auth-password{display:flex;align-items:center;border:1px solid #dce5dc;border-radius:8px;background:#fff}
+.nc-auth-password:focus-within{border-color:#548665;box-shadow:0 0 0 3px #5486651c}
+.nc-auth-password input{border:0;box-shadow:none!important}
+.nc-auth-password button{display:grid;place-items:center;flex:0 0 42px;height:42px;border:0;background:transparent;color:#637b68}
+.nc-auth-password svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
+.nc-auth-hint,.nc-auth-privacy{margin:2px 0 7px;color:#849087;font-size:10px;line-height:1.6}
+.nc-auth-submit{width:100%;margin-top:8px;padding:14px}
+.nc-auth-error,.nc-auth-success,.nc-auth-status{padding:11px 12px;border-radius:7px;font-size:12px;line-height:1.5}
+.nc-auth-error{margin:5px 0 0;background:#fff0ed;color:#9a3f32}
+.nc-auth-success,.nc-auth-status{margin:5px 0 0;background:#edf5ec;color:#326344}
+.nc-auth-privacy{margin:22px 0 0;padding-top:15px;border-top:1px solid #e7ece5}
+.nc-auth-profile{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:12px;padding:16px;border:1px solid #e0e8df;border-radius:10px;background:#fff}
+.nc-auth-avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e8f1e6;color:#315e40;font-weight:700}
+.nc-auth-profile strong,.nc-auth-profile small{display:block;overflow-wrap:anywhere}
+.nc-auth-profile strong{font-size:12px;color:#344b3a}
+.nc-auth-profile small{margin-top:4px;color:#849087;font-size:10px}
+.nc-auth-profile .nc-button{grid-column:1/-1}
+@keyframes nc-auth-fade{from{opacity:0}to{opacity:1}}
+@media(max-width:420px){.nc-bottom-dock{gap:0;padding:5px}.nc-bottom-dock button{padding:9px 9px;font-size:10px}.nc-auth-panel{padding:27px 22px}}
+@media(prefers-reduced-motion:reduce){.nc-auth-backdrop{animation:none}.nc-bottom-dock button{transition:none}}
