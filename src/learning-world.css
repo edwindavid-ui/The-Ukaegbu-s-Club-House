@@ -267,3 +267,13 @@
 .world-mark:after{transform:rotate(60deg)}
 .speaker-mark{display:inline-grid;place-items:center;width:15px;height:15px;vertical-align:middle}
 .speaker-mark svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.clubhouse-dock-wrap:before,.clubhouse-dock-wrap:after{display:none}
+.dock-cartoon{position:absolute;z-index:2;top:-23px;width:34px;height:38px;border-radius:48% 48% 44% 44%;pointer-events:none;box-shadow:0 5px 12px rgba(36,44,30,.16);border:2px solid rgba(255,255,255,.9)}
+.dock-cartoon:before,.dock-cartoon:after{content:"";position:absolute;top:13px;width:4px;height:5px;border-radius:50%;background:#344132}
+.dock-cartoon:before{left:9px}.dock-cartoon:after{right:9px}
+.dock-cartoon i{position:absolute;left:50%;bottom:7px;width:9px;height:4px;transform:translateX(-50%);border-bottom:1.5px solid #344132;border-radius:0 0 9px 9px}
+.dock-cartoon b{position:absolute;bottom:-5px;left:7px;width:7px;height:7px;border-radius:50%;background:#e7a7a0;box-shadow:13px 0 #e7a7a0}
+.dock-cartoon-left{left:15%;background:linear-gradient(145deg,#f8d9bd,#e9a98c);transform:rotate(-12deg);animation:dock-float 5.2s ease-in-out infinite}
+.dock-cartoon-right{right:15%;background:linear-gradient(145deg,#edf2c8,#b7cf91);transform:rotate(11deg);animation:dock-float 5.8s ease-in-out infinite reverse}
+@media(max-width:560px){.dock-cartoon{width:28px;height:31px;top:-19px}.dock-cartoon:before,.dock-cartoon:after{top:10px}.dock-cartoon:before{left:7px}.dock-cartoon:after{right:7px}.dock-cartoon i{bottom:6px}.dock-cartoon b{left:5px;bottom:-4px;width:6px;height:6px;box-shadow:11px 0 #e7a7a0}}
