@@ -50,6 +50,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     if (recorder.current?.state === "recording") { cancelVoiceOnStop.current = true; recorder.current.stop(); }
     setRecording(false);
     playback.current?.pause();
+    if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setOpen(false);
   }
@@ -132,8 +133,9 @@ export default function ChatDock({ ageBand, context }: Props) {
       const media = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       recorder.current = media; chunks.current = []; cancelVoiceOnStop.current = false;
       media.ondataavailable = event => { if (event.data.size) chunks.current.push(event.data); };
-      media.onerror = () => { stream.getTracks().forEach(track => track.stop()); if (activeStream.current === stream) activeStream.current = null; setRecording(false); setError("The microphone recording stopped unexpectedly. Please try again or type your question."); };
+      media.onerror = () => { cancelVoiceOnStop.current = true; if (voiceTimer.current !== null) { window.clearTimeout(voiceTimer.current); voiceTimer.current = null; } stream.getTracks().forEach(track => track.stop()); if (activeStream.current === stream) activeStream.current = null; setRecording(false); setError("The microphone recording stopped unexpectedly. Please try again or type your question."); };
       media.onstop = async () => {
+        setRecording(false);
         stream.getTracks().forEach(track => track.stop());
         if (activeStream.current === stream) activeStream.current = null;
         if (voiceTimer.current !== null) { window.clearTimeout(voiceTimer.current); voiceTimer.current = null; }
