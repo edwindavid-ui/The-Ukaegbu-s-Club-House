@@ -153,20 +153,25 @@ async def gemini_with_fallback(
     timeout: float = 10,
 ) -> tuple[dict[str, Any], str]:
     last_error: HTTPException | None = None
-    for model in dict.fromkeys(models):
+    for model_index, model in enumerate(dict.fromkeys(models)):
+        model_timeout = timeout if model_index == 0 else min(timeout, 8)
         try:
-            return await gemini(api_key, model, body, timeout), model
+            return await gemini(api_key, model, body, model_timeout), model
         except HTTPException as exc:
             last_error = exc
             if exc.status_code not in (429, 502, 503, 504):
                 raise
             # Retry one short-lived provider overload/timeout before switching
             # models. Keep the retry bounded so a slow model cannot stall a child.
-            if exc.status_code in (429, 502, 503, 504):
+            retry_same_model = exc.status_code == 429 or (
+                exc.status_code in (502, 503, 504)
+                and "transport error" not in str(exc.detail).lower()
+            )
+            if retry_same_model:
                 delay = 1.2 if exc.status_code == 429 else 0.55
                 await asyncio.sleep(delay)
                 try:
-                    return await gemini(api_key, model, body, timeout), model
+                    return await gemini(api_key, model, body, model_timeout), model
                 except HTTPException as retry_exc:
                     last_error = retry_exc
                     if retry_exc.status_code not in (429, 502, 503, 504):
@@ -369,6 +374,7 @@ async def tutor(data: TutorRequest, request: Request):
             ],
         },
         TEXT_FALLBACK_MODELS,
+        timeout=16,
     )
     answer = response_text(payload)
     if not answer:
