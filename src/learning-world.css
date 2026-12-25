@@ -261,3 +261,9 @@
 @media(max-width:560px){.world{padding-bottom:118px}.clubhouse-dock-wrap{width:calc(100% - 18px);bottom:max(8px,env(safe-area-inset-bottom))}.clubhouse-dock{gap:3px;padding:7px 6px!important;border-radius:23px!important}.dock-items{gap:1px}.dock-items button{flex-direction:column;gap:3px;min-height:50px;padding:5px 2px;font-size:8px!important}.dock-icon{width:19px;height:19px}.dock-icon svg{width:19px;height:19px}.dock-home,.dock-age{flex-basis:39px;font-size:8px!important;padding:5px 2px}.dock-home svg,.dock-age svg{width:18px;height:18px}}
 @media(max-width:360px){.dock-items button{font-size:7px!important}.dock-home,.dock-age{flex-basis:34px}}
 @media(prefers-reduced-motion:reduce){.clubhouse-dock-wrap:before,.clubhouse-dock-wrap:after{animation:none}.dock-items button,.dock-home,.dock-age{transition:none}}
+
+.world-mark{display:inline-block;width:18px;height:18px;border:1.5px solid var(--accent);border-radius:50%;position:relative;flex:none}
+.world-mark:before,.world-mark:after{content:"";position:absolute;left:7px;top:2px;width:2px;height:12px;border-radius:2px;background:var(--accent)}
+.world-mark:after{transform:rotate(60deg)}
+.speaker-mark{display:inline-grid;place-items:center;width:15px;height:15px;vertical-align:middle}
+.speaker-mark svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
