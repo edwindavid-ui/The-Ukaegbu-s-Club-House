@@ -15,19 +15,47 @@ const SECURITY_HEADERS: Record<string, string> = {
   "Referrer-Policy": "no-referrer",
   "Permissions-Policy": "camera=(), geolocation=(), payment=(), microphone=(self)",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-  "X-Permitted-Cross-Domain-Policies": "none",
-  "Cache-Control": "no-store"
+  "X-Permitted-Cross-Domain-Policies": "none"
 };
 
 function json(body: unknown, status = 200, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...SECURITY_HEADERS, ...extra }
+    headers: { "Content-Type": "application/json; charset=utf-8", ...SECURITY_HEADERS, "Cache-Control": "no-store", ...extra }
   });
 }
 
 function canonicalPath(path: string): string {
   return path.replace(/^\/api\/v1(?=\/)/, "/api");
+}
+
+
+async function readBoundedBody(request: Request, maxBytes: number): Promise<ArrayBuffer | null> {
+  if (!request.body) return new ArrayBuffer(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body.buffer;
 }
 
 function internalHeaders(env: Env, requestId: string): Headers {
@@ -115,6 +143,22 @@ export default {
       const assetResponse = await env.ASSETS.fetch(request);
       const headers = new Headers(assetResponse.headers);
       for (const [key, value] of Object.entries(SECURITY_HEADERS)) headers.set(key, value);
+      const contentType = headers.get("Content-Type") || "";
+      const fingerprintedAsset = /-[A-Za-z0-9_-]{8,}\.(?:js|css|mjs|woff2?|png|jpe?g|webp|avif|svg|glb|gltf)$/i.test(path);
+      if (assetResponse.ok && fingerprintedAsset) {
+        // Vite fingerprints production assets, so these URLs are immutable and safe to cache at the edge.
+        headers.set("Cache-Control", "public, max-age=31536000, immutable");
+        headers.set("CDN-Cache-Control", "public, max-age=31536000, immutable");
+      } else if (path === "/" || contentType.includes("text/html")) {
+        // Always revalidate the app shell so a new deployment is picked up immediately.
+        headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
+        headers.set("CDN-Cache-Control", "no-store");
+      } else if (assetResponse.ok) {
+        headers.set("Cache-Control", "public, max-age=300");
+        headers.set("CDN-Cache-Control", "public, max-age=3600");
+      } else {
+        headers.set("Cache-Control", "no-store");
+      }
       headers.set("Cross-Origin-Opener-Policy", "same-origin");
       headers.set("Cross-Origin-Resource-Policy", "same-origin");
       headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://images.unsplash.com https://*.unsplash.com https://i.ytimg.com https://*.ytimg.com; media-src 'self' data: blob:; connect-src 'self' wss:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests");
@@ -133,6 +177,12 @@ export default {
     if (origin && origin !== url.origin) {
       log(403);
       return json({ error: "Origin not allowed.", requestId }, 403, { "X-Request-ID": requestId });
+    }
+    const maxBytes = path === "/api/voice-chat" ? 5_500_000 : 64_000;
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > maxBytes) {
+      log(413);
+      return json({ error: "Request is too large. Please shorten the voice recording or question.", requestId }, 413, { "X-Request-ID": requestId });
     }
     if (!env.FASTAPI) {
       log(503);
@@ -168,15 +218,14 @@ export default {
       return json({ error: "The safety rate limiter is temporarily unavailable.", requestId }, 503, { "X-Request-ID": requestId });
     }
 
-    const maxBytes = path === "/api/voice-chat" ? 5_500_000 : 64_000;
-    let body: ArrayBuffer;
+    let body: ArrayBuffer | null;
     try {
-      body = await request.arrayBuffer();
+      body = await readBoundedBody(request, maxBytes);
     } catch {
       log(400);
       return json({ error: "The request body could not be read.", requestId }, 400, { "X-Request-ID": requestId });
     }
-    if (body.byteLength > maxBytes) {
+    if (body === null) {
       log(413);
       return json({ error: "Request is too large. Please shorten the voice recording or question.", requestId }, 413, { "X-Request-ID": requestId });
     }
@@ -201,6 +250,7 @@ export default {
       }));
       const safeHeaders = new Headers(upstream.headers);
       for (const [key, value] of Object.entries(SECURITY_HEADERS)) safeHeaders.set(key, value);
+      safeHeaders.set("Cache-Control", "no-store");
       safeHeaders.set("X-Request-ID", upstream.headers.get("X-Request-ID") || requestId);
       log(upstream.status);
       return new Response(upstream.body, {
