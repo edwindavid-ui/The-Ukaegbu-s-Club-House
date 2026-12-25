@@ -725,3 +725,137 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .nc-home { background-attachment: scroll !important; }
   .nc-home::before { animation: none !important; transform: none !important; }
 }
+
+
+/* Final craft refinements for the 20 requested visual techniques. */
+.nc-home::before {
+  background:
+    radial-gradient(ellipse at 12% 18%, rgb(194 222 189 / 52%), transparent 48%),
+    radial-gradient(ellipse at 88% 12%, rgb(243 219 169 / 42%), transparent 43%),
+    radial-gradient(ellipse at 62% 88%, rgb(205 228 216 / 38%), transparent 50%);
+}
+.nc-feature-grid {
+  grid-template-columns: minmax(0, 1.18fr) minmax(220px, .82fr);
+  grid-template-rows: repeat(2, minmax(132px, auto));
+  gap: clamp(12px, 2vw, 20px);
+}
+.nc-feature-grid button:first-child {
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 286px;
+  padding: clamp(22px, 3vw, 34px);
+  background: linear-gradient(145deg, #fff 0%, #f1f6ee 100%);
+}
+.nc-feature-grid button:not(:first-child) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 132px;
+}
+.nc-feature-grid button > span { font-variant-numeric: tabular-nums; }
+.nc-feature-grid button strong { text-wrap: balance; }
+.nc-feature-grid button:focus-visible { outline-offset: 4px; }
+
+/* Optical alignment: centre icon artwork by its visible mass, not its SVG box. */
+.nc-guide-head button svg,
+.nc-auth-close svg,
+.nc-guide-compose button svg,
+.nc-button svg {
+  display: block;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+.nc-guide-head button,
+.nc-auth-close,
+.nc-guide-compose button,
+.nc-button {
+  line-height: 1;
+}
+.nc-wordmark span {
+  text-shadow: 1px 0 rgb(61 113 75 / 16%), -1px 0 rgb(185 126 61 / 10%);
+}
+
+/* Restrained duotone on imagery only; colour returns on pointer interaction. */
+.nc-card img {
+  filter: grayscale(.12) sepia(.08) hue-rotate(64deg) saturate(.88) contrast(1.02);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nc-card:hover img {
+    filter: grayscale(0) sepia(0) saturate(1.02) contrast(1.04);
+  }
+}
+
+/* Soft physical affordance: a single top highlight and low, directional shadow. */
+.nc-button,
+.nc-option,
+.nc-age-options button,
+.nc-feature-grid button,
+.nc-guide-compose button {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 82%),
+    0 1px 2px rgb(25 48 31 / 8%),
+    0 5px 12px rgb(25 48 31 / 5%);
+}
+.nc-primary {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 2px 3px rgb(20 48 29 / 18%);
+}
+.nc-button:active:not(:disabled),
+.nc-option:active,
+.nc-age-options button:active,
+.nc-feature-grid button:active {
+  animation: nc-rubber-release 280ms cubic-bezier(.2, .9, .25, 1.18);
+}
+@keyframes nc-rubber-release {
+  0% { transform: scale(1); }
+  42% { transform: scale(.975); }
+  76% { transform: scale(1.008); }
+  100% { transform: scale(1); }
+}
+
+/* Scroll-linked parallax is a progressive enhancement, never required for meaning. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+    .nc-home::before {
+      animation: nc-background-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 720px;
+    }
+    @keyframes nc-background-drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(64px); }
+    }
+  }
+}
+
+/* Negative space and text measure are deliberate parts of the hierarchy. */
+.nc-home, .nc-discover, .nc-games, .nc-ask-page {
+  width: min(100%, 1120px);
+}
+.nc-home h1, .nc-entry h1, .nc-lesson h1, .nc-discover h1, .nc-games h1 {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.nc-lead { max-width: 62ch; }
+.nc-lesson > p:not(.nc-eyebrow),
+.nc-step > p, .nc-try > p { max-width: 68ch; }
+
+@media (max-width: 700px) {
+  .nc-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .nc-feature-grid button:first-child {
+    grid-row: auto;
+    min-height: 180px;
+  }
+  .nc-feature-grid button:not(:first-child) { min-height: 124px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-home::before { animation: none !important; transform: none !important; }
+  .nc-button:active:not(:disabled),
+  .nc-option:active,
+  .nc-age-options button:active,
+  .nc-feature-grid button:active { animation: none !important; transform: none !important; }
+}
