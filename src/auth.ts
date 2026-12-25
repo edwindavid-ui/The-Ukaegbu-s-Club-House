@@ -168,11 +168,14 @@ async function getAuthenticatedUser(request: Request, env: AuthEnv): Promise<{ i
 }
 
 export async function handleAuthRequest(request: Request, env: AuthEnv, path: string): Promise<Response | null> {
+  let stage = "configuration";
+  try {
   if (!path.startsWith("/api/auth/")) return null;
   if (!env.AUTH_DB || !env.AUTH_JWT_SECRET || env.AUTH_JWT_SECRET.length < 32) {
     console.error(JSON.stringify({ event: "auth_configuration_missing", databaseBound: Boolean(env.AUTH_DB), jwtSecretPresent: Boolean(env.AUTH_JWT_SECRET), jwtSecretLengthValid: Boolean(env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32) }));
     return response({ error: "Account services are temporarily unavailable. Please try again later.", code: "AUTH_CONFIGURATION_MISSING" }, 503);
   }
+  stage = "request_validation";
   const url = new URL(request.url);
   const route = path.slice("/api/auth".length);
   if (!["/me"].includes(route)) {
@@ -184,11 +187,13 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
   }
   if (request.method !== "POST") return response({ error: "Method not allowed." }, 405);
   if (!["/register", "/login", "/refresh", "/logout"].includes(route)) return response({ error: "Account route not found." }, 404);
+  stage = "ip_rate_limit";
   const ipAllowed = await enforceRateLimit(env, request, "ip:" + route);
   if (ipAllowed === null) return response({ error: "Account protection is temporarily unavailable. Please try again shortly." }, 503);
   if (!ipAllowed) return response({ error: "Too many account requests. Pause for a minute and try again." }, 429);
 
   if (route === "/logout") {
+    stage = "logout";
     const refresh = parseRefresh(cookieValue(request, "clubhouse_refresh"));
     if (refresh) await env.AUTH_DB.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), refresh.sessionId).run();
     const token = cookieValue(request, "clubhouse_access");
@@ -200,6 +205,7 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
   }
 
   if (route === "/refresh") {
+    stage = "refresh";
     const refresh = parseRefresh(cookieValue(request, "clubhouse_refresh"));
     if (!refresh) return response({ error: "Your session has expired. Please sign in again." }, 401, clearCookies());
     const session = await env.AUTH_DB.prepare("SELECT s.id, s.user_id, s.refresh_hash, s.expires_at, s.revoked_at, u.email, u.role FROM auth_sessions s JOIN auth_users u ON u.id = s.user_id WHERE s.id = ? LIMIT 1").bind(refresh.sessionId).first<{ id: string; user_id: string; refresh_hash: string; expires_at: number; revoked_at: number | null; email: string; role: string }>();
@@ -219,20 +225,24 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
     return response({ ok: true }, 200, authCookies(access, nextRefresh));
   }
 
+  stage = "body_validation";
   const body = await parseBody(request);
   if (!body) return response({ error: "Send a valid JSON request no larger than 8 KB." }, 400);
   const email = emailFrom(body.email);
   const password = typeof body.password === "string" ? body.password : "";
   if (!email || password.length < 12 || password.length > 128) return response({ error: "Enter a valid email and a password between 12 and 128 characters." }, 400);
+  stage = "email_rate_limit";
   const emailAllowed = await enforceRateLimit(env, request, "email:" + await sha256(email));
   if (emailAllowed === null) return response({ error: "Account protection is temporarily unavailable. Please try again shortly." }, 503);
   if (!emailAllowed) return response({ error: "Too many account attempts for this address. Pause and try again." }, 429);
 
   if (route === "/register") {
+    stage = "password_hash";
     const passwordHash = await hashPassword(password);
     const userId = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
     try {
+      stage = "user_insert";
       await env.AUTH_DB.prepare("INSERT INTO auth_users (id, email, password_hash, role, created_at, updated_at) VALUES (?, ?, ?, 'parent', ?, ?)")
         .bind(userId, email, passwordHash, now, now).run();
     } catch (error) {
@@ -243,6 +253,7 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
     }
     let session: { sid: string; refresh: string; expiresAt: number };
     try {
+      stage = "registration_session_create";
       session = await createSession(env.AUTH_DB, { id: userId, email });
     } catch (error) {
       console.error(JSON.stringify({
@@ -253,19 +264,33 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
       return response({ error: "The account was created, but its secure session could not be started. Please try signing in.", code: "SESSION_CREATE_FAILED" }, 503);
     }
     const nowSeconds = Math.floor(Date.now() / 1000);
+    stage = "registration_token_sign";
     const access = await signAccessToken({ sub: userId, sid: session.sid, email, role: "parent", iss: ISSUER, aud: AUDIENCE, iat: nowSeconds, exp: nowSeconds + ACCESS_SECONDS, jti: crypto.randomUUID() }, env.AUTH_JWT_SECRET);
     return response({ ok: true, user: { id: userId, email, role: "parent" } }, 201, authCookies(access, session.refresh));
   }
 
+  stage = "user_lookup";
   const user = await env.AUTH_DB.prepare("SELECT id, email, password_hash, role FROM auth_users WHERE email = ? LIMIT 1").bind(email).first<{ id: string; email: string; password_hash: string; role: string }>();
   if (!user || user.role !== "parent") {
     await derivePassword(password, new Uint8Array(16)); // Keep unknown-account login timing close to a real password check.
     return response({ error: "Email or password is incorrect." }, 401);
   }
+  stage = "password_verify";
   const valid = await verifyPassword(password, user.password_hash);
   if (!valid) return response({ error: "Email or password is incorrect." }, 401);
+  stage = "login_session_create";
   const session = await createSession(env.AUTH_DB, user);
   const now = Math.floor(Date.now() / 1000);
+  stage = "login_token_sign";
   const access = await signAccessToken({ sub: user.id, sid: session.sid, email: user.email, role: "parent", iss: ISSUER, aud: AUDIENCE, iat: now, exp: now + ACCESS_SECONDS, jti: crypto.randomUUID() }, env.AUTH_JWT_SECRET);
   return response({ ok: true, user: { id: user.id, email: user.email, role: "parent" } }, 200, authCookies(access, session.refresh));
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: "auth_handler_stage_failed",
+      stage,
+      errorType: error instanceof Error ? error.name : "unknown",
+      reason: error instanceof Error ? error.message.slice(0, 240) : "unknown"
+    }));
+    return response({ error: "Account services are temporarily unavailable. Please try again.", code: "AUTH_HANDLER_STAGE_FAILED", stage }, 503);
+  }
 }
