@@ -204,3 +204,18 @@
 @keyframes nc-auth-fade{from{opacity:0}to{opacity:1}}
 @media(max-width:420px){.nc-bottom-dock{gap:0;padding:5px}.nc-bottom-dock button{padding:9px 9px;font-size:10px}.nc-auth-panel{padding:27px 22px}}
 @media(prefers-reduced-motion:reduce){.nc-auth-backdrop{animation:none}.nc-bottom-dock button{transition:none}}
+
+/* Single, gesture-driven navigation: keeps lesson and game canvases clear. */
+.nc-header nav{display:none!important}
+.nc-quick-nav{position:fixed;left:50%;bottom:12px;z-index:55;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));padding:7px;border:1px solid #dce6da;border-radius:18px;background:rgba(250,252,248,.94);box-shadow:0 12px 38px #20372f22;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:box-shadow .2s}
+.nc-quick-nav-handle{width:100%;min-height:34px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;background:transparent;color:#526b58;font-size:11px;font-weight:700;letter-spacing:.04em;touch-action:pan-y}
+.nc-quick-nav-grip{width:30px;height:4px;border-radius:9px;background:#8ca591;display:inline-block}
+.nc-quick-nav-panel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px 0 2px}
+.nc-quick-nav-panel[hidden]{display:none}
+.nc-quick-nav-panel button{min-height:42px;border:0;border-radius:9px;background:transparent;color:#53645a;font-size:11px;font-weight:600;padding:7px 3px}
+.nc-quick-nav-panel button.active{background:#eaf2e9;color:#24583a}
+.nc-quick-nav-panel button:focus-visible,.nc-quick-nav-handle:focus-visible{outline:3px solid #78a985;outline-offset:2px}
+.nc-main{padding-bottom:105px}
+.nc-quick-nav.is-open{box-shadow:0 16px 44px #20372f30}
+@media(prefers-reduced-motion:reduce){.nc-quick-nav{transition:none}}
+@media(max-width:420px){.nc-quick-nav-panel button{font-size:10px}.nc-quick-nav{bottom:8px}}
