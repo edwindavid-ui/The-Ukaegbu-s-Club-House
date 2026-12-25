@@ -219,11 +219,11 @@ async def security_headers(request: Request, call_next):
 
 
 @app.get("/health")
-async def health(request: Request):
-    key_present = bool(request.headers.get("X-Internal-Gemini-Key") or ENV_API_KEY)
-    return {
+async def health(request: Request, probe: bool = False):
+    key = request.headers.get("X-Internal-Gemini-Key") or ENV_API_KEY
+    result: dict[str, Any] = {
         "ok": True,
-        "configured": key_present,
+        "configured": bool(key),
         "provider": "Google Gemini API",
         "textModel": TEXT_MODEL,
         "ttsModel": TTS_MODEL,
@@ -236,6 +236,22 @@ async def health(request: Request):
             "/api/v1/chess-opponent",
         ],
     }
+    if probe and key:
+        try:
+            from js import AbortSignal
+            from workers import fetch as worker_fetch
+            model_response = await worker_fetch(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{TEXT_MODEL}",
+                headers={"x-goog-api-key": key},
+                signal=AbortSignal.timeout(10000),
+                redirect="error",
+            )
+            result["modelProbeStatus"] = model_response.status
+            result["modelAvailable"] = model_response.status == 200
+        except Exception as exc:
+            result["modelProbeError"] = type(exc).__name__
+            result["modelAvailable"] = False
+    return result
 
 
 @app.post("/api/v1/tutor")
