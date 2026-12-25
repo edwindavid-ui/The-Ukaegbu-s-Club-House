@@ -107,3 +107,25 @@ The companion uses Gemini 3.8 Flash TTS with explicit speech direction for natur
 - Secrets are not stored in source control. Keep Cloudflare WAF/DDoS protections enabled at the edge and review rate-limit events and AI quota use.
 
 Kubernetes, multi-region load balancing, service discovery, database replicas/sharding, distributed locks, queues and saga transactions are intentionally not introduced: this application currently has no database-backed workflow or service scale that justifies their operational complexity. Revisit them when traffic and product requirements warrant them.
+
+
+## Production deployment and security secrets
+
+GitHub Actions now builds every push to `main` and has a separate Cloudflare deployment workflow. To enable automatic Worker deployment, add these repository Actions secrets:
+
+- `CLOUDFLARE_API_TOKEN`: scoped to the account with permission to edit Workers and deploy Workers assets.
+- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account identifier.
+
+The deploy workflow deliberately skips deployment and emits a warning when either secret is absent; a green build alone does not mean production has been updated.
+
+For the Gemini service, set `GEMINI_API_KEY` and `FASTAPI_PROXY_SECRET` privately in Render. Set the identical `FASTAPI_PROXY_SECRET` and the deployed FastAPI HTTPS origin in the Cloudflare Worker as `FASTAPI_PROXY_SECRET` and `FASTAPI_API_URL`. The shared secret is server-to-server only and must never be placed in frontend variables. The Worker rate-limit binding is required; AI endpoints fail closed if it is unavailable.
+
+Security controls in the current implementation include:
+- Cloudflare edge rate limits per network and per browser session, plus a separate live-voice connection limit.
+- FastAPI gateway shared-secret authentication, exact origin allowlisting, request-size and schema limits, bounded conversation history, and service-side rate limiting.
+- HTTPS-only deployment, strict browser security headers and a Content Security Policy.
+- Generic client errors, request IDs, and structured logs that avoid recording prompts, audio, or credentials.
+- A non-root FastAPI container and bounded live voice session duration/audio volume.
+- Security regression tests for gateway authentication, origin checks, input validation, response headers, and rate-limit behavior.
+
+Cloudflare WAF/managed rules and account-level DDoS settings are edge-account controls. They still need to be enabled and reviewed in the Cloudflare dashboard; this repository cannot change those account settings.
