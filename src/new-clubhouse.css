@@ -158,3 +158,10 @@
  .nc-dictionary-foot{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.nc-button:active,.nc-dictionary-search button:active,.nc-dictionary-wordline button:active,.nc-bottom-dock button:active{transform:none}}
+
+.nc-to-sent{min-width:74px;transition:background .2s,border-color .2s,transform .2s}
+.nc-to-sent:not(:disabled):active{transform:translateY(1px) scale(.97)}
+.nc-pen-underline{position:relative;text-decoration:none!important}
+.nc-pen-underline::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;border-radius:3px;background:currentColor;transform:scaleX(.12);transform-origin:left;opacity:.45;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.nc-pen-underline:hover::after,.nc-pen-underline:focus-visible::after{transform:scaleX(1);opacity:1}
+@media(prefers-reduced-motion:reduce){.nc-pen-underline::after{transition:none;transform:scaleX(1)}}
