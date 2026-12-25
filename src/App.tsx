@@ -21,6 +21,54 @@ function CursorRing(){const ref=useRef<HTMLSpanElement>(null);useEffect(()=>{con
 function RollLetters({text}:{text:string}){return <span className="nc-letter-roll" aria-label={text}>{Array.from(text).map((char,i)=><span aria-hidden="true" key={i} style={{'--letter-index':i} as React.CSSProperties}>{char===' '?'\u00a0':char}</span>)}</span>}
 function loadCompleted(band:AgeBand){try{const value=JSON.parse(localStorage.getItem(`ukaegbu-completed-${band}`)||"[]");return Array.isArray(value)?value.filter((x):x is string=>typeof x==="string"):[]}catch{return []}}
 
+
+type DictionaryEntry = { word:string; phonetic?:string; phonetics?:{text?:string;audio?:string}[]; meanings?:{partOfSpeech:string;definitions:{definition:string;example?:string}[]}[] };
+function DictionaryLookup({ageBand}:{ageBand:AgeBand}) {
+  const [word,setWord]=useState("");
+  const [entry,setEntry]=useState<DictionaryEntry|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [audioBusy,setAudioBusy]=useState(false);
+  const audioRef=useRef<HTMLAudioElement|null>(null);
+  async function lookup(event:React.FormEvent) {
+    event.preventDefault();
+    const term=word.trim().toLowerCase();
+    if(!/^[a-z][a-z'-]{0,39}$/.test(term)){setError("Enter one English word using letters, an apostrophe or a hyphen.");return;}
+    setBusy(true);setError("");setEntry(null);
+    try {
+      const key="clubhouse-dictionary-v1:"+term;
+      let data:DictionaryEntry[]|null=null;
+      try { const cached=localStorage.getItem(key); if(cached){const parsed=JSON.parse(cached);if(parsed.saved>Date.now()-86400000)data=parsed.data;} } catch {}
+      if(!data) {
+        const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(term),{headers:{Accept:"application/json"}});
+        if(!response.ok)throw new Error(response.status===404?"We couldn't find that word. Try checking the spelling.":"The dictionary is taking a little break. Please try again.");
+        data=await response.json();
+        if(!Array.isArray(data)||!data.length)throw new Error("No definition was found for that word.");
+        try{localStorage.setItem(key,JSON.stringify({saved:Date.now(),data}));}catch{}
+      }
+      setEntry(data[0]);
+    } catch(e){setError(e instanceof Error?e.message:"The dictionary could not be reached.");}
+    finally{setBusy(false);}
+  }
+  async function pronounce() {
+    if(!entry)return;
+    const source=entry.phonetics?.find(p=>p.audio)?.audio;
+    if(source){
+      try{setAudioBusy(true);if(audioRef.current){audioRef.current.pause();audioRef.current.currentTime=0;}const audio=new Audio(source.startsWith("//")?"https:"+source:source);audioRef.current=audio;await audio.play();audio.onended=()=>setAudioBusy(false);audio.onerror=()=>setAudioBusy(false);return;}catch{}
+      finally{setAudioBusy(false);}
+    }
+    if("speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(entry.word);utterance.lang="en-GB";utterance.rate=ageBand==="explorers"?.82:.92;window.speechSynthesis.speak(utterance);}
+    else setError("Audio pronunciation is not available in this browser.");
+  }
+  return <section className="nc-dictionary" aria-label="Dictionary and pronunciation">
+    <div className="nc-dictionary-heading"><div><p className="nc-eyebrow">WORD EXPLORER</p><h2>Oxford-style word finder</h2><p>Discover a meaning, hear the word and practise saying it.</p></div><span className="nc-dictionary-mark" aria-hidden="true">Aa</span></div>
+    <form className="nc-dictionary-search" onSubmit={lookup}><label className="nc-sr" htmlFor="nc-dictionary-word">Look up an English word</label><input id="nc-dictionary-word" value={word} onChange={e=>setWord(e.target.value)} maxLength={40} placeholder="Type any English word…" autoComplete="off"/><button type="submit" disabled={busy||!word.trim()}>{busy?"Looking…":"Look up"}</button></form>
+    {error&&<p className="nc-dictionary-error" role="status">{error}</p>}
+    {entry&&<div className="nc-dictionary-result" aria-live="polite"><div className="nc-dictionary-wordline"><div><h3>{entry.word}</h3><span>{entry.phonetic||entry.phonetics?.find(p=>p.text)?.text||"Pronunciation guide"}</span></div><button type="button" onClick={()=>void pronounce()} aria-label={"Hear "+entry.word+" pronounced"}>{audioBusy?"Playing…":"Hear pronunciation"}</button></div>{entry.meanings?.slice(0,3).map((meaning,i)=><div className="nc-dictionary-meaning" key={meaning.partOfSpeech+i}><b>{meaning.partOfSpeech}</b><ol>{meaning.definitions.slice(0,2).map((definition,j)=><li key={j}>{definition.definition}{definition.example&&<em>“{definition.example}”</em>}</li>)}</ol></div>)}</div>}
+    <div className="nc-dictionary-foot"><span>Definitions and audio from an open English dictionary.</span><a href={"https://www.oxfordlearnersdictionaries.com/search/english/?q="+encodeURIComponent(word.trim()||"")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
+  </section>;
+}
+
 function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;onBack:()=>void;ageBand:AgeBand;completed:boolean;onComplete:()=>void}) {
   const [step,setStep]=useState(0);const [choice,setChoice]=useState<number|null>(null);
   const guideKey:Record<string,string>={foodweb:"habitats",animals:"habitats",nigeria:"history",stories:"literacy",citizenship:"civics",engineering:"machines",forces:"machines"};
@@ -36,6 +84,7 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
   const video=videos[lesson.id];
   return <article className="nc-lesson">
     <button className="nc-back" onClick={onBack}>← Back to discoveries</button>
+    <DictionaryLookup ageBand={ageBand}/>
     <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
     {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
     {visualTopics.has(lesson.id)&&<Suspense fallback={<Loading/>}><section className="nc-visual-lab"><p className="nc-eyebrow">INTERACTIVE 3D EXPLORER</p><Lesson3D topicId={lesson.id} ageBand={ageBand==="explorers"?"5–7":"9–12"}/></section></Suspense>}
