@@ -17,6 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field
 ENV_API_KEY = os.getenv("GEMINI_API_KEY", "")
 TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
 TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+TEXT_FALLBACK_MODELS = [TEXT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+TTS_FALLBACK_MODELS = [TTS_MODEL, "gemini-3.8-flash-lite-tts"]
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
     "A natural, lifelike, warm and expressive English-speaking learning companion. "
@@ -113,6 +115,26 @@ async def gemini(
             status_code=503,
             detail="Unable to connect to Gemini from the Cloudflare Worker. Please try again shortly.",
         )
+
+
+async def gemini_with_fallback(
+    api_key: str,
+    body: dict[str, Any],
+    models: list[str],
+    timeout: float = 24,
+) -> tuple[dict[str, Any], str]:
+    last_error: HTTPException | None = None
+    for model in dict.fromkeys(models):
+        try:
+            return await gemini(api_key, model, body, timeout), model
+        except HTTPException as exc:
+            last_error = exc
+            if exc.status_code not in (429, 502, 503, 504):
+                raise
+            print(f"Trying next Gemini model after {model} returned HTTP {exc.status_code}.")
+    if last_error:
+        raise last_error
+    raise HTTPException(503, "No Gemini models are configured.")
 
 
 def response_text(payload: dict[str, Any]) -> str:
@@ -286,14 +308,14 @@ async def tutor(data: TutorRequest, request: Request):
             )
     contents.append({"role": "user", "parts": [{"text": data.question}]})
 
-    payload = await gemini(
+    payload, selected_model = await gemini_with_fallback(
         api_key,
-        TEXT_MODEL,
         {
             "systemInstruction": {"parts": [{"text": child_prompt(data.ageBand, context)}]},
             "contents": contents,
             "generationConfig": {"temperature": 0.55, "maxOutputTokens": 700},
         },
+        TEXT_FALLBACK_MODELS,
     )
     answer = response_text(payload)
     if not answer:
@@ -301,7 +323,7 @@ async def tutor(data: TutorRequest, request: Request):
     return {
         "answer": answer,
         "provider": "Google Gemini",
-        "model": TEXT_MODEL,
+        "model": selected_model,
         "contextUsed": bool(context),
     }
 
@@ -314,9 +336,8 @@ async def voice(data: SpeechRequest, request: Request):
         if data.ageBand == "5–7"
         else " Speak naturally, with confident warmth and a conversational pace."
     )
-    payload = await gemini(
+    payload, selected_tts_model = await gemini_with_fallback(
         api_key,
-        TTS_MODEL,
         {
             "contents": [
                 {
@@ -329,12 +350,13 @@ async def voice(data: SpeechRequest, request: Request):
                 "speechConfig": {"voiceConfig": {"voice": "Aoede"}},
             },
         },
+        TTS_FALLBACK_MODELS,
     )
     audio = response_audio(payload)
     if not audio:
         raise HTTPException(503, "Gemini did not return speech audio. Please try again.")
     # Gemini 3.8 Flash TTS unary responses contain a complete WAV file.
-    return Response(content=audio, media_type="audio/wav")
+    return Response(content=audio, media_type="audio/wav", headers={"X-AI-Model": selected_tts_model})
 
 
 @app.post("/api/v1/voice-chat")
@@ -372,9 +394,8 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
         + "Listen to the learner's audio question and answer it. Recent conversation:\n"
         + history
     )
-    result = await gemini(
+    result, selected_text_model = await gemini_with_fallback(
         api_key,
-        TEXT_MODEL,
         {
             "contents": [
                 {
@@ -392,14 +413,14 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
             ],
             "generationConfig": {"temperature": 0.5, "maxOutputTokens": 320},
         },
+        TEXT_FALLBACK_MODELS,
     )
     answer = response_text(result)
     if not answer:
         raise HTTPException(503, "Gemini could not understand that recording. Please try again.")
 
-    speech = await gemini(
+    speech, selected_tts_model = await gemini_with_fallback(
         api_key,
-        TTS_MODEL,
         {
             "contents": [
                 {
@@ -420,6 +441,7 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
                 "speechConfig": {"voiceConfig": {"voice": "Aoede"}},
             },
         },
+        TTS_FALLBACK_MODELS,
     )
     audio_out = response_audio(speech)
     return {
@@ -428,6 +450,8 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
         "audioBase64": base64.b64encode(audio_out).decode("ascii") if audio_out else "",
         "mimeType": "audio/wav",
         "provider": "Google Gemini",
+        "model": selected_text_model,
+        "speechModel": selected_tts_model,
     }
 
 
@@ -438,9 +462,8 @@ async def chess_opponent(data: ChessRequest, request: Request):
     if not legal_moves:
         raise HTTPException(400, "Legal chess moves are required.")
 
-    payload = await gemini(
+    payload, selected_model = await gemini_with_fallback(
         api_key,
-        TEXT_MODEL,
         {
             "systemInstruction": {
                 "parts": [
@@ -465,6 +488,7 @@ async def chess_opponent(data: ChessRequest, request: Request):
             ],
             "generationConfig": {"temperature": 0.1, "maxOutputTokens": 40},
         },
+        TEXT_FALLBACK_MODELS,
     )
     answer = response_text(payload)
     selected = next((move for move in legal_moves if answer.strip() == move), None)
@@ -475,7 +499,7 @@ async def chess_opponent(data: ChessRequest, request: Request):
         source = "legal-fallback"
     else:
         source = "Google Gemini"
-    return {"move": selected, "source": source, "model": TEXT_MODEL}
+    return {"move": selected, "source": source, "model": selected_model}
 
 
 @app.websocket("/api/v1/live")
