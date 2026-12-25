@@ -100,6 +100,16 @@ export default {
       const origin = request.headers.get("Origin");
       if (origin && origin !== url.origin) return respond({error:"Origin not allowed."},403);
       if (!env.FASTAPI_API_URL || !env.FASTAPI_PROXY_SECRET) return respond({error:"Live voice is not connected yet."},503);
+      if (env.API_RATE_LIMITER) {
+        const network = request.headers.get("CF-Connecting-IP") || "unknown-network";
+        try {
+          const decision = await env.API_RATE_LIMITER.limit({key:"live:"+network,delta:10});
+          if (!decision.success) return respond({error:"Please wait a minute before starting another live voice session."},429,{"Retry-After":"60"});
+        } catch (error) {
+          console.error(JSON.stringify({event:"live_rate_limit_error",requestId,reason:error instanceof Error?error.message:"unknown"}));
+          return respond({error:"The voice safety limiter is unavailable. Please try again shortly."},503);
+        }
+      }
       const target = new URL("/api/v1/live" + url.search, env.FASTAPI_API_URL);
       const upstream = new Request(target.toString(), request); upstream.headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); upstream.headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown");
       return fetch(upstream);
