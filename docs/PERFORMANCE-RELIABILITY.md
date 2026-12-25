@@ -28,3 +28,5 @@ The AI endpoints are POST requests with child-specific prompts, history and/or a
 - `uv sync --group dev && uv run pytest -q test_security.py` from `backend/`
 - Smoke-test the Worker asset headers: hashed JS/CSS should be `public, max-age=31536000, immutable`; `/` should be `no-cache`; every `/api/*` response should be `no-store`.
 - On a mobile device, inspect frame pacing and GPU memory on a long game session; desktop emulation cannot substitute for physical-device profiling.
+
+- The Content Security Policy explicitly permits same-origin and Blob-backed Web Workers required by the 3D text renderer; ordinary script execution remains restricted to same-origin sources.
