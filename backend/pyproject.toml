@@ -11,4 +11,5 @@ dev = [
   "workers-py",
   "workers-runtime-sdk",
   "pytest>=9.0.3,<10.0.0",
+  "httpx>=0.27.0,<1.0.0", # TestClient only; not bundled into the Worker
 ]
