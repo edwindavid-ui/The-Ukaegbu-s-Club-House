@@ -231,7 +231,7 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
         .bind(userId, email, passwordHash, now, now).run();
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
-      console.error(JSON.stringify({ event: "auth_register_insert_failed", errorType: error instanceof Error ? error.name : "unknown" }));
+      console.error(JSON.stringify({ event: "auth_register_insert_failed", errorType: error instanceof Error ? error.name : "unknown", reason: error instanceof Error ? error.message.slice(0, 240) : "unknown" }));
       if (/unique|constraint/i.test(message)) return response({ ok: true, message: "If this email can be registered, the account is ready. Try signing in." }, 201);
       return response({ error: "We could not create the account right now. Please try again.", code: "ACCOUNT_CREATE_FAILED" }, 503);
     }
