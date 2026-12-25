@@ -453,6 +453,44 @@ async def health(request: Request, probe: bool = False):
                 result["modelProbeAttempts"].append(attempt)
             if not result["modelAvailable"]:
                 result["interactionApiAvailable"] = False
+
+            # Check GenerateContent independently from Interactions.
+            result["generateContentModelProbeAttempts"] = []
+            for model in TEXT_FALLBACK_MODELS:
+                generate_body = {
+                    "contents": [{"role": "user", "parts": [{"text": "Reply with OK."}]}],
+                    "generationConfig": {
+                        "maxOutputTokens": 8,
+                        "thinkingConfig": {"thinkingLevel": "LOW"},
+                    },
+                }
+                generate_response = await worker_fetch(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    method="POST",
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": key,
+                    },
+                    body=json.dumps(generate_body),
+                    signal=AbortSignal.timeout(12000),
+                    redirect="error",
+                )
+                generate_attempt: dict[str, Any] = {
+                    "model": model,
+                    "status": generate_response.status,
+                }
+                if generate_response.status == 200:
+                    result["generateContentAvailableTextModel"] = model
+                    result["generateContentModelProbeAttempts"].append(generate_attempt)
+                    break
+                generate_error_text = await generate_response.text()
+                try:
+                    provider_error = (json.loads(generate_error_text).get("error") or {})
+                    generate_attempt["errorCode"] = provider_error.get("status") or provider_error.get("code")
+                    generate_attempt["error"] = str(provider_error.get("message", ""))[:180]
+                except (json.JSONDecodeError, AttributeError):
+                    generate_attempt["error"] = generate_error_text[:180]
+                result["generateContentModelProbeAttempts"].append(generate_attempt)
         except Exception as exc:
             result["modelProbeError"] = type(exc).__name__
             result["modelAvailable"] = False
