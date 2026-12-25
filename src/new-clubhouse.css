@@ -282,3 +282,15 @@
 .nc-age-options>button span,.nc-step-count,.nc-progress b{font-variant-numeric:tabular-nums}
 @media(hover:hover) and (pointer:fine){.nc-home{background-attachment:fixed}.nc-card:hover{transform:translateY(-4px) scale(1.006)}}
 @media(prefers-reduced-motion:reduce){.nc-card:nth-child(n),.nc-feature-grid>button:nth-child(n){animation-delay:0s!important;will-change:auto}.nc-progress-track span{transition:none}}
+
+/* Optical alignment and true variable-font interpolation. */
+:root { font-optical-sizing: auto; }
+.nc-home h1, .nc-entry h1, .nc-lesson h1, .nc-auth-panel h2 { font-kerning: normal; text-wrap: balance; }
+.nc-letter-roll > span { font-variation-settings: "wght" 650, "opsz" 14; }
+.nc-wordmark span { display: block; line-height: 1.15; }
+.nc-feature-grid button > span, .nc-card > span, .nc-eyebrow { line-height: 1.25; }
+.nc-guide-head .nc-guide-orb { flex: 0 0 38px; }
+.nc-guide-head button, .nc-auth-close { display: inline-grid; place-items: center; }
+.nc-auth-avatar { line-height: 1; text-align: center; }
+.nc-button svg, .nc-guide-compose button svg { flex: 0 0 auto; vertical-align: -0.14em; }
+@media (prefers-reduced-motion: reduce) { .nc-letter-roll > span { animation: none !important; } }
