@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import base64
+import json
 import os
 import time
 import uuid
 from typing import Any, Literal
 
-import httpx
 from fastapi import FastAPI, HTTPException, Request, WebSocket
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
@@ -63,21 +63,31 @@ async def gemini(
     body: dict[str, Any],
     timeout: float = 40,
 ) -> dict[str, Any]:
+    # Python Workers run on Pyodide. Use the native Workers Fetch API via FFI:
+    # HTTPX's AsyncClient raises NotImplementedError in this deployed runtime.
+    from js import AbortSignal, Object, fetch as js_fetch
+    from pyodide.ffi import to_js
+
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    options = to_js(
+        {
+            "method": "POST",
+            "headers": {
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+            "body": json.dumps(body, ensure_ascii=False),
+            "signal": AbortSignal.timeout(int(timeout * 1000)),
+            "redirect": "error",
+        },
+        dict_converter=Object.fromEntries,
+    )
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            response = await client.post(
-                url,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key,
-                },
-                json=body,
-            )
-        if response.status_code >= 400:
-            # Log only status and model. Never log learner content or credentials.
-            print(f"Gemini request failed: model={model} status={response.status_code}")
-            if response.status_code == 429:
+        response = await js_fetch(url, options)
+        response_body = await response.text()
+        if response.status >= 400:
+            print(f"Gemini request failed: model={model} status={response.status}")
+            if response.status == 429:
                 raise HTTPException(
                     status_code=429,
                     detail="Gemini's current usage limit has been reached. Please try again later.",
@@ -86,23 +96,21 @@ async def gemini(
                 status_code=503,
                 detail="Gemini could not complete that request. Check model access and API quota.",
             )
-        return response.json()
-    except httpx.TimeoutException:
-        raise HTTPException(
-            status_code=504,
-            detail="The learning guide took too long to respond. Please try again.",
-        )
-    except httpx.HTTPError as exc:
-        print(f"Gemini network error: model={model} type={type(exc).__name__}")
-        raise HTTPException(
-            status_code=503,
-            detail="Unable to connect to Gemini. Please try again shortly.",
-        )
+        try:
+            return json.loads(response_body)
+        except json.JSONDecodeError:
+            print(f"Gemini returned invalid JSON: model={model}")
+            raise HTTPException(
+                status_code=502,
+                detail="Gemini returned an unreadable response. Please try again.",
+            )
+    except HTTPException:
+        raise
     except Exception as exc:
-        print(f"Gemini unexpected error: model={model} type={type(exc).__name__}")
+        print(f"Gemini Fetch API error: model={model} type={type(exc).__name__}")
         raise HTTPException(
             status_code=503,
-            detail="Gemini request failed inside the private learning service.",
+            detail="Unable to connect to Gemini from the Cloudflare Worker. Please try again shortly.",
         )
 
 
