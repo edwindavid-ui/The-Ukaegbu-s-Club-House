@@ -109,8 +109,8 @@ export default function ChatDock({ ageBand, context }: Props) {
   }
   function stopVoice() { if (recorder.current?.state === "recording") recorder.current.stop(); setRecording(false); }
 
-  return <aside className={"nc-guide-dock " + (open ? "is-open" : "")} aria-label="Club House learning guide">
-    {!open ? <Glass className="nc-guide-launch-glass" optics={GUIDE_GLASS} style={{borderRadius:18,background:"rgba(248,252,247,.32)"}}><button className="nc-guide-launch" onClick={() => setOpen(true)} aria-expanded="false"><span className="nc-guide-orb"><GuideMascot/></span><span><b>Ask the Guide</b><small>Here whenever you need help</small></span><span className="nc-guide-launch-arrow" aria-hidden="true">↗</span></button></Glass> :
+  if (!open) return null;
+  return <aside className="nc-guide-dock is-open" aria-label="Club House learning guide">
       <Glass className="nc-guide-panel-glass" optics={GUIDE_GLASS} style={{borderRadius:24,background:"rgba(249,252,248,.38)",boxShadow:"0 22px 70px rgba(21,42,28,.23)"}}><section className="nc-guide-panel" aria-label="Chat with the Club House Guide">
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={() => setOpen(false)} aria-label="Minimise learning guide">−</button></header>
         <div className="nc-guide-messages" aria-live="polite">
@@ -125,6 +125,6 @@ export default function ChatDock({ ageBand, context }: Props) {
           <div><button type="button" className={recording ? "recording" : ""} onClick={recording ? stopVoice : () => void startVoice()} disabled={busy}>{recording ? "Stop voice" : "Voice"}</button><button type="submit" className="nc-to-sent" disabled={busy || !question.trim()}>{busy ? "Thinking…" : justSent ? "Sent" : "Send"}</button></div>
         </form>
         <p className="nc-guide-privacy">Don't share your full name, address, school or other private details. Ask a trusted adult before using the microphone.</p>
-      </section></Glass>}
+      </section></Glass>
   </aside>;
 }
