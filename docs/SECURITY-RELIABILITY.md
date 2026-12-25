@@ -9,6 +9,7 @@ This is a child-facing, public learning website with a stateless content fronten
 - **Abuse and cost controls:** Cloudflare rate limits by source network and browser session; voice-chat requests consume more quota; live voice has a separate connection budget. AI routes fail closed when the distributed limiter is unavailable. FastAPI adds a per-process secondary limiter.
 - **Input controls:** Pydantic schemas constrain age bands, text lengths and conversation history; request bodies have size caps; audio MIME types and base64 are validated; live audio packets, total bytes, duration and idle time are bounded.
 - **Timeouts and resilience:** Gemini calls have explicit timeouts; the Worker AI fallback has a timeout; Gemini model selection has bounded retries with jitter and a short circuit-breaker cooldown. User-facing errors are generic.
+- **Parent accounts:** D1-backed parent/guardian accounts use PBKDF2-HMAC-SHA256 password hashes, short-lived HS256 access JWTs, hashed rotating refresh tokens, revocable D1 sessions, Secure/HttpOnly/SameSite=Strict cookies, exact-origin checks, bounded JSON bodies and IP/email rate limits. The child learning experience remains public and does not ask children for identifying information. See [AUTHENTICATION.md](./AUTHENTICATION.md).
 - **Privacy:** API responses are no-store; prompts, transcripts, audio and credentials are not included in structured request logs; the voice interface discloses Gemini free-tier data handling and asks a parent/guardian to approve microphone use.
 - **Transport and browser security:** HTTPS is used at the public edge; HSTS, CSP, frame restrictions, MIME sniffing protection, referrer policy and a restrictive Permissions Policy are sent by the Worker and FastAPI.
 - **Container:** FastAPI runs as a non-root user.
@@ -20,7 +21,7 @@ These are secrets/settings, not source-code changes:
 
 1. Keep `GEMINI_API_KEY` as a secret on the public Cloudflare Worker.
 2. The public Worker forwards the key only over its private `FASTAPI` Service Binding. The FastAPI Worker has `workers_dev` and preview URLs disabled; do not expose it through a public route.
-3. In GitHub repository Actions secrets, set `CLOUDFLARE_API_TOKEN` (Workers deploy permission only) and `CLOUDFLARE_ACCOUNT_ID`. Without both, the deploy workflow intentionally skips deployment and warns; a green build does not mean production changed.
+3. In GitHub repository Actions secrets, set `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit and D1: Edit permissions) and `CLOUDFLARE_ACCOUNT_ID`. The deploy workflow provisions the D1 database and creates a persistent `AUTH_JWT_SECRET` Worker secret once. Without both Cloudflare secrets, deployment is skipped and a green build does not mean production changed.
 4. Enable and review Cloudflare managed WAF rules and account-level DDoS protections. These zone/account controls cannot be switched on by a repository commit.
 
 Never place Gemini or gateway secrets in Vite/frontend environment variables, browser storage, source code or public issue comments.
@@ -35,7 +36,7 @@ Never place Gemini or gateway secrets in Vite/frontend environment variables, br
 | Kubernetes, service discovery, Helm, Terraform | One Worker and one small API service; orchestration adds cost and operational burden | Multiple independently deployed services or infrastructure environments |
 | Database pools, replicas, sharding, partitioning, leader election, distributed locks | No server-side user database or transactional business data exists in this learning build | Persistent multi-user progress, collaboration or high-volume writes are introduced |
 | Saga/distributed transactions/idempotency keys | No multi-service state-changing transaction is currently exposed | Purchases, enrolments, saved server-side progress or other multi-step writes are introduced |
-| OAuth/IAM/CSRF session framework | No user login or cookie-authenticated private data exists; the server-to-server API secret never reaches the browser | Accounts, parent dashboards or private child records are added |
+| Third-party OAuth / external IAM | Parent accounts currently use first-party email/password plus JWT; no Google/Microsoft OAuth credentials or identity provider are configured | A verified external identity provider and account-linking requirement are approved |
 | SSE/long polling | WebSocket Live audio is the required interactive streaming channel | Server-pushed non-audio progress/status events need a separate channel |
 | Read replicas, caching, autoscaling, error budgets/on-call | No persistent database or production SLO baseline yet | Usage and latency measurements justify them |
 
@@ -45,7 +46,7 @@ Never place Gemini or gateway secrets in Vite/frontend environment variables, br
 - A browser parent-approval prompt is a consent reminder, not identity verification or a parental-control system.
 - Do not collect a child's full name, address, school, phone number, passwords or other unnecessary identifying data.
 - If HTML-rich lesson content is introduced, sanitize it before rendering; keep React's normal escaped text rendering for user and AI text.
-- If login or cookie sessions are introduced, revisit CSRF, session rotation, authorization and data isolation before launch.
+- Before adding private parent dashboards or syncing learner progress, add explicit per-user authorization and data-isolation tests to every data route. Email verification and password-reset delivery are not implemented; do not treat account email as verified identity.
 - Re-run dependency audits, API abuse tests and a focused penetration test before collecting persistent child data.
 
 ## Operational checks

@@ -1,0 +1,254 @@
+interface D1Result<T = unknown> { results?: T[]; success?: boolean; meta?: { changes?: number } }
+interface D1Statement { bind(...values: unknown[]): D1Statement; first<T = unknown>(): Promise<T | null>; run<T = unknown>(): Promise<D1Result<T>> }
+export interface AuthDatabase { prepare(query: string): D1Statement }
+export interface AuthEnv { AUTH_DB?: AuthDatabase; AUTH_JWT_SECRET?: string; API_RATE_LIMITER?: { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> } }
+
+const ISSUER = "https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev";
+const AUDIENCE = "ukaegbu-club-house-web";
+const ACCESS_SECONDS = 15 * 60;
+const SESSION_SECONDS = 30 * 24 * 60 * 60;
+const ITERATIONS = 210_000;
+const encoder = new TextEncoder();
+
+function b64url(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function unb64url(value: string): Uint8Array {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let difference = 0;
+  for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
+  return difference === 0;
+}
+function asArrayBuffer(value: Uint8Array): ArrayBuffer {
+  const copy = new ArrayBuffer(value.byteLength);
+  new Uint8Array(copy).set(value);
+  return copy;
+}
+async function sha256(value: string): Promise<string> {
+  return b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(value))));
+}
+async function derivePassword(password: string, salt: Uint8Array, iterations = ITERATIONS): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: asArrayBuffer(salt), iterations }, key, 256));
+}
+async function hashPassword(password: string): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await derivePassword(password, salt);
+  return `pbkdf2-sha256$${ITERATIONS}$${b64url(salt)}$${b64url(hash)}`;
+}
+async function verifyPassword(password: string, encoded: string): Promise<boolean> {
+  const [algorithm, iterationText, saltText, hashText] = encoded.split("$");
+  const iterations = Number(iterationText);
+  if (algorithm !== "pbkdf2-sha256" || !Number.isInteger(iterations) || iterations < 100_000 || iterations > 500_000 || !saltText || !hashText) return false;
+  try { return constantTimeEqual(await derivePassword(password, unb64url(saltText), iterations), unb64url(hashText)); }
+  catch { return false; }
+}
+async function jwtKey(secret: string, usage: KeyUsage[]): Promise<CryptoKey> {
+  return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, usage);
+}
+interface JwtClaims { sub: string; sid: string; email: string; role: "parent"; iss: string; aud: string; iat: number; exp: number; jti: string }
+async function signAccessToken(claims: JwtClaims, secret: string): Promise<string> {
+  const header = b64url(encoder.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
+  const payload = b64url(encoder.encode(JSON.stringify(claims)));
+  const signingInput = `${header}.${payload}`;
+  const signature = await crypto.subtle.sign("HMAC", await jwtKey(secret, ["sign"]), encoder.encode(signingInput));
+  return `${signingInput}.${b64url(new Uint8Array(signature))}`;
+}
+async function verifyAccessToken(token: string, secret: string): Promise<JwtClaims | null> {
+  const parts = token.split(".");
+  if (parts.length !== 3 || parts.some(part => part.length > 4096)) return null;
+  try {
+    const header = JSON.parse(new TextDecoder().decode(unb64url(parts[0])));
+    if (header.alg !== "HS256" || header.typ !== "JWT") return null;
+    const valid = await crypto.subtle.verify("HMAC", await jwtKey(secret, ["verify"]), asArrayBuffer(unb64url(parts[2])), encoder.encode(`${parts[0]}.${parts[1]}`));
+    if (!valid) return null;
+    const claims = JSON.parse(new TextDecoder().decode(unb64url(parts[1]))) as JwtClaims;
+    const now = Math.floor(Date.now() / 1000);
+    if (claims.iss !== ISSUER || claims.aud !== AUDIENCE || !claims.sub || !claims.sid || !claims.email || !claims.jti || claims.role !== "parent" || !Number.isFinite(claims.iat) || !Number.isFinite(claims.exp) || claims.exp <= now || claims.iat > now + 60) return null;
+    return claims;
+  } catch { return null; }
+}
+function cookieValue(request: Request, name: string): string | null {
+  const raw = request.headers.get("Cookie") || "";
+  for (const item of raw.split(";")) {
+    const separator = item.indexOf("=");
+    if (separator > 0 && item.slice(0, separator).trim() === name) return item.slice(separator + 1).trim();
+  }
+  return null;
+}
+function authCookies(access: string, refresh: string): string[] {
+  return [
+    `clubhouse_access=${access}; Path=/api; Max-Age=${ACCESS_SECONDS}; Secure; HttpOnly; SameSite=Strict`,
+    `clubhouse_refresh=${refresh}; Path=/api/auth; Max-Age=${SESSION_SECONDS}; Secure; HttpOnly; SameSite=Strict`
+  ];
+}
+function clearCookies(): string[] {
+  return [
+    "clubhouse_access=; Path=/api; Max-Age=0; Secure; HttpOnly; SameSite=Strict",
+    "clubhouse_refresh=; Path=/api/auth; Max-Age=0; Secure; HttpOnly; SameSite=Strict"
+  ];
+}
+function response(body: unknown, status = 200, cookies: string[] = []): Response {
+  const headers = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store, private", Pragma: "no-cache", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "Strict-Transport-Security": "max-age=31536000; includeSubDomains", "Permissions-Policy": "camera=(), geolocation=(), payment=(), microphone=(self)", "Cross-Origin-Resource-Policy": "same-origin" });
+  for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+  return new Response(JSON.stringify(body), { status, headers });
+}
+async function parseBody(request: Request): Promise<Record<string, unknown> | null> {
+  const contentType = request.headers.get("Content-Type") || "";
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (!contentType.toLowerCase().includes("application/json") || (Number.isFinite(length) && length > 8192)) return null;
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 8192) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+  } catch { return null; }
+  finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try {
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : null;
+  } catch { return null; }
+}
+function emailFrom(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+}
+function sessionCookie(sessionId: string, secret: string): string { return `${sessionId}.${secret}`; }
+function parseRefresh(value: string | null): { sessionId: string; secret: string } | null {
+  if (!value || value.length > 180) return null;
+  const [sessionId, secret, extra] = value.split(".");
+  return !extra && /^[0-9a-f-]{36}$/i.test(sessionId || "") && /^[A-Za-z0-9_-]{40,60}$/.test(secret || "") ? { sessionId, secret } : null;
+}
+async function createSession(db: AuthDatabase, user: { id: string; email: string }): Promise<{ sid: string; refresh: string; expiresAt: number }> {
+  const sid = crypto.randomUUID();
+  const refreshSecret = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const refresh = sessionCookie(sid, refreshSecret);
+  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
+  await db.prepare("INSERT INTO auth_sessions (id, user_id, refresh_hash, created_at, expires_at, revoked_at) VALUES (?, ?, ?, ?, ?, NULL)")
+    .bind(sid, user.id, await sha256(refreshSecret), Math.floor(Date.now() / 1000), expiresAt).run();
+  return { sid, refresh, expiresAt };
+}
+async function enforceRateLimit(env: AuthEnv, request: Request, keySuffix: string): Promise<boolean | null> {
+  if (!env.API_RATE_LIMITER) return null;
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  try {
+    const result = await env.API_RATE_LIMITER.limit({ key: `auth:${ip}:${keySuffix}`, delta: 15 });
+    return result.success;
+  } catch { return null; }
+}
+async function getAuthenticatedUser(request: Request, env: AuthEnv): Promise<{ id: string; email: string; role: "parent" } | null> {
+  const token = cookieValue(request, "clubhouse_access");
+  if (!token || !env.AUTH_JWT_SECRET || !env.AUTH_DB) return null;
+  const claims = await verifyAccessToken(token, env.AUTH_JWT_SECRET);
+  if (!claims) return null;
+  const session = await env.AUTH_DB.prepare("SELECT s.id, s.user_id, s.expires_at, s.revoked_at, u.email, u.role FROM auth_sessions s JOIN auth_users u ON u.id = s.user_id WHERE s.id = ? LIMIT 1").bind(claims.sid).first<{ id: string; user_id: string; expires_at: number; revoked_at: number | null; email: string; role: string }>();
+  if (!session || session.user_id !== claims.sub || session.revoked_at !== null || session.expires_at <= Math.floor(Date.now() / 1000) || session.role !== "parent") return null;
+  return { id: session.user_id, email: session.email, role: "parent" };
+}
+
+export async function handleAuthRequest(request: Request, env: AuthEnv, path: string): Promise<Response | null> {
+  if (!path.startsWith("/api/auth/")) return null;
+  if (!env.AUTH_DB || !env.AUTH_JWT_SECRET || env.AUTH_JWT_SECRET.length < 32) return response({ error: "Account services are temporarily unavailable. Please try again later." }, 503);
+  const url = new URL(request.url);
+  const route = path.slice("/api/auth".length);
+  if (!["/me"].includes(route)) {
+    if (request.headers.get("Origin") !== url.origin) return response({ error: "Request origin not allowed." }, 403);
+  }
+  if (route === "/me" && request.method === "GET") {
+    const user = await getAuthenticatedUser(request, env);
+    return user ? response({ authenticated: true, user }) : response({ authenticated: false, canRefresh: Boolean(cookieValue(request, "clubhouse_refresh")) }, 200);
+  }
+  if (request.method !== "POST") return response({ error: "Method not allowed." }, 405);
+  if (!["/register", "/login", "/refresh", "/logout"].includes(route)) return response({ error: "Account route not found." }, 404);
+  const ipAllowed = await enforceRateLimit(env, request, "ip:" + route);
+  if (ipAllowed === null) return response({ error: "Account protection is temporarily unavailable. Please try again shortly." }, 503);
+  if (!ipAllowed) return response({ error: "Too many account requests. Pause for a minute and try again." }, 429);
+
+  if (route === "/logout") {
+    const refresh = parseRefresh(cookieValue(request, "clubhouse_refresh"));
+    if (refresh) await env.AUTH_DB.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), refresh.sessionId).run();
+    const token = cookieValue(request, "clubhouse_access");
+    if (token) {
+      const claims = await verifyAccessToken(token, env.AUTH_JWT_SECRET);
+      if (claims) await env.AUTH_DB.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), claims.sid).run();
+    }
+    return response({ ok: true }, 200, clearCookies());
+  }
+
+  if (route === "/refresh") {
+    const refresh = parseRefresh(cookieValue(request, "clubhouse_refresh"));
+    if (!refresh) return response({ error: "Your session has expired. Please sign in again." }, 401, clearCookies());
+    const session = await env.AUTH_DB.prepare("SELECT s.id, s.user_id, s.refresh_hash, s.expires_at, s.revoked_at, u.email, u.role FROM auth_sessions s JOIN auth_users u ON u.id = s.user_id WHERE s.id = ? LIMIT 1").bind(refresh.sessionId).first<{ id: string; user_id: string; refresh_hash: string; expires_at: number; revoked_at: number | null; email: string; role: string }>();
+    const now = Math.floor(Date.now() / 1000);
+    if (!session || session.revoked_at !== null || session.expires_at <= now || session.role !== "parent") return response({ error: "Your session has expired. Please sign in again." }, 401, clearCookies());
+    const suppliedHash = await sha256(refresh.secret);
+    if (!constantTimeEqual(encoder.encode(suppliedHash), encoder.encode(session.refresh_hash))) {
+      await env.AUTH_DB.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(now, refresh.sessionId).run();
+      return response({ error: "This session could not be renewed. Please sign in again." }, 401, clearCookies());
+    }
+    const nextSecret = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const nextRefresh = sessionCookie(refresh.sessionId, nextSecret);
+    const update = await env.AUTH_DB.prepare("UPDATE auth_sessions SET refresh_hash = ?, rotated_at = ? WHERE id = ? AND refresh_hash = ? AND revoked_at IS NULL AND expires_at > ?")
+      .bind(await sha256(nextSecret), now, refresh.sessionId, session.refresh_hash, now).run();
+    if ((update.meta?.changes || 0) !== 1) return response({ error: "Your session changed. Please sign in again." }, 401, clearCookies());
+    const access = await signAccessToken({ sub: session.user_id, sid: session.id, email: session.email, role: "parent", iss: ISSUER, aud: AUDIENCE, iat: now, exp: now + ACCESS_SECONDS, jti: crypto.randomUUID() }, env.AUTH_JWT_SECRET);
+    return response({ ok: true }, 200, authCookies(access, nextRefresh));
+  }
+
+  const body = await parseBody(request);
+  if (!body) return response({ error: "Send a valid JSON request no larger than 8 KB." }, 400);
+  const email = emailFrom(body.email);
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!email || password.length < 12 || password.length > 128) return response({ error: "Enter a valid email and a password between 12 and 128 characters." }, 400);
+  const emailAllowed = await enforceRateLimit(env, request, "email:" + await sha256(email));
+  if (emailAllowed === null) return response({ error: "Account protection is temporarily unavailable. Please try again shortly." }, 503);
+  if (!emailAllowed) return response({ error: "Too many account attempts for this address. Pause and try again." }, 429);
+
+  if (route === "/register") {
+    const passwordHash = await hashPassword(password);
+    const userId = crypto.randomUUID();
+    const now = Math.floor(Date.now() / 1000);
+    try {
+      await env.AUTH_DB.prepare("INSERT INTO auth_users (id, email, password_hash, role, created_at, updated_at) VALUES (?, ?, ?, 'parent', ?, ?)")
+        .bind(userId, email, passwordHash, now, now).run();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (/unique|constraint/i.test(message)) return response({ ok: true, message: "If this email can be registered, the account is ready. Try signing in." }, 201);
+      return response({ error: "We could not create the account right now. Please try again." }, 503);
+    }
+    const session = await createSession(env.AUTH_DB, { id: userId, email });
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const access = await signAccessToken({ sub: userId, sid: session.sid, email, role: "parent", iss: ISSUER, aud: AUDIENCE, iat: nowSeconds, exp: nowSeconds + ACCESS_SECONDS, jti: crypto.randomUUID() }, env.AUTH_JWT_SECRET);
+    return response({ ok: true, user: { id: userId, email, role: "parent" } }, 201, authCookies(access, session.refresh));
+  }
+
+  const user = await env.AUTH_DB.prepare("SELECT id, email, password_hash, role FROM auth_users WHERE email = ? LIMIT 1").bind(email).first<{ id: string; email: string; password_hash: string; role: string }>();
+  if (!user || user.role !== "parent") {
+    await derivePassword(password, new Uint8Array(16)); // Keep unknown-account login timing close to a real password check.
+    return response({ error: "Email or password is incorrect." }, 401);
+  }
+  const valid = await verifyPassword(password, user.password_hash);
+  if (!valid) return response({ error: "Email or password is incorrect." }, 401);
+  const session = await createSession(env.AUTH_DB, user);
+  const now = Math.floor(Date.now() / 1000);
+  const access = await signAccessToken({ sub: user.id, sid: session.sid, email: user.email, role: "parent", iss: ISSUER, aud: AUDIENCE, iat: now, exp: now + ACCESS_SECONDS, jti: crypto.randomUUID() }, env.AUTH_JWT_SECRET);
+  return response({ ok: true, user: { id: user.id, email: user.email, role: "parent" } }, 200, authCookies(access, session.refresh));
+}
