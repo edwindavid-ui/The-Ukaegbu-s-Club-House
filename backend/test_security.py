@@ -126,8 +126,13 @@ def test_child_guide_prompt_protects_private_data_and_treats_context_as_untruste
     assert "Current page and lesson context" in prompt
 
 
-def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypatch):
+def test_voice_chat_returns_server_generated_speech_with_answer(monkeypatch):
     calls = []
+
+    async def fake_speech(api_key, text, age_band):
+        assert text == "A star is a huge ball of hot glowing gas."
+        assert age_band == "9–12"
+        return b"RIFF", "test-tts-model"
 
     async def fake_interaction(api_key, body, models, timeout=20):
         calls.append(body)
@@ -142,6 +147,7 @@ def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypat
         }, "test-text-model"
 
     monkeypatch.setattr(main, "gemini_interaction_with_fallback", fake_interaction)
+    monkeypatch.setattr(main, "synthesize_speech", fake_speech)
     response = client.post(
         "/api/v1/voice-chat",
         headers=INTERNAL,
@@ -157,8 +163,9 @@ def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypat
     body = response.json()
     assert body["transcript"] == "What is a star?"
     assert body["answer"] == "A star is a huge ball of hot glowing gas."
-    assert body["audioBase64"] == ""
-    assert body["speechModel"] == "on-demand"
+    assert body["audioBase64"] == "UklGRg=="
+    assert body["speechModel"] == "test-tts-model"
+    assert body["mimeType"] == "audio/wav"
     assert len(calls) == 1
     assert calls[0]["input"][1]["type"] == "audio"
     assert calls[0]["store"] is False
@@ -193,7 +200,7 @@ def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
     model, body, timeout = calls[0]
     assert model == "gemini-3.8-flash-tts"
     assert body["generationConfig"]["responseModalities"] == ["AUDIO"]
-    assert body["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == "Callirrhoe"
+    assert body["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == "Aoede"
     text_part = body["contents"][0]["parts"][0]
     assert text_part["text"] == "A star makes its own light."
     assert "natural conversational phrasing" in text_part["speechMetadata"]["style"]

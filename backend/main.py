@@ -545,30 +545,26 @@ async def tutor(data: TutorRequest, request: Request):
     }
 
 
-@app.post("/api/v1/voice")
-async def voice(data: SpeechRequest, request: Request):
-    api_key = api_key_for(request)
+async def synthesize_speech(api_key: str, text: str, age_band: str) -> tuple[bytes, str]:
     style = VOICE_STYLE + (
-        " Keep the pace gentle but not slow, use a bright reassuring tone, and make explanations sound like a real person talking to one child."
-        if data.ageBand == "5–7"
-        else " Use an easy-going, engaging teacher voice with a confident natural pace and a little more energy on surprising facts."
+        " Keep the pace gentle but lively, use a bright reassuring tone, and sound like a warm, expressive educator speaking directly to one child."
+        if age_band == "5–7"
+        else " Use a warm, expressive educator voice with natural pacing, varied emphasis and an easy conversational rhythm."
     )
-    # Gemini 3.8 Flash TTS uses the documented GenerateContent audio response.
-    # Speech metadata controls delivery without being read as part of the transcript.
     payload, selected_tts_model = await gemini_with_fallback(
         api_key,
         {
             "contents": [{
                 "role": "user",
                 "parts": [{
-                    "text": data.text,
+                    "text": text[:1800],
                     "speechMetadata": {"style": style},
                 }],
             }],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {
-                    "voiceConfig": {"voice": "Callirrhoe"},
+                    "voiceConfig": {"voice": "Aoede"},
                 },
             },
         },
@@ -578,6 +574,13 @@ async def voice(data: SpeechRequest, request: Request):
     audio = response_audio(payload)
     if not audio:
         raise HTTPException(503, "Gemini did not return speech audio. Please try again.")
+    return audio, selected_tts_model
+
+
+@app.post("/api/v1/voice")
+async def voice(data: SpeechRequest, request: Request):
+    api_key = api_key_for(request)
+    audio, selected_tts_model = await synthesize_speech(api_key, data.text, data.ageBand)
     return Response(content=audio, media_type="audio/wav", headers={"X-AI-Model": selected_tts_model})
 
 
@@ -643,14 +646,26 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
         answer = answer_part.strip()[:1800]
     if not answer:
         raise HTTPException(503, "Gemini could not understand that recording. Please try again.")
+
+    # Return the same server-generated educator voice used by the Read Aloud control.
+    # Keep the transcript and answer available if TTS is temporarily rate-limited.
+    speech_audio = b""
+    speech_model = "browser-fallback"
+    try:
+        speech_audio, speech_model = await synthesize_speech(api_key, answer, data.ageBand)
+    except HTTPException as speech_error:
+        print(f"Gemini voice-chat TTS unavailable; using device speech fallback: {speech_error.detail}")
+    except Exception as speech_error:
+        print(f"Gemini voice-chat TTS failed ({type(speech_error).__name__}); using device speech fallback.")
+
     return {
         "transcript": transcript,
         "answer": answer,
-        "audioBase64": "",
+        "audioBase64": base64.b64encode(speech_audio).decode("ascii") if speech_audio else "",
         "mimeType": "audio/wav",
         "provider": "Google Gemini",
         "model": selected_text_model,
-        "speechModel": "on-demand",
+        "speechModel": speech_model,
     }
 
 

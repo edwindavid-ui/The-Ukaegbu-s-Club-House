@@ -128,6 +128,24 @@ export default function ChatDock({ ageBand, context }: Props) {
       } else setError(err instanceof Error ? err.message : "Audio playback is not supported in this browser.");
     }
   }
+  async function playVoiceAnswer(text: string) {
+    if (playbackUrl.current) {
+      try {
+        playback.current?.pause();
+        const audio = new Audio(playbackUrl.current);
+        playback.current = audio;
+        await audio.play();
+        return;
+      } catch {
+        if (playbackUrl.current) {
+          URL.revokeObjectURL(playbackUrl.current);
+          playbackUrl.current = null;
+        }
+      }
+    }
+    await speak(text);
+  }
+
   useEffect(() => {
     const prefill = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
@@ -240,7 +258,7 @@ export default function ChatDock({ ageBand, context }: Props) {
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide">−</button></header>
         <div className="nc-guide-messages" aria-live="polite">
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
-          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void speak(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
+          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceAnswer(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
           {busy && <p className="nc-guide-thinking" role="status">Thinking about that…</p>}
           {error && <p className="nc-error" role="alert">{error}</p>}<div ref={bottom}/>
         </div>
