@@ -38,7 +38,7 @@ machines:{little:{intro:'Simple machines help people move or lift things. You ca
 
 };
 export const videos:Record<string,{title:string;provider:string;url:string;id?:string;note:string}>={
- water:{title:'The Great Aqua Adventure: The Water Cycle',provider:'Crash Course Kids',url:'https://www.youtube.com/results?search_query=Crash+Course+Kids+water+cycle',note:'A guided explanation of evaporation, condensation and precipitation.'},
- plants:{title:'How Does a Seed Become a Plant?',provider:'SciShow Kids',url:'https://www.youtube.com/results?search_query=SciShow+Kids+seed+germination',note:'A short seed-to-plant explainer.'},
+ water:{title:'The Great Aqua Adventure: The Water Cycle',provider:'Crash Course Kids',url:'https://www.youtube.com/watch?v=z5G4NCwWUxY',id:'z5G4NCwWUxY',note:'A guided explanation of evaporation, condensation and precipitation.'},
+ plants:{title:'How Does a Seed Become a Plant?',provider:'SciShow Kids',url:'https://www.youtube.com/watch?v=-rJdVQNy6TY',id:'-rJdVQNy6TY',note:'A short seed-to-plant explainer.'},
  space:{title:'The Solar System’s Formation',provider:'NASA Space Place in a Snap',url:'https://spaceplace.nasa.gov/',note:'NASA Space Place presents a 20-minute Earth and space science collection, including questions about the Solar System.'}
 };
