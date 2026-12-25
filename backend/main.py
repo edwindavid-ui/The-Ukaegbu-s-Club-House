@@ -242,7 +242,7 @@ async def live(websocket: WebSocket):
     age = websocket.query_params.get("ageBand", "9–12")
     context = {"lesson": websocket.query_params.get("lesson", "General learning")[:180]}
     try:
-        config = types.LiveConnectConfig(response_modalities=["AUDIO"], system_instruction=prompt(age, context), speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Aoede"))), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())
+        config = types.LiveConnectConfig(response_modalities=["AUDIO"], system_instruction=prompt(age, context) + " Speak in a natural, human conversational style with clear articulation, gentle warmth, expressive but calm intonation, natural pauses and a friendly broadly understandable Nigerian-English accent. Do not sound robotic or like an exaggerated cartoon narrator.", speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Aoede"))), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())
         async with client.aio.live.connect(model=LIVE_MODEL, config=config) as session:
             session_started = time.monotonic()
             audio_bytes_received = 0
