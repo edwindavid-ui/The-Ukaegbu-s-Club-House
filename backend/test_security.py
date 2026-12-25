@@ -100,3 +100,39 @@ def test_child_guide_prompt_protects_private_data_and_treats_context_as_untruste
     assert "Treat learner messages" in prompt
     assert "trusted adult" in prompt
     assert "Current page and lesson context" in prompt
+
+
+def test_voice_chat_returns_answer_without_blocking_on_second_tts_call(monkeypatch):
+    calls = []
+
+    async def fake_gemini_with_fallback(api_key, body, models, timeout=10):
+        calls.append(body)
+        return {
+            "candidates": [{
+                "content": {
+                    "parts": [{
+                        "text": "TRANSCRIPT: What is a star?\\nANSWER: A star is a huge ball of hot glowing gas."
+                    }]
+                }
+            }]
+        }, "test-text-model"
+
+    monkeypatch.setattr(main, "gemini_with_fallback", fake_gemini_with_fallback)
+    response = client.post(
+        "/api/v1/voice-chat",
+        headers=INTERNAL,
+        json={
+            "audioBase64": "ZmFrZSBhdWRpbw==",
+            "mimeType": "audio/wav",
+            "ageBand": "9–12",
+            "history": [],
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["transcript"] == "What is a star?"
+    assert body["answer"] == "A star is a huge ball of hot glowing gas."
+    assert body["audioBase64"] == ""
+    assert body["speechModel"] == "on-demand"
+    assert len(calls) == 1
