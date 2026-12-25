@@ -150,7 +150,7 @@ async def voice(data: SpeechRequest):
                 contents=[{"role": "user", "parts": [{"text": data.text, "speech_metadata": {"style": VOICE_STYLE + (" Speak a little slower and extra gently for a young child." if data.ageBand == "5–7" else " Speak naturally, with confident warmth and a conversational pace.")}}]}],
                 config={
                     "response_modalities": ["AUDIO"],
-                    "speech_config": {"voice_config": {"voice": "Sulafat"}},
+                    "speech_config": {"voice_config": {"voice": "Aoede"}},
                     "http_options": {"extra_body": {"generationConfig": {"responseFormat": [{"audio": {"mimeType": "AUDIO_WAV", "sampleRate": 48000}}]}}},
                 },
             ),
@@ -208,7 +208,7 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
                 contents=[{"role": "user", "parts": [{"text": answer, "speech_metadata": {"style": VOICE_STYLE + " Speak directly to a child with varied intonation, subtle warmth and realistic pauses; do not sound like a narrator reading a script."}}]}],
                 config={
                     "response_modalities": ["AUDIO"],
-                    "speech_config": {"voice_config": {"voice": "Sulafat"}},
+                    "speech_config": {"voice_config": {"voice": "Aoede"}},
                     "http_options": {"extra_body": {"generationConfig": {"responseFormat": [{"audio": {"mimeType": "AUDIO_WAV", "sampleRate": 48000}}]}}},
                 },
             ),
