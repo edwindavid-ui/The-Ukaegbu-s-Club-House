@@ -150,9 +150,12 @@ async function enforceRateLimit(env: AuthEnv, request: Request, keySuffix: strin
   if (!env.API_RATE_LIMITER) return null;
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   try {
-    const result = await env.API_RATE_LIMITER.limit({ key: `auth:${ip}:${keySuffix}` });
+    const result = await env.API_RATE_LIMITER.limit({ key: `auth:${ip}:${keySuffix}`, delta: 15 });
     return result.success;
-  } catch { return null; }
+  } catch (error) {
+    console.error(JSON.stringify({ event: "auth_rate_limit_failed", keySuffix, reason: error instanceof Error ? error.message.slice(0, 240) : "unknown" }));
+    return null;
+  }
 }
 async function getAuthenticatedUser(request: Request, env: AuthEnv): Promise<{ id: string; email: string; role: "parent" } | null> {
   const token = cookieValue(request, "clubhouse_access");
