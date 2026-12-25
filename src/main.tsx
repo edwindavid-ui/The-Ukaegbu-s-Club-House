@@ -9,7 +9,7 @@ class AppErrorBoundary extends Component<{children:ReactNode},{failed:boolean}>{
   static getDerivedStateFromError(){return {failed:true};}
   componentDidCatch(error:Error,info:ErrorInfo){console.error('Club House render failure',error,info.componentStack);}
   render(){
-    if(this.state.failed)return <main style={{minHeight:'100svh',display:'grid',placeItems:'center',padding:24,background:'#f6f3e9',color:'#25291f',fontFamily:'system-ui,sans-serif'}}><section style={{maxWidth:440,textAlign:'center'}}><div style={{fontSize:36}}>✳</div><h1>Let’s get your learning world back.</h1><p>Something interrupted this page. Your saved progress has not been cleared.</p><button onClick={()=>window.location.reload()} style={{padding:'13px 20px',border:0,borderRadius:8,background:'#25291f',color:'#fff',fontWeight:700}}>Reload the Club House</button></section></main>;
+    if(this.state.failed)return <main style={{minHeight:'100svh',display:'grid',placeItems:'center',padding:24,background:'#f6f3e9',color:'#25291f',fontFamily:'system-ui,sans-serif'}}><section style={{maxWidth:440,textAlign:'center'}}><span className="loading-mark" aria-hidden="true"/><h1>Let’s get your learning world back.</h1><p>Something interrupted this page. Your saved progress has not been cleared.</p><button onClick={()=>window.location.reload()} style={{padding:'13px 20px',border:0,borderRadius:8,background:'#25291f',color:'#fff',fontWeight:700}}>Reload the Club House</button></section></main>;
     return this.props.children;
   }
 }
