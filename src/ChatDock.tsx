@@ -1,4 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Glass, type GlassOptics } from "@samasante/liquid-glass";
+
+const GUIDE_GLASS: Partial<GlassOptics> = { mapSize: 256, depth: 0.3, curvature: 0.42, strength: 0.18, dispersion: 0.2, bend: 0.38, bendWidth: 0.09, frost: 2.4, brightness: 0.16, specular: 1.2, sheen: 1, sheenWidth: 2.4, glow: 0.2, clipToShape: true, softEdge: true };
+
+function GuideMascot() { return <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19 7 7l11 7M40 19l1-12-11 7" fill="#8dbb91" stroke="#47734e" strokeWidth="2" strokeLinejoin="round"/><path d="M7 24c0-10 7-17 17-17s17 7 17 17-7 17-17 17S7 34 7 24Z" fill="#d9ebd7" stroke="#47734e" strokeWidth="2"/><ellipse cx="17" cy="23" rx="6" ry="7" fill="#fff" stroke="#739779"/><ellipse cx="31" cy="23" rx="6" ry="7" fill="#fff" stroke="#739779"/><circle cx="18" cy="24" r="2.5" fill="#294b32"/><circle cx="30" cy="24" r="2.5" fill="#294b32"/><path d="m21 31 3 3 3-3" fill="#d49a53" stroke="#9a6a36" strokeWidth="1.5" strokeLinejoin="round"/></svg>; }
 
 type AgeBand = "explorers" | "innovators";
 type Message = { role: "user" | "assistant"; content: string };
@@ -103,8 +108,8 @@ export default function ChatDock({ ageBand, context }: Props) {
   function stopVoice() { if (recorder.current?.state === "recording") recorder.current.stop(); setRecording(false); }
 
   return <aside className={"nc-guide-dock " + (open ? "is-open" : "")} aria-label="Club House learning guide">
-    {!open ? <button className="nc-guide-launch" onClick={() => setOpen(true)} aria-expanded="false"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Ask the Guide</b><small>Here whenever you need help</small></span><span className="nc-guide-launch-arrow" aria-hidden="true">↗</span></button> :
-      <section className="nc-guide-panel" aria-label="Chat with the Club House Guide">
+    {!open ? <Glass className="nc-guide-launch-glass" optics={GUIDE_GLASS} style={{borderRadius:18,background:"rgba(248,252,247,.32)"}}><button className="nc-guide-launch" onClick={() => setOpen(true)} aria-expanded="false"><span className="nc-guide-orb"><GuideMascot/></span><span><b>Ask the Guide</b><small>Here whenever you need help</small></span><span className="nc-guide-launch-arrow" aria-hidden="true">↗</span></button></Glass> :
+      <Glass className="nc-guide-panel-glass" optics={GUIDE_GLASS} style={{borderRadius:24,background:"rgba(249,252,248,.38)",boxShadow:"0 22px 70px rgba(21,42,28,.23)"}}><section className="nc-guide-panel" aria-label="Chat with the Club House Guide">
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={() => setOpen(false)} aria-label="Minimise learning guide">−</button></header>
         <div className="nc-guide-messages" aria-live="polite">
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
@@ -118,6 +123,6 @@ export default function ChatDock({ ageBand, context }: Props) {
           <div><button type="button" className={recording ? "recording" : ""} onClick={recording ? stopVoice : () => void startVoice()} disabled={busy}>{recording ? "Stop voice" : "Voice"}</button><button type="submit" disabled={busy || !question.trim()}>{busy ? "Thinking…" : "Send"}</button></div>
         </form>
         <p className="nc-guide-privacy">Don't share your full name, address, school or other private details. Ask a trusted adult before using the microphone.</p>
-      </section>}
+      </section></Glass>}
   </aside>;
 }
