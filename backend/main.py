@@ -82,7 +82,19 @@ async def gemini(
             signal=AbortSignal.timeout(int(timeout * 1000)),
         )
         if response.status >= 400:
-            print(f"Gemini request failed: model={model} status={response.status}")
+            error_text = await response.text()
+            try:
+                error_payload = json.loads(error_text)
+                error_info = error_payload.get("error", {})
+                error_code = error_info.get("status", "unknown")
+                error_message = str(error_info.get("message", ""))[:240]
+            except (json.JSONDecodeError, AttributeError):
+                error_code = "unparsed"
+                error_message = error_text[:240]
+            print(
+                f"Gemini request failed: model={model} status={response.status} "
+                f"code={error_code} message={error_message}"
+            )
             if response.status == 429:
                 raise HTTPException(
                     status_code=429,
