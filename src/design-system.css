@@ -658,7 +658,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 
 /* A faint Bayer-like crosshatch adds print texture without raster assets. */
-.nc-home::after, .nc-entry::after {
+.nc-home::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -699,3 +699,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .nc-card:hover > img { filter:grayscale(.35) contrast(1.04); }
 .nc-card > span, .nc-card > strong, .nc-card > small, .nc-card > b { position:relative; z-index:2; }
 @media(prefers-reduced-motion:reduce){.nc-card:has(> img)::before{transition:none}}
+
+/* Separate halftone dots on the age selector from the home-page dither grain. */
+.nc-entry::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .09;
+  background-image: radial-gradient(rgb(49 83 55 / 40%) .55px, transparent .75px);
+  background-size: 5px 5px;
+  mask-image: linear-gradient(135deg, #000, transparent 72%);
+}
+/* Warm two-ink image grade on thumbnails; hover restores the source photograph. */
+.nc-card img { filter: grayscale(.22) sepia(.18) saturate(.9) contrast(1.03); }
+.nc-card:hover img { filter: grayscale(0) sepia(0) saturate(1.02) contrast(1.04); }
+@media (prefers-reduced-motion: reduce) { .nc-entry::after { animation: none !important; } }
