@@ -1,7 +1,7 @@
 interface AssetBinding { fetch(request: Request): Promise<Response> }
 interface AIChatBinding { run(model: string, input: unknown, options?: unknown): Promise<any> }
 interface RateLimitBinding { limit(input:{key:string;delta?:number}):Promise<{success:boolean}> }
-interface Env { ASSETS: AssetBinding; AI: AIChatBinding; GEMINI_API_KEY?: string; API_RATE_LIMITER?: RateLimitBinding }
+interface Env { ASSETS: AssetBinding; AI: AIChatBinding; GEMINI_API_KEY?: string; FASTAPI_API_URL?: string; API_RATE_LIMITER?: RateLimitBinding }
 
 const FALLBACK_MODEL = "@cf/zai-org/glm-4.7-flash";
 const VOICE_MODEL = "@cf/deepgram/aura-2-en";
@@ -96,6 +96,15 @@ export default {
       console.log(JSON.stringify({event:"api_response",requestId,path:pathname,status,durationMs:Date.now()-startedAt}));
       return json({...body,requestId},status,{"X-Request-ID":requestId,...headers});
     };
+    if (pathname === "/api/live" && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
+      if (!env.FASTAPI_API_URL) return respond({error:"Live voice is not connected yet."},503);
+      const target = new URL("/api/v1/live" + url.search, env.FASTAPI_API_URL);
+      return fetch(new Request(target.toString(), request));
+    }
+    if ((pathname === "/api/tutor" || pathname === "/api/voice") && env.FASTAPI_API_URL) {
+      const target = new URL("/api/v1" + pathname.slice(4), env.FASTAPI_API_URL);
+      return fetch(new Request(target.toString(), request));
+    }
     if (pathname === "/api/health" && request.method === "GET") return respond({
       ok: true,
       aiConfigured: Boolean(env.AI),
