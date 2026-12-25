@@ -13,10 +13,10 @@ from google.genai import types
 API_KEY = os.getenv("GEMINI_API_KEY", "")
 TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
 LIVE_MODEL = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
-TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
 ORIGINS = [v.strip() for v in os.getenv("ALLOWED_ORIGINS", "").split(",") if v.strip()]
 MAX_LIVE = int(os.getenv("MAX_ACTIVE_LIVE_SESSIONS", "12"))
-client = genai.Client(api_key=API_KEY) if API_KEY else None
+client = genai.Client(api_key=API_KEY, http_options={"api_version": "v1beta"}) if API_KEY else None
 active_live = 0
 windows: dict[str, deque[float]] = defaultdict(deque)
 
