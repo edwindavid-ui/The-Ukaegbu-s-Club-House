@@ -9,7 +9,7 @@ const items:Item[]=[
  {id:'games',label:'Games arcade',short:'Games',icon:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.8 5l-1 3.2a2 2 0 0 1-3.2 1l-2.1-1.7h-5l-2.1 1.7a2 2 0 0 1-3.2-1L3.2 13A4 4 0 0 1 7 8Z"/><path d="M8 10v4m-2-2h4m6-1h.01M18 13h.01"/></svg>}
 ];
 export default function ClubhouseDock({active,onChange,onHome,onAge}:{active:string;onChange:(id:Item['id'])=>void;onHome:()=>void;onAge:()=>void}){
- return <div className="clubhouse-dock-wrap"><Glass className="clubhouse-dock" optics={{strength:.16,depth:.9,curvature:.32,dispersion:.16,bend:.3,sheen:1.2,frost:1.5,glow:.08}}>
+ return <div className="clubhouse-dock-wrap"><span className="dock-cartoon dock-cartoon-left" aria-hidden="true"><i/><b/></span><span className="dock-cartoon dock-cartoon-right" aria-hidden="true"><i/><b/></span><Glass className="clubhouse-dock" optics={{strength:.16,depth:.9,curvature:.32,dispersion:.16,bend:.3,sheen:1.2,frost:1.5,glow:.08}}>
   <button className="dock-home" type="button" onClick={onHome} aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 9.5V21h13V9.5M9 21v-7h6v7"/></svg><span>Home</span></button>
   <nav className="dock-items" aria-label="Main learning navigation">{items.map(item=><button key={item.id} type="button" className={active===item.id?'is-active':''} aria-current={active===item.id?'page':undefined} onClick={()=>onChange(item.id)}><span className="dock-icon">{item.icon}</span><span>{item.label}</span></button>)}</nav>
   <button className="dock-age" type="button" onClick={onAge} aria-label="Change age group"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-8-8h16M7 7l10 10M17 7 7 17"/></svg><span>Age</span></button>
