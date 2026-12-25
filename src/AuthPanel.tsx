@@ -40,8 +40,8 @@ export default function AuthPanel({ onClose = () => {}, onAuthenticated, onSigne
           }
         }
         if (active && data?.authenticated) { setUser(data.user); authenticatedRef.current?.(); }
-      } catch {
-        if (active) setError("We could not check your account. Please try again.");
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "We could not check your account. Please try again.");
       } finally {
         if (active) setChecking(false);
       }
