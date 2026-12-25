@@ -50,7 +50,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     try {
       const response = await fetch("/api/v1/voice", {
-        method: "POST", headers: { "Content-Type": "application/json", Accept: "audio/wav" },
+        method: "POST", headers: { ...sessionHeaders(), Accept: "audio/wav" },
         signal: AbortSignal.timeout(45000),
         body: JSON.stringify({ text: text.slice(0, 1800), ageBand: age })
       });
@@ -90,7 +90,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     setMessages(next); setQuestion(""); setBusy(true); setError("");
     try {
       const response = await fetch("/api/v1/tutor", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: sessionHeaders(),
         signal: AbortSignal.timeout(45000),
         body: JSON.stringify({
           question: q, ageBand: age, history: messages.slice(-8),
@@ -136,7 +136,7 @@ export default function ChatDock({ ageBand, context }: Props) {
             reader.onerror = reject; reader.readAsDataURL(blob);
           });
           const response = await fetch("/api/v1/voice-chat", {
-            method: "POST", headers: { "Content-Type": "application/json" },
+            method: "POST", headers: sessionHeaders(),
             signal: AbortSignal.timeout(90000),
             body: JSON.stringify({ audioBase64, mimeType: blob.type.split(";")[0], ageBand: age, context, history: messages.slice(-6) })
           });
