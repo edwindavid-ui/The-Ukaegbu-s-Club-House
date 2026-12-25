@@ -170,6 +170,19 @@ async def validation_error_handler(_: Request, exc: RequestValidationError):
     return JSONResponse(status_code=422, content={"error": message})
 
 
+@app.exception_handler(Exception)
+async def unexpected_error_handler(request: Request, exc: Exception):
+    request_id = request.headers.get("X-Request-ID", "unknown")[:80]
+    print(
+        f"Unhandled FastAPI error: request_id={request_id} "
+        f"path={request.url.path} type={type(exc).__name__}"
+    )
+    return JSONResponse(
+        status_code=500,
+        content={"error": "The private learning service encountered an internal error."},
+    )
+
+
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
     request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))[:80]
