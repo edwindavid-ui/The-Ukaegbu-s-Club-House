@@ -11,3 +11,7 @@
 .buddy-actions .buddy-stop{min-height:42px;margin:0;border-radius:6px}
 @media(max-width:600px){.buddy-panel{max-height:min(82dvh,720px);padding:16px}.buddy-voice-card{align-items:flex-start}.buddy-voice-card button{min-width:84px}}
 @media(prefers-reduced-motion:reduce){.buddy-panel *,.buddy-launch *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.buddy-voice-card .buddy-live{background:#72865a;color:#fff;border:1px solid #61754b}
+.buddy-voice-card .buddy-live:hover{background:#5e7348}
+.buddy-voice-card .buddy-live:focus-visible{outline:3px solid #a7bd86;outline-offset:3px}
