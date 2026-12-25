@@ -123,14 +123,15 @@ export default {
 
     if (path === "/api/ready" && request.method === "GET") {
       const { response, data } = await backendHealth(env, requestId);
-      const ready = Boolean(response?.ok && data?.configured && env.GEMINI_API_KEY && env.API_RATE_LIMITER && env.AUTH_DB && env.AUTH_JWT_SECRET);
+      const ready = Boolean(response?.ok && data?.configured && env.GEMINI_API_KEY && env.API_RATE_LIMITER && env.AUTH_DB && env.AUTH_JWT_SECRET && env.AUTH_PASSWORD_PEPPER);
       log(ready ? 200 : 503);
       return json({
         ok: ready,
         fastApiConnected: Boolean(response?.ok),
         geminiConfigured: Boolean(data?.configured && env.GEMINI_API_KEY),
         rateLimitConfigured: Boolean(env.API_RATE_LIMITER),
-        authConfigured: Boolean(env.AUTH_DB && env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32),
+        authConfigured: Boolean(env.AUTH_DB && env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32 && env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32),
+        passwordPepperConfigured: Boolean(env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32),
         authDatabaseBound: Boolean(env.AUTH_DB),
         jwtSecretLengthValid: Boolean(env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32),
         liveVoiceConfigured: false,
