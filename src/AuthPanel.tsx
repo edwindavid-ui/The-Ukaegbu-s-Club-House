@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 type ParentUser = { id: string; email: string; role: "parent" };
 type Mode = "login" | "register";
 
-export default function AuthPanel({ onClose = () => {}, onAuthenticated, fullPage = false }: { onClose?: () => void; onAuthenticated?: () => void; fullPage?: boolean }) {
+export default function AuthPanel({ onClose = () => {}, onAuthenticated, onSignedOut, fullPage = false }: { onClose?: () => void; onAuthenticated?: () => void; onSignedOut?: () => void; fullPage?: boolean }) {
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -88,7 +88,7 @@ export default function AuthPanel({ onClose = () => {}, onAuthenticated, fullPag
     try {
       const response = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" } });
       if (!response.ok) throw new Error("We could not sign you out. Please try again.");
-      setUser(null); setMessage("You have signed out.");
+      setUser(null); setMessage("You have signed out."); onSignedOut?.();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Sign out failed."); }
     finally { setBusy(false); }
   }
