@@ -17,6 +17,7 @@ export default function ChatDock({ ageBand, context }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
+  const [justSent, setJustSent] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const bottom = useRef<HTMLDivElement>(null);
@@ -58,6 +59,7 @@ export default function ChatDock({ ageBand, context }: Props) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "The guide is having trouble connecting. Please try again.");
       setMessages([...next, { role: "assistant", content: data.answer || "I couldn't make an answer just yet. Try asking another way." }]);
+      setJustSent(true); window.setTimeout(() => setJustSent(false), 1300);
     } catch (err) {
       setMessages(next); setError(err instanceof Error ? err.message : "Connection problem. Please try again.");
     } finally { setBusy(false); }
@@ -120,7 +122,7 @@ export default function ChatDock({ ageBand, context }: Props) {
         <form className="nc-guide-compose" onSubmit={event => { event.preventDefault(); void ask(); }}>
           <label className="nc-sr" htmlFor="nc-guide-question">Ask the learning guide</label>
           <textarea id="nc-guide-question" rows={2} maxLength={1200} value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about what you're exploring…" onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void ask(); } }} />
-          <div><button type="button" className={recording ? "recording" : ""} onClick={recording ? stopVoice : () => void startVoice()} disabled={busy}>{recording ? "Stop voice" : "Voice"}</button><button type="submit" disabled={busy || !question.trim()}>{busy ? "Thinking…" : "Send"}</button></div>
+          <div><button type="button" className={recording ? "recording" : ""} onClick={recording ? stopVoice : () => void startVoice()} disabled={busy}>{recording ? "Stop voice" : "Voice"}</button><button type="submit" className="nc-to-sent" disabled={busy || !question.trim()}>{busy ? "Thinking…" : justSent ? "Sent" : "Send"}</button></div>
         </form>
         <p className="nc-guide-privacy">Don't share your full name, address, school or other private details. Ask a trusted adult before using the microphone.</p>
       </section></Glass>}

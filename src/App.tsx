@@ -21,6 +21,65 @@ function CursorRing(){const ref=useRef<HTMLSpanElement>(null);useEffect(()=>{con
 function RollLetters({text}:{text:string}){return <span className="nc-letter-roll" aria-label={text}>{Array.from(text).map((char,i)=><span aria-hidden="true" key={i} style={{'--letter-index':i} as React.CSSProperties}>{char===' '?'\u00a0':char}</span>)}</span>}
 function loadCompleted(band:AgeBand){try{const value=JSON.parse(localStorage.getItem(`ukaegbu-completed-${band}`)||"[]");return Array.isArray(value)?value.filter((x):x is string=>typeof x==="string"):[]}catch{return []}}
 
+type DictionaryEntry = { word:string; phonetic?:string; phonetics?:{text?:string;audio?:string}[]; meanings?:{partOfSpeech:string;definitions:{definition:string;example?:string}[]}[] };
+function DictionaryLookup({ageBand}:{ageBand:AgeBand}) {
+  const [word,setWord]=useState("");
+  const [entry,setEntry]=useState<DictionaryEntry|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [audioBusy,setAudioBusy]=useState(false);
+  const audioRef=useRef<HTMLAudioElement|null>(null);
+  async function lookup(event:React.FormEvent) {
+    event.preventDefault();
+    const term=word.trim().toLowerCase();
+    if(!/^[a-z][a-z'-]{0,39}$/.test(term)){setError("Enter one English word using letters, an apostrophe or a hyphen.");return;}
+    setBusy(true);setError("");setEntry(null);
+    try {
+      const key="clubhouse-dictionary-v1:"+term;
+      let data:DictionaryEntry[]|null=null;
+      try { const cached=localStorage.getItem(key); if(cached){const parsed=JSON.parse(cached);if(parsed.saved>Date.now()-86400000)data=parsed.data;} } catch {}
+      if(!data) {
+        const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(term),{headers:{Accept:"application/json"}});
+        if(!response.ok)throw new Error(response.status===404?"We couldn't find that word. Try checking the spelling.":"The dictionary is taking a little break. Please try again.");
+        data=await response.json();
+        if(!Array.isArray(data)||!data.length)throw new Error("No definition was found for that word.");
+        if(!data[0].phonetic&&!data[0].phonetics?.some((p:{text?:string})=>p.text)){
+          try{
+            const ipaResponse=await fetch("https://en.wiktionary.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*&titles="+encodeURIComponent(term));
+            if(ipaResponse.ok){
+              const ipaData=await ipaResponse.json();
+              const page=Object.values(ipaData?.query?.pages||{})[0] as {revisions?:{slots?:{main?:{content?:string;"*"?:string}}}[]} | undefined;
+              const wikiText=page?.revisions?.[0]?.slots?.main?.content||page?.revisions?.[0]?.slots?.main?.["*"]||"";
+              const match=wikiText.match(/\{\{IPA\|en\|([^}|]+)/i);
+              if(match)data[0].phonetic=match[1].replace(/<[^>]+>/g,"").trim();
+            }
+          }catch{}
+        }
+        try{localStorage.setItem(key,JSON.stringify({saved:Date.now(),data}));}catch{}
+      }
+      setEntry(data[0]);
+    } catch(e){setError(e instanceof Error?e.message:"The dictionary could not be reached.");}
+    finally{setBusy(false);}
+  }
+  async function pronounce() {
+    if(!entry)return;
+    const source=entry.phonetics?.find(p=>p.audio)?.audio;
+    if(source){
+      try{setAudioBusy(true);if(audioRef.current){audioRef.current.pause();audioRef.current.currentTime=0;}const audio=new Audio(source.startsWith("//")?"https:"+source:source);audioRef.current=audio;await audio.play();audio.onended=()=>setAudioBusy(false);audio.onerror=()=>setAudioBusy(false);return;}catch{}
+      finally{setAudioBusy(false);}
+    }
+    if("speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(entry.word);utterance.lang="en-GB";utterance.rate=ageBand==="explorers"?.82:.92;window.speechSynthesis.speak(utterance);}
+    else setError("Audio pronunciation is not available in this browser.");
+  }
+  return <section className="nc-dictionary" aria-label="Dictionary and pronunciation">
+    <div className="nc-dictionary-heading"><div><p className="nc-eyebrow">WORD EXPLORER</p><h2>Dictionary & pronunciation</h2><p>Find a meaning, hear the word and practise saying it. Open Oxford Learner’s Dictionaries for its own entry.</p></div><span className="nc-dictionary-mark" aria-hidden="true">Aa</span></div>
+    <form className="nc-dictionary-search" onSubmit={lookup}><label className="nc-sr" htmlFor="nc-dictionary-word">Look up an English word</label><input id="nc-dictionary-word" value={word} onChange={e=>setWord(e.target.value)} maxLength={40} placeholder="Type any English word…" autoComplete="off"/><button type="submit" disabled={busy||!word.trim()}>{busy?"Looking…":"Look up"}</button></form>
+    {error&&<p className="nc-dictionary-error" role="status">{error}</p>}
+    {entry&&<div className="nc-dictionary-result" aria-live="polite"><div className="nc-dictionary-wordline"><div><h3>{entry.word}</h3><span>{entry.phonetic||entry.phonetics?.find(p=>p.text)?.text||"Pronunciation guide"}</span></div><button type="button" onClick={()=>void pronounce()} aria-label={"Hear "+entry.word+" pronounced"}>{audioBusy?"Playing…":"Hear pronunciation"}</button></div>{entry.meanings?.slice(0,3).map((meaning,i)=><div className="nc-dictionary-meaning" key={meaning.partOfSpeech+i}><b>{meaning.partOfSpeech}</b><ol>{meaning.definitions.slice(0,2).map((definition,j)=><li key={j}>{definition.definition}{definition.example&&<em>“{definition.example}”</em>}</li>)}</ol></div>)}</div>}
+    <div className="nc-dictionary-foot"><span>Definitions and audio: Free Dictionary API. IPA fallback: Wiktionary. Oxford entries open separately.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q="+encodeURIComponent(word.trim()||"")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
+  </section>;
+}
+
 function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;onBack:()=>void;ageBand:AgeBand;completed:boolean;onComplete:()=>void}) {
   const [step,setStep]=useState(0);const [choice,setChoice]=useState<number|null>(null);
   const guideKey:Record<string,string>={foodweb:"habitats",animals:"habitats",nigeria:"history",stories:"literacy",citizenship:"civics",engineering:"machines",forces:"machines"};
@@ -36,6 +95,7 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
   const video=videos[lesson.id];
   return <article className="nc-lesson">
     <button className="nc-back" onClick={onBack}>← Back to discoveries</button>
+    <DictionaryLookup ageBand={ageBand}/>
     <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
     {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
     {visualTopics.has(lesson.id)&&<Suspense fallback={<Loading/>}><section className="nc-visual-lab"><p className="nc-eyebrow">INTERACTIVE 3D EXPLORER</p><Lesson3D topicId={lesson.id} ageBand={ageBand==="explorers"?"5–7":"9–12"}/></section></Suspense>}
@@ -44,7 +104,7 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
     {steps[step]&&<section className="nc-step"><h2>{steps[step][0]}</h2><p>{steps[step][1]}</p><div className="nc-step-actions"><button className="nc-button nc-secondary" disabled={step===0} onClick={()=>setStep(s=>s-1)}>Previous</button><button className="nc-button nc-primary" onClick={()=>{setStep(s=>Math.min(s+1,steps.length));setChoice(null)}}>{step===steps.length-1?"Try a question":"Next"}</button></div></section>}
     {step===steps.length&&<section className="nc-quiz"><p className="nc-eyebrow">QUICK CHECK</p><h2>{question}</h2><div className="nc-options">{options?.map((opt,i)=><button key={opt} className={"nc-option nc-square-fill "+(choice===i?"selected nc-selection-hop":"")} aria-pressed={choice===i} onClick={()=>setChoice(i)}>{opt}</button>)}</div>{choice!==null&&<p className={choice===answer?"nc-correct":"nc-error"} role="status">{choice===answer?"That’s right. ": "Not quite. "}{explanation}</p>}<button className="nc-button nc-primary" onClick={onComplete} disabled={choice!==answer||completed}>{completed?"Discovery completed":"Mark discovery complete"}</button><button className="nc-button nc-secondary" onClick={onBack}>Back to discoveries</button></section>}
     {activity&&<aside className="nc-try"><p className="nc-eyebrow">TRY IT YOURSELF</p><p>{activity}</p></aside>}
-    {video&&<aside className="nc-video-resource"><span>WATCH A RELATED EXPLAINER</span>{video.id&&<div className="nc-video-frame"><iframe src={"https://www.youtube-nocookie.com/embed/"+video.id+"?rel=0"} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>}<a href={video.url} target="_blank" rel="noreferrer">{video.title} · {video.provider} ↗</a><small>{video.note}</small><small className="nc-video-task">As you watch: listen for one new idea, then tell the Guide what you learned.</small></aside>}
+    {video&&<aside className="nc-video-resource"><span>WATCH A RELATED EXPLAINER</span>{video.id&&<div className="nc-video-frame"><iframe src={"https://www.youtube-nocookie.com/embed/"+video.id+"?rel=0"} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>}<a className="nc-pen-underline" href={video.url} target="_blank" rel="noreferrer">{video.title} · {video.provider} ↗</a><small>{video.note}</small><small className="nc-video-task">As you watch: listen for one new idea, then tell the Guide what you learned.</small></aside>}
     <details className="nc-sources nc-plus-cross"><summary>Sources and further reading</summary><p>{ageGuide?.src||lesson.src||"Learning library reference material."}</p></details>
   </article>;
 }

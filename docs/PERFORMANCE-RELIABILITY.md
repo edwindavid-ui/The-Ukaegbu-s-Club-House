@@ -10,11 +10,14 @@
 ## Rendering and game load
 
 - Game worlds and 3D lesson models remain lazy-loaded; their Three.js code is not part of the initial app-shell download. The Three.js vendor chunk is only requested after entering a 3D world or model.
-- Removing eager Three.js preloads reduced measured initial JavaScript transfer from about 400 KB gzip to about 106 KB gzip in the local production build (roughly 74% less); the larger 3D renderer is downloaded on demand and then benefits from immutable edge caching.
+- Removing eager Three.js preloads reduced measured initial JavaScript transfer from about 400 KB gzip to about 122 KB gzip in the current local production build (roughly 69% less, including the liquid-glass interface dependency); the larger 3D renderer is downloaded on demand and then benefits from immutable edge caching.
 - React Three Fiber canvases use demand rendering, low-power GPU preference, antialiasing off and a capped device-pixel ratio. Camera controls and game-state changes request new frames; idle scenes do not continuously redraw.
 - Expensive real-time shadows, contact-shadow passes and the remote city HDR environment were removed. The game city no longer creates dozens of SDF text meshes for property names; the accessible property list supplies those labels when requested.
 - The 225-cell Scrabble accessibility board and other accessibility grids are created only when their disclosure is opened, rather than being mounted in the DOM for every game session.
 - The chess opponent uses a small local legal-move evaluator. A move no longer makes a paid/remote Gemini request, so chess remains playable during API latency or temporary network failure.
+- The liquid-glass navigation and guide share a restrained optics configuration; the persistent assistant and bottom navigation remain mounted at the app shell as learners change pages.
+- Lesson dictionary lookups run only after explicit submit, cache successful words locally for 24 hours, and request IPA from Wiktionary only when the open dictionary entry omits it. Audio plays on demand with browser speech synthesis as fallback. Oxford Learner’s Dictionaries is linked for its own licensed entry rather than presenting third-party data as Oxford content.
+- Interactive 3D models are lazy-loaded for supported lessons. The privacy-enhanced video embeds lazy-load and include a simple observation task to help children watch actively.
 
 ## Database and payload guidance
 
