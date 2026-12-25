@@ -134,7 +134,7 @@ export default {
       try {
         const decision = await env.API_RATE_LIMITER.limit({key:`${network}:${session}`,delta:pathname === "/api/voice-chat" ? 3 : 1});
         if (!decision.success) return respond({error:"That is a lot of questions at once. Please pause for a moment, then try again."},429,{"Retry-After":"60"});
-      } catch (error) { console.warn(JSON.stringify({event:"rate_limit_binding_error",requestId,reason:error instanceof Error?error.message:"unknown"})); }
+      } catch (error) { console.error(JSON.stringify({event:"rate_limit_binding_error",requestId,reason:error instanceof Error?error.message:"unknown"})); return respond({error:"The safety limiter is temporarily unavailable. Please try again shortly."},503); }
     }
     if (env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET && ["/api/tutor", "/api/voice", "/api/voice-chat"].includes(pathname)) {
       const target = new URL("/api/v1" + pathname.slice(4), env.FASTAPI_API_URL);
