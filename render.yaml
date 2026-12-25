@@ -9,7 +9,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: ALLOWED_ORIGINS
-        value: https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev
+        value: http://localhost:5173,https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev
       - key: GEMINI_TEXT_MODEL
         value: gemini-3.8-flash
       - key: GEMINI_LIVE_MODEL
