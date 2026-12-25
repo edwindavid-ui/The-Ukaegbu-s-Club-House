@@ -1,7 +1,7 @@
 interface AssetBinding { fetch(request: Request): Promise<Response> }
 interface AIChatBinding { run(model: string, input: unknown, options?: unknown): Promise<any> }
 interface RateLimitBinding { limit(input:{key:string;delta?:number}):Promise<{success:boolean}> }
-interface Env { ASSETS: AssetBinding; AI: AIChatBinding; GEMINI_API_KEY?: string; FASTAPI_API_URL?: string; API_RATE_LIMITER?: RateLimitBinding }
+interface Env { ASSETS: AssetBinding; AI: AIChatBinding; GEMINI_API_KEY?: string; FASTAPI_API_URL?: string; FASTAPI_PROXY_SECRET?: string; API_RATE_LIMITER?: RateLimitBinding }
 
 const FALLBACK_MODEL = "@cf/zai-org/glm-4.7-flash";
 const VOICE_MODEL = "@cf/deepgram/aura-2-en";
@@ -99,9 +99,10 @@ export default {
     if (pathname === "/api/live" && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
       const origin = request.headers.get("Origin");
       if (origin && origin !== url.origin) return respond({error:"Origin not allowed."},403);
-      if (!env.FASTAPI_API_URL) return respond({error:"Live voice is not connected yet."},503);
+      if (!env.FASTAPI_API_URL || !env.FASTAPI_PROXY_SECRET) return respond({error:"Live voice is not connected yet."},503);
       const target = new URL("/api/v1/live" + url.search, env.FASTAPI_API_URL);
-      return fetch(new Request(target.toString(), request));
+      const headers = new Headers(request.headers); headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown");
+      return fetch(new Request(target.toString(), {method:"GET",headers,body:undefined,redirect:"manual"}));
     }
     if (pathname === "/api/health" && request.method === "GET") return respond({
       ok: true,
@@ -113,8 +114,8 @@ export default {
       provider: env.FASTAPI_API_URL ? "FastAPI + Google Gemini" : env.GEMINI_API_KEY ? "Google Gemini free-tier integration enabled" : "Cloudflare Workers AI fallback",
       model: env.FASTAPI_API_URL ? "FastAPI Gemini service" : env.GEMINI_API_KEY ? GEMINI_MODELS[0] : FALLBACK_MODEL,
       geminiConfigured: Boolean(env.GEMINI_API_KEY),
-      fastApiConfigured: Boolean(env.FASTAPI_API_URL),
-      liveVoiceConfigured: Boolean(env.FASTAPI_API_URL),
+      fastApiConfigured: Boolean(env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET),
+      liveVoiceConfigured: Boolean(env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET),
       geminiTier: "Free tier (subject to Google project eligibility and quotas)",
       geminiModels: GEMINI_MODELS,
       voiceProvider: env.FASTAPI_API_URL ? "Google Gemini voice understanding and speech synthesis through FastAPI" : "Cloudflare Whisper speech-to-text + Workers AI tutor + Deepgram Aura-2 text-to-speech",
@@ -135,9 +136,10 @@ export default {
         if (!decision.success) return respond({error:"That is a lot of questions at once. Please pause for a moment, then try again."},429,{"Retry-After":"60"});
       } catch (error) { console.warn(JSON.stringify({event:"rate_limit_binding_error",requestId,reason:error instanceof Error?error.message:"unknown"})); }
     }
-    if (env.FASTAPI_API_URL && ["/api/tutor", "/api/voice", "/api/voice-chat"].includes(pathname)) {
+    if (env.FASTAPI_API_URL && env.FASTAPI_PROXY_SECRET && ["/api/tutor", "/api/voice", "/api/voice-chat"].includes(pathname)) {
       const target = new URL("/api/v1" + pathname.slice(4), env.FASTAPI_API_URL);
-      return fetch(new Request(target.toString(), request));
+      const headers = new Headers(request.headers); headers.set("X-Clubhouse-Proxy-Key", env.FASTAPI_PROXY_SECRET); headers.set("X-Clubhouse-IP", request.headers.get("CF-Connecting-IP") || "unknown");
+      return fetch(new Request(target.toString(), {method:request.method,headers,body:request.body,redirect:"manual"}));
     }
     let raw = "";
     try { raw = await request.text(); } catch { return respond({ error: "Could not read request." }, 400); }
