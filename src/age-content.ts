@@ -39,6 +39,6 @@ machines:{little:{intro:'Simple machines help people move or lift things. You ca
 };
 export const videos:Record<string,{title:string;provider:string;url:string;id?:string;note:string}>={
  water:{title:'The Great Aqua Adventure: The Water Cycle',provider:'Crash Course Kids',url:'https://www.youtube.com/watch?v=z5G4NCwWUxY',id:'z5G4NCwWUxY',note:'A guided explanation of evaporation, condensation and precipitation.'},
- plants:{title:'How Does a Seed Become a Plant?',provider:'SciShow Kids',url:'https://www.youtube.com/watch?v=-rJdVQNy6TY',id:'-rJdVQNy6TY',note:'A short seed-to-plant explainer.'},
- space:{title:'The Solar System’s Formation',provider:'NASA Space Place in a Snap',url:'https://spaceplace.nasa.gov/',note:'NASA Space Place presents a 20-minute Earth and space science collection, including questions about the Solar System.'}
+ plants:{title:'How Does a Seed Become a Plant?',provider:'SciShow Kids',url:'https://www.youtube.com/watch?v=tkFPyue5X3Q',id:'tkFPyue5X3Q',note:'A short seed-to-plant explainer.'},
+ space:{title:'The Planets',provider:'National Geographic Kids',url:'https://www.youtube.com/watch?v=q1Y_iPji5AM',id:'q1Y_iPji5AM',note:'Explore the planets in our Solar System. Pause after each planet and name one thing that makes it different.'},\n electricity:{title:'The Power of Circuits!',provider:'SciShow Kids',url:'https://www.youtube.com/watch?v=HOFp8bHTN30',id:'HOFp8bHTN30',note:'See how a simple circuit works. Follow the path from the battery, through the wires and to the light.'}
 };
