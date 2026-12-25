@@ -22,8 +22,8 @@ ENV_API_KEY = os.getenv("GEMINI_API_KEY", "")
 TEXT_MODEL = "gemini-3.8-flash"
 VOICE_MODEL = "gemini-3.8-flash"
 TTS_MODEL = "gemini-3.8-flash-tts"
-TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.8-flash-lite", "gemini-3.5-flash-lite"]))
-VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.8-flash-lite", "gemini-3.5-flash-lite"]))
+TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.5-flash-lite"]))
+VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.5-flash-lite"]))
 TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts"]))
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
