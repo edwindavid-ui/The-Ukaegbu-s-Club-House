@@ -442,6 +442,9 @@ async def live(websocket: WebSocket):
     )
 
 
-from workers import asgi
-
-Default = asgi.entrypoint(app)
+try:
+    from workers import asgi
+    Default = asgi.entrypoint(app)
+except ImportError:
+    # Lets pytest import the FastAPI app outside the Cloudflare Workers runtime.
+    Default = None
