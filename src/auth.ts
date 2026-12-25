@@ -150,7 +150,7 @@ async function enforceRateLimit(env: AuthEnv, request: Request, keySuffix: strin
   if (!env.API_RATE_LIMITER) return null;
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   try {
-    const result = await env.API_RATE_LIMITER.limit({ key: `auth:${ip}:${keySuffix}`, delta: 15 });
+    const result = await env.API_RATE_LIMITER.limit({ key: `auth:${ip}:${keySuffix}` });
     return result.success;
   } catch { return null; }
 }
