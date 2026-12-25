@@ -150,7 +150,8 @@ async def voice(data: SpeechRequest):
                 contents=[{"role": "user", "parts": [{"text": data.text, "speech_metadata": {"style": VOICE_STYLE + (" Speak a little slower and extra gently for a young child." if data.ageBand == "5–7" else " Speak naturally, with confident warmth and a conversational pace.")}}]}],
                 config={
                     "response_modalities": ["AUDIO"],
-                    "speech_config": {"voice_config": {"voice": "Kore" if data.ageBand == "5–7" else "Puck"}},
+                    "speech_config": {"voice_config": {"voice": "Sulafat"}},
+                    "http_options": {"extra_body": {"generationConfig": {"responseFormat": [{"audio": {"mimeType": "AUDIO_WAV", "sampleRate": 48000}}]}}},
                 },
             ),
             timeout=25,
@@ -207,7 +208,8 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
                 contents=[{"role": "user", "parts": [{"text": answer, "speech_metadata": {"style": VOICE_STYLE + " Speak directly to a child with varied intonation, subtle warmth and realistic pauses; do not sound like a narrator reading a script."}}]}],
                 config={
                     "response_modalities": ["AUDIO"],
-                    "speech_config": {"voice_config": {"voice": "Kore" if data.ageBand == "5–7" else "Puck"}},
+                    "speech_config": {"voice_config": {"voice": "Sulafat"}},
+                    "http_options": {"extra_body": {"generationConfig": {"responseFormat": [{"audio": {"mimeType": "AUDIO_WAV", "sampleRate": 48000}}]}}},
                 },
             ),
             timeout=25,
@@ -240,7 +242,7 @@ async def live(websocket: WebSocket):
     age = websocket.query_params.get("ageBand", "9–12")
     context = {"lesson": websocket.query_params.get("lesson", "General learning")[:180]}
     try:
-        config = types.LiveConnectConfig(response_modalities=["AUDIO"], system_instruction=prompt(age, context), speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore" if age == "5–7" else "Puck"))), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())
+        config = types.LiveConnectConfig(response_modalities=["AUDIO"], system_instruction=prompt(age, context), speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Sulafat"))), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())
         async with client.aio.live.connect(model=LIVE_MODEL, config=config) as session:
             session_started = time.monotonic()
             audio_bytes_received = 0
