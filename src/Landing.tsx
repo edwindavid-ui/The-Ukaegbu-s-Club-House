@@ -1,6 +1,7 @@
 import {useMemo, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {DecodeText,Odometer} from './ReferenceMotion';
+import {Glass} from '@samasante/liquid-glass';
 
 type AgeBand='explorers'|'innovators';
 type Props={onSelect:(band:AgeBand)=>void};
@@ -33,7 +34,7 @@ export default function Landing({onSelect}:Props){
     <p className="landing-prompt">Choose your learning world</p>
    </motion.div>
    <div className="age-choices" aria-label="Choose an age group">
-    <motion.button className="age-choice" onClick={()=>choose('explorers')} initial={{opacity:0,y:22}} animate={{opacity:1,y:0}} transition={{delay:.12,duration:.6,ease:[.22,1,.36,1]}} whileHover={{y:-5}} whileTap={{scale:.985}}>
+    <Glass className="age-choice-glass" optics={{strength:.13,depth:.86,curvature:.24,dispersion:.12,bend:.24,sheen:1.05,frost:1.1}}><motion.button className="age-choice" onClick={()=>choose('explorers')} initial={{opacity:0,y:22}} animate={{opacity:1,y:0}} transition={{delay:.12,duration:.6,ease:[.22,1,.36,1]}} whileHover={{y:-5}} whileTap={{scale:.985}}>
      <span className="age-index">01 <i>·</i> LITTLE EXPLORERS</span><span className="guide-avatar-fan" aria-hidden="true"><i className="fan-face fan-face-one"/><i className="fan-face fan-face-two"/><i className="fan-face fan-face-three"/></span>
      <span className="age-illustration explorer-art" aria-hidden="true"><span className="sun-disc"/><span className="hill hill-a"/><span className="hill hill-b"/><span className="sparkle" aria-hidden="true"/></span>
      <span className="age-number">5–7</span>
