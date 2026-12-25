@@ -26,7 +26,7 @@ VOICE_MODEL = "gemini-3.8-flash"
 TTS_MODEL = "gemini-3.8-flash-tts"
 TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.5-flash-lite"]))
 VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.5-flash-lite"]))
-TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-tts", "gemini-2.5-flash-lite-preview-tts"]))
+TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts", "gemini-2.5-flash-tts", "gemini-2.5-flash-lite-preview-tts"]))
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
     "Perform as a warm, natural, expressive female educator and friendly conversation partner. "
@@ -612,7 +612,7 @@ async def synthesize_speech(api_key: str, text: str, age_band: str) -> tuple[byt
                     },
                 },
             }
-        timeout = 22 if model_index == 0 else 9
+        timeout = 18 if model_index == 0 else 6
         try:
             generated = await gemini(api_key, model, payload, timeout=timeout)
             audio = response_audio(generated)

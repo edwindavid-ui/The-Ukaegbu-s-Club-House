@@ -216,15 +216,23 @@ def test_voice_falls_back_to_older_tts_model_after_newer_models_are_rate_limited
         if model in {"gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"}:
             from fastapi import HTTPException
             raise HTTPException(status_code=429, detail="daily quota reached")
-        return {
-            "candidates": [{
-                "content": {
-                    "parts": [{
-                        "inlineData": {"data": "UklGRg==", "mimeType": "audio/wav"}
-                    }]
-                }
-            }]
-        }
+        if model == "gemini-3.1-flash-tts-preview":
+            import base64
+            pcm = b"\\x00\\x00\\x01\\x00" * 64
+            return {
+                "candidates": [{
+                    "content": {
+                        "parts": [{
+                            "inlineData": {
+                                "data": base64.b64encode(pcm).decode("ascii"),
+                                "mimeType": "audio/pcm;rate=24000",
+                            }
+                        }]
+                    }
+                }]
+            }
+        from fastapi import HTTPException
+        raise HTTPException(status_code=503, detail="model unavailable")
 
     monkeypatch.setattr(main, "gemini", fake_gemini)
     response = client.post(
@@ -234,16 +242,18 @@ def test_voice_falls_back_to_older_tts_model_after_newer_models_are_rate_limited
     )
 
     assert response.status_code == 200
-    assert response.content == b"RIFF"
-    assert response.headers["x-ai-model"] == "gemini-2.5-flash-tts"
+    assert response.content.startswith(b"RIFF")
+    assert response.content[8:12] == b"WAVE"
+    assert response.headers["x-ai-model"] == "gemini-3.1-flash-tts-preview"
     assert [call[0] for call in calls] == [
         "gemini-3.8-flash-tts",
         "gemini-3.8-flash-lite-tts",
-        "gemini-2.5-flash-tts",
+        "gemini-3.1-flash-tts-preview",
     ]
     legacy = calls[-1][1]
     assert legacy["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Callirrhoe"
     assert "warm, natural, expressive female educator voice" in legacy["contents"][0]["parts"][0]["text"]
+
 
 
 def test_legacy_gemini_tts_pcm_is_wrapped_as_a_valid_wav():
