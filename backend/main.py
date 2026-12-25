@@ -401,7 +401,7 @@ async def health(request: Request, probe: bool = False):
         "provider": "Google Gemini API",
         "textModel": TEXT_MODEL,
         "ttsModel": TTS_MODEL,
-        "apiVersion": "v1",
+        "apiVersion": "v1beta",
         "liveVoiceConfigured": False,
         "routes": [
             "/api/v1/tutor",
@@ -416,22 +416,34 @@ async def health(request: Request, probe: bool = False):
             from workers import fetch as worker_fetch
             result["modelAvailable"] = False
             for model in TEXT_FALLBACK_MODELS:
+                probe_body = {
+                    "model": model,
+                    "input": "Reply with OK.",
+                    "store": False,
+                    "generation_config": {"max_output_tokens": 8, "thinking_level": "low"},
+                }
                 model_response = await worker_fetch(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}",
-                    headers={"x-goog-api-key": key},
-                    signal=AbortSignal.timeout(8000),
+                    "https://generativelanguage.googleapis.com/v1beta/interactions",
+                    method="POST",
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": key,
+                    },
+                    body=json.dumps(probe_body),
+                    signal=AbortSignal.timeout(12000),
                     redirect="error",
                 )
+                result["modelProbeStatus"] = model_response.status
                 if model_response.status == 200:
                     result["modelAvailable"] = True
                     result["availableTextModel"] = model
-                    result["modelProbeStatus"] = 200
                     break
             if not result["modelAvailable"]:
-                result["modelProbeStatus"] = model_response.status
+                result["interactionApiAvailable"] = False
         except Exception as exc:
             result["modelProbeError"] = type(exc).__name__
             result["modelAvailable"] = False
+            result["interactionApiAvailable"] = False
     return result
 
 
