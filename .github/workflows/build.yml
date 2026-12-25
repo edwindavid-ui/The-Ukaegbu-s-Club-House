@@ -42,3 +42,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r backend/requirements.txt
       - name: Validate FastAPI source
         run: python -m compileall -q backend
+      - name: Run backend security tests
+        run: pytest -q backend/test_security.py
+      - name: Audit Python dependencies
+        run: python -m pip install pip-audit && pip-audit -r backend/requirements.txt
