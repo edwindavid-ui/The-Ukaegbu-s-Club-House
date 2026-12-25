@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { playChime } from "./sounds";
 
 type Props = { topicId: string; image?: string; alt: string; ageBand: "5–7" | "9–12" };
 const stages: Record<string, string[]> = {
@@ -34,6 +35,8 @@ export default function Lesson3D({ topicId, image, alt, ageBand }: Props) {
   const [rotation, setRotation] = useState(0);
   const [tilt, setTilt] = useState(0);
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const moveToStage = (index: number) => { setStage(index); if (soundEnabled) playChime("tap"); };
   const mapped = ({ weather: "water", forces: "machines", engineering: "machines" } as Record<string, string>)[topicId];
   const labels = stages[topicId] || stages[mapped || ""] || stages.default;
   const title = labels[stage];
@@ -43,16 +46,16 @@ export default function Lesson3D({ topicId, image, alt, ageBand }: Props) {
       <div className="nc-photo-depth" style={{ transform: `perspective(1100px) rotateX(${tilt}deg) rotateY(${rotation}deg) scale(${zoom})` }}>
         <img src={image || fallback} alt={alt} loading="lazy" onError={event => { event.currentTarget.src = fallback; }} />
         <div className="nc-photo-shade" />
-        <div className="nc-photo-hotspots">{positions.map((position, index) => <button key={index} type="button" className={`nc-photo-hotspot ${stage === index ? "active" : ""}`} style={{ left: position[0] + "%", top: position[1] + "%" }} aria-label={`Explore: ${labels[index]}`} aria-pressed={stage === index} onClick={() => setStage(index)}><span>{index + 1}</span></button>)}</div>
-        <div className="nc-photo-caption"><span>FIELD NOTE {String(stage + 1).padStart(2, "0")} / 04</span><strong>{title}</strong></div>
+        <div className="nc-photo-hotspots">{positions.map((position, index) => <button key={index} type="button" className={`nc-photo-hotspot ${stage === index ? "active" : ""}`} style={{ left: position[0] + "%", top: position[1] + "%" }} aria-label={`Explore: ${labels[index]}`} aria-pressed={stage === index} onClick={() => moveToStage(index)}><span>{index + 1}</span></button>)}</div>
+        <div className="nc-photo-caption"><span>FIELD NOTE {String(stage + 1).padStart(2, "0")} / 04</span><strong key={stage}>{title}</strong></div>
       </div>
     </div>
     <div className="lesson-3d-controls nc-photo-controls">
       <div className="nc-photo-control-heading"><span>{ageBand === "5–7" ? "LOOK, TAP AND DISCOVER" : "INTERACTIVE FIELD EXPLORER"}</span><small>Photographic learning scene</small></div>
-      <div className="nc-photo-tools"><button type="button" onClick={() => setRotation(value => Math.max(-12, value - 4))} aria-label="Rotate image left">Rotate left</button><button type="button" onClick={() => setRotation(value => Math.min(12, value + 4))} aria-label="Rotate image right">Rotate right</button><button type="button" onClick={() => setZoom(value => Math.max(1, +(value - 0.12).toFixed(2)))} disabled={zoom <= 1} aria-label="Zoom out">Zoom out</button><button type="button" onClick={() => setZoom(value => Math.min(1.55, +(value + 0.12).toFixed(2)))} disabled={zoom >= 1.55} aria-label="Zoom in">Zoom in</button><button type="button" className="lesson-3d-reset" onClick={() => { setZoom(1); setRotation(0); setTilt(0); }}>Reset view</button></div>
-      <div className="nc-photo-stage-list">{labels.map((label, index) => <button key={label} type="button" aria-label={`Show exploration point ${index + 1}: ${label}`} aria-pressed={stage === index} className={stage === index ? "active" : ""} onClick={() => setStage(index)}>{index + 1}<span>{label}</span></button>)}</div>
+      <div className="nc-photo-tools"><button type="button" aria-pressed={soundEnabled} onClick={() => setSoundEnabled(value => !value)}>Sound {soundEnabled ? "on" : "off"}</button><button type="button" onClick={() => setRotation(value => Math.max(-12, value - 4))} aria-label="Rotate image left">Rotate left</button><button type="button" onClick={() => setRotation(value => Math.min(12, value + 4))} aria-label="Rotate image right">Rotate right</button><button type="button" onClick={() => setZoom(value => Math.max(1, +(value - 0.12).toFixed(2)))} disabled={zoom <= 1} aria-label="Zoom out">Zoom out</button><button type="button" onClick={() => setZoom(value => Math.min(1.55, +(value + 0.12).toFixed(2)))} disabled={zoom >= 1.55} aria-label="Zoom in">Zoom in</button><button type="button" className="lesson-3d-reset" onClick={() => { setZoom(1); setRotation(0); setTilt(0); }}>Reset view</button></div>
+      <div className="nc-photo-stage-list">{labels.map((label, index) => <button key={label} type="button" aria-label={`Show exploration point ${index + 1}: ${label}`} aria-pressed={stage === index} className={stage === index ? "active" : ""} onClick={() => moveToStage(index)}>{index + 1}<span>{label}</span></button>)}</div>
       <p aria-live="polite"><strong>{title}.</strong> {ageBand === "5–7" ? "Tap a glowing point, then use the picture controls to look around. Tell the Guide what you notice." : "Select a point to inspect the scene. Compare details, describe what changes, and explain the evidence you can see."}</p>
-      <div className="lesson-3d-next"><button type="button" onClick={() => setStage(value => Math.max(0, value - 1))} disabled={stage === 0}>Previous point</button><button type="button" onClick={() => setStage(value => (value + 1) % labels.length)}>{stage === labels.length - 1 ? "Start again" : "Next point"}</button></div>
+      <div className="lesson-3d-next"><button type="button" onClick={() => moveToStage(Math.max(0, stage - 1))} disabled={stage === 0}>Previous point</button><button type="button" onClick={() => moveToStage((stage + 1) % labels.length)}>{stage === labels.length - 1 ? "Start again" : "Next point"}</button></div>
     </div>
   </div>;
 }
