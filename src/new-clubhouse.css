@@ -294,3 +294,13 @@
 .nc-auth-avatar { line-height: 1; text-align: center; }
 .nc-button svg, .nc-guide-compose button svg { flex: 0 0 auto; vertical-align: -0.14em; }
 @media (prefers-reduced-motion: reduce) { .nc-letter-roll > span { animation: none !important; } }
+
+.nc-dictionary-suggestions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0 0;color:#758578;font-size:11px}
+.nc-dictionary-suggestions>span{font-weight:700;margin-right:2px}
+.nc-dictionary-suggestions button{border:1px solid #d6e5d4;border-radius:999px;padding:7px 11px;background:#edf5eb;color:#315e40;font-size:11px;font-weight:600;cursor:pointer}
+.nc-dictionary-suggestions button:hover:not(:disabled){background:#dfeedd;border-color:#a9c4a7}
+.nc-dictionary-suggestions button:disabled{opacity:.55;cursor:wait}
+.nc-dictionary-suggestions button:focus-visible{outline:3px solid #80a88a;outline-offset:3px}
+.nc-dictionary-wordline button{transition:background .16s ease,transform .16s ease}
+.nc-dictionary-wordline button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.nc-dictionary-wordline button{transition:none}}
