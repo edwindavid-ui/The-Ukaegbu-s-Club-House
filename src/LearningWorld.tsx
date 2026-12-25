@@ -8,6 +8,7 @@ import './learning-world.css';
 
 type Band='explorers'|'innovators';
 type Topic={id:string;subject:string;title:string;summary:string;body:string;activity:string;fact:string;vocab:string[];image:string;video:string;encyclopedia:string[]};
+function speakLearningText(text:string,rate=0.92){if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="en-GB";utterance.rate=rate;window.speechSynthesis.speak(utterance)}
 const subjects=[
  {id:'all',name:'All discoveries',icon:'✦',colour:'#e7a75e'},
  {id:'english',name:'English & stories',icon:'Aa',colour:'#ed9d83'},
@@ -132,9 +133,10 @@ function LessonPanel({topic,band,onClose,onToast}:{topic:Topic;band:Band;onClose
      <span className="eyebrow">01 · {little?'LOOK, LISTEN & LEARN':'BUILD YOUR UNDERSTANDING'}</span>
      <h3 id="lesson-reading-title">{little?'Let’s find out':'The big idea'}</h3>
      <p>{little?topic.summary+' '+topic.body.split('. ').slice(0,2).join('. ')+'.':topic.body}</p>
+     <button type="button" className="lesson-read-aloud" onClick={()=>speakLearningText(topic.title+". "+topic.summary+" "+topic.body,little?.86:.94)}>🔊 Read this lesson aloud</button>
      {steps.length>0&&<ol className="lesson-steps">{steps.map((step:any,index:number)=><li key={step[0]}><span>{String(index+1).padStart(2,'0')}</span><div><b>{step[0]}</b><p>{step[1]}</p></div></li>)}</ol>}
     </section>
-    <div className="vocab-list" aria-label="Key words">{topic.vocab.map(v=><span key={v}>{v}</span>)}</div>
+    <div className="vocab-list" aria-label="Key words">{topic.vocab.map(v=><button type="button" key={v} title={"Hear "+v} onClick={()=>speakLearningText(v,little?.78:.86)}>{v} <span aria-hidden="true">🔊</span></button>)}</div>
     <ActivityLab topic={topic} lesson={lesson} little={little} band={band} onComplete={recordActivity}/>
     <section className="lesson-quiz" aria-labelledby="lesson-quiz-title">
      <span className="eyebrow">03 · {little?'A QUICK QUESTION':'TEST YOUR THINKING'}</span><h3 id="lesson-quiz-title">{lesson?.q||'What have you discovered?'}</h3>
