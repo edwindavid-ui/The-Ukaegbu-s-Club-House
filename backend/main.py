@@ -93,10 +93,16 @@ async def gemini(
             detail="The learning guide took too long to respond. Please try again.",
         )
     except httpx.HTTPError as exc:
-        print(f"Gemini network error: {type(exc).__name__}")
+        print(f"Gemini network error: model={model} type={type(exc).__name__}")
         raise HTTPException(
             status_code=503,
             detail="Unable to connect to Gemini. Please try again shortly.",
+        )
+    except Exception as exc:
+        print(f"Gemini unexpected error: model={model} type={type(exc).__name__}")
+        raise HTTPException(
+            status_code=503,
+            detail="Gemini request failed inside the private learning service.",
         )
 
 
