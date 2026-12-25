@@ -21,6 +21,7 @@ export default function ChatDock({ ageBand, context }: Props) {
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const activeStream = useRef<MediaStream | null>(null);
+  const cancelVoiceOnStop = useRef(false);
   const voiceTimer = useRef<number | null>(null);
   const playback = useRef<HTMLAudioElement | null>(null);
   const playbackUrl = useRef<string | null>(null);
@@ -37,12 +38,21 @@ export default function ChatDock({ ageBand, context }: Props) {
   useEffect(() => { const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; bottom.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" }); }, [messages, busy, open]);
   useEffect(() => () => {
     if (voiceTimer.current !== null) window.clearTimeout(voiceTimer.current);
+    cancelVoiceOnStop.current = true;
     if (recorder.current?.state === "recording") recorder.current.stop();
     activeStream.current?.getTracks().forEach(track => track.stop());
     playback.current?.pause();
     if (playbackUrl.current) URL.revokeObjectURL(playbackUrl.current);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }, []);
+
+  function closeGuide() {
+    if (recorder.current?.state === "recording") { cancelVoiceOnStop.current = true; recorder.current.stop(); }
+    setRecording(false);
+    playback.current?.pause();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setOpen(false);
+  }
 
   async function speak(text: string) {
     setError("");
@@ -120,13 +130,16 @@ export default function ChatDock({ ageBand, context }: Props) {
       activeStream.current = stream;
       const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(type => MediaRecorder.isTypeSupported(type));
       const media = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-      recorder.current = media; chunks.current = [];
+      recorder.current = media; chunks.current = []; cancelVoiceOnStop.current = false;
       media.ondataavailable = event => { if (event.data.size) chunks.current.push(event.data); };
+      media.onerror = () => { stream.getTracks().forEach(track => track.stop()); if (activeStream.current === stream) activeStream.current = null; setRecording(false); setError("The microphone recording stopped unexpectedly. Please try again or type your question."); };
       media.onstop = async () => {
         stream.getTracks().forEach(track => track.stop());
         if (activeStream.current === stream) activeStream.current = null;
         if (voiceTimer.current !== null) { window.clearTimeout(voiceTimer.current); voiceTimer.current = null; }
+        if (cancelVoiceOnStop.current) { chunks.current = []; return; }
         const blob = new Blob(chunks.current, { type: media.mimeType || "audio/webm" });
+        if (!blob.size) { setError("No audio was captured. Check microphone permission and try again."); return; }
         if (blob.size > 3_000_000) { setError("That recording is too large. Please try a shorter question."); return; }
         setBusy(true);
         try {
@@ -172,7 +185,7 @@ export default function ChatDock({ ageBand, context }: Props) {
   if (!open) return null;
   return <aside className="nc-guide-dock is-open" aria-label="Club House learning guide">
       <Glass className="nc-guide-panel-glass" optics={GUIDE_GLASS} style={{borderRadius:24,background:"rgba(249,252,248,.38)",boxShadow:"0 22px 70px rgba(21,42,28,.23)"}}><section className="nc-guide-panel" aria-label="Chat with the Club House Guide">
-        <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={() => setOpen(false)} aria-label="Minimise learning guide">−</button></header>
+        <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide">−</button></header>
         <div className="nc-guide-messages" aria-live="polite">
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
           {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <button onClick={() => void speak(message.content)}>Read aloud</button>}</article>)}
