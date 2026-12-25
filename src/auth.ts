@@ -49,7 +49,7 @@ async function hashPassword(password: string, pepper: string): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const peppered = await pepperPassword(password, pepper);
   const hash = await derivePassword(peppered, salt, ITERATIONS, "SHA-512");
-  return `pbkdf2-sha512-peppered${ITERATIONS}${b64url(salt)}${b64url(hash)}`;
+  return `pbkdf2-sha512-peppered$${ITERATIONS}$${b64url(salt)}$${b64url(hash)}`;
 }
 async function verifyPassword(password: string, encoded: string, pepper: string): Promise<boolean> {
   const [algorithm, iterationText, saltText, hashText] = encoded.split("$");
