@@ -13,7 +13,7 @@ services:
       - key: GEMINI_VOICE_STYLE
         value: "A natural, lifelike, warm and expressive English-speaking learning companion. Relaxed human conversational rhythm, clear diction, subtle emotional warmth, natural pitch variation, gentle pauses and realistic intonation. Friendly, never robotic."
       - key: ALLOWED_ORIGINS
-        value: http://localhost:5173,https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev
+        value: https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev
       - key: GEMINI_TEXT_MODEL
         value: gemini-3.8-flash
       - key: GEMINI_LIVE_MODEL
