@@ -148,7 +148,7 @@ export default {
       } catch (error) {
         console.error(JSON.stringify({ event: "auth_request_failed", requestId, reason: error instanceof Error ? error.message : "unknown" }));
         log(503);
-        return json({ error: "Account services are temporarily unavailable. Please try again." }, 503, { "X-Request-ID": requestId });
+        return json({ error: "Account services are temporarily unavailable. Please try again.", code: "AUTH_HANDLER_FAILED", requestId }, 503, { "X-Request-ID": requestId });
       }
     }
 
