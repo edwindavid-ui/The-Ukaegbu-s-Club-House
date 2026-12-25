@@ -242,20 +242,25 @@ async def live(websocket: WebSocket):
     age = websocket.query_params.get("ageBand", "9–12")
     context = {"lesson": websocket.query_params.get("lesson", "General learning")[:180]}
     try:
-        config = types.LiveConnectConfig(response_modalities=["AUDIO"], system_instruction=prompt(age, context), speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Sulafat"))), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())
+        config = types.LiveConnectConfig(response_modalities=["AUDIO"], system_instruction=prompt(age, context), speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Aoede"))), input_audio_transcription=types.AudioTranscriptionConfig(), output_audio_transcription=types.AudioTranscriptionConfig())
         async with client.aio.live.connect(model=LIVE_MODEL, config=config) as session:
             session_started = time.monotonic()
             audio_bytes_received = 0
             await websocket.send_json({"type": "ready", "provider": "Google Gemini Live"})
             async def send_input():
+                nonlocal audio_bytes_received
                 while True:
-                    msg = await websocket.receive_json()
+                    msg = await asyncio.wait_for(websocket.receive_json(), timeout=45)
                     if time.monotonic() - session_started > 600:
                         await websocket.send_json({"type": "error", "message": "This live session has reached its 10-minute limit. Please start a new one."})
                         await websocket.close(code=1008)
                         return
                     if msg.get("type") == "audio":
-                        chunk = base64.b64decode(msg.get("data", ""), validate=True)
+                        encoded = str(msg.get("data", ""))
+                        if len(encoded) > 128000:
+                            await websocket.send_json({"type": "error", "message": "Audio packet too large."})
+                            continue
+                        chunk = base64.b64decode(encoded, validate=True)
                         if len(chunk) > 96000:
                             await websocket.send_json({"type": "error", "message": "Audio chunk too large."})
                             continue
