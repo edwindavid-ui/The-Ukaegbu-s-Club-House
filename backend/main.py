@@ -43,6 +43,10 @@ def limiter(key: str, limit: int = 30) -> None:
     if len(q) >= limit:
         raise HTTPException(429, "Please pause briefly before asking another question.")
     q.append(now)
+    if len(windows) > 8000:
+        stale = [k for k, values in list(windows.items())[:2000] if not values or now - values[-1] > 120]
+        for stale_key in stale:
+            windows.pop(stale_key, None)
 
 def normalize_audio(raw: bytes, mime_type: str | None) -> bytes:
     mime = (mime_type or "").lower()
@@ -70,7 +74,7 @@ class TutorRequest(BaseModel):
 
 class SpeechRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1800)
-    ageBand: str = "9–12"
+    ageBand: Literal["5–7", "9–12"] = "9–12"
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -173,9 +177,9 @@ async def voice(data: SpeechRequest):
 class VoiceChatRequest(BaseModel):
     audioBase64: str = Field(min_length=1, max_length=4_200_000)
     mimeType: str = "audio/webm"
-    ageBand: str = "9–12"
+    ageBand: Literal["5–7", "9–12"] = "9–12"
     context: dict[str, Any] = Field(default_factory=dict)
-    history: list[dict[str, str]] = Field(default_factory=list)
+    history: list[dict[str, str]] = Field(default_factory=list, max_length=8)
 
 @app.post("/api/v1/voice-chat")
 async def voice_chat(data: VoiceChatRequest, request: Request):
