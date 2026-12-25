@@ -15,7 +15,7 @@ TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
 LIVE_MODEL = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
 TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
 PROXY_SECRET = os.getenv("FASTAPI_PROXY_SECRET", "")
-VOICE_STYLE = "A natural, lifelike, warm and expressive English-speaking learning companion. Relaxed human conversational rhythm, clear diction, subtle emotional warmth, natural pitch variation, gentle pauses and realistic intonation. Friendly and encouraging, never synthetic, robotic, sing-song or overexcited. Clear internationally understandable English with light Nigerian-English familiarity without caricature."
+VOICE_STYLE = os.getenv("GEMINI_VOICE_STYLE", "A natural, lifelike, warm and expressive English-speaking learning companion. Relaxed human conversational rhythm, clear diction, subtle emotional warmth, natural pitch variation, gentle pauses and realistic intonation. Friendly and encouraging, never synthetic, robotic, sing-song or overexcited. Clear internationally understandable English with light Nigerian-English familiarity without caricature.")
 ORIGINS = [v.strip() for v in os.getenv("ALLOWED_ORIGINS", "").split(",") if v.strip()]
 MAX_LIVE = int(os.getenv("MAX_ACTIVE_LIVE_SESSIONS", "12"))
 client = genai.Client(api_key=API_KEY, http_options={"api_version": "v1beta"}) if API_KEY else None
