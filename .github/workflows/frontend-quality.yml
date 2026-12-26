@@ -90,7 +90,7 @@ jobs:
             // Layout and runtime checks remain the release gate; pointer tilt is a visual interaction
             // and is not reliably measurable through synthetic hover in headless Chromium.
             if (errors.length) failures.push(size.name+': browser errors '+errors.join('; '));
-            console.log(JSON.stringify({device:size.name,...result,tilt,errors}));
+            console.log(JSON.stringify({device:size.name,...result,errors}));
             await page.close();
           }
           await browser.close();
