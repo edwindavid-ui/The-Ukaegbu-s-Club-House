@@ -430,8 +430,14 @@ export default function App() {
   }
   if(!authenticated)return <Suspense fallback={<Loading/>}><AuthPanel fullPage onAuthenticated={()=>setAuthenticated(true)}/></Suspense>;
 
+  if(!ageBand&&page==="parent")return <main className="lh-onboarding">
+    <header className="lh-onboarding-brand"><span className="lh-brand-symbol">U.</span><span><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span><button type="button" onClick={()=>setAccountOpen(true)}>Account settings ↗</button></header>
+    <div className="lh-main"><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></div>
+    <footer className="lh-onboarding-footer"><button type="button" onClick={()=>setPage("home")}>Back to learning group selection</button><span>FAMILY SPACE</span></footer>
+    {accountOpen&&<Suspense fallback={<Loading/>}><AuthPanel onClose={()=>setAccountOpen(false)} onSignedOut={signOut}/></Suspense>}
+  </main>;
   if(!ageBand)return <main className="lh-onboarding">
-    <header className="lh-onboarding-brand"><span className="lh-brand-symbol">U.</span><span><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span><button type="button" onClick={()=>setAccountOpen(true)}>Parent account ↗</button></header>
+    <header className="lh-onboarding-brand"><span className="lh-brand-symbol">U.</span><span><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span><button type="button" onClick={()=>setPage("parent")}>Parent progress ↗</button></header>
     <section className="lh-onboarding-intro"><div className="lh-kicker"><span>THE LEARNING WORLD</span><i/> TWO DISTINCT PATHS</div><h1>Every curious mind<br/><em>starts somewhere.</em></h1><p>Choose a learning space. Each one has its own pace, language and level of challenge.</p></section>
     <div className="lh-age-grid">
       <button type="button" className="lh-age-card is-explorer" onClick={()=>chooseAge("explorers")}><span className="lh-age-number">01 / 05—07</span><div className="lh-age-art lh-age-art-explorer"><span>LE</span><i/><i/><i/></div><div className="lh-age-card-copy"><h2>Little Explorer</h2><p>Stories, first principles, playful science and small discoveries that build confidence.</p><b>Enter learning space <span>↗</span></b></div></button>
