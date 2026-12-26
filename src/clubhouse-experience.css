@@ -672,3 +672,138 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .nc-quick-nav-panel button { transition: none !important; }
 }
+
+
+/* Cross-route finishing system: tactile depth, loading handoff and small-screen comfort. */
+.nc-loading-skeleton {
+  width:min(100% - 32px, 460px);
+  min-height:190px;
+  margin:28px auto;
+  padding:24px;
+  display:grid;
+  align-content:center;
+  gap:13px;
+  border:1px solid rgba(91,126,87,.18);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(255,255,251,.94),rgba(235,243,230,.86));
+  box-shadow:var(--club-shadow-card);
+}
+.nc-loading-skeleton span,.nc-game-loading-copy i {
+  display:block;
+  height:11px;
+  border-radius:999px;
+  background:linear-gradient(100deg,#e4ecdf 20%,#f8fbf5 42%,#e4ecdf 64%);
+  background-size:220% 100%;
+  animation:club-skeleton-shimmer 1.45s ease-in-out infinite;
+}
+.nc-loading-skeleton span:first-child { width:42%;height:15px; }
+.nc-loading-skeleton span:nth-child(2) { width:86%; }
+.nc-loading-skeleton span:nth-child(3) { width:64%; }
+.nc-game-loading {
+  display:grid;
+  grid-template-columns:minmax(100px,.72fr) minmax(0,1fr);
+  align-items:center;
+  gap:18px;
+  max-width:760px;
+  margin:22px auto;
+  padding:18px;
+  border:1px solid var(--club-line);
+  border-radius:24px;
+  background:rgba(255,255,251,.82);
+  box-shadow:var(--club-shadow-card);
+}
+.nc-game-loading-art {
+  min-height:118px;
+  border-radius:18px;
+  background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.9),transparent 40%),linear-gradient(145deg,#e5efe0,#d8e7d4 55%,#f5ecd9);
+  box-shadow:inset 0 1px rgba(255,255,255,.9);
+  animation:club-loading-breathe 2.2s ease-in-out infinite;
+}
+.nc-game-loading-copy { display:grid;gap:12px; }
+.nc-game-loading-copy i:first-child { width:54%;height:15px; }
+.nc-game-loading-copy i:nth-child(2) { width:92%; }
+.nc-game-loading-copy i:nth-child(3) { width:70%; }
+.nc-game-loading > span { grid-column:1/-1;color:var(--club-muted);font-size:12px;font-weight:650; }
+@keyframes club-skeleton-shimmer { to { background-position-x:-220%; } }
+@keyframes club-loading-breathe { 0%,100% { transform:scale(.985); } 50% { transform:scale(1); } }
+
+/* Consistent 3D affordance across the lesson library and game controls. */
+.nc-card.nc-lift-tilt {
+  transform-style:preserve-3d;
+  will-change:transform;
+  transition:transform .34s var(--club-ease),box-shadow .34s ease,border-color .24s ease;
+}
+.nc-card-open { transform:translateZ(8px); }
+.nc-card-open img { transition:transform .55s var(--club-ease),filter .35s ease; }
+.nc-card:hover .nc-card-open img { transform:scale(1.035); filter:saturate(1.06); }
+.nc-card .nc-save-button { transition:transform .28s var(--club-ease),background .2s ease,color .2s ease; }
+.nc-card .nc-save-button:active { transform:scale(.82) rotate(-9deg); }
+.nc-feature-grid > button,.nc-age-options > button,.world-card,.nc-saved-item {
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+}
+.nc-feature-grid > button:active,.world-card:active { transform:translateY(1px) scale(.985); }
+.world-action:focus-visible,.world-rack button:focus-visible,.world-mini-chess button:focus-visible {
+  outline:3px solid rgba(70,130,83,.72);
+  outline-offset:3px;
+}
+.nc-guide-thinking {
+  position:relative;
+  width:max-content;
+  max-width:88%;
+  padding:11px 15px 11px 34px;
+  border:1px solid rgba(89,125,88,.15);
+  border-radius:15px 15px 15px 5px;
+  background:linear-gradient(120deg,#f2f6ee,#fffefa);
+  color:#607365;
+}
+.nc-guide-thinking:before {
+  content:"";
+  position:absolute;
+  left:14px;top:50%;
+  width:9px;height:9px;
+  border-radius:50%;
+  background:#7fa583;
+  transform:translateY(-50%);
+  box-shadow:0 0 0 4px rgba(127,165,131,.14);
+  animation:club-thinking-pulse 1.15s ease-in-out infinite;
+}
+@keyframes club-thinking-pulse { 50% { opacity:.42;box-shadow:0 0 0 7px rgba(127,165,131,.05); } }
+.nc-guide-compose textarea { min-height:52px; }
+.nc-guide-compose button:disabled,.nc-button:disabled { opacity:.56; }
+.nc-quick-nav-panel button { position:relative; }
+.nc-quick-nav-panel button[aria-current="page"]:after {
+  content:"";
+  position:absolute;
+  left:50%;bottom:4px;
+  width:15px;height:2px;
+  border-radius:99px;
+  background:#d9b477;
+  transform:translateX(-50%);
+}
+.nc-header { padding-top:env(safe-area-inset-top,0px); }
+.nc-main img { max-width:100%; }
+.nc-water-canvas,.world-canvas-wrap { contain:layout paint; }
+@media(hover:hover) and (pointer:fine) {
+  .nc-feature-grid > button:hover,.world-card:hover { transform:translateY(-4px) rotateX(1deg); }
+  .nc-card.nc-lift-tilt:hover { box-shadow:0 24px 54px rgba(30,61,39,.16),inset 0 1px rgba(255,255,255,.9); }
+}
+@media(hover:none),(pointer:coarse) {
+  .nc-card.nc-lift-tilt,.nc-feature-grid > button,.world-card { will-change:auto; }
+  .nc-card:hover .nc-card-open img { transform:none; }
+}
+@media(max-width:600px) {
+  .nc-game-loading { grid-template-columns:86px minmax(0,1fr);gap:12px;padding:13px;border-radius:19px; }
+  .nc-game-loading-art { min-height:88px; }
+  .nc-guide-panel { max-height:min(78svh,720px); }
+  .nc-guide-messages { overscroll-behavior:contain; }
+  .nc-guide-compose { padding-bottom:max(10px,env(safe-area-inset-bottom)); }
+  .nc-quick-nav-panel button { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .nc-loading-skeleton span,.nc-game-loading-art,.nc-game-loading-copy i,.nc-guide-thinking:before { animation:none!important; }
+  .nc-card.nc-lift-tilt,.nc-card-open img { transition:none!important; }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .nc-loading-skeleton,.nc-game-loading,.nc-guide-thinking { background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none; }
+}
