@@ -428,6 +428,7 @@ export default function App() {
   function signOut(){
     setAccountOpen(false);setAuthenticated(false);setAgeBand(null);setSelected(null);setPage("home");setProgressReady(false);setProgressByBand({});
   }
+  const progressRecords=progressByBand;
   if(!authenticated)return <Suspense fallback={<Loading/>}><AuthPanel fullPage onAuthenticated={()=>setAuthenticated(true)}/></Suspense>;
 
   if(!ageBand&&page==="parent")return <main className="lh-onboarding">
@@ -448,7 +449,6 @@ export default function App() {
   </main>;
 
   const currentLabel=ageBand==="explorers"?"LITTLE EXPLORER / 05—07":"YOUNG INNOVATOR / 09—12";
-  const progressRecords=progressByBand;
   return <div className="lh-app-shell" data-age-band={ageBand} data-page={selected?"lesson":page}>
     <a className="lh-skip" href="#lh-main">Skip to content</a>
     <header className="lh-topbar">
