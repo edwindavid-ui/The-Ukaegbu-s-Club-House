@@ -190,25 +190,50 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
     if (!entry) return;
     if (speaking) { stopSpeaking(); return; }
     setSpeaking(true);
+    setError("");
+    let geminiUnavailable = false;
+    try {
+      let session = "guest";
+      try { session = sessionStorage.getItem("clubhouse-guide-session") || crypto.randomUUID(); sessionStorage.setItem("clubhouse-guide-session", session); } catch {}
+      const response = await fetch("/api/v1/voice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "audio/wav", "X-Clubhouse-Session": session },
+        signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({ text: entry.word, ageBand: ageBand === "explorers" ? "5–7" : "9–12" })
+      });
+      if (!response.ok) throw new Error("Gemini pronunciation is temporarily unavailable.");
+      const blob = await response.blob();
+      if (!blob.size || !blob.type.includes("audio")) throw new Error("The pronunciation service returned invalid audio.");
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => { URL.revokeObjectURL(url); if (audioRef.current === audio) audioRef.current = null; setSpeaking(false); };
+      audio.onerror = () => { URL.revokeObjectURL(url); if (audioRef.current === audio) audioRef.current = null; setSpeaking(false); setError("The generated pronunciation could not be played on this device."); };
+      await audio.play();
+      return;
+    } catch {
+      geminiUnavailable = true;
+    }
     const source = entry.phonetics?.find(p => p.audio)?.audio;
     if (source) {
       try {
         const audio = new Audio(source.startsWith("//") ? "https:" + source : source);
         audioRef.current = audio;
-        audio.onended = () => setSpeaking(false);
+        audio.onended = () => { audioRef.current = null; setSpeaking(false); };
         audio.onerror = () => { audioRef.current = null; if (!speakWithDeviceVoice(entry.word)) setSpeaking(false); };
         await audio.play();
+        if (geminiUnavailable) setError("Gemini pronunciation is unavailable. Playing the dictionary recording instead.");
         return;
-      } catch {
-        audioRef.current = null;
-      }
+      } catch { audioRef.current = null; }
     }
     if ("speechSynthesis" in window) {
-      try { if (!speakWithDeviceVoice(entry.word)) throw new Error("Speech is unavailable."); }
-      catch { setSpeaking(false); setError("Speech is not available on this device right now."); }
+      try {
+        if (!speakWithDeviceVoice(entry.word)) throw new Error("Speech is unavailable.");
+        if (geminiUnavailable) setError("Gemini pronunciation is unavailable. Using your device's English voice instead.");
+      } catch { setSpeaking(false); setError("Pronunciation is not available on this device right now."); }
     } else {
       setSpeaking(false);
-      setError("Speech is not available in this browser. Try the audio pronunciation when it is provided.");
+      setError("Pronunciation is not available in this browser right now.");
     }
   }
 
