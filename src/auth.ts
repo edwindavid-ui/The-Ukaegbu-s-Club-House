@@ -15,7 +15,7 @@ function createAuthDatabase(connectionString: string): AuthDatabase {
         return query.replace(/\?/g, () => "$" + (++valuesIndex));
       };
       const statement: D1Statement = {
-        bind(...bound: unknown[]) { values = bound; valuesIndex = 0; return statement; },
+        bind(...bound: unknown[]) { values = bound; return statement; },
         async first<T>() {
           const result = await sql.query(toPostgres(), values);
           return (result.rows[0] as T | undefined) ?? null;
