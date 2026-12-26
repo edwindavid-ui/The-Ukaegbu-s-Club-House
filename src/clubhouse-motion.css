@@ -135,3 +135,51 @@
  .nc-home-hero figure:hover img{transform:none!important}
 }
 
+
+
+/* Interaction polish requested for the Club House — CSS-only, accessible and restrained. */
+.nc-header nav{position:relative;isolation:isolate}
+.nc-header nav button{position:relative;z-index:1;transition:color .22s ease,background .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
+.nc-header nav button[aria-current="page"]{background:transparent!important;color:#214f34}
+.nc-header nav button[aria-current="page"]::before{content:"";position:absolute;z-index:-1;inset:2px -3px;border-radius:999px;background:linear-gradient(120deg,#e4f0df,#f4f7e9);box-shadow:0 2px 9px #284d3212;animation:nc-glide-in .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nc-glide-in{from{opacity:.35;transform:translateX(-9px) scale(.94)}to{opacity:1;transform:translateX(0) scale(1)}}
+
+/* Search unroll: expands on focus without changing document flow. */
+.nc-filters input,.nc-dictionary-search input{transition:flex .32s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .22s ease,background .22s ease}
+.nc-filters input:focus,.nc-dictionary-search input:focus{background:#fff;box-shadow:0 0 0 4px #7da98220,0 10px 26px #203d2910;border-color:#6b9a70}
+.nc-filters:focus-within{gap:14px}
+
+/* Drag tilt and elastic pull are pointer-only enhancements; touch users retain normal scrolling. */
+.nc-card,.nc-feature-grid button,.nc-age-options button{transform-style:preserve-3d;transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .24s ease}
+@media(hover:hover) and (pointer:fine){.nc-card:hover,.nc-feature-grid button:hover,.nc-age-options button:hover{transform:perspective(900px) translateY(-4px) rotateX(1deg) rotateY(-.6deg);box-shadow:0 18px 38px #1e3a2718}}
+.nc-button:active:not(:disabled),.nc-guide-launch:active,.nc-age-switch:active{animation:nc-elastic-pull .34s cubic-bezier(.2,.8,.25,1.2)}
+@keyframes nc-elastic-pull{0%{transform:scale(1)}38%{transform:scale(.965,.98)}72%{transform:scale(1.018,.99)}100%{transform:scale(1)}}
+
+/* Toggle squash for selectable chips, age choices and lesson answers. */
+.nc-filters select,.nc-age-options button,.nc-option{transition:transform .22s cubic-bezier(.2,.8,.25,1.2),background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.nc-option[aria-pressed="true"],.nc-age-options button[aria-pressed="true"]{animation:nc-toggle-squash .3s cubic-bezier(.2,.8,.25,1.2)}
+@keyframes nc-toggle-squash{0%{transform:scale(1)}35%{transform:scale(.965)}70%{transform:scale(1.025)}100%{transform:scale(1)}}
+
+/* Progress handoff and skeleton shimmer use existing loading/status semantics. */
+.nc-button:disabled{cursor:wait}
+.nc-button[aria-busy="true"]{position:relative;overflow:hidden;color:transparent!important}
+.nc-button[aria-busy="true"]::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 15%,#ffffffa8 48%,transparent 78%);transform:translateX(-110%);animation:nc-button-progress 1.1s ease-in-out infinite}
+@keyframes nc-button-progress{to{transform:translateX(110%)}}
+.nc-loading{position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(90deg,#edf2e9 20%,#f8faf6 38%,#edf2e9 62%);background-size:220% 100%;animation:nc-skeleton-handoff 1.4s ease-in-out infinite}
+@keyframes nc-skeleton-handoff{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+/* Hold-to-confirm affordance for any future destructive action; never auto-deletes. */
+.nc-hold-delete{position:relative;overflow:hidden;isolation:isolate}
+.nc-hold-delete::after{content:"";position:absolute;z-index:-1;inset:0;transform:scaleX(0);transform-origin:left;background:#a8433c22}
+.nc-hold-delete:active::after{animation:nc-hold-fill .9s linear forwards}
+@keyframes nc-hold-fill{to{transform:scaleX(1)}}
+
+/* Liquid-heart accent: a subtle organic pulse for existing favourite/reward controls. */
+.nc-liquid-heart{display:inline-grid;place-items:center;transform-origin:center;transition:transform .25s cubic-bezier(.2,.8,.25,1.2),filter .25s ease}
+.nc-liquid-heart[aria-pressed="true"]{animation:nc-liquid-heart-pop .42s cubic-bezier(.2,.8,.25,1.2);filter:drop-shadow(0 3px 5px #df8b7738)}
+@keyframes nc-liquid-heart-pop{0%{transform:scale(1)}32%{transform:scale(1.28,.86)}62%{transform:scale(.92,1.12)}100%{transform:scale(1)}}
+
+@media(prefers-reduced-motion:reduce){
+ .nc-header nav button[aria-current="page"]::before,.nc-option[aria-pressed="true"],.nc-age-options button[aria-pressed="true"],.nc-button[aria-busy="true"]::after,.nc-loading,.nc-hold-delete:active::after,.nc-liquid-heart[aria-pressed="true"]{animation:none!important}
+ .nc-card,.nc-feature-grid button,.nc-age-options button,.nc-button,.nc-guide-launch{transition:none!important}
+}
