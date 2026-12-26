@@ -46,21 +46,37 @@ jobs:
           test -f rive-cli-smoke-test/rive.yaml
           test -f rive-cli-smoke-test/scene.rml
 
-      - name: Compile-check the sample scene
+      - name: Compile-check every authored interaction
         shell: bash
         run: |
           set -euo pipefail
           rive rive-cli-smoke-test --verify
-          rive rive-assets/discovery-pulse --verify
+          count=0
+          for project in rive-assets/*; do
+            if [[ -f "$project/rive.yaml" && -f "$project/scene.rml" ]]; then
+              echo "Verifying $project"
+              rive "$project" --verify
+              count=$((count + 1))
+            fi
+          done
+          test "$count" -ge 1
+          echo "Verified $count Rive interaction projects."
 
-      - name: Render discovery pulse preview
+      - name: Render interaction previews
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p artifacts
-          rive rive-assets/discovery-pulse --screenshot=artifacts/discovery-pulse.png --advance=250ms --viewport=500x500
+          for project in rive-assets/*; do
+            if [[ -f "$project/rive.yaml" && -f "$project/scene.rml" ]]; then
+              name="$(basename "$project")"
+              rive "$project" --screenshot="artifacts/$name.png" --advance=250ms --viewport=500x500
+            fi
+          done
 
-      - name: Upload rendered preview
+      - name: Upload rendered previews
         uses: actions/upload-artifact@v4
         with:
-          name: rive-discovery-pulse-preview
-          path: artifacts/discovery-pulse.png
+          name: rive-interaction-previews
+          path: artifacts/*.png
           if-no-files-found: error
