@@ -15,9 +15,9 @@
     </StateMachine>
     <LinearAnimation loopValue="pingPong" duration="48" name="Toggle Squash" id="0:6">
       <KeyedObject objectId="0:14"><KeyedProperty property="rotation">
-        <KeyFrameDouble value="-0.12" interpolationType="cubic"/>
-        <KeyFrameDouble value="0.12" interpolationType="cubic" frame="24"/>
-        <KeyFrameDouble value="-0.12" interpolationType="cubic" frame="48"/>
+        <KeyFrameDouble value="-0.12" interpolationType="linear"/>
+        <KeyFrameDouble value="0.12" interpolationType="linear" frame="24"/>
+        <KeyFrameDouble value="-0.12" interpolationType="linear" frame="48"/>
       </KeyedProperty></KeyedObject>
     </LinearAnimation>
   </Artboard>
