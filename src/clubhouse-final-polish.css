@@ -1,0 +1,146 @@
+/* Final component-level polish. Loaded after the design system so these rules are intentional overrides. */
+:root {
+  --nc-polish-ink: #20392c;
+  --nc-polish-green: #315f43;
+  --nc-polish-line: rgba(77, 112, 78, .17);
+  --nc-polish-shadow: 0 22px 55px rgba(32, 57, 40, .09);
+}
+.nc-entry {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: clamp(24px, 6vw, 84px);
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(182, 214, 177, .5), transparent 34%),
+    radial-gradient(ellipse at 88% 78%, rgba(242, 213, 153, .36), transparent 36%),
+    #f7f6ed;
+}
+.nc-entry-inner { width: min(100%, 920px); }
+.nc-entry-inner > .nc-eyebrow { color: #6c876b; }
+.nc-entry h1 {
+  max-width: 760px;
+  margin: 14px 0;
+  color: var(--nc-polish-ink);
+  font-size: clamp(42px, 8vw, 86px);
+  line-height: .98;
+  letter-spacing: -.065em;
+}
+.nc-entry .nc-lead { margin: 18px 0 30px; color: #657968; font-size: clamp(15px, 2vw, 19px); }
+.nc-age-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2.2vw, 22px);
+}
+.nc-age-options button {
+  position: relative;
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: clamp(20px, 3.5vw, 34px);
+  overflow: hidden;
+  border: 1px solid var(--nc-polish-line);
+  border-radius: 26px;
+  background: linear-gradient(145deg, #fffefa 5%, #edf4e9 100%);
+  box-shadow: var(--nc-polish-shadow);
+  text-align: left;
+  isolation: isolate;
+}
+.nc-age-options button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 190px;
+  height: 190px;
+  top: -88px;
+  right: -48px;
+  border: 1px solid rgba(89, 132, 89, .16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgba(89,132,89,.035), 0 0 0 38px rgba(89,132,89,.025);
+  transition: transform .55s cubic-bezier(.2,.8,.2,1);
+}
+.nc-age-options button:hover::before { transform: scale(1.14) translate(-5px, 5px); }
+.nc-age-options button > span { color: #7d9978; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+.nc-age-options button strong { color: #294b34; font-size: clamp(22px, 3vw, 32px); letter-spacing: -.04em; }
+.nc-age-options button small { max-width: 30ch; color: #718174; font-size: 13px; line-height: 1.55; }
+.nc-home { padding-inline: clamp(18px, 4vw, 52px); }
+.nc-home > .nc-eyebrow { color: #6c876b; }
+.nc-home > h1 {
+  max-width: 900px;
+  margin: 18px 0 12px;
+  color: var(--nc-polish-ink);
+  font-size: clamp(48px, 8.5vw, 100px);
+  line-height: .91;
+  letter-spacing: -.075em;
+}
+.nc-home > h1 em { color: #648c63; }
+.nc-home > .nc-lead { max-width: 56ch; color: #66796a; font-size: clamp(15px, 1.6vw, 18px); line-height: 1.7; }
+.nc-home-hero {
+  grid-template-columns: minmax(0, 1.02fr) minmax(260px, .98fr);
+  gap: clamp(20px, 4vw, 48px);
+  margin-top: 34px;
+  padding: clamp(20px, 3.5vw, 38px);
+  border: 1px solid rgba(193, 215, 187, .8);
+  border-radius: 30px;
+  background: linear-gradient(125deg, #fbfcf7 0%, #edf4e9 58%, #f5f0df 100%);
+  box-shadow: 0 22px 60px rgba(38, 66, 43, .075);
+}
+.nc-home-hero-copy { align-content: center; gap: 15px; }
+.nc-home-hero-copy > strong { max-width: 12ch; font-size: clamp(28px, 4vw, 48px); line-height: 1.02; letter-spacing: -.055em; }
+.nc-home-hero-copy > p { max-width: 43ch; font-size: 14px; line-height: 1.75; }
+.nc-home-hero figure { border-radius: 23px; box-shadow: 0 20px 42px rgba(28, 51, 34, .18); }
+.nc-home-hero figure img { aspect-ratio: 5 / 4; transition: transform .8s cubic-bezier(.2,.75,.2,1); }
+@media (hover:hover) and (pointer:fine) { .nc-home-hero figure:hover img { transform: scale(1.045); } }
+.nc-progress { margin-top: 30px; }
+.nc-progress-track { height: 7px; overflow: hidden; border-radius: 20px; background: #e2eade; }
+.nc-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #83a77c, #315f43); }
+.nc-home-actions { display: flex; flex-wrap: wrap; gap: 11px; margin: 24px 0 34px; }
+.nc-home-actions .nc-button { min-height: 48px; padding-inline: 22px; }
+.nc-feature-grid { align-items: stretch; }
+.nc-feature-grid button { min-width: 0; border: 1px solid var(--nc-polish-line); border-radius: 22px; }
+.nc-discover { padding-inline: clamp(18px, 4vw, 52px); }
+.nc-discover > h1 { margin: 14px 0 24px; color: var(--nc-polish-ink); font-size: clamp(38px, 6vw, 68px); letter-spacing: -.06em; }
+.nc-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 220px); gap: 10px; margin: 0 0 24px; }
+.nc-filters input, .nc-filters select {
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid #d8e3d4;
+  border-radius: 13px;
+  background: rgba(255,255,250,.9);
+  color: #294b34;
+  padding: 11px 14px;
+  font: inherit;
+}
+.nc-lesson-grid { gap: clamp(12px, 2vw, 20px); }
+.nc-card {
+  border: 1px solid rgba(196, 214, 190, .8);
+  border-radius: 21px;
+  background: linear-gradient(155deg, #fffefa, #f0f5ed);
+  box-shadow: 0 9px 26px rgba(36, 61, 41, .055);
+  text-align: left;
+}
+.nc-card > img { aspect-ratio: 16 / 10; object-fit: cover; filter: none !important; }
+.nc-card:has(> img)::before { display: none; }
+.nc-card > img + span::before { display: none; }
+.nc-card > span { color: #779174; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+.nc-card > strong { color: #294b34; font-size: 19px; letter-spacing: -.025em; }
+.nc-card > small { color: #6d7d70; line-height: 1.6; }
+.nc-card > b { color: #47744c; font-size: 11px; }
+.nc-card:focus-visible, .nc-age-options button:focus-visible { outline: 3px solid #79a47b; outline-offset: 4px; }
+@media (max-width: 700px) {
+  .nc-entry { padding: 30px 18px; }
+  .nc-age-options { grid-template-columns: 1fr; }
+  .nc-age-options button { min-height: 170px; }
+  .nc-home { padding-inline: 18px; }
+  .nc-home > h1 { font-size: clamp(46px, 13vw, 70px); }
+  .nc-home-hero { grid-template-columns: 1fr; }
+  .nc-home-hero figure img { aspect-ratio: 16 / 10; }
+  .nc-discover { padding-inline: 18px; }
+  .nc-filters { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-age-options button::before, .nc-home-hero figure img { transition: none !important; }
+  .nc-age-options button:hover::before, .nc-home-hero figure:hover img { transform: none !important; }
+}
