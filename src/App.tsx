@@ -7,6 +7,7 @@ import ChatDock from "./ChatDock";
 import TopicReadAloud from "./TopicReadAloud";
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
 import "./new-clubhouse.css";
+import "./clubhouse-motion.css";
 import "./design-system.css";
 
 type AgeBand = "explorers" | "innovators";
