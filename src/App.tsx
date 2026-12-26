@@ -22,6 +22,7 @@ import "./clubhouse-visual-redesign.css";
 import "./phase-three-experience.css";
 import "./clubhouse-motion-overhaul.css";
 import "./lenis-clubhouse.css";
+import "./lenis-total-system.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask" | "parent";
