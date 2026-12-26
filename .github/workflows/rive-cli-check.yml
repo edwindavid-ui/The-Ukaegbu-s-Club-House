@@ -76,6 +76,7 @@ jobs:
               test -s "artifacts/$name-mobile.png"
               test -s "artifacts/$name-wide.png"
               test -s "artifacts/$name-benchmark.txt"
+              if [[ "$name" == "discovery-pulse" ]]; then test -s "$project/build/$name.riv"; cp "$project/build/$name.riv" "artifacts/$name.riv"; fi
             fi
           done
 
@@ -84,4 +85,11 @@ jobs:
         with:
           name: rive-interaction-previews-and-benchmarks
           path: artifacts/
+          if-no-files-found: error
+
+      - name: Upload runtime-ready Rive assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: clubhouse-rive-runtime-assets
+          path: artifacts/discovery-pulse.riv
           if-no-files-found: error
