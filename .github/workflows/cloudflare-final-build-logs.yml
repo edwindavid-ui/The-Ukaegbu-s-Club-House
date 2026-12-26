@@ -1,0 +1,27 @@
+name: Cloudflare Final Build Log Check
+
+on:
+  push:
+    branches:
+      - feat/gameplay-interaction-polish
+    paths:
+      - .github/workflows/cloudflare-final-build-logs.yml
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read latest Cloudflare build logs
+        env:
+          CF_BUILDS_TOKEN: ${{ secrets.CLOUDFLARE_BUILDS_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "::add-mask::$CF_BUILDS_TOKEN"
+          base="https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4"
+          build="$(curl --silent --show-error --fail --header "Authorization: Bearer $CF_BUILDS_TOKEN" "$base/builds/builds/d768ff87-3a8f-4dae-8aae-59db86dd01c3")"
+          echo "$build" | jq '{success,errors,messages,result:{status,build_outcome,trigger:{external_script_id,trigger_name,build_command,deploy_command},build_trigger_metadata}}'
+          logs="$(curl --silent --show-error --fail --header "Authorization: Bearer $CF_BUILDS_TOKEN" "$base/builds/builds/d768ff87-3a8f-4dae-8aae-59db86dd01c3/logs")"
+          echo "$logs" | jq -r '.result.lines[]?[1]'
