@@ -27,7 +27,7 @@ type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask" | "parent";
 type Lesson = (typeof lessons)[number];
 const GameWorlds = lazy(() => import("./GameWorlds"));
-const WaterCycleModel = lazy(() => import("./WaterCycleModel"));
+const TopicVisualStory = lazy(() => import("./TopicVisualStory"));
 const AuthPanel = lazy(() => import("./AuthPanel"));
 const NAV_GLASS: Partial<GlassOptics> = { mapSize: 256, depth: 0.22, curvature: 0.34, strength: 0.16, dispersion: 0.18, bend: 0.28, bendWidth: 0.08, frost: 2.2, brightness: 0.12, specular: 1.15, sheen: 0.85, sheenWidth: 2, glow: 0.18, clipToShape: true, softEdge: true };
 
@@ -49,6 +49,8 @@ type DictionaryEntry = {
   phonetic?: string;
   phonetics?: { text?: string; audio?: string }[];
   meanings?: { partOfSpeech: string; definitions: { definition: string; example?: string }[] }[];
+  synonyms?: string[];
+  antonyms?: string[];
 };
 type DictionarySuggestion = { word: string; score?: number };
 
@@ -107,7 +109,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         const cached = localStorage.getItem(key);
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (parsed.saved > Date.now() - 86400000 && Array.isArray(parsed.data)) data = parsed.data;
+          if (parsed.saved > Date.now() - 30 * 86400000 && Array.isArray(parsed.data)) data = parsed.data;
         }
       } catch {}
 
@@ -155,6 +157,13 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         if (!Array.isArray(data) || !data.length) throw new Error("No definition was found for that word.");
         try { localStorage.setItem(key, JSON.stringify({ saved: Date.now(), data })); } catch {}
       }
+      const related = await Promise.allSettled([
+        fetch("https://api.datamuse.com/words?rel_syn=" + encodeURIComponent(term) + "&max=5", { signal: AbortSignal.timeout(4500) }).then(response => response.ok ? response.json() as Promise<DictionarySuggestion[]> : []),
+        fetch("https://api.datamuse.com/words?rel_ant=" + encodeURIComponent(term) + "&max=5", { signal: AbortSignal.timeout(4500) }).then(response => response.ok ? response.json() as Promise<DictionarySuggestion[]> : []),
+      ]);
+      data[0].synonyms = related[0].status === "fulfilled" ? related[0].value.map(item => item.word).filter(Boolean).slice(0,5) : [];
+      data[0].antonyms = related[1].status === "fulfilled" ? related[1].value.map(item => item.word).filter(Boolean).slice(0,5) : [];
+      try { localStorage.setItem(key, JSON.stringify({ saved: Date.now(), data })); } catch {}
       setEntry(data[0]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "The dictionary could not be reached.");
@@ -203,7 +212,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         signal: AbortSignal.timeout(70000),
         body: JSON.stringify({ text: entry.word, ageBand: ageBand === "explorers" ? "5–7" : "9–12" })
       });
-      if (!response.ok) throw new Error("Gemini pronunciation is temporarily unavailable.");
+      if (!response.ok) throw new Error("The pronunciation service is temporarily unavailable.");
       const blob = await response.blob();
       if (!blob.size || !blob.type.includes("audio")) throw new Error("The pronunciation service returned invalid audio.");
       const url = URL.createObjectURL(blob);
@@ -224,14 +233,14 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         audio.onended = () => { audioRef.current = null; setSpeaking(false); };
         audio.onerror = () => { audioRef.current = null; if (!speakWithDeviceVoice(entry.word)) setSpeaking(false); };
         await audio.play();
-        if (geminiUnavailable) setError("Gemini pronunciation is unavailable. Playing the dictionary recording instead.");
+        if (geminiUnavailable) setError("The AI voice is unavailable. Playing the dictionary recording instead.");
         return;
       } catch { audioRef.current = null; }
     }
     if ("speechSynthesis" in window) {
       try {
         if (!speakWithDeviceVoice(entry.word)) throw new Error("Speech is unavailable.");
-        if (geminiUnavailable) setError("Gemini pronunciation is unavailable. Using your device's English voice instead.");
+        if (geminiUnavailable) setError("The AI voice is unavailable. Using your device's English voice instead.");
       } catch { setSpeaking(false); setError("Pronunciation is not available on this device right now."); }
     } else {
       setSpeaking(false);
@@ -239,8 +248,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
     }
   }
 
-  return <section className="nc-dictionary" aria-label="Dictionary and pronunciation">
-    <div className="nc-dictionary-heading"><div><p className="nc-eyebrow">WORD EXPLORER</p><h2>Dictionary & pronunciation</h2><p>Look up words with apostrophes, fix spelling, hear clear pronunciation and practise speaking.</p></div><span className="nc-dictionary-mark" aria-hidden="true">Aa</span></div>
+  return <details className="nc-dictionary"><summary className="nc-dictionary-summary"><span className="nc-eyebrow">WORD EXPLORER</span><strong>Dictionary & pronunciation</strong><span>Open word tools</span></summary><div className="nc-dictionary-body">
     <form className="nc-dictionary-search" onSubmit={lookup}>
       <label className="nc-sr" htmlFor="nc-dictionary-word">Look up an English word</label>
       <input id="nc-dictionary-word" value={word} onChange={e => { setWord(e.target.value); setSuggestions([]); }} maxLength={40} placeholder="Try ‘don't’, ‘children’s’ or ‘beautiful’…" autoComplete="off" autoCapitalize="none" spellCheck />
@@ -257,9 +265,10 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         <button type="button" onClick={() => void pronounce()} aria-label={speaking ? "Stop pronunciation" : "Hear " + entry.word + " pronounced"}>{speaking ? "Stop speaking" : "Hear pronunciation"}</button>
       </div>
       {entry.meanings?.slice(0, 3).map((meaning, i) => <div className="nc-dictionary-meaning" key={meaning.partOfSpeech + i}><b>{meaning.partOfSpeech}</b><ol>{meaning.definitions.slice(0, 2).map((definition, j) => <li key={j}>{definition.definition}{definition.example && <em>“{definition.example}”</em>}</li>)}</ol></div>)}
+      {Boolean(entry.synonyms?.length || entry.antonyms?.length)&&<div className="nc-dictionary-related">{Boolean(entry.synonyms?.length)&&<p><b>Similar words:</b> {(entry.synonyms||[]).join(" · ")}</p>}{Boolean(entry.antonyms?.length)&&<p><b>Opposite words:</b> {(entry.antonyms||[]).join(" · ")}</p>}</div>}
     </div>}
     <div className="nc-dictionary-foot"><span>Definitions: Free Dictionary API and Wiktionary. Spelling suggestions: Datamuse. Pronunciation uses dictionary audio or an available English device voice.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q=" + encodeURIComponent(normalizeWord(word) || "")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
-  </section>;
+  </div></details>;
 }
 
 function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;onBack:()=>void;ageBand:AgeBand;completed:boolean;onComplete:()=>void}) {
@@ -282,15 +291,15 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
     <button className="nc-back" onClick={onBack}>← Back to discoveries</button>
     <DictionaryLookup ageBand={ageBand}/>
     <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
-    <div className="nc-lesson-progress" role="group" aria-label="Lesson progress"><div><span>{completed?"DISCOVERY COMPLETE":step===steps.length?"QUICK CHECK":"YOUR LEARNING JOURNEY"}</span><b>{lessonProgress}%</b></div><div className="nc-lesson-progress-track" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={lessonProgress}><span style={{width:lessonProgress+"%"}}/></div><small>{step<steps.length?`Part ${step+1} of ${steps.length}`:choice===answer?"Quick check passed":"Quick check"}</small></div>
+    <div className="nc-lesson-progress" role="group" aria-label="Lesson progress"><div><span>{completed?"DISCOVERY COMPLETE":step===steps.length?"QUICK CHECK":"YOUR LEARNING JOURNEY"}</span><b>{lessonProgress}%</b></div><div className="nc-lesson-progress-track" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={lessonProgress}><span style={{width:lessonProgress+"%"}}/></div><small>{step<steps.length?`${step} of ${steps.length} chapters explored`:choice===answer?"Quick check passed":"Quick check"}</small></div>
     <TopicReadAloud text={narration} ageBand={ageBand==="explorers"?"5–7":"9–12"}/>
-    {(lesson.id === "water" || lesson.id === "weather") && <Suspense fallback={<div className="nc-loading">Preparing the 3D water-cycle model…</div>}><WaterCycleModel/></Suspense>}
+    <Suspense fallback={<div className="nc-loading" role="status">Preparing the interactive 3D topic model…</div>}><TopicVisualStory lessonId={lesson.id} title={lesson.title} tag={lesson.tag} image={lesson.img} ageBand={ageBand}/></Suspense>
     <button className="nc-button nc-secondary nc-lesson-guide-cta" type="button" onClick={()=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:`Help me understand ${lesson.title}. Give me one age-appropriate explanation and a fun fact.`}))}>Ask the Guide about this lesson</button>
-    {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
+    
     {funFacts[lesson.id]&&<aside className="nc-fun-fact"><span>ONE MORE THING</span><p>{funFacts[lesson.id]}</p></aside>}
     {keyVocabulary.length>0&&<section className="nc-vocabulary" aria-label="Key words for this lesson"><p className="nc-eyebrow">WORDS TO KNOW</p><h2>Build your vocabulary</h2><div>{keyVocabulary.map(item=><article key={item.term}><strong>{item.term}</strong><p>{ageBand==="explorers"?item.little:item.older}</p></article>)}</div></section>}
     <div className="nc-step-count"><span>{step<steps.length?`PART ${step+1} OF ${steps.length}`:"QUICK CHECK"}</span><span>{String(Math.min(step+1,steps.length+1)).padStart(2,"0")} / {String(steps.length+1).padStart(2,"0")}</span></div>
-    {steps[step]&&<section className="nc-step"><h2>{steps[step][0]}</h2><p>{steps[step][1]}</p><div className="nc-step-actions"><button className="nc-button nc-secondary" disabled={step===0} onClick={()=>setStep(s=>s-1)}>Previous</button><button className="nc-button nc-primary" onClick={()=>{setStep(s=>Math.min(s+1,steps.length));setChoice(null)}}>{step===steps.length-1?"Try a question":"Next"}</button></div></section>}
+    {steps.map(([heading,body],index)=><section className={"nc-step nc-step-editorial"+(index<step?" is-explored":"")} key={heading}><span className="nc-step-index">CHAPTER {String(index+1).padStart(2,"0")} · {String(steps.length).padStart(2,"0")}</span><h2>{heading}</h2><p>{body}</p><button className="nc-step-read" type="button" aria-pressed={index<step} onClick={()=>{setStep(current=>Math.max(current,index+1));setChoice(null)}}>{index<step?"Chapter explored":"Mark this chapter explored"}</button></section>)}
     {step===steps.length&&<section className="nc-quiz"><p className="nc-eyebrow">QUICK CHECK</p><h2>{question}</h2><div className="nc-options">{options?.map((opt,i)=><button key={opt} className={"nc-option nc-square-fill "+(choice===i?"selected nc-selection-hop":"")} aria-pressed={choice===i} onClick={()=>{setChoice(i);playChime(i===answer?"success":"tap");}}>{opt}</button>)}</div>{choice!==null&&<div className="nc-solution" aria-live="polite"><p className={choice===answer?"nc-correct":"nc-error"}>{choice===answer?"Correct. Well done.":"Let's work it out together."}</p><h3>Answer and working</h3><p><strong>Your answer:</strong> {options?.[choice]||"No answer selected."}</p><p><strong>Correct answer:</strong> {options?.[answer]||"See the explanation below."}</p><p><strong>Working:</strong> {explanation}</p><p className="nc-solution-next">{ageBand==="explorers"?"Say the key idea aloud and tell someone what clue helped you.":"Try writing a similar question and solve it using the same reasoning."}</p></div>}<button className="nc-button nc-primary" onClick={()=>{playChime("success");onComplete();}} disabled={choice!==answer||completed}>{completed?"Discovery completed":"Mark discovery complete"}</button><button className="nc-button nc-secondary" onClick={()=>{setStep(0);setChoice(null)}}>Review the lesson</button></section>}
     {activity&&<aside className="nc-try"><p className="nc-eyebrow">TRY IT YOURSELF</p><p>{activity}</p></aside>}
     {video&&<aside className="nc-video-resource"><span>WATCH A RELATED EXPLAINER</span>{video.id&&<div className="nc-video-frame"><iframe src={"https://www.youtube-nocookie.com/embed/"+video.id+"?rel=0"} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>}<a className="nc-pen-underline" href={video.url} target="_blank" rel="noreferrer">{video.title} · {video.provider} ↗</a><small>{video.note}</small><small className="nc-video-task">As you watch: listen for one new idea, then tell the Guide what you learned.</small></aside>}
