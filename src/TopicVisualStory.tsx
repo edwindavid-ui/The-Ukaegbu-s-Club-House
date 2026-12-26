@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type CSSProperties } from "react";
 import "./topic-visual-story.css";
 
 type Props = {
@@ -7,7 +7,7 @@ type Props = {
   tag: string;
   image?: string;
   ageBand: "explorers" | "innovators";
-  steps?: string[][];
+  steps?: ReadonlyArray<ReadonlyArray<string>>;
 };
 
 const HOTSPOTS = [
@@ -57,7 +57,7 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
   const heading = selected?.[0] || "Look closely";
   const explanation = selected?.[1] || "Explore the image, notice the details and connect what you see to the lesson.";
 
-  function moveStage(event: React.PointerEvent<HTMLElement>) {
+  function moveStage(event: ReactPointerEvent<HTMLElement>) {
     if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - .5;
@@ -85,7 +85,7 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
           className={"lh-visual-stage " + (imageReady ? "is-ready" : "") + (imageFailed ? "is-fallback" : "")}
           onPointerMove={moveStage}
           onPointerLeave={() => setTilt({ x: 0, y: 0 })}
-          style={{ "--visual-tilt-x": tilt.x + "deg", "--visual-tilt-y": tilt.y + "deg" } as React.CSSProperties}
+          style={{ "--visual-tilt-x": tilt.x + "deg", "--visual-tilt-y": tilt.y + "deg" } as CSSProperties}
         >
           <div className="lh-visual-image-wrap">
             <img
