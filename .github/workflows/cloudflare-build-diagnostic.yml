@@ -12,16 +12,25 @@ permissions:
   contents: read
 
 jobs:
-  inspect-build-configuration:
+  repair-build-command:
     runs-on: ubuntu-latest
     steps:
-      - name: Read Cloudflare Workers Builds settings
+      - name: Replace invalid Cloudflare build command and verify
         env:
           CF_BUILDS_TOKEN: ${{ secrets.CLOUDFLARE_BUILDS_API_TOKEN }}
         run: |
           set -euo pipefail
           echo "::add-mask::$CF_BUILDS_TOKEN"
-          config="$(curl --silent --show-error --fail \
+          endpoint="https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4/builds/workers/13fcd17fecc74aefac1a4ea2f3789a79"
+          response="$(curl --silent --show-error --fail-with-body \
+            --request PATCH \
             --header "Authorization: Bearer $CF_BUILDS_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4/builds/workers/13fcd17fecc74aefac1a4ea2f3789a79")"
-          echo "$config" | jq '{success,errors,messages,result:{git_repository:.result.git_repository,production_settings:(.result.production_settings|{build_command,deploy_command,root_directory,build_caching_enabled}),previews_enabled:.result.previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,root_directory,build_caching_enabled})}}'
+            --header "Content-Type: application/json" \
+            --data '{"production_settings":{"build_command":"npm run build"}}' \
+            "$endpoint")"
+          echo "$response" | jq '{success,errors,messages,result:{production_settings:(.result.production_settings|{build_command,deploy_command,root_directory})}}'
+          verified="$(curl --silent --show-error --fail \
+            --header "Authorization: Bearer $CF_BUILDS_TOKEN" "$endpoint")"
+          command="$(echo "$verified" | jq -r '.result.production_settings.build_command')"
+          echo "Verified Cloudflare build command: $command"
+          test "$command" = "npm run build"
