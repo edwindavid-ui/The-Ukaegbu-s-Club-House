@@ -11,9 +11,11 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
   const sourceRef = useRef<AudioBufferSourceNode | null>(null);
   const requestRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(true);
+  const stoppedByLearnerRef = useRef(false);
 
   useEffect(() => () => {
     mountedRef.current = false;
+    stoppedByLearnerRef.current = true;
     requestRef.current?.abort();
     try { sourceRef.current?.stop(); } catch {}
     stopNaturalVoice();
@@ -21,6 +23,7 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
   }, []);
 
   function stop() {
+    stoppedByLearnerRef.current = true;
     requestRef.current?.abort();
     requestRef.current = null;
     try { sourceRef.current?.stop(); } catch {}
@@ -33,6 +36,7 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
   async function play() {
     if (loading || playing) { stop(); return; }
     setError("");
+    stoppedByLearnerRef.current = false;
     setLoading(true);
     const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) {
@@ -46,7 +50,7 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
       void context.resume().catch(() => undefined);
       const controller = new AbortController();
       requestRef.current = controller;
-      const timeout = window.setTimeout(() => controller.abort(), 60000);
+      const timeout = window.setTimeout(() => controller.abort(), 25000);
       let response: Response;
       try {
         let session = "guest";
@@ -81,7 +85,7 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
       source.start(0);
       setPlaying(true);
     } catch (cause) {
-      if (mountedRef.current && !(cause instanceof DOMException && cause.name === "AbortError")) {
+      if (mountedRef.current && !stoppedByLearnerRef.current) {
         const usedNaturalVoice = await speakWithNaturalVoice(
           text,
           ageBand,
@@ -92,7 +96,7 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
           setPlaying(true);
           setError("Studio voice is temporarily at capacity. Using the best natural English voice available on this device.");
         } else {
-          setError(cause instanceof Error ? cause.message : "The Club House voice could not play. Please try again.");
+          setError(cause instanceof Error ? cause.message : "The studio voice could not connect. Trying your device voice instead.");
         }
       }
     } finally {
