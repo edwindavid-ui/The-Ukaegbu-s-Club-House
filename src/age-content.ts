@@ -1,4 +1,5 @@
 import { lessons } from "./content";
+import { curriculumAgeGuides } from "./curriculum";
 
 export type AgeGuide={intro:string;steps:[string,string][];try:string;q:string;opts:[string,string,string];a:number;why:string;src:string};
 const authoredAgeGuides:Record<string,{little:AgeGuide;older:AgeGuide}>={
@@ -80,6 +81,7 @@ export const ageGuides: Record<string, { little: AgeGuide; older: AgeGuide }> = 
     lesson.id,
     { little: buildAgeGuide(lesson, "little"), older: buildAgeGuide(lesson, "older") },
   ])),
+  ...curriculumAgeGuides,
 };
 
 export const videos:Record<string,{title:string;provider:string;url:string;id?:string;note:string}>={
