@@ -85,10 +85,3 @@ jobs:
           name: rive-interaction-previews-and-benchmarks
           path: artifacts/
           if-no-files-found: error
-
-      - name: Upload runtime-ready Rive assets
-        uses: actions/upload-artifact@v4
-        with:
-          name: clubhouse-rive-runtime-assets
-          path: artifacts/discovery-pulse.riv
-          if-no-files-found: error
