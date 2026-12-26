@@ -198,7 +198,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
       const response = await fetch("/api/v1/voice", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "audio/wav", "X-Clubhouse-Session": session },
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(70000),
         body: JSON.stringify({ text: entry.word, ageBand: ageBand === "explorers" ? "5–7" : "9–12" })
       });
       if (!response.ok) throw new Error("Gemini pronunciation is temporarily unavailable.");

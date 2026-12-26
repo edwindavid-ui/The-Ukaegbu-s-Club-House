@@ -76,7 +76,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     try {
       const response = await fetch("/api/v1/voice", {
         method: "POST", headers: { ...sessionHeaders(), Accept: "audio/wav" },
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(80000),
         body: JSON.stringify({ text: text.slice(0, 1800), ageBand: age })
       });
       if (!response.ok) {

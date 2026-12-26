@@ -124,7 +124,7 @@ async def gemini(
                 )
             raise HTTPException(
                 status_code=503,
-                detail="Gemini could not complete that request. Trying an available backup model.",
+                detail=f"Gemini model {model} returned HTTP {response.status} ({error_code}): {error_message[:140]}. Trying an available backup model.",
             )
         response_text_body = await response.text()
         try:
@@ -557,6 +557,7 @@ async def synthesize_speech(api_key: str, text: str, age_band: str) -> tuple[byt
         else " Keep a relaxed, conversational pace with connected phrasing, expressive emphasis and natural pauses."
     )
     last_error: HTTPException | None = None
+    attempt_errors: list[str] = []
     for model_index, model in enumerate(TTS_FALLBACK_MODELS):
         # Gemini 3.8 uses turn-level speech metadata and the new voice field.
         # Gemini 2.5 uses the earlier prompt-in-text and prebuiltVoiceConfig schema.
@@ -596,22 +597,25 @@ async def synthesize_speech(api_key: str, text: str, age_band: str) -> tuple[byt
                     },
                 },
             }
-        timeout = 18 if model_index == 0 else 6
+        timeout = 18 if model_index == 0 else 14
         try:
             generated = await gemini(api_key, model, payload, timeout=timeout)
             audio = response_audio(generated)
             if audio:
                 return audio, model
             last_error = HTTPException(503, "Gemini did not return speech audio.")
+            attempt_errors.append(f"{model}: no audio payload")
         except HTTPException as exc:
             last_error = exc
+            attempt_errors.append(f"{model}: HTTP {exc.status_code} ({str(exc.detail)[:90]})")
             if exc.status_code not in (429, 502, 503, 504):
                 raise
             # A daily quota response will not recover by retrying the same model.
             # Move directly to the next supported TTS generation instead.
             print(f"Trying TTS fallback after {model} returned HTTP {exc.status_code}.")
     if last_error:
-        raise last_error
+        summary = "; ".join(attempt_errors)[:520]
+        raise HTTPException(503, f"Gemini speech is temporarily unavailable. Model attempts: {summary}")
     raise HTTPException(503, "No Gemini speech models are available.")
 
 

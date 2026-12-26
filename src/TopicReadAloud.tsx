@@ -42,7 +42,7 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
     setLoading(true);
     const controller = new AbortController();
     requestRef.current = controller;
-    const timeout = window.setTimeout(() => controller.abort(), 30000);
+    const timeout = window.setTimeout(() => controller.abort(), 80000);
     try {
       let session = "guest";
       try {
