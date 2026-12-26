@@ -55,6 +55,19 @@ jobs:
           uv sync --group dev
           uv run python -m compileall -q .
           uv run pytest -q test_security.py
+      - name: Require deployment credentials
+        if: steps.freshness.outputs.current == 'true'
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "$CLOUDFLARE_API_TOKEN" ]] || missing+=("CLOUDFLARE_API_TOKEN")
+          [[ -n "$CLOUDFLARE_ACCOUNT_ID" ]] || missing+=("CLOUDFLARE_ACCOUNT_ID")
+          [[ -n "$NEON_DATABASE_URL" ]] || missing+=("NEON_DATABASE_URL")
+          if (( ${#missing[@]} > 0 )); then
+            printf '::error::Missing required GitHub Actions repository secret(s): %s. Add them in Settings > Secrets and variables > Actions.\n' "${missing[*]}"
+            exit 1
+          fi
+          echo "All deployment credentials are present."
       - name: Diagnose Cloudflare account-token authentication
         if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.NEON_DATABASE_URL != ''
         env:
@@ -72,7 +85,7 @@ jobs:
           fi
           echo "Cloudflare Account API token verified."
       - name: Apply Neon PostgreSQL schema and configure Worker secret
-        if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.NEON_DATABASE_URL != '' && env.NEON_DATABASE_URL != ''
+        if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.NEON_DATABASE_URL != ''
         run: |
           set -euo pipefail
           node scripts/migrate-neon.mjs
@@ -128,7 +141,7 @@ jobs:
           curl --retry 5 --retry-delay 5 --retry-all-errors -fsS "$PRODUCTION_URL/api/health?probe=1" -o /tmp/health.json
           node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured || !h.modelAvailable) { console.error(h); process.exit(1); } console.log("FastAPI connected; Gemini key and model access verified."); console.log("Configured text model:",h.textModel,"| first available Interactions model:",h.availableTextModel||"not reported"); console.log("Interactions probe attempts:",JSON.stringify(h.modelProbeAttempts||[])); console.log("GenerateContent model:",h.generateContentAvailableTextModel||"unavailable","| attempts:",JSON.stringify(h.generateContentModelProbeAttempts||[]));'
           curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$PRODUCTION_URL/api/ready" -o /tmp/ready.json
-          node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.authConfigured) { console.error(r); process.exit(1); } console.log("Production readiness and Neon PostgreSQL/JWT checks passed.");' 
+          node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.authConfigured || !r.postgresDatabaseConnected) { console.error(r); process.exit(1); } console.log("Production readiness, live Neon PostgreSQL connectivity and JWT checks passed.");' 
 
           auth_email="clubhouse-ci-${GITHUB_RUN_ID}@example.invalid"
           export AUTH_EMAIL="$auth_email"
@@ -211,7 +224,3 @@ jobs:
       - name: Report stale build skipped
         if: steps.freshness.outputs.current != 'true'
         run: echo "A newer commit is on main; this older build was not deployed."
-      - name: Report missing deployment credentials
-        if: steps.freshness.outputs.current == 'true' && (env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '' || env.NEON_DATABASE_URL == '')
-        run: |
-          echo "::warning::Build passed, but deployment was skipped. Add CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and NEON_DATABASE_URL as repository Actions secrets."
