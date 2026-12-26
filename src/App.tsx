@@ -333,27 +333,39 @@ export default function App() {
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.error||"Parent progress could not be loaded.");
         const rows=Array.isArray(data.progress)?data.progress as ParentProgressRecord[]:[];
-        const map:Partial<Record<AgeBand,ParentProgressRecord>>={};
-        for(const row of rows)if(row.ageBand==="explorers"||row.ageBand==="innovators")map[row.ageBand]=row;
+        const remoteMap:Partial<Record<AgeBand,ParentProgressRecord>>={};
+        for(const row of rows)if(row.ageBand==="explorers"||row.ageBand==="innovators")remoteMap[row.ageBand]=row;
         if(!active)return;
-        setProgressByBand(map);
-        const band=savedAge()||"explorers";
-        const remote=map[band];
-        const localCompleted=loadCompleted(band);
+        const mergedMap:Partial<Record<AgeBand,ParentProgressRecord>>={};
+        const backfills:Promise<void>[]=[];
         const localSaved=loadSavedLessons();
-        const localProjects=loadCompletedProjects(band);
-        const mergedCompleted=mergeIds(localCompleted,remote?.completedLessons||[]);
-        const mergedSaved=mergeIds(localSaved,remote?.savedLessons||[]);
-        const mergedProjects=mergeIds(localProjects,remote?.completedProjects||[]);
-        setCompleted(mergedCompleted);
-        setSavedLessons(mergedSaved);
-        setCompletedProjects(mergedProjects);
-        try{
-          localStorage.setItem("ukaegbu-completed-"+band,JSON.stringify(mergedCompleted));
-          localStorage.setItem("ukaegbu-saved-lessons",JSON.stringify(mergedSaved));
-          localStorage.setItem("ukaegbu-phase-three-pathways-"+band,JSON.stringify(mergedProjects));
-        }catch{}
-        setProgressError("");
+        for(const band of ["explorers","innovators"] as const){
+          const remote=remoteMap[band];
+          const mergedCompleted=mergeIds(loadCompleted(band),remote?.completedLessons||[]);
+          const mergedSaved=mergeIds(localSaved,remote?.savedLessons||[]);
+          const mergedProjects=mergeIds(loadCompletedProjects(band),remote?.completedProjects||[]);
+          mergedMap[band]={ageBand:band,completedLessons:mergedCompleted,savedLessons:mergedSaved,completedProjects:mergedProjects,updatedAt:remote?.updatedAt||0};
+          try{
+            localStorage.setItem("ukaegbu-completed-"+band,JSON.stringify(mergedCompleted));
+            localStorage.setItem("ukaegbu-saved-lessons",JSON.stringify(mergedSaved));
+            localStorage.setItem("ukaegbu-phase-three-pathways-"+band,JSON.stringify(mergedProjects));
+          }catch{}
+          if(!remote&&(mergedCompleted.length||mergedSaved.length||mergedProjects.length)){
+            backfills.push(fetch("/api/progress",{method:"PUT",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({ageBand:band,completedLessons:mergedCompleted,savedLessons:mergedSaved,completedProjects:mergedProjects}),signal:AbortSignal.timeout(12000)}).then(async saved=>{
+              const result=await saved.json().catch(()=>({}));
+              if(!saved.ok)throw new Error(result.error||"A previous learning record could not be migrated.");
+              if(result.progress)mergedMap[band]=result.progress as ParentProgressRecord;
+            }));
+          }
+        }
+        const band=savedAge()||"explorers";
+        setCompleted(mergedMap[band]?.completedLessons||[]);
+        setSavedLessons(mergedMap[band]?.savedLessons||[]);
+        setCompletedProjects(mergedMap[band]?.completedProjects||[]);
+        setProgressByBand(mergedMap);
+        const migrationResults=await Promise.allSettled(backfills);
+        if(migrationResults.some(result=>result.status==="rejected"))setProgressError("Some earlier device progress could not be synced. You can retry from the Parent overview.");
+        else setProgressError("");
       })
       .catch(error=>{if(active)setProgressError(error instanceof Error?error.message:"Parent progress is unavailable. Device progress is still kept.");})
       .finally(()=>{if(active){setProgressReady(true);setProgressLoading(false);}});
