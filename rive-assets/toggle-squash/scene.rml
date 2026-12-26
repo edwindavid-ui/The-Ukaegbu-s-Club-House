@@ -13,7 +13,7 @@
         <AnimationState x="200" animationId="0:6" id="0:12"/>
       </StateMachineLayer>
     </StateMachine>
-    <LinearAnimation loopValue="pingpong" duration="48" name="Toggle Squash" id="0:6">
+    <LinearAnimation loopValue="pingPong" duration="48" name="Toggle Squash" id="0:6">
       <KeyedObject objectId="0:14"><KeyedProperty property="rotation">
         <KeyFrameDouble value="-0.12" interpolationType="cubic"/>
         <KeyFrameDouble value="0.12" interpolationType="cubic" frame="24"/>
