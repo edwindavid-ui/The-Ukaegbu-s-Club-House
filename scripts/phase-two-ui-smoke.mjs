@@ -17,6 +17,16 @@ for (const viewport of [
   });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  const tutorRequests = [];
+  await page.route("**/api/v1/tutor", async route => {
+    const payload = route.request().postDataJSON();
+    tutorRequests.push(payload);
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ answer: "Here is a helpful, age-aware answer for your question." }),
+    });
+  });
   await page.route("**/api/auth/me", route => route.fulfill({
     status: 200,
     contentType: "application/json",
@@ -33,6 +43,19 @@ for (const viewport of [
   await page.getByRole("heading", { name: /discover today/i }).waitFor();
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorers-home.png`, fullPage: true });
 
+  const guideLauncher = page.getByRole("button", { name: "Open your learning guide" });
+  await guideLauncher.waitFor({ state: "visible" });
+  await guideLauncher.click();
+  await page.locator(".nc-guide-panel").waitFor();
+  await page.locator("#nc-guide-question").fill("Why do plants need sunlight?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
+  if (tutorRequests.at(-1)?.ageBand !== "5–7") {
+    failures.push(`${viewport.name}: Guide did not send the Little Explorer age band`);
+  }
+  await page.getByRole("button", { name: "Close learning guide" }).click();
+  await guideLauncher.waitFor({ state: "visible" });
+
   const nav = page.locator(".nc-quick-nav-panel");
   await nav.getByRole("button", { name: "Discover" }).click();
   await page.getByRole("heading", { name: "What shall we explore?" }).waitFor();
@@ -48,6 +71,16 @@ for (const viewport of [
   await page.waitForSelector('.nc-app[data-age-band="innovators"]');
   await page.getByRole("heading", { name: "What will you make possible?" }).waitFor();
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-innovators-home.png`, fullPage: true });
+
+  await guideLauncher.click();
+  await page.locator("#nc-guide-question").fill("How could I design a solar-powered model?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
+  if (tutorRequests.at(-1)?.ageBand !== "9–12") {
+    failures.push(`${viewport.name}: Guide did not send the Young Innovator age band`);
+  }
+  await page.getByRole("button", { name: "Close learning guide" }).click();
+  await guideLauncher.waitFor({ state: "visible" });
 
   await nav.getByRole("button", { name: "Discover" }).click();
   await page.getByRole("heading", { name: "Choose a question worth investigating." }).waitFor();
