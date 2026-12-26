@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/rive-cli-check.yml"
+      - "rive-assets/**"
 
 permissions:
   contents: read
@@ -50,3 +51,16 @@ jobs:
         run: |
           set -euo pipefail
           rive rive-cli-smoke-test --verify
+          rive rive-assets/discovery-pulse --verify
+
+      - name: Render discovery pulse preview
+        run: |
+          mkdir -p artifacts
+          rive rive-assets/discovery-pulse --screenshot=artifacts/discovery-pulse.png --advance=1s --viewport=500x500
+
+      - name: Upload rendered preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: rive-discovery-pulse-preview
+          path: artifacts/discovery-pulse.png
+          if-no-files-found: error
