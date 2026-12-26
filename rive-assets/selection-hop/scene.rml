@@ -15,9 +15,9 @@
     </StateMachine>
     <LinearAnimation loopValue="loop" duration="90" name="Selection Hop" id="0:6">
       <KeyedObject objectId="0:14"><KeyedProperty property="rotation">
-        <KeyFrameDouble value="-0.18" interpolationType="cubic"/>
-        <KeyFrameDouble value="0.18" interpolationType="cubic" frame="45"/>
-        <KeyFrameDouble value="-0.18" interpolationType="cubic" frame="90"/>
+        <KeyFrameDouble value="-0.18" interpolationType="linear"/>
+        <KeyFrameDouble value="0.18" interpolationType="linear" frame="45"/>
+        <KeyFrameDouble value="-0.18" interpolationType="linear" frame="90"/>
       </KeyedProperty></KeyedObject>
     </LinearAnimation>
   </Artboard>
