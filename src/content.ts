@@ -53,6 +53,6 @@ languages:'Papua New Guinea is home to more than 800 living languages.',
 'data-detectives':'A graph can make a pattern easier to see, but the quality of its conclusion depends on how the data was collected.',
 'climate-resilience':'Mangrove forests can help protect coastlines and provide important nursery habitats for fish.',
 'engineering-design':'Engineers often build several prototypes because testing reveals things a drawing cannot show.',
-'nigerian-ecosystems':'Nigeria's Niger Delta contains extensive mangrove and freshwater wetland ecosystems.',
+"nigerian-ecosystems":"Nigeria’s Niger Delta contains extensive mangrove and freshwater wetland ecosystems.",
 'creative-economics':'Revenue is the money a project receives; profit is what remains after its costs are paid.'
 };
