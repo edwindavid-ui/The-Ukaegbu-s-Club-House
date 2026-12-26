@@ -200,33 +200,47 @@ async def gemini_interaction(
         raise HTTPException(503, f"Gemini Interactions transport error ({type(exc).__name__}).")
 
 
+def interaction_to_generate_content(body: dict[str, Any]) -> dict[str, Any]:
+    """Translate the former Interactions request shape to Gemini's stable generateContent API."""
+    raw_input = body.get("input", "")
+    if isinstance(raw_input, str):
+        parts: list[dict[str, Any]] = [{"text": raw_input}]
+    else:
+        parts = []
+        for item in raw_input or []:
+            if not isinstance(item, dict):
+                continue
+            if item.get("type") == "text" and item.get("text"):
+                parts.append({"text": str(item["text"])})
+            elif item.get("type") == "audio" and item.get("data"):
+                parts.append({"inlineData": {"mimeType": item.get("mime_type", "audio/webm"), "data": item["data"]}})
+
+    converted: dict[str, Any] = {"contents": [{"role": "user", "parts": parts}]}
+    system_instruction = body.get("system_instruction")
+    if system_instruction:
+        converted["systemInstruction"] = {"parts": [{"text": str(system_instruction)}]}
+    config = body.get("generation_config") or {}
+    generation_config: dict[str, Any] = {}
+    if "temperature" in config:
+        generation_config["temperature"] = config["temperature"]
+    if "max_output_tokens" in config:
+        generation_config["maxOutputTokens"] = config["max_output_tokens"]
+    if config.get("thinking_level"):
+        generation_config["thinkingConfig"] = {"thinkingLevel": str(config["thinking_level"]).upper()}
+    if generation_config:
+        converted["generationConfig"] = generation_config
+    return converted
+
+
 async def gemini_interaction_with_fallback(
     api_key: str,
     body: dict[str, Any],
     models: list[str],
     timeout: float = 20,
 ) -> tuple[dict[str, Any], str]:
-    last_error: HTTPException | None = None
-    for index, model in enumerate(dict.fromkeys(models)):
-        model_timeout = timeout if index == 0 else min(timeout, 12)
-        try:
-            return await gemini_interaction(api_key, model, body, model_timeout), model
-        except HTTPException as exc:
-            last_error = exc
-            if exc.status_code not in (429, 502, 503, 504):
-                raise
-            if exc.status_code == 429:
-                await asyncio.sleep(1)
-                try:
-                    return await gemini_interaction(api_key, model, body, model_timeout), model
-                except HTTPException as retry_exc:
-                    last_error = retry_exc
-                    if retry_exc.status_code not in (429, 502, 503, 504):
-                        raise
-            print(f"Trying next Gemini Interaction model after {model} returned HTTP {last_error.status_code}.")
-    if last_error:
-        raise last_error
-    raise HTTPException(503, "No Gemini Interaction models are configured.")
+    # The Interactions endpoint timed out in production Workers; use the stable
+    # generateContent transport already used by speech and chess requests.
+    return await gemini_with_fallback(api_key, interaction_to_generate_content(body), models, timeout=timeout)
 
 
 async def gemini_with_fallback(
@@ -434,89 +448,52 @@ async def health(request: Request, probe: bool = False):
         ],
     }
     if probe and key:
-        try:
-            from js import AbortSignal
-            from workers import fetch as worker_fetch
-            result["modelAvailable"] = False
-            result["modelProbeAttempts"] = []
-            for model in TEXT_FALLBACK_MODELS:
-                probe_body = {
-                    "model": model,
-                    "input": "Reply with OK.",
-                    "store": False,
-                    "generation_config": {"max_output_tokens": 8, "thinking_level": "low"},
+        from js import AbortSignal
+        from workers import fetch as worker_fetch
+
+        result["modelAvailable"] = False
+        result["generateContentModelProbeAttempts"] = []
+        for index, model in enumerate(TEXT_FALLBACK_MODELS):
+            attempt: dict[str, Any] = {"model": model}
+            try:
+                generate_body = {
+                    "contents": [{"role": "user", "parts": [{"text": "Reply with OK."}]}],
+                    "generationConfig": {"maxOutputTokens": 8, "thinkingConfig": {"thinkingLevel": "LOW"}},
                 }
-                model_response = await worker_fetch(
-                    "https://generativelanguage.googleapis.com/v1beta/interactions",
+                generate_response = await worker_fetch(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                     method="POST",
-                    headers={
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": key,
-                        "Api-Revision": "2026-05-20",
-                    },
-                    body=json.dumps(probe_body),
-                    signal=AbortSignal.timeout(12000),
+                    headers={"Content-Type": "application/json", "x-goog-api-key": key},
+                    body=json.dumps(generate_body),
+                    signal=AbortSignal.timeout(8000 if index == 0 else 6000),
                     redirect="error",
                 )
-                result["modelProbeStatus"] = model_response.status
-                attempt: dict[str, Any] = {"model": model, "status": model_response.status}
-                if model_response.status == 200:
+                attempt["status"] = generate_response.status
+                if generate_response.status == 200:
                     result["modelAvailable"] = True
-                    result["availableTextModel"] = model
-                    result["modelProbeAttempts"].append(attempt)
+                    result["generateContentAvailableTextModel"] = model
+                    result["generateContentModelProbeAttempts"].append(attempt)
                     break
-                error_text = await model_response.text()
+                error_text = await generate_response.text()
                 try:
                     provider_error = (json.loads(error_text).get("error") or {})
                     attempt["errorCode"] = provider_error.get("status") or provider_error.get("code")
                     attempt["error"] = str(provider_error.get("message", ""))[:180]
                 except (json.JSONDecodeError, AttributeError):
                     attempt["error"] = error_text[:180]
-                result["modelProbeAttempts"].append(attempt)
-            if not result["modelAvailable"]:
-                result["interactionApiAvailable"] = False
+                result["generateContentModelProbeAttempts"].append(attempt)
+            except Exception as exc:
+                attempt["error"] = type(exc).__name__
+                result["generateContentModelProbeAttempts"].append(attempt)
+                result["modelProbeError"] = type(exc).__name__
 
-            # Check GenerateContent independently from Interactions.
-            result["generateContentModelProbeAttempts"] = []
-            for model in TEXT_FALLBACK_MODELS:
-                generate_body = {
-                    "contents": [{"role": "user", "parts": [{"text": "Reply with OK."}]}],
-                    "generationConfig": {
-                        "maxOutputTokens": 8,
-                        "thinkingConfig": {"thinkingLevel": "LOW"},
-                    },
-                }
-                generate_response = await worker_fetch(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                    method="POST",
-                    headers={
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": key,
-                    },
-                    body=json.dumps(generate_body),
-                    signal=AbortSignal.timeout(12000),
-                    redirect="error",
-                )
-                generate_attempt: dict[str, Any] = {
-                    "model": model,
-                    "status": generate_response.status,
-                }
-                if generate_response.status == 200:
-                    result["generateContentAvailableTextModel"] = model
-                    result["generateContentModelProbeAttempts"].append(generate_attempt)
-                    break
-                generate_error_text = await generate_response.text()
-                try:
-                    provider_error = (json.loads(generate_error_text).get("error") or {})
-                    generate_attempt["errorCode"] = provider_error.get("status") or provider_error.get("code")
-                    generate_attempt["error"] = str(provider_error.get("message", ""))[:180]
-                except (json.JSONDecodeError, AttributeError):
-                    generate_attempt["error"] = generate_error_text[:180]
-                result["generateContentModelProbeAttempts"].append(generate_attempt)
-        except Exception as exc:
-            result["modelProbeError"] = type(exc).__name__
-            result["modelAvailable"] = False
-            result["interactionApiAvailable"] = False
+        result["interactionApiAvailable"] = False
+        result["availableTextModel"] = result.get("generateContentAvailableTextModel")
+        result["modelProbeAttempts"] = result["generateContentModelProbeAttempts"]
+        result["modelProbeStatus"] = (
+            result["generateContentModelProbeAttempts"][-1].get("status")
+            if result["generateContentModelProbeAttempts"] else None
+        )
     return result
 
 
