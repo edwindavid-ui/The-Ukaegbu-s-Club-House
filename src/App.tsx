@@ -9,6 +9,7 @@ import LearningUniverse from "./LearningUniverse";
 import PhaseThreePathways from "./PhaseThreePathways";
 import ParentDashboard, { type ParentProgressRecord } from "./ParentDashboard";
 import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
 import "./new-clubhouse.css";
