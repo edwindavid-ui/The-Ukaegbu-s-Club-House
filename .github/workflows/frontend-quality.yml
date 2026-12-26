@@ -67,11 +67,17 @@ jobs:
               document: document.documentElement.scrollWidth,
               body: document.body.scrollWidth,
               mainText: document.querySelector('main')?.innerText?.slice(0,180) || document.body.innerText.slice(0,180),
-              buttons: document.querySelectorAll('button').length
+              buttons: document.querySelectorAll('button').length,
+              storyItems: Array.from(document.querySelectorAll('.nc-auth-story li')).map(item => ({
+                label: item.querySelector('strong')?.textContent?.trim() || '',
+                description: item.querySelector('span')?.textContent?.trim() || '',
+                descriptionDisplay: item.querySelector('span') ? getComputedStyle(item.querySelector('span')).display : 'missing'
+              }))
             }));
             if (!result.root) failures.push(size.name+': React root is empty');
             if (result.document > result.viewport + 1 || result.body > result.viewport + 1) failures.push(size.name+': horizontal overflow ('+result.document+' > '+result.viewport+')');
             if (!result.title.includes('Club House')) failures.push(size.name+': unexpected document title');
+            if (result.storyItems.length !== 3 || result.storyItems.some(item => !item.label || !item.description || item.descriptionDisplay !== 'block')) failures.push(size.name+': parent-story labels and descriptions must be visibly separated');
             if (errors.length) failures.push(size.name+': browser errors '+errors.join('; '));
             console.log(JSON.stringify({device:size.name,...result,errors}));
             await page.close();
