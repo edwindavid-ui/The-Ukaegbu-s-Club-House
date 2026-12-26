@@ -27,7 +27,7 @@ type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask" | "parent";
 type Lesson = (typeof lessons)[number];
 const GameWorlds = lazy(() => import("./GameWorlds"));
-const WaterCycleModel = lazy(() => import("./WaterCycleModel"));
+const TopicVisualStory = lazy(() => import("./TopicVisualStory"));
 const AuthPanel = lazy(() => import("./AuthPanel"));
 const NAV_GLASS: Partial<GlassOptics> = { mapSize: 256, depth: 0.22, curvature: 0.34, strength: 0.16, dispersion: 0.18, bend: 0.28, bendWidth: 0.08, frost: 2.2, brightness: 0.12, specular: 1.15, sheen: 0.85, sheenWidth: 2, glow: 0.18, clipToShape: true, softEdge: true };
 
@@ -284,9 +284,9 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
     <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
     <div className="nc-lesson-progress" role="group" aria-label="Lesson progress"><div><span>{completed?"DISCOVERY COMPLETE":step===steps.length?"QUICK CHECK":"YOUR LEARNING JOURNEY"}</span><b>{lessonProgress}%</b></div><div className="nc-lesson-progress-track" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={lessonProgress}><span style={{width:lessonProgress+"%"}}/></div><small>{step<steps.length?`Part ${step+1} of ${steps.length}`:choice===answer?"Quick check passed":"Quick check"}</small></div>
     <TopicReadAloud text={narration} ageBand={ageBand==="explorers"?"5–7":"9–12"}/>
-    {(lesson.id === "water" || lesson.id === "weather") && <Suspense fallback={<div className="nc-loading">Preparing the 3D water-cycle model…</div>}><WaterCycleModel/></Suspense>}
+    <Suspense fallback={<div className="nc-loading" role="status">Preparing the interactive 3D topic model…</div>}><TopicVisualStory lessonId={lesson.id} title={lesson.title} tag={lesson.tag} image={lesson.img} ageBand={ageBand}/></Suspense>
     <button className="nc-button nc-secondary nc-lesson-guide-cta" type="button" onClick={()=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:`Help me understand ${lesson.title}. Give me one age-appropriate explanation and a fun fact.`}))}>Ask the Guide about this lesson</button>
-    {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
+    
     {funFacts[lesson.id]&&<aside className="nc-fun-fact"><span>ONE MORE THING</span><p>{funFacts[lesson.id]}</p></aside>}
     {keyVocabulary.length>0&&<section className="nc-vocabulary" aria-label="Key words for this lesson"><p className="nc-eyebrow">WORDS TO KNOW</p><h2>Build your vocabulary</h2><div>{keyVocabulary.map(item=><article key={item.term}><strong>{item.term}</strong><p>{ageBand==="explorers"?item.little:item.older}</p></article>)}</div></section>}
     <div className="nc-step-count"><span>{step<steps.length?`PART ${step+1} OF ${steps.length}`:"QUICK CHECK"}</span><span>{String(Math.min(step+1,steps.length+1)).padStart(2,"0")} / {String(steps.length+1).padStart(2,"0")}</span></div>
