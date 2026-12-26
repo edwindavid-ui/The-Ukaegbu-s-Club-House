@@ -25,6 +25,9 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Refresh lockfile for declared dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
       - name: Install frontend dependencies
         run: npm ci --no-audit --no-fund
 
@@ -58,3 +61,10 @@ jobs:
       - name: Run backend security tests
         working-directory: backend
         run: uv run pytest -q test_security.py
+
+      - name: Preserve generated dependency lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: rive-runtime-package-lock
+          path: package-lock.json
+          if-no-files-found: error
