@@ -29,7 +29,7 @@ jobs:
       - name: Install Rive runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgles2 libx11-6
+          sudo apt-get install -y libegl1 libgles2 libx11-6 xvfb
 
       - name: Verify CLI installation
         shell: bash
@@ -67,9 +67,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          # Headless preview writes an unsigned local .riv without requiring a Rive login.
+          # Run the normal local preview under a virtual display; this writes an unsigned .riv without login.
           status=0
-          timeout 8s rive rive-assets/discovery-pulse --serve=9640 --headless-serve || status=$?
+          timeout 8s xvfb-run -a rive rive-assets/discovery-pulse || status=$?
           if [[ "$status" -ne 0 && "$status" -ne 124 ]]; then exit "$status"; fi
           test -s rive-assets/discovery-pulse/build/discovery-pulse.riv
           cp rive-assets/discovery-pulse/build/discovery-pulse.riv artifacts/discovery-pulse.riv
