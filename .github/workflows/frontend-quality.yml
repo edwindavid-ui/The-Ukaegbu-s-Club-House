@@ -68,12 +68,12 @@ jobs:
             page.on('pageerror', error => errors.push(error.message));
             if (size.width > 900) await page.emulateMedia({reducedMotion:'no-preference'});
             await page.goto('http://127.0.0.1:4173/', {waitUntil:'networkidle',timeout:45000});
-    const riveAsset = await page.request.get('http://127.0.0.1:4173/rive-assets/discovery-pulse/discovery-pulse.riv');
-    if (!riveAsset.ok()) failures.push(size.name+': Rive runtime asset returned HTTP '+riveAsset.status());
-    else {
-      const riveBytes = await riveAsset.body();
-      if (riveBytes.byteLength < 1000) failures.push(size.name+': Rive runtime asset is unexpectedly small ('+riveBytes.byteLength+' bytes)');
-    }
+            const riveAsset = await page.request.get('http://127.0.0.1:4173/rive-assets/discovery-pulse/discovery-pulse.riv');
+            if (!riveAsset.ok()) failures.push(size.name+': Rive runtime asset returned HTTP '+riveAsset.status());
+            else {
+              const riveBytes = await riveAsset.body();
+              if (riveBytes.byteLength < 1000) failures.push(size.name+': Rive runtime asset is unexpectedly small ('+riveBytes.byteLength+' bytes)');
+            }
             await page.screenshot({path:'artifacts/responsive/'+size.name+'.png',fullPage:true});
             const result = await page.evaluate(() => ({
               title: document.title,
