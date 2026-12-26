@@ -265,7 +265,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         <button type="button" onClick={() => void pronounce()} aria-label={speaking ? "Stop pronunciation" : "Hear " + entry.word + " pronounced"}>{speaking ? "Stop speaking" : "Hear pronunciation"}</button>
       </div>
       {entry.meanings?.slice(0, 3).map((meaning, i) => <div className="nc-dictionary-meaning" key={meaning.partOfSpeech + i}><b>{meaning.partOfSpeech}</b><ol>{meaning.definitions.slice(0, 2).map((definition, j) => <li key={j}>{definition.definition}{definition.example && <em>“{definition.example}”</em>}</li>)}</ol></div>)}
-      {(entry.synonyms?.length||entry.antonyms?.length)&&<div className="nc-dictionary-related">{entry.synonyms?.length>0&&<p><b>Similar words:</b> {entry.synonyms.join(" · ")}</p>}{entry.antonyms?.length>0&&<p><b>Opposite words:</b> {entry.antonyms.join(" · ")}</p>}</div>}
+      {Boolean(entry.synonyms?.length || entry.antonyms?.length)&&<div className="nc-dictionary-related">{Boolean(entry.synonyms?.length)&&<p><b>Similar words:</b> {(entry.synonyms||[]).join(" · ")}</p>}{Boolean(entry.antonyms?.length)&&<p><b>Opposite words:</b> {(entry.antonyms||[]).join(" · ")}</p>}</div>}
     </div>}
     <div className="nc-dictionary-foot"><span>Definitions: Free Dictionary API and Wiktionary. Spelling suggestions: Datamuse. Pronunciation uses dictionary audio or an available English device voice.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q=" + encodeURIComponent(normalizeWord(word) || "")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
   </div></details>;
