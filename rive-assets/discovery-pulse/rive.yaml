@@ -1,1 +1,3 @@
 name: discovery-pulse
+output:
+  dir: build

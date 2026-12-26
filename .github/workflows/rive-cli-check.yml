@@ -29,7 +29,7 @@ jobs:
       - name: Install Rive runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgles2 libx11-6
+          sudo apt-get install -y libegl1 libgles2 libx11-6 xvfb
 
       - name: Verify CLI installation
         shell: bash

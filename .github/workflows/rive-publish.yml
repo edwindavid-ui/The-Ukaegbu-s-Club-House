@@ -1,0 +1,48 @@
+name: Publish the Club House Rive runtime asset
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/rive-runtime-integration]
+    paths:
+      - "rive-assets/discovery-pulse/rive.yaml"
+      - "rive-assets/discovery-pulse/scene.rml"
+      - ".github/workflows/rive-publish.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  publish-rive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rive CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://releases.rive.app/cli/install.sh | sh
+          echo "$HOME/.rive/bin" >> "$GITHUB_PATH"
+      - name: Install Rive runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2 libx11-6
+      - name: Sign in to the user's free Rive Workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Open the verification URL and enter the one-time code printed below."
+          timeout 300s rive login --device
+      - name: Publish the signed runtime file
+        shell: bash
+        run: |
+          set -euo pipefail
+          rive rive-assets/discovery-pulse --publish=local --format=json > /tmp/rive-publish.json
+          cat /tmp/rive-publish.json
+          test -s rive-assets/discovery-pulse/build/discovery-pulse.riv
+          cp rive-assets/discovery-pulse/build/discovery-pulse.riv /tmp/discovery-pulse.riv
+      - name: Upload the signed Rive runtime asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-clubhouse-rive-runtime
+          path: /tmp/discovery-pulse.riv
+          if-no-files-found: error

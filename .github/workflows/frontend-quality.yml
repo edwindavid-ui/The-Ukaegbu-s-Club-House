@@ -40,6 +40,42 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Prepare an isolated Rive runtime smoke page
+        run: |
+          cat > rive-smoke.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+            <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rive runtime smoke test</title></head>
+            <body><div id="root"></div><script type="module" src="/src/rive-smoke.tsx"></script></body>
+          </html>
+          HTML
+          cat > src/rive-smoke.tsx <<'TSX'
+          import React from "react";
+          import { createRoot } from "react-dom/client";
+          import { useRive } from "@rive-app/react-webgl2";
+          function Smoke() {
+            const { RiveComponent } = useRive({
+              src: "/rive-assets/discovery-pulse/discovery-pulse.riv",
+              stateMachine: "Discovery Pulse State Machine",
+              onLoad: () => { document.documentElement.dataset.riveStatus = "loaded"; },
+              onLoadError: () => { document.documentElement.dataset.riveStatus = "error"; },
+            });
+            return <div style={{ width: 220, height: 220 }}><RiveComponent /></div>;
+          }
+          createRoot(document.getElementById("root")!).render(<Smoke />);
+          TSX
+
+      - name: Start Rive runtime smoke server
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 5174 --strictPort > /tmp/rive-smoke.log 2>&1 &
+          echo $! > /tmp/rive-smoke.pid
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:5174/rive-smoke.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/rive-smoke.log
+          exit 1
+
       - name: Start production preview
         run: |
           npm run preview -- --host 127.0.0.1 > /tmp/clubhouse-preview.log 2>&1 &
@@ -68,6 +104,12 @@ jobs:
             page.on('pageerror', error => errors.push(error.message));
             if (size.width > 900) await page.emulateMedia({reducedMotion:'no-preference'});
             await page.goto('http://127.0.0.1:4173/', {waitUntil:'networkidle',timeout:45000});
+            const riveAsset = await page.request.get('http://127.0.0.1:4173/rive-assets/discovery-pulse/discovery-pulse.riv');
+            if (!riveAsset.ok()) failures.push(size.name+': Rive runtime asset returned HTTP '+riveAsset.status());
+            else {
+              const riveBytes = await riveAsset.body();
+              if (riveBytes.byteLength < 1000) failures.push(size.name+': Rive runtime asset is unexpectedly small ('+riveBytes.byteLength+' bytes)');
+            }
             await page.screenshot({path:'artifacts/responsive/'+size.name+'.png',fullPage:true});
             const result = await page.evaluate(() => ({
               title: document.title,
@@ -93,6 +135,21 @@ jobs:
             console.log(JSON.stringify({device:size.name,...result,errors}));
             await page.close();
           }
+          const smokePage = await browser.newPage({viewport:{width:414,height:320}});
+          const riveErrors = [];
+          smokePage.on('pageerror', error => riveErrors.push(error.message));
+          await smokePage.goto('http://127.0.0.1:5174/rive-smoke.html', {waitUntil:'networkidle',timeout:45000});
+          await smokePage.waitForFunction(() => ['loaded','error'].includes(document.documentElement.dataset.riveStatus || ''), null, {timeout:20000});
+          const riveResult = await smokePage.evaluate(() => {
+            const canvas = document.querySelector('canvas');
+            const rect = canvas?.getBoundingClientRect();
+            return {status:document.documentElement.dataset.riveStatus || 'missing',canvas:!!canvas,width:rect?.width || 0,height:rect?.height || 0};
+          });
+          console.log(JSON.stringify({riveRuntime:riveResult,errors:riveErrors}));
+          if (riveResult.status !== 'loaded') failures.push('Rive runtime did not load the exported file and state machine');
+          if (!riveResult.canvas || riveResult.width < 100 || riveResult.height < 100) failures.push('Rive canvas did not render at the expected size');
+          if (riveErrors.length) failures.push('Rive browser errors: '+riveErrors.join('; '));
+          await smokePage.close();
           await browser.close();
           if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
           NODE
