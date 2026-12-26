@@ -1,4 +1,4 @@
-import { handleAuthRequest, type AuthEnv } from "./auth";
+import { checkAuthDatabase, handleAuthRequest, type AuthEnv } from "./auth";
 
 interface AssetBinding { fetch(request: Request): Promise<Response> }
 interface RateLimitBinding { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> }
@@ -128,16 +128,18 @@ export default {
 
     if (path === "/api/ready" && request.method === "GET") {
       const { response, data } = await backendHealth(env, requestId);
-      const ready = Boolean(response?.ok && data?.configured && env.GEMINI_API_KEY && env.API_RATE_LIMITER && env.DATABASE_URL && env.AUTH_JWT_SECRET && env.AUTH_PASSWORD_PEPPER);
+      const postgresConnected = await checkAuthDatabase(env.DATABASE_URL);
+      const ready = Boolean(response?.ok && data?.configured && env.GEMINI_API_KEY && env.API_RATE_LIMITER && postgresConnected && env.AUTH_JWT_SECRET && env.AUTH_PASSWORD_PEPPER);
       log(ready ? 200 : 503);
       return json({
         ok: ready,
         fastApiConnected: Boolean(response?.ok),
         geminiConfigured: Boolean(data?.configured && env.GEMINI_API_KEY),
         rateLimitConfigured: Boolean(env.API_RATE_LIMITER),
-        authConfigured: Boolean(env.DATABASE_URL && env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32 && env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32),
+        authConfigured: Boolean(postgresConnected && env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32 && env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32),
         passwordPepperConfigured: Boolean(env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32),
         postgresDatabaseConfigured: Boolean(env.DATABASE_URL),
+        postgresDatabaseConnected: postgresConnected,
         jwtSecretLengthValid: Boolean(env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32),
         liveVoiceConfigured: false,
         requestId
