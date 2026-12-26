@@ -327,3 +327,17 @@
 @media(prefers-reduced-motion:reduce){.nc-read-aloud-button{transition:none}}
 
 .nc-read-aloud-note{max-width:640px}
+
+/* Spline-powered Club House learning world */
+.nc-spline-world{margin:clamp(30px,5vw,58px) 0 34px;padding:clamp(18px,3vw,30px);border:1px solid #d9e5d7;border-radius:26px;background:linear-gradient(145deg,#f5f8f0 0%,#e9f0e6 52%,#e1ebe5 100%);box-shadow:0 18px 48px rgba(31,67,43,.075),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden}
+.nc-spline-world-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;margin-bottom:18px}
+.nc-spline-world-heading h2{margin:8px 0 9px;color:#214632;font-family:'Playfair Display',Georgia,serif;font-size:clamp(27px,3.5vw,42px);font-weight:600;letter-spacing:-.04em;line-height:1.05}
+.nc-spline-world-heading p:not(.nc-eyebrow){max-width:58ch;margin:0;color:#68796c;font-size:13px;line-height:1.7}
+.nc-spline-world-badge{flex:none;padding:9px 12px;border:1px solid #cbdac9;border-radius:999px;background:rgba(255,255,255,.65);color:#55745a;font-size:9px;font-weight:800;letter-spacing:.14em}
+.nc-spline-stage{height:clamp(330px,48vw,570px);min-height:330px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.8);border-radius:19px;background:#10182c;box-shadow:0 14px 35px rgba(20,40,28,.16)}
+.nc-spline-stage spline-viewer{display:block;width:100%;height:100%;min-height:330px}
+.nc-spline-world-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;color:#6b7c6d;font-size:11px;line-height:1.5}
+.nc-spline-world-footer a{color:#285b40;font-weight:750;text-decoration:none}
+.nc-spline-world-footer a:hover{text-decoration:underline}
+@media(max-width:620px){.nc-spline-world{margin-inline:-4px;padding:15px;border-radius:20px}.nc-spline-world-heading{align-items:flex-start;flex-direction:column;gap:12px}.nc-spline-world-badge{font-size:8px}.nc-spline-stage{height:390px;min-height:390px;border-radius:15px}.nc-spline-stage spline-viewer{min-height:390px}.nc-spline-world-footer{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.nc-spline-world,.nc-spline-stage{scroll-behavior:auto}}
