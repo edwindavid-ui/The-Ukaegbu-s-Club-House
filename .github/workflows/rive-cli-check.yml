@@ -67,6 +67,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
+          # Headless preview writes an unsigned local .riv without requiring a Rive login.
+          status=0
+          timeout 8s rive rive-assets/discovery-pulse --serve=9640 --headless-serve || status=$?
+          if [[ "$status" -ne 0 && "$status" -ne 124 ]]; then exit "$status"; fi
+          test -s rive-assets/discovery-pulse/build/discovery-pulse.riv
+          cp rive-assets/discovery-pulse/build/discovery-pulse.riv artifacts/discovery-pulse.riv
           for project in rive-assets/*; do
             if [[ -f "$project/rive.yaml" && -f "$project/scene.rml" ]]; then
               name="$(basename "$project")"
@@ -76,7 +82,6 @@ jobs:
               test -s "artifacts/$name-mobile.png"
               test -s "artifacts/$name-wide.png"
               test -s "artifacts/$name-benchmark.txt"
-              if [[ "$name" == "discovery-pulse" ]]; then test -s "$project/build/$name.riv"; cp "$project/build/$name.riv" "artifacts/$name.riv"; fi
             fi
           done
 
