@@ -62,7 +62,7 @@ jobs:
           test "$count" -ge 1
           echo "Verified $count Rive interaction projects."
 
-      - name: Render interaction previews
+      - name: Render responsive interaction previews and benchmark
         shell: bash
         run: |
           set -euo pipefail
@@ -70,13 +70,18 @@ jobs:
           for project in rive-assets/*; do
             if [[ -f "$project/rive.yaml" && -f "$project/scene.rml" ]]; then
               name="$(basename "$project")"
-              rive "$project" --screenshot="artifacts/$name.png" --advance=250ms --viewport=500x500
+              rive "$project" --screenshot="artifacts/$name-mobile.png" --advance=250ms --viewport=320x700
+              rive "$project" --screenshot="artifacts/$name-wide.png" --advance=250ms --viewport=900x600
+              rive "$project" --bench=600 > "artifacts/$name-benchmark.txt" 2>&1
+              test -s "artifacts/$name-mobile.png"
+              test -s "artifacts/$name-wide.png"
+              test -s "artifacts/$name-benchmark.txt"
             fi
           done
 
-      - name: Upload rendered previews
+      - name: Upload rendered previews and frame benchmarks
         uses: actions/upload-artifact@v4
         with:
-          name: rive-interaction-previews
-          path: artifacts/*.png
+          name: rive-interaction-previews-and-benchmarks
+          path: artifacts/
           if-no-files-found: error
