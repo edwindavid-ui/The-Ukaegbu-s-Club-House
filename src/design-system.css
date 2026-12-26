@@ -113,10 +113,8 @@ body { -webkit-font-smoothing: antialiased; }
 .nc-button,
 .nc-dictionary-search button,
 .nc-dictionary-wordline button,
-.lesson-3d-next button,
 .world-back,
 .world-reset,
-.lesson-3d-controls button,
 .nc-guide-compose button,
 .nc-auth-submit {
   min-height: 44px;
@@ -128,7 +126,6 @@ body { -webkit-font-smoothing: antialiased; }
 .nc-dictionary-search button,
 .nc-guide-compose button[type="submit"],
 .nc-auth-submit,
-.lesson-3d-next button:last-child {
   background: var(--nc-green);
   color: #fff;
   border: 1px solid var(--nc-green);
@@ -138,7 +135,6 @@ body { -webkit-font-smoothing: antialiased; }
 .nc-dictionary-search button:hover:not(:disabled),
 .nc-guide-compose button[type="submit"]:hover:not(:disabled),
 .nc-auth-submit:hover:not(:disabled),
-.lesson-3d-next button:last-child:hover:not(:disabled) {
   background: var(--nc-green-hover);
   border-color: var(--nc-green-hover);
   box-shadow: var(--nc-shadow-2);
@@ -146,7 +142,6 @@ body { -webkit-font-smoothing: antialiased; }
 }
 .nc-secondary,
 .nc-dictionary-wordline button,
-.lesson-3d-next button,
 .world-back,
 .world-reset,
 .nc-guide-compose button {
@@ -157,7 +152,6 @@ body { -webkit-font-smoothing: antialiased; }
 }
 .nc-secondary:hover:not(:disabled),
 .nc-dictionary-wordline button:hover,
-.lesson-3d-next button:hover:not(:disabled),
 .world-back:hover,
 .world-reset:hover,
 .nc-guide-compose button:hover:not(:disabled) {
@@ -169,7 +163,6 @@ body { -webkit-font-smoothing: antialiased; }
 .nc-button:active:not(:disabled),
 .nc-dictionary-search button:active:not(:disabled),
 .nc-dictionary-wordline button:active,
-.lesson-3d-next button:active:not(:disabled),
 .world-back:active,
 .world-reset:active,
 .nc-guide-compose button:active:not(:disabled) {
