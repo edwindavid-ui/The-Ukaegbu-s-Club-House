@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 
 interface D1Result<T = unknown> { results?: T[]; success?: boolean; meta?: { changes?: number } }
-interface D1Statement { bind(...values: unknown[]): D1Statement; first<T = unknown>(): Promise<T | null>; run<T = unknown>(): Promise<D1Result<T>> }
+interface D1Statement { bind(...values: unknown[]): D1Statement; first<T = unknown>(): Promise<T | null>; all<T = unknown>(): Promise<{ results: T[] }>; run<T = unknown>(): Promise<D1Result<T>> }
 export interface AuthDatabase { prepare(query: string): D1Statement }
 export interface AuthEnv { DATABASE_URL?: string; AUTH_JWT_SECRET?: string; AUTH_PASSWORD_PEPPER?: string; API_RATE_LIMITER?: { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> } }
 
@@ -34,6 +34,10 @@ function createAuthDatabase(connectionString: string): AuthDatabase {
         async first<T>() {
           const result = await sql.query(toPostgres(), values);
           return (result.rows[0] as T | undefined) ?? null;
+        },
+        async all<T>() {
+          const result = await sql.query(toPostgres(), values);
+          return { results: result.rows as T[] };
         },
         async run<T>() {
           const result = await sql.query(toPostgres(), values);
@@ -353,5 +357,58 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
       reason: error instanceof Error ? error.message.slice(0, 240) : "unknown"
     }));
     return response({ error: "Account services are temporarily unavailable. Please try again.", code: "AUTH_HANDLER_STAGE_FAILED", stage }, 503);
+  }
+}
+
+
+type ProgressBand = "explorers" | "innovators";
+type ProgressRecord = { ageBand: ProgressBand; completedLessons: string[]; savedLessons: string[]; completedProjects: string[]; updatedAt: number };
+function progressIds(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length > 80) return null;
+  const result: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string" || item.length < 1 || item.length > 100 || !/^[a-z0-9][a-z0-9_-]*$/i.test(item)) return null;
+    if (!result.includes(item)) result.push(item);
+  }
+  return result;
+}
+function progressRecord(row: Record<string, unknown>): ProgressRecord | null {
+  const ageBand = row.age_band;
+  if (ageBand !== "explorers" && ageBand !== "innovators") return null;
+  const list = (value: unknown): string[] => {
+    if (Array.isArray(value)) return value.filter((item): item is string => typeof item === "string").slice(0, 80);
+    if (typeof value === "string") { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string").slice(0, 80) : []; } catch { return []; } }
+    return [];
+  };
+  return { ageBand, completedLessons: list(row.completed_lessons), savedLessons: list(row.saved_lessons), completedProjects: list(row.completed_projects), updatedAt: Number(row.updated_at) || 0 };
+}
+export async function handleProgressRequest(request: Request, env: AuthEnv): Promise<Response | null> {
+  if (new URL(request.url).pathname !== "/api/progress") return null;
+  try {
+    if (request.method !== "GET" && request.method !== "PUT") return response({ error: "Method not allowed." }, 405);
+    if (!env.DATABASE_URL || !env.AUTH_JWT_SECRET || env.AUTH_JWT_SECRET.length < 32) return response({ error: "Parent progress is temporarily unavailable." }, 503);
+    const url = new URL(request.url);
+    if (request.method === "PUT" && request.headers.get("Origin") !== url.origin) return response({ error: "Request origin not allowed." }, 403);
+    const user = await getAuthenticatedUser(request, env);
+    if (!user) return response({ error: "Sign in to access parent progress.", code: "AUTH_REQUIRED" }, 401);
+    if (env.API_RATE_LIMITER) { const limit = await env.API_RATE_LIMITER.limit({ key: "parent-progress:" + user.id, delta: 1 }); if (!limit.success) return response({ error: "Progress is being saved too frequently. Please wait a moment." }, 429); }
+    const db = createAuthDatabase(env.DATABASE_URL);
+    if (request.method === "GET") {
+      const rows = await db.prepare("SELECT age_band, completed_lessons, saved_lessons, completed_projects, updated_at FROM child_progress WHERE user_id = ? ORDER BY age_band").bind(user.id).all<Record<string, unknown>>();
+      return response({ progress: rows.results.map(progressRecord).filter((item): item is ProgressRecord => item !== null) });
+    }
+    const body = await parseBody(request);
+    if (!body) return response({ error: "Send a valid progress update as JSON." }, 400);
+    const ageBand = body.ageBand;
+    const completedLessons = progressIds(body.completedLessons);
+    const savedLessons = progressIds(body.savedLessons);
+    const completedProjects = progressIds(body.completedProjects);
+    if ((ageBand !== "explorers" && ageBand !== "innovators") || !completedLessons || !savedLessons || !completedProjects) return response({ error: "The progress update contains an invalid age group or learning record." }, 400);
+    const updatedAt = Math.floor(Date.now() / 1000);
+    await db.prepare("INSERT INTO child_progress (user_id, age_band, completed_lessons, saved_lessons, completed_projects, updated_at) VALUES (?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?) ON CONFLICT (user_id, age_band) DO UPDATE SET completed_lessons = EXCLUDED.completed_lessons, saved_lessons = EXCLUDED.saved_lessons, completed_projects = EXCLUDED.completed_projects, updated_at = EXCLUDED.updated_at").bind(user.id, ageBand, JSON.stringify(completedLessons), JSON.stringify(savedLessons), JSON.stringify(completedProjects), updatedAt).run();
+    return response({ ok: true, progress: { ageBand, completedLessons, savedLessons, completedProjects, updatedAt } });
+  } catch (error) {
+    console.error(JSON.stringify({ event: "parent_progress_failed", errorType: error instanceof Error ? error.name : "unknown", reason: error instanceof Error ? error.message.slice(0, 180) : "unknown" }));
+    return response({ error: "We could not load or save progress right now. Your current device copy is still available." }, 503);
   }
 }

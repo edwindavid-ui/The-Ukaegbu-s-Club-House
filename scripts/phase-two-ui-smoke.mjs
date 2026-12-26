@@ -6,8 +6,8 @@ const failures = [];
 await mkdir("artifacts/responsive", { recursive: true });
 
 for (const viewport of [
-  { name: "phase-two-mobile", width: 414, height: 896, mobile: true },
-  { name: "phase-two-desktop", width: 1440, height: 900, mobile: false },
+  { name: "lenis-mobile", width: 414, height: 896, mobile: true },
+  { name: "lenis-desktop", width: 1440, height: 900, mobile: false },
 ]) {
   const page = await browser.newPage({
     viewport: { width: viewport.width, height: viewport.height },
@@ -16,32 +16,34 @@ for (const viewport of [
     deviceScaleFactor: viewport.mobile ? 2 : 1,
   });
   const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
   const tutorRequests = [];
+  const progressStore = new Map();
+  page.on("pageerror", error => errors.push(error.message));
   await page.route("**/api/v1/tutor", async route => {
-    const payload = route.request().postDataJSON();
-    tutorRequests.push(payload);
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ answer: "Here is a helpful, age-aware answer for your question." }),
-    });
+    tutorRequests.push(route.request().postDataJSON());
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ answer: "Here is a helpful, age-aware answer for your question." }) });
   });
   await page.route("**/api/auth/me", route => route.fulfill({
-    status: 200,
-    contentType: "application/json",
-    body: JSON.stringify({
-      authenticated: true,
-      user: { id: "phase-two-qa-parent", email: "qa@example.test", role: "parent" },
-    }),
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ authenticated: true, user: { id: "phase-three-qa-parent", email: "qa@example.test", role: "parent" } }),
   }));
+  await page.route("**/api/progress", async route => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ progress: [...progressStore.values()] }) });
+      return;
+    }
+    const payload = route.request().postDataJSON();
+    const record = { ...payload, updatedAt: Math.floor(Date.now() / 1000) };
+    progressStore.set(payload.ageBand, record);
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, progress: record }) });
+  });
 
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 45000 });
-  await page.waitForSelector(".nc-age-options button", { timeout: 15000 });
-  await page.locator(".nc-age-options button").nth(0).click();
-  await page.waitForSelector('.nc-app[data-age-band="explorers"]');
-  await page.getByRole("heading", { name: /discover today/i }).waitFor();
-  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorers-home.png`, fullPage: true });
+  await page.locator(".lh-age-card").first().waitFor({ state: "visible", timeout: 15000 });
+  await page.locator(".lh-age-card").nth(0).click();
+  await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
+  await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
 
   const guideLauncher = page.getByRole("button", { name: "Open your learning guide" });
   await guideLauncher.waitFor({ state: "visible" });
@@ -50,65 +52,57 @@ for (const viewport of [
   await page.locator("#nc-guide-question").fill("Why do plants need sunlight?");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
-  if (tutorRequests.at(-1)?.ageBand !== "5–7") {
-    failures.push(`${viewport.name}: Guide did not send the Little Explorer age band`);
-  }
+  if (tutorRequests.at(-1)?.ageBand !== "5–7") failures.push(`${viewport.name}: Guide did not send the Little Explorer age band`);
   await page.getByRole("button", { name: "Close learning guide" }).click();
   await guideLauncher.waitFor({ state: "visible" });
 
-  const nav = page.locator(".nc-quick-nav-panel");
-  await nav.getByRole("button", { name: "Discover" }).click();
+  const nav = page.locator(".lh-bottom-nav");
+  await nav.getByRole("button", { name: /Discover/ }).click();
   await page.getByRole("heading", { name: "What shall we explore?" }).waitFor();
-  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorers-discover.png`, fullPage: true });
-
-  await nav.getByRole("button", { name: "Games" }).click();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
+  await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
-  await nav.getByRole("button", { name: "Ask" }).click();
+  await nav.getByRole("button", { name: /Ask/ }).click();
   await page.getByRole("heading", { name: "What would you like to find out?" }).waitFor();
 
-  await page.locator(".nc-age-switch").click();
-  await page.locator(".nc-age-options button").nth(1).click();
-  await page.waitForSelector('.nc-app[data-age-band="innovators"]');
-  await page.getByRole("heading", { name: "What will you make possible?" }).waitFor();
-  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-innovators-home.png`, fullPage: true });
+  await page.locator(".lh-age-pill").click();
+  await page.locator(".lh-age-card").nth(1).click();
+  await page.waitForSelector('.lh-app-shell[data-age-band="innovators"]');
+  await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-innovator-home.png`, fullPage: true });
 
   await guideLauncher.click();
   await page.locator("#nc-guide-question").fill("How could I design a solar-powered model?");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
-  if (tutorRequests.at(-1)?.ageBand !== "9–12") {
-    failures.push(`${viewport.name}: Guide did not send the Young Innovator age band`);
-  }
+  if (tutorRequests.at(-1)?.ageBand !== "9–12") failures.push(`${viewport.name}: Guide did not send the Young Innovator age band`);
   await page.getByRole("button", { name: "Close learning guide" }).click();
-  await guideLauncher.waitFor({ state: "visible" });
-
-  await nav.getByRole("button", { name: "Discover" }).click();
+  await nav.getByRole("button", { name: /Discover/ }).click();
   await page.getByRole("heading", { name: "Choose a question worth investigating." }).waitFor();
-  await nav.getByRole("button", { name: "Games" }).click();
+  await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Think ahead. Make a move. Learn from it." }).waitFor();
-  await nav.getByRole("button", { name: "Ask" }).click();
+  await nav.getByRole("button", { name: /Ask/ }).click();
   await page.getByRole("heading", { name: "What are you curious enough to investigate?" }).waitFor();
+
+  await nav.getByRole("button", { name: /Parent/ }).click();
+  await page.getByRole("heading", { name: "Learning, made visible." }).waitFor();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-parent-overview.png`, fullPage: true });
+  await page.waitForTimeout(800);
+  if (!progressStore.has("explorers") || !progressStore.has("innovators")) failures.push(`${viewport.name}: progress was not persisted for both learning profiles`);
 
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
     body: document.body.scrollWidth,
-    ageBand: document.querySelector(".nc-app")?.getAttribute("data-age-band"),
-    page: document.querySelector(".nc-app")?.getAttribute("data-page"),
+    ageBand: document.querySelector(".lh-app-shell")?.getAttribute("data-age-band"),
+    page: document.querySelector(".lh-app-shell")?.getAttribute("data-page"),
+    nav: !!document.querySelector(".lh-bottom-nav"),
   }));
-  if (dimensions.document > dimensions.viewport + 1 || dimensions.body > dimensions.viewport + 1) {
-    failures.push(`${viewport.name}: horizontal overflow ${dimensions.document}/${dimensions.viewport}`);
-  }
-  if (dimensions.ageBand !== "innovators" || dimensions.page !== "ask") {
-    failures.push(`${viewport.name}: age-aware navigation state was not preserved: ${JSON.stringify(dimensions)}`);
-  }
+  if (dimensions.document > dimensions.viewport + 1 || dimensions.body > dimensions.viewport + 1) failures.push(`${viewport.name}: horizontal overflow ${dimensions.document}/${dimensions.viewport}`);
+  if (dimensions.ageBand !== "innovators" || dimensions.page !== "parent" || !dimensions.nav) failures.push(`${viewport.name}: new app shell navigation state was not preserved: ${JSON.stringify(dimensions)}`);
   if (errors.length) failures.push(`${viewport.name}: browser errors: ${errors.join("; ")}`);
-  console.log(JSON.stringify({ viewport: viewport.name, phaseTwoJourney: "passed", ...dimensions, errors }));
+  console.log(JSON.stringify({ viewport: viewport.name, journeys: "passed", ...dimensions, progressBands: [...progressStore.keys()], errors }));
   await page.close();
 }
-
 await browser.close();
-if (failures.length) {
-  console.error(failures.join("\n"));
-  process.exit(1);
-}
+if (failures.length) { console.error(failures.join("\n")); process.exit(1); }

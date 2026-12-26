@@ -15,17 +15,19 @@ const pathways: Record<AgeBand, Pathway[]> = {
   ]
 };
 
-export default function PhaseThreePathways({ ageBand }: { ageBand: AgeBand }) {
+export default function PhaseThreePathways({ ageBand, completedProjects, onToggleProject }: { ageBand: AgeBand; completedProjects?: string[]; onToggleProject?: (id: string) => void }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const storageKey = "ukaegbu-phase-three-pathways-" + ageBand;
-  const [done, setDone] = useState<string[]>(() => {
+  const [localDone, setLocalDone] = useState<string[]>(() => {
     try { const value = JSON.parse(localStorage.getItem(storageKey) || "[]"); return Array.isArray(value) ? value.filter((x): x is string => typeof x === "string") : []; }
     catch { return []; }
   });
+  const done = completedProjects ?? localDone;
   const items = useMemo(() => pathways[ageBand], [ageBand]);
   function toggleDone(id: string) {
+    if (onToggleProject) { onToggleProject(id); return; }
     const next = done.includes(id) ? done.filter(item => item !== id) : [...done, id];
-    setDone(next);
+    setLocalDone(next);
     try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
   }
   return <section className="nc-phase-three-pathways" aria-labelledby="nc-phase-three-title">

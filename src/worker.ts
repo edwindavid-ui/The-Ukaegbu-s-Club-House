@@ -1,4 +1,4 @@
-import { checkAuthDatabase, handleAuthRequest, type AuthEnv } from "./auth";
+import { checkAuthDatabase, handleAuthRequest, handleProgressRequest, type AuthEnv } from "./auth";
 
 interface AssetBinding { fetch(request: Request): Promise<Response> }
 interface RateLimitBinding { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> }
@@ -144,6 +144,14 @@ export default {
         liveVoiceConfigured: false,
         requestId
       }, ready ? 200 : 503, { "X-Request-ID": requestId });
+    }
+
+    if (path === "/api/progress") {
+      const progressResponse = await handleProgressRequest(request, env);
+      if (progressResponse) {
+        log(progressResponse.status);
+        return progressResponse;
+      }
     }
 
     if (path.startsWith("/api/auth/")) {
