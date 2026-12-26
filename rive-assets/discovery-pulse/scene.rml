@@ -1,0 +1,32 @@
+<Rive version="1" kind="fragment">
+  <Artboard defaultStateMachineId="0:7" styleId="0:5" width="500" height="500" name="Discovery Pulse" id="0:2">
+    <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+    <Fill name="Background">
+      <SolidColor colorValue="FFF7F3EA" name="Warm Paper"/>
+    </Fill>
+    <Shape x="250" y="250" name="Discovery Mark" id="0:14">
+      <Triangle originX="0.5" originY="0.5" width="190" height="190" name="Path"/>
+      <Fill name="Mark Fill">
+        <SolidColor colorValue="FF3B827D" name="Deep Teal"/>
+      </Fill>
+    </Shape>
+    <StateMachine name="Discovery Pulse State Machine" id="0:7">
+      <StateMachineLayer name="Main Layer" id="0:8">
+        <AnyState x="200" y="-120"/>
+        <ExitState x="400" y="-120"/>
+        <EntryState>
+          <StateTransition stateToId="0:12"/>
+        </EntryState>
+        <AnimationState x="200" animationId="0:6" id="0:12"/>
+      </StateMachineLayer>
+    </StateMachine>
+    <LinearAnimation loopValue="loop" duration="120" name="Discovery Turn" id="0:6">
+      <KeyedObject objectId="0:14">
+        <KeyedProperty property="rotation">
+          <KeyFrameDouble value="0" interpolationType="linear"/>
+          <KeyFrameDouble value="6.2831855" interpolationType="linear" frame="120"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+  </Artboard>
+</Rive>
