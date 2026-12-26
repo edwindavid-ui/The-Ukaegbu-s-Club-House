@@ -187,7 +187,8 @@
 /* Pointer tilt is driven by the coordinates already collected by App.tsx.
    Keep the effect restrained, opt-in to fine pointers, and absent on touch. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .nc-card.nc-lift-tilt:hover {
+  .nc-card.nc-lift-tilt:hover,
+  .nc-card.nc-lift-tilt.is-motion-qa {
     transform:
       perspective(900px)
       translate3d(0, -4px, 0)
