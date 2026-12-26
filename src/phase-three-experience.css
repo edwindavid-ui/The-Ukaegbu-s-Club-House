@@ -1,0 +1,43 @@
+/* Phase 3: quieter persistent guide, restored closed-loop navigation and resilient audio UX. */
+.nc-guide-dock.nc-guide-closed { right: max(12px, env(safe-area-inset-right)); bottom: calc(92px + env(safe-area-inset-bottom)); }
+.nc-guide-launch { display:flex; align-items:center; gap:10px; min-width:0; }
+.nc-guide-launch-copy { display:grid; gap:2px; text-align:left; }
+.nc-guide-launch-copy b { white-space:nowrap; }
+.nc-guide-launch-copy small { white-space:nowrap; }
+.nc-guide-launch-label { display:none; font-size:10px; font-weight:800; }
+.nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-launch {
+  width:48px; min-width:48px; height:48px; min-height:48px; padding:5px;
+  justify-content:center; gap:0; border-radius:50%;
+  box-shadow:0 8px 24px rgba(24,43,36,.16), inset 0 1px #fff;
+}
+.nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-orb { width:36px; height:36px; flex:0 0 36px; }
+.nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-launch-label { display:none; }
+.nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-launch:hover { transform:translateY(-2px) scale(1.035); }
+.nc-guide-head > button { display:grid; place-items:center; border-radius:50%; font-size:25px; line-height:1; font-weight:400; }
+.nc-guide-head > button:hover { background:rgba(23,63,49,.09); }
+.nc-quick-nav {
+  width:min(580px,calc(100vw - 28px));
+  border-radius:999px !important;
+  padding:6px !important;
+  overflow:hidden;
+}
+.nc-quick-nav-panel { display:flex; align-items:center; gap:4px; border-radius:inherit; }
+.nc-quick-nav-panel button { flex:1 1 0; min-width:0; border-radius:999px !important; }
+.nc-quick-nav-panel button.active {
+  border-radius:999px !important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 14px rgba(23,63,49,.17);
+}
+.nc-quick-nav-panel button.active::after { display:none !important; }
+.nc-read-aloud-button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.nc-read-aloud-note { display:block; overflow-wrap:anywhere; }
+.nc-guide-compose textarea { -webkit-appearance:none; appearance:none; }
+@media(max-width:620px) {
+  .nc-guide-dock.nc-guide-closed { right:12px; bottom:calc(74px + env(safe-area-inset-bottom)); }
+  .nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-launch { width:44px; min-width:44px; height:44px; min-height:44px; }
+  .nc-quick-nav { width:calc(100vw - 16px); border-radius:999px !important; }
+  .nc-quick-nav-panel { gap:2px; }
+  .nc-quick-nav-panel button { min-height:46px; padding-inline:3px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .nc-guide-launch,.nc-quick-nav-panel button { transition:none !important; }
+}
