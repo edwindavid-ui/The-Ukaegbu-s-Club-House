@@ -125,16 +125,16 @@ body { -webkit-font-smoothing: antialiased; }
 .nc-primary,
 .nc-dictionary-search button,
 .nc-guide-compose button[type="submit"],
-.nc-auth-submit,
+.nc-auth-submit {
   background: var(--nc-green);
   color: #fff;
   border: 1px solid var(--nc-green);
   box-shadow: 0 1px 2px rgb(19 48 29 / 15%), inset 0 1px 0 rgb(255 255 255 / 14%);
 }
-.nc-primary:hover,
+.nc-primary:hover:not(:disabled),
 .nc-dictionary-search button:hover:not(:disabled),
 .nc-guide-compose button[type="submit"]:hover:not(:disabled),
-.nc-auth-submit:hover:not(:disabled),
+.nc-auth-submit:hover:not(:disabled) {
   background: var(--nc-green-hover);
   border-color: var(--nc-green-hover);
   box-shadow: var(--nc-shadow-2);
@@ -224,17 +224,7 @@ input::placeholder, textarea::placeholder { color: #879389; opacity: 1; }
   border-radius: var(--nc-radius-lg);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), var(--nc-shadow-1);
 }
-  background: linear-gradient(145deg, #e7eee4, #dfe8dc);
-  border: 1px solid #d3dfd0;
-  box-shadow: inset 0 2px 7px rgb(32 57 38 / 7%);
-}
-  width: 44px;
-  height: 44px;
-  border: 1px solid #bdcfbd;
-  background: #fff;
-  color: #365f40;
-  box-shadow: var(--nc-shadow-1), var(--nc-inset-highlight);
-}
+
 .nc-fun-fact { background: #edf4e9; border-left-color: #6f9871; border-radius: 0 var(--nc-radius-md) var(--nc-radius-md) 0; }
 .nc-video-frame { box-shadow: var(--nc-shadow-2); }
 
@@ -850,14 +840,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Lesson models: camera gestures stay inside the canvas and can always be reset. */
-  width: auto !important;
-  height: auto !important;
-  min-height: 36px !important;
-  padding: 7px 12px;
-  border-radius: 999px !important;
-  background: #f7faf5 !important;
-  color: #315a3e !important;
-  border: 1px solid #cbd9c8 !important;
-  box-shadow: var(--nc-shadow-1) !important;
+.nc-water-model button {
+  min-width: 44px;
+  min-height: 44px;
 }
 @keyframes lesson-step-squash { 0% { transform: scale(.92); } 65% { transform: scale(1.045); } 100% { transform: scale(1); } }
