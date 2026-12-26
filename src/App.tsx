@@ -20,6 +20,7 @@ import "./clubhouse-experience.css";
 import "./phase-two-experience.css";
 import "./phase-two-finish.css";
 import "./clubhouse-visual-redesign.css";
+import "./phase-three-experience.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask";
