@@ -191,6 +191,8 @@ jobs:
           echo "Voice TTS endpoint HTTP status: $voice_status"
           if [[ "$voice_status" =~ ^(429|502|503|504)$ ]]; then
             echo "::warning::Gemini TTS is temporarily rate-limited or unavailable (HTTP $voice_status); the app will use its accessible natural-device-voice fallback and display a retryable studio-voice notice."
+            echo "TTS diagnostic response (provider messages only; no credentials):"
+            jq . /tmp/voice.wav 2>/dev/null || head -c 1200 /tmp/voice.wav || true
           elif [ "$voice_status" != "200" ]; then
             cat /tmp/voice.wav
             exit 1
