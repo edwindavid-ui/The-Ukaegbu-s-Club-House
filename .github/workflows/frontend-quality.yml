@@ -153,6 +153,8 @@ jobs:
           await browser.close();
           if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
           NODE
+      - name: Exercise both age-aware journeys and every primary page
+        run: node scripts/phase-two-ui-smoke.mjs
       - name: Record production bundle sizes
         run: |
           node --input-type=module <<'NODE'
