@@ -7,8 +7,8 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
   const [loading, setLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
-  const contextRef = useRef<AudioContext | null>(null);
-  const sourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
   const requestRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(true);
   const stoppedByLearnerRef = useRef(false);
@@ -17,18 +17,20 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
     mountedRef.current = false;
     stoppedByLearnerRef.current = true;
     requestRef.current?.abort();
-    try { sourceRef.current?.stop(); } catch {}
+    audioRef.current?.pause();
     stopNaturalVoice();
-    void contextRef.current?.close();
+    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
   }, []);
 
   function stop() {
     stoppedByLearnerRef.current = true;
     requestRef.current?.abort();
     requestRef.current = null;
-    try { sourceRef.current?.stop(); } catch {}
+    audioRef.current?.pause();
+    if (audioRef.current) audioRef.current.currentTime = 0;
+    audioRef.current = null;
+    if (audioUrlRef.current) { URL.revokeObjectURL(audioUrlRef.current); audioUrlRef.current = null; }
     stopNaturalVoice();
-    sourceRef.current = null;
     setLoading(false);
     setPlaying(false);
   }
@@ -38,52 +40,40 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
     setError("");
     stoppedByLearnerRef.current = false;
     setLoading(true);
-    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextClass) {
-      setLoading(false);
-      setError("Audio playback is not supported in this browser.");
-      return;
-    }
+    const controller = new AbortController();
+    requestRef.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 30000);
     try {
-      const context = contextRef.current || new AudioContextClass();
-      contextRef.current = context;
-      void context.resume().catch(() => undefined);
-      const controller = new AbortController();
-      requestRef.current = controller;
-      const timeout = window.setTimeout(() => controller.abort(), 25000);
-      let response: Response;
+      let session = "guest";
       try {
-        let session = "guest";
-        try {
-          session = sessionStorage.getItem("clubhouse-guide-session") || crypto.randomUUID();
-          sessionStorage.setItem("clubhouse-guide-session", session);
-        } catch {}
-        response = await fetch("/api/v1/voice", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "audio/wav", "X-Clubhouse-Session": session },
-          body: JSON.stringify({ text: text.slice(0, 1800), ageBand }),
-          signal: controller.signal,
-        });
-      } finally { window.clearTimeout(timeout); }
+        session = sessionStorage.getItem("clubhouse-guide-session") || crypto.randomUUID();
+        sessionStorage.setItem("clubhouse-guide-session", session);
+      } catch {}
+      const response = await fetch("/api/v1/voice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "audio/wav", "X-Clubhouse-Session": session },
+        body: JSON.stringify({ text: text.slice(0, 1800), ageBand }),
+        signal: controller.signal,
+      });
       if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
-        throw new Error(detail.error || "The Club House voice is temporarily unavailable. Please try again.");
+        throw new Error(detail.error || "Gemini could not prepare the lesson audio.");
       }
       const blob = await response.blob();
       if (!blob.size || !blob.type.includes("audio")) throw new Error("The voice service returned an invalid audio file.");
-      const buffer = await context.decodeAudioData(await blob.arrayBuffer());
-      if (controller.signal.aborted || !mountedRef.current) return;
-      if (context.state !== "running") await context.resume();
-      const source = context.createBufferSource();
-      source.buffer = buffer;
-      source.connect(context.destination);
-      sourceRef.current = source;
-      source.onended = () => {
-        if (sourceRef.current === source) sourceRef.current = null;
+      if (controller.signal.aborted || !mountedRef.current || stoppedByLearnerRef.current) return;
+      audioUrlRef.current = URL.createObjectURL(blob);
+      const audio = new Audio(audioUrlRef.current);
+      audioRef.current = audio;
+      audio.onended = () => {
+        if (audioRef.current === audio) audioRef.current = null;
         if (mountedRef.current) setPlaying(false);
       };
-      source.start(0);
-      setPlaying(true);
+      audio.onerror = () => {
+        if (mountedRef.current) { setPlaying(false); setError("The generated audio could not be played. Try again or use your device voice."); }
+      };
+      await audio.play();
+      if (mountedRef.current) setPlaying(true);
     } catch (cause) {
       if (mountedRef.current && !stoppedByLearnerRef.current) {
         const usedNaturalVoice = await speakWithNaturalVoice(
@@ -94,14 +84,15 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
         );
         if (usedNaturalVoice) {
           setPlaying(true);
-          setError("Studio voice is temporarily at capacity. Using the best natural English voice available on this device.");
+          setError("Gemini studio voice is unavailable right now. Your device's English voice is reading the lesson instead.");
         } else {
-          setError(cause instanceof Error ? cause.message : "The studio voice could not connect. Trying your device voice instead.");
+          setError(cause instanceof Error ? cause.message : "The lesson voice could not connect. Please try again.");
         }
       }
     } finally {
+      window.clearTimeout(timeout);
       if (mountedRef.current) setLoading(false);
-      requestRef.current = null;
+      if (requestRef.current === controller) requestRef.current = null;
     }
   }
 
@@ -110,6 +101,6 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
       {loading ? "Preparing your lesson audio…" : playing ? "Stop reading" : "Read this lesson aloud"}
     </button>
-    <span className="nc-read-aloud-note" aria-live="polite">{error || (playing ? "The Club House Guide is reading this lesson." : "Natural studio voice · You can stop at any time.")}</span>
+    <span className="nc-read-aloud-note" aria-live="polite">{error || (playing ? "The Club House Guide is reading this lesson." : "Gemini studio voice · You can stop at any time.")}</span>
   </div>;
 }

@@ -210,7 +210,7 @@ def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
     assert timeout >= 18
 
 
-def test_voice_falls_back_to_older_tts_model_after_newer_models_are_rate_limited(monkeypatch):
+def test_voice_falls_back_to_supported_25_tts_model_after_38_quota(monkeypatch):
     calls = []
 
     async def fake_gemini(api_key, model, body, timeout=10):
@@ -218,7 +218,7 @@ def test_voice_falls_back_to_older_tts_model_after_newer_models_are_rate_limited
         if model in {"gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"}:
             from fastapi import HTTPException
             raise HTTPException(status_code=429, detail="daily quota reached")
-        if model == "gemini-3.1-flash-tts-preview":
+        if model == "gemini-2.5-flash-tts":
             import base64
             pcm = b"\\x00\\x00\\x01\\x00" * 64
             return {
@@ -246,16 +246,15 @@ def test_voice_falls_back_to_older_tts_model_after_newer_models_are_rate_limited
     assert response.status_code == 200
     assert response.content.startswith(b"RIFF")
     assert response.content[8:12] == b"WAVE"
-    assert response.headers["x-ai-model"] == "gemini-3.1-flash-tts-preview"
+    assert response.headers["x-ai-model"] == "gemini-2.5-flash-tts"
     assert [call[0] for call in calls] == [
         "gemini-3.8-flash-tts",
         "gemini-3.8-flash-lite-tts",
-        "gemini-3.1-flash-tts-preview",
+        "gemini-2.5-flash-tts",
     ]
     legacy = calls[-1][1]
     assert legacy["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Callirrhoe"
     assert "warm, natural, expressive female educator voice" in legacy["contents"][0]["parts"][0]["text"]
-
 
 
 def test_legacy_gemini_tts_pcm_is_wrapped_as_a_valid_wav():

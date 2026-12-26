@@ -1,0 +1,79 @@
+/* Phase 3: quieter persistent guide, restored closed-loop navigation and resilient audio UX. */
+.nc-guide-dock.nc-guide-closed { right: max(12px, env(safe-area-inset-right)); bottom: calc(92px + env(safe-area-inset-bottom)); }
+.nc-guide-launch { display:flex; align-items:center; gap:10px; min-width:0; }
+.nc-guide-launch-copy { display:grid; gap:2px; text-align:left; }
+.nc-guide-launch-copy b { white-space:nowrap; }
+.nc-guide-launch-copy small { white-space:nowrap; }
+.nc-guide-launch-label { display:none; font-size:10px; font-weight:800; }
+.nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-launch {
+  width:48px; min-width:48px; height:48px; min-height:48px; padding:5px;
+  justify-content:center; gap:0; border-radius:50%;
+  box-shadow:0 8px 24px rgba(24,43,36,.16), inset 0 1px #fff;
+}
+.nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-orb { width:36px; height:36px; flex:0 0 36px; }
+.nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-launch-label { display:none; }
+.nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-launch:hover { transform:translateY(-2px) scale(1.035); }
+.nc-guide-head > button { display:grid; place-items:center; border-radius:50%; font-size:25px; line-height:1; font-weight:400; }
+.nc-guide-head > button:hover { background:rgba(23,63,49,.09); }
+.nc-quick-nav {
+  width:min(580px,calc(100vw - 28px));
+  border-radius:999px !important;
+  padding:6px !important;
+  overflow:hidden;
+}
+.nc-quick-nav-panel { display:flex; align-items:center; gap:4px; border-radius:inherit; }
+.nc-quick-nav-panel button { flex:1 1 0; min-width:0; border-radius:999px !important; }
+.nc-quick-nav-panel button.active {
+  border-radius:999px !important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 14px rgba(23,63,49,.17);
+}
+.nc-quick-nav-panel button.active::after { display:none !important; }
+.nc-read-aloud-button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.nc-read-aloud-note { display:block; overflow-wrap:anywhere; }
+.nc-guide-compose textarea { -webkit-appearance:none; appearance:none; }
+@media(max-width:620px) {
+  .nc-guide-dock.nc-guide-closed { right:12px; bottom:calc(74px + env(safe-area-inset-bottom)); }
+  .nc-guide-dock.nc-guide-closed.is-tucked .nc-guide-launch { width:44px; min-width:44px; height:44px; min-height:44px; }
+  .nc-quick-nav { width:calc(100vw - 16px); border-radius:999px !important; }
+  .nc-quick-nav-panel { gap:2px; }
+  .nc-quick-nav-panel button { min-height:46px; padding-inline:3px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .nc-guide-launch,.nc-quick-nav-panel button { transition:none !important; }
+}
+
+.nc-phase-three-pathways { margin:38px 0 30px; }
+.nc-phase-three-heading { display:flex; align-items:end; justify-content:space-between; gap:22px; margin-bottom:18px; }
+.nc-phase-three-heading h2 { max-width:20ch; margin:7px 0 9px; color:var(--club-forest); font:500 clamp(28px,4vw,42px)/1.05 Georgia,serif; letter-spacing:-.045em; }
+.nc-phase-three-heading p:not(.nc-eyebrow) { max-width:58ch; margin:0; color:#6d7b70; font-size:13px; line-height:1.75; }
+.nc-phase-three-count { flex:0 0 auto; display:grid; place-items:center; width:72px; height:72px; border:1px solid var(--club-line); border-radius:50%; background:#fffdf7; color:var(--club-forest); font:500 23px Georgia,serif; }
+.nc-phase-three-count small { color:#8b765c; font:800 7px Inter,system-ui,sans-serif; letter-spacing:.14em; }
+.nc-phase-three-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:start; }
+.nc-phase-three-card { min-width:0; padding:21px; border:1px solid var(--club-line); border-radius:22px; background:rgba(255,253,247,.88); box-shadow:0 12px 30px rgba(24,43,36,.045); transition:border-color .2s,box-shadow .2s,transform .2s; }
+.nc-phase-three-card.is-complete { border-color:rgba(70,119,79,.42); background:linear-gradient(145deg,#fffdf7,#edf4e8); }
+.nc-phase-three-card-top { display:flex; justify-content:space-between; gap:8px; color:#97764f; font-size:8px; font-weight:850; letter-spacing:.12em; }
+.nc-phase-three-status { color:#6d8970; text-align:right; }
+.nc-phase-three-card h3 { margin:19px 0 8px; color:var(--club-forest); font:500 24px/1.12 Georgia,serif; letter-spacing:-.035em; }
+.nc-phase-three-card>p { min-height:64px; margin:0; color:#6c786f; font-size:12px; line-height:1.7; }
+.nc-phase-three-skills { display:flex; flex-wrap:wrap; gap:6px; margin:15px 0 18px; }
+.nc-phase-three-skills span { padding:6px 9px; border:1px solid rgba(39,91,61,.12); border-radius:999px; background:#eef2e8; color:#4b7054; font-size:9px; font-weight:750; }
+.nc-phase-three-expand,.nc-phase-three-guide,.nc-phase-three-done { min-height:40px; padding:0 13px; border-radius:999px; font-size:10px; font-weight:800; }
+.nc-phase-three-expand { display:flex; width:100%; justify-content:space-between; align-items:center; border:1px solid rgba(36,91,67,.18); background:#fff; color:var(--club-forest); }
+.nc-phase-three-expand span { font-size:16px; }
+.nc-phase-three-detail { margin-top:16px; padding-top:15px; border-top:1px solid var(--club-line); }
+.nc-phase-three-outcome { display:grid; gap:5px; color:#65736a; font-size:11px; line-height:1.6; }
+.nc-phase-three-outcome b { color:var(--club-forest); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+.nc-phase-three-detail ol { display:grid; gap:12px; padding:0; list-style:none; }
+.nc-phase-three-detail li { display:grid; grid-template-columns:24px 1fr; gap:9px; color:#5e6f63; font-size:11px; line-height:1.65; }
+.nc-phase-three-detail li>span { color:#a17a4d; font-size:9px; font-weight:900; }
+.nc-phase-three-guide,.nc-phase-three-done { width:100%; margin-top:8px; }
+.nc-phase-three-guide { background:var(--club-forest); color:#fffdf5; }
+.nc-phase-three-done { border:1px solid var(--club-line); background:#f0f1e8; color:var(--club-forest); }
+@media(max-width:900px) { .nc-phase-three-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:620px) {
+ .nc-phase-three-heading { align-items:center; }
+ .nc-phase-three-heading h2 { font-size:29px; }
+ .nc-phase-three-count { width:58px; height:58px; font-size:19px; }
+ .nc-phase-three-grid { grid-template-columns:1fr; }
+ .nc-phase-three-card>p { min-height:0; }
+}

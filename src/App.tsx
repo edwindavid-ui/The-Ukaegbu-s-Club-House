@@ -6,6 +6,7 @@ import { playChime } from "./sounds";
 import ChatDock from "./ChatDock";
 import TopicReadAloud from "./TopicReadAloud";
 import DiscoveryConstellation from "./DiscoveryConstellation";
+import PhaseThreePathways from "./PhaseThreePathways";
 const ClubHouseRive = lazy(() => new Promise<typeof import("./ClubHouseRive")>((resolve) => {
   const load = () => { void import("./ClubHouseRive").then(resolve); };
   const scheduleIdle = (window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }).requestIdleCallback;
@@ -20,6 +21,7 @@ import "./clubhouse-experience.css";
 import "./phase-two-experience.css";
 import "./phase-two-finish.css";
 import "./clubhouse-visual-redesign.css";
+import "./phase-three-experience.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask";
@@ -188,25 +190,50 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
     if (!entry) return;
     if (speaking) { stopSpeaking(); return; }
     setSpeaking(true);
+    setError("");
+    let geminiUnavailable = false;
+    try {
+      let session = "guest";
+      try { session = sessionStorage.getItem("clubhouse-guide-session") || crypto.randomUUID(); sessionStorage.setItem("clubhouse-guide-session", session); } catch {}
+      const response = await fetch("/api/v1/voice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "audio/wav", "X-Clubhouse-Session": session },
+        signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({ text: entry.word, ageBand: ageBand === "explorers" ? "5–7" : "9–12" })
+      });
+      if (!response.ok) throw new Error("Gemini pronunciation is temporarily unavailable.");
+      const blob = await response.blob();
+      if (!blob.size || !blob.type.includes("audio")) throw new Error("The pronunciation service returned invalid audio.");
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => { URL.revokeObjectURL(url); if (audioRef.current === audio) audioRef.current = null; setSpeaking(false); };
+      audio.onerror = () => { URL.revokeObjectURL(url); if (audioRef.current === audio) audioRef.current = null; setSpeaking(false); setError("The generated pronunciation could not be played on this device."); };
+      await audio.play();
+      return;
+    } catch {
+      geminiUnavailable = true;
+    }
     const source = entry.phonetics?.find(p => p.audio)?.audio;
     if (source) {
       try {
         const audio = new Audio(source.startsWith("//") ? "https:" + source : source);
         audioRef.current = audio;
-        audio.onended = () => setSpeaking(false);
+        audio.onended = () => { audioRef.current = null; setSpeaking(false); };
         audio.onerror = () => { audioRef.current = null; if (!speakWithDeviceVoice(entry.word)) setSpeaking(false); };
         await audio.play();
+        if (geminiUnavailable) setError("Gemini pronunciation is unavailable. Playing the dictionary recording instead.");
         return;
-      } catch {
-        audioRef.current = null;
-      }
+      } catch { audioRef.current = null; }
     }
     if ("speechSynthesis" in window) {
-      try { if (!speakWithDeviceVoice(entry.word)) throw new Error("Speech is unavailable."); }
-      catch { setSpeaking(false); setError("Speech is not available on this device right now."); }
+      try {
+        if (!speakWithDeviceVoice(entry.word)) throw new Error("Speech is unavailable.");
+        if (geminiUnavailable) setError("Gemini pronunciation is unavailable. Using your device's English voice instead.");
+      } catch { setSpeaking(false); setError("Pronunciation is not available on this device right now."); }
     } else {
       setSpeaking(false);
-      setError("Speech is not available in this browser. Try the audio pronunciation when it is provided.");
+      setError("Pronunciation is not available in this browser right now.");
     }
   }
 
@@ -316,7 +343,7 @@ export default function App() {
   return <div className="nc-app" data-age-band={ageBand} data-page={selected ? "lesson" : page}><CursorRing/>
     <a className="nc-skip" href="#main-content">Skip to content</a><Glass className="nc-header-glass" optics={NAV_GLASS} style={{position:"sticky",top:0,zIndex:30,background:"rgba(247,251,247,.24)",borderRadius:0}}><header className="nc-header"><button className="nc-wordmark nc-arrow-relay" onClick={()=>navigate("home")}>THE UKAEGBU’S <span><RollLetters text="CLUB HOUSE"/></span></button><button className="nc-age-switch" onClick={()=>{setAgeBand(null);setSelected(null)}}>{ageBand==="explorers"?"Ages 5–7":"Ages 9–12"}</button></header></Glass>
     <main className="nc-main" id="main-content">
-      {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="home"?<section className="nc-home"><p className="nc-eyebrow">{ageBand==="explorers"?"LITTLE EXPLORERS · AGES 5–7":"YOUNG INNOVATORS · AGES 9–12"}</p><h1>{ageBand==="explorers"?<>What will you<br/><em>discover today?</em></>:<>What will you<br/><em>make possible?</em></>}</h1><p className="nc-lead">{ageBand==="explorers"?"Follow your questions, discover how the world works and build confidence one small adventure at a time.":"Investigate bigger questions, connect ideas across subjects and turn what you learn into something you can test, design or build."}</p><div className="nc-home-hero"><div className="nc-home-hero-copy"><Suspense fallback={<span className="nc-rive-fallback" aria-hidden="true"/>}><ClubHouseRive className="nc-home-rive" label="An animated discovery symbol"/></Suspense><span>{ageBand==="explorers"?"YOUR NEXT LITTLE ADVENTURE":"YOUR NEXT BIG IDEA"}</span><strong>{ageBand==="explorers"?"Look closely. Ask why. Find out.":"Question it. Connect it. Create it."}</strong><p>{ageBand==="explorers"?"Explore clear explanations, real-world pictures, read-aloud lessons and playful challenges made for growing minds.":"Explore deeper explanations, practical investigations, real-world examples and strategy challenges that reward independent thinking."}</p><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Start exploring</button></div><DiscoveryConstellation ageBand={ageBand}/></div><div className="nc-progress"><div><span>YOUR DISCOVERIES</span><b>{completed.length} / {lessons.length} completed</b></div><div className="nc-progress-track nc-tracing-line"><span style={{width:`${Math.min(100,completed.length/lessons.length*100)}%`}}/></div></div>{savedLessons.length>0&&<section className="nc-saved-section" aria-label="Saved discoveries"><div className="nc-saved-heading"><div><p className="nc-eyebrow">YOUR LITTLE LIBRARY</p><h2>Saved for later</h2></div><span>{savedLessons.length} saved</span></div><div className="nc-saved-list">{lessons.filter(item=>savedLessons.includes(item.id)).map(item=><article className="nc-saved-item" key={item.id}><button type="button" className="nc-saved-open" onClick={()=>{setSelected(item);window.scrollTo({top:0,behavior:"smooth"})}}><span>{item.tag}</span><strong>{item.title}</strong><small>{completed.includes(item.id)?"Completed":"Ready when you are"}</small></button><button type="button" className="nc-save-button is-saved" aria-label={`Remove ${item.title} from saved discoveries`} title="Remove saved discovery" onClick={()=>toggleSavedLesson(item.id)}>♥</button></article>)}</div></section>}<div className="nc-home-actions"><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Explore lessons</button><button className="nc-button nc-secondary" onClick={()=>navigate("play")}>Go to games</button></div><div className="nc-feature-grid"><button onClick={()=>navigate("learn")}><span>01</span><strong>Discover</strong><small>Stories, science, maths and more.</small></button><button onClick={()=>navigate("play")}><span>02</span><strong>Games Arcade</strong><small>Chess, word play and strategy worlds.</small></button><button onClick={()=>navigate("ask")}><span>03</span><strong>Ask</strong><small>Talk through a question with your guide.</small></button></div></section>
+      {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="home"?<section className="nc-home"><p className="nc-eyebrow">{ageBand==="explorers"?"LITTLE EXPLORERS · AGES 5–7":"YOUNG INNOVATORS · AGES 9–12"}</p><h1>{ageBand==="explorers"?<>What will you<br/><em>discover today?</em></>:<>What will you<br/><em>make possible?</em></>}</h1><p className="nc-lead">{ageBand==="explorers"?"Follow your questions, discover how the world works and build confidence one small adventure at a time.":"Investigate bigger questions, connect ideas across subjects and turn what you learn into something you can test, design or build."}</p><div className="nc-home-hero"><div className="nc-home-hero-copy"><Suspense fallback={<span className="nc-rive-fallback" aria-hidden="true"/>}><ClubHouseRive className="nc-home-rive" label="An animated discovery symbol"/></Suspense><span>{ageBand==="explorers"?"YOUR NEXT LITTLE ADVENTURE":"YOUR NEXT BIG IDEA"}</span><strong>{ageBand==="explorers"?"Look closely. Ask why. Find out.":"Question it. Connect it. Create it."}</strong><p>{ageBand==="explorers"?"Explore clear explanations, real-world pictures, read-aloud lessons and playful challenges made for growing minds.":"Explore deeper explanations, practical investigations, real-world examples and strategy challenges that reward independent thinking."}</p><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Start exploring</button></div><DiscoveryConstellation ageBand={ageBand}/></div><div className="nc-progress"><div><span>YOUR DISCOVERIES</span><b>{completed.length} / {lessons.length} completed</b></div><div className="nc-progress-track nc-tracing-line"><span style={{width:`${Math.min(100,completed.length/lessons.length*100)}%`}}/></div></div>{savedLessons.length>0&&<section className="nc-saved-section" aria-label="Saved discoveries"><div className="nc-saved-heading"><div><p className="nc-eyebrow">YOUR LITTLE LIBRARY</p><h2>Saved for later</h2></div><span>{savedLessons.length} saved</span></div><div className="nc-saved-list">{lessons.filter(item=>savedLessons.includes(item.id)).map(item=><article className="nc-saved-item" key={item.id}><button type="button" className="nc-saved-open" onClick={()=>{setSelected(item);window.scrollTo({top:0,behavior:"smooth"})}}><span>{item.tag}</span><strong>{item.title}</strong><small>{completed.includes(item.id)?"Completed":"Ready when you are"}</small></button><button type="button" className="nc-save-button is-saved" aria-label={`Remove ${item.title} from saved discoveries`} title="Remove saved discovery" onClick={()=>toggleSavedLesson(item.id)}>♥</button></article>)}</div></section>}<div className="nc-home-actions"><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Explore lessons</button><button className="nc-button nc-secondary" onClick={()=>navigate("play")}>Go to games</button></div><PhaseThreePathways ageBand={ageBand}/><div className="nc-feature-grid"><button onClick={()=>navigate("learn")}><span>01</span><strong>Discover</strong><small>Stories, science, maths and more.</small></button><button onClick={()=>navigate("play")}><span>02</span><strong>Games Arcade</strong><small>Chess, word play and strategy worlds.</small></button><button onClick={()=>navigate("ask")}><span>03</span><strong>Ask</strong><small>Talk through a question with your guide.</small></button></div></section>
       :page==="learn"?<section className="nc-discover"><p className="nc-eyebrow">{ageBand==="explorers"?"A FRIENDLY PLACE TO START":"THE IDEAS & INVESTIGATION LIBRARY"}</p><h1>{ageBand==="explorers"?"What shall we explore?":"Choose a question worth investigating."}</h1><p className="nc-lead">{ageBand==="explorers"?"Pick a topic, discover something surprising and practise explaining it in your own words.":"Move beyond the first explanation: compare evidence, connect subjects and test your understanding with practical challenges."}</p><div className="nc-filters"><label className="nc-sr" htmlFor="nc-search">Search lessons by topic, subject or keyword</label><input id="nc-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search topics, ideas or keywords…" autoComplete="off"/><label className="nc-sr" htmlFor="nc-subject">Filter by subject</label><select id="nc-subject" value={subject} onChange={e=>setSubject(e.target.value)}>{subjects.map(s=><option key={s}>{s}</option>)}</select></div><p className="nc-result-count" aria-live="polite" aria-atomic="true">{visible.length} {visible.length===1?"discovery":"discoveries"}{subject!=="All"?" in "+subject.toLowerCase():""}{normalizedSearch?" matching “"+search.trim()+"”":""}</p><div className="nc-lesson-grid">{visible.map(l=><article className="nc-card nc-lift-tilt" key={l.id}
         onPointerMove={event=>{if(event.pointerType==="touch"||!window.matchMedia("(hover: hover) and (pointer: fine)").matches||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const rect=event.currentTarget.getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width-.5;const y=(event.clientY-rect.top)/rect.height-.5;event.currentTarget.style.setProperty("--club-tilt-x",`${x*3.2}deg`);event.currentTarget.style.setProperty("--club-tilt-y",`${-y*3.2}deg`)}}
         onPointerLeave={event=>{event.currentTarget.style.removeProperty("--club-tilt-x");event.currentTarget.style.removeProperty("--club-tilt-y")}}><button type="button" className="nc-card-open" onClick={()=>{setSelected(l);window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}>{l.img&&<img src={l.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}<span>{l.tag}</span><strong>{l.title}</strong><small>{l.intro}</small><b>{completed.includes(l.id)?"Completed":"Open discovery"}</b></button><button type="button" className={`nc-save-button ${savedLessons.includes(l.id)?"is-saved":""}`} aria-label={savedLessons.includes(l.id)?`Remove ${l.title} from saved discoveries`:`Save ${l.title} for later`} aria-pressed={savedLessons.includes(l.id)} onClick={()=>toggleSavedLesson(l.id)}>{savedLessons.includes(l.id)?"♥":"♡"}</button></article>)}</div>{visible.length===0&&<section className="nc-empty-state" role="status"><span className="nc-empty-mark" aria-hidden="true">?</span><h2>No discoveries found</h2><p>Try a shorter search, another keyword or a different subject. Your learning library is still here.</p><div><button className="nc-button nc-primary" type="button" onClick={()=>{setSearch("");setSubject("All")}}>Show all discoveries</button><button className="nc-button nc-secondary" type="button" onClick={()=>setSearch("")} disabled={!search}>Clear search</button></div></section>}</section>
