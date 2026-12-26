@@ -79,12 +79,13 @@ function searchChess(position:Chess,depth:number,alpha:number,beta:number):numbe
     return value(b)-value(a);
   });
   let best=maximizing?-Infinity:Infinity;
+  let cutoff=false;
   for(const move of moves){
     const next=new Chess(position.fen());next.move(move);
     const value=searchChess(next,depth-1,alpha,beta);
     best=maximizing?Math.max(best,value):Math.min(best,value);
     if(maximizing)alpha=Math.max(alpha,best);else beta=Math.min(beta,best);
-    const cutoff=beta<=alpha||chessNodes>=CHESS_NODE_LIMIT;
+    cutoff=beta<=alpha||chessNodes>=CHESS_NODE_LIMIT;
     if(cutoff)break;
   }
   // A pruned result is only a bound, not an exact score. Cache fully searched nodes only.
