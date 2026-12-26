@@ -135,3 +135,56 @@
  .nc-home-hero figure:hover img{transform:none!important}
 }
 
+/* Learning library: clearer editorial hierarchy and richer, accessible lesson tiles. */
+.nc-discover>h1{max-width:760px;letter-spacing:-.055em;text-wrap:balance}
+.nc-discover .nc-filters{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.34fr);gap:12px;
+  margin:28px 0 26px;padding:12px;border:1px solid #e1e9df;border-radius:18px;
+  background:rgba(255,255,255,.82);box-shadow:0 10px 28px rgba(35,65,45,.045);
+}
+.nc-discover .nc-filters input,.nc-discover .nc-filters select{
+  min-height:48px;border-radius:12px;border-color:#e1e9df;background:#f9fbf7;padding-inline:16px;
+}
+.nc-discover .nc-filters input:focus,.nc-discover .nc-filters select:focus{
+  border-color:#8eae8c;box-shadow:0 0 0 4px rgba(111,157,112,.12)
+}
+.nc-lesson-grid{gap:clamp(16px,2.3vw,25px)}
+.nc-lesson-grid .nc-card{
+  position:relative;min-height:100%;border-radius:20px;border-color:#e2e9df;
+  background:linear-gradient(155deg,#fff 0%,#fbfcf8 100%);
+  box-shadow:0 7px 22px rgba(35,65,45,.045);
+  transition:transform .42s cubic-bezier(.2,.8,.2,1),box-shadow .42s ease,border-color .42s ease;
+}
+.nc-lesson-grid .nc-card img{height:clamp(145px,17vw,205px);margin:0;object-fit:cover}
+.nc-lesson-grid .nc-card>span{margin:17px 18px 8px;font-size:9px;letter-spacing:.17em}
+.nc-lesson-grid .nc-card>strong{font-size:19px;letter-spacing:-.025em;line-height:1.25}
+.nc-lesson-grid .nc-card>small{font-size:13px;line-height:1.65;margin-top:10px}
+.nc-lesson-grid .nc-card>b{
+  display:flex;align-items:center;gap:8px;margin:3px 18px 0;padding-top:13px;
+  border-top:1px solid #edf1e9;font-size:11px;letter-spacing:.015em
+}
+.nc-lesson-grid .nc-card>b:after{content:"↗";margin-left:auto;font-size:15px;transition:transform .25s ease}
+.nc-lesson-grid .nc-card:hover{
+  transform:translateY(-7px);border-color:#c4d8c1;
+  box-shadow:0 20px 42px rgba(35,65,45,.105)
+}
+.nc-lesson-grid .nc-card:hover>b:after{transform:translate(3px,-3px)}
+.nc-lesson-grid .nc-card:focus-visible{outline:3px solid #78a985;outline-offset:4px}
+@media(max-width:760px){
+ .nc-discover .nc-filters{grid-template-columns:1fr;top:68px}
+ .nc-lesson-grid .nc-card img{height:clamp(145px,34vw,190px)}
+}
+@media(max-width:480px){
+ .nc-discover .nc-filters{padding:9px;border-radius:15px}
+ .nc-lesson-grid .nc-card{border-radius:17px}
+ .nc-lesson-grid .nc-card img{height:190px}
+}
+@media(hover:none){
+ .nc-lesson-grid .nc-card:hover{transform:none;box-shadow:0 7px 22px rgba(35,65,45,.045)}
+ .nc-lesson-grid .nc-card:hover>b:after{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .nc-lesson-grid .nc-card,.nc-lesson-grid .nc-card>b:after{transition:none!important}
+ .nc-lesson-grid .nc-card:hover{transform:none!important}
+}
+
