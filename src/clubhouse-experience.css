@@ -289,3 +289,282 @@ button:disabled { cursor: not-allowed; }
   .nc-card:hover, .nc-feature-grid > button:hover, .nc-age-options > button:hover,
   .nc-button:hover, .nc-back:hover { transform: none !important; }
 }
+
+
+/* Finishing pass: reusable interactions and visual craft across real app surfaces. */
+.nc-header { position: sticky; }
+.nc-header-glass { isolation: isolate; }
+.nc-wordmark { position: relative; }
+.nc-wordmark:after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 5px;
+  width: 0; height: 1px;
+  background: linear-gradient(90deg, #6e9a70, #e0b36c);
+  transition: width .38s var(--club-ease);
+}
+.nc-wordmark:hover:after, .nc-wordmark:focus-visible:after { width: 100%; }
+
+/* Gliding navigation indicator: the active state travels rather than flashes. */
+.nc-quick-nav-panel { position: relative; }
+.nc-quick-nav-panel button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.nc-quick-nav-panel button:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: inherit;
+  background: linear-gradient(115deg, #28583d, #477b52);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .36s var(--club-ease);
+}
+.nc-quick-nav-panel button.active { background: transparent; color: white; }
+.nc-quick-nav-panel button.active:before { transform: scaleX(1); }
+.nc-quick-nav-panel button:active { transform: scale(.96); }
+
+/* Search unrolls on focus, while keeping a stable touch target on small screens. */
+.nc-discover .nc-filters { gap: 10px; }
+.nc-discover .nc-filters input {
+  flex: 0 1 250px;
+  transform-origin: left center;
+  transition: flex .42s var(--club-ease), box-shadow .25s ease, border-color .25s ease, background .25s ease;
+}
+.nc-discover .nc-filters:focus-within input {
+  flex: 1 1 420px;
+  border-color: rgba(53, 105, 63, .55);
+  background: #fffefa;
+  box-shadow: 0 0 0 4px rgba(73, 128, 78, .10), 0 12px 28px rgba(30, 61, 39, .08);
+}
+.nc-discover .nc-filters select { transition: border-color .2s ease, box-shadow .2s ease; }
+.nc-discover .nc-filters:focus-within select { border-color: rgba(53, 105, 63, .35); }
+@media(max-width:520px) {
+  .nc-discover .nc-filters input,
+  .nc-discover .nc-filters:focus-within input { flex: 1 1 auto; }
+}
+
+/* Cards are real buttons inside semantic articles, so save controls never nest buttons. */
+.nc-lesson-grid { align-items: stretch; }
+.nc-card {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  background: rgba(255,255,251,.88);
+  border: 1px solid var(--club-line);
+  border-radius: 25px;
+  box-shadow: var(--club-shadow-soft), inset 0 1px rgba(255,255,255,.95);
+  transition: transform .36s var(--club-ease), box-shadow .36s ease, border-color .25s ease;
+}
+.nc-card-open {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  padding: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.nc-card-open:focus-visible { outline-offset: -5px; border-radius: inherit; }
+.nc-card-open img {
+  width: 100%;
+  height: 174px;
+  object-fit: cover;
+  filter: saturate(.88) contrast(1.02);
+  transition: transform .75s var(--club-ease), filter .45s ease;
+  mask-image: linear-gradient(#000 78%, rgba(0,0,0,.92));
+}
+.nc-card:hover .nc-card-open img { transform: scale(1.045); filter: saturate(1.08) contrast(1.03); }
+.nc-card-open > span { margin: 18px 20px 8px; }
+.nc-card-open > strong { margin: 0 20px; font-size: 18px; line-height: 1.32; }
+.nc-card-open > small { margin: 9px 20px 15px; color: var(--club-muted); line-height: 1.65; }
+.nc-card-open > b { margin: auto 20px 0; color: var(--club-forest); font-size: 11px; letter-spacing: .02em; }
+.nc-save-button {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 15px;
+  color: #365d40;
+  background: rgba(255,255,248,.82);
+  box-shadow: 0 7px 20px rgba(26,51,32,.16), inset 0 1px rgba(255,255,255,.95);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  font-size: 22px;
+  line-height: 1;
+  transition: transform .32s var(--club-ease), color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.nc-save-button:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 11px 24px rgba(26,51,32,.2); }
+.nc-save-button:active { transform: scale(.78); }
+.nc-save-button.is-saved {
+  color: #fff;
+  background: linear-gradient(145deg, #d7836f, #bd5f57);
+  border-color: rgba(255,255,255,.6);
+  animation: club-heart-pop .42s cubic-bezier(.18,1.4,.35,1) both;
+}
+@keyframes club-heart-pop {
+  0% { transform: scale(.72); }
+  55% { transform: scale(1.18); }
+  78% { transform: scale(.94); }
+  100% { transform: scale(1); }
+}
+
+/* Saved discoveries: compact bento shelf with an explicit remove action. */
+.nc-saved-section {
+  margin: 30px 0 12px;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid rgba(76, 116, 76, .16);
+  border-radius: 27px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(224, 184, 111, .18), transparent 50%),
+    linear-gradient(135deg, rgba(255,255,251,.9), rgba(235,243,229,.8));
+  box-shadow: var(--club-shadow-soft), inset 0 1px rgba(255,255,255,.9);
+}
+.nc-saved-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+.nc-saved-heading .nc-eyebrow { margin: 0 0 6px; }
+.nc-saved-heading h2 { margin: 0; color: var(--club-ink); font: 600 clamp(22px,3vw,30px)/1.1 'Playfair Display', Georgia, serif; letter-spacing: -.035em; }
+.nc-saved-heading > span { color: var(--club-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.nc-saved-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.nc-saved-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px 9px 14px;
+  border: 1px solid rgba(79,117,79,.14);
+  border-radius: 17px;
+  background: rgba(255,255,251,.76);
+  box-shadow: inset 0 1px rgba(255,255,255,.95);
+  transition: transform .24s var(--club-ease), box-shadow .24s ease;
+}
+.nc-saved-item:hover { transform: translateY(-2px); box-shadow: var(--club-shadow-soft); }
+.nc-saved-open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 3px 0;
+  text-align: left;
+  color: var(--club-ink);
+  border: 0;
+  background: transparent;
+}
+.nc-saved-open span { color: #6c8a6c; font-size: 8px; font-weight: 800; letter-spacing: .15em; }
+.nc-saved-open strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.nc-saved-open small { color: var(--club-muted); font-size: 10px; }
+.nc-saved-item .nc-save-button {
+  position: static;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
+  box-shadow: none;
+  font-size: 17px;
+}
+@media(max-width:600px) {
+  .nc-saved-list { grid-template-columns: 1fr; }
+  .nc-saved-section { border-radius: 22px; }
+  .nc-card-open img { height: 155px; }
+}
+
+/* Visual grammar applied to lessons, reading, games, account and Guide. */
+.nc-home-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(226, 190, 124, .25), transparent 42%),
+    radial-gradient(ellipse at 8% 88%, rgba(145, 184, 140, .24), transparent 44%),
+    linear-gradient(125deg, #fffefa 0%, #edf4e8 54%, #f8f0df 100%);
+}
+.nc-home-hero:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .24;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(46,80,52,.3) .7px, transparent .8px);
+  background-size: 13px 13px;
+  mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 68%);
+}
+.nc-home h1 { text-shadow: 0 2px 0 rgba(255,255,255,.65); }
+.nc-home h1 em { text-shadow: 1px 0 rgba(208,108,91,.14), -1px 0 rgba(85,136,93,.14); }
+.nc-eyebrow { font-variation-settings: "wght" 760; }
+.nc-progress b, .nc-saved-heading > span { font-variant-numeric: tabular-nums lining-nums; }
+.nc-feature-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.nc-feature-grid > button {
+  position: relative;
+  overflow: hidden;
+  min-height: 150px;
+  border-radius: 24px;
+  background:
+    linear-gradient(145deg, rgba(255,255,251,.95), rgba(236,244,231,.8));
+}
+.nc-feature-grid > button:after {
+  content: "";
+  position: absolute;
+  width: 120px; height: 120px;
+  right: -42px; bottom: -54px;
+  border-radius: 42%;
+  background: radial-gradient(circle, rgba(150,187,143,.26), transparent 70%);
+  transition: transform .5s var(--club-ease);
+}
+.nc-feature-grid > button:hover:after { transform: scale(1.5) translate(-8px,-8px); }
+.nc-age-options > button { border-radius: 27px; }
+.nc-age-switch { transition: transform .2s var(--club-ease), background .2s ease; }
+.nc-age-switch:active { transform: scale(.95,.91); }
+.nc-step, .nc-quiz, .nc-try, .nc-dictionary, .nc-guide-panel, .nc-auth-panel {
+  border-radius: 26px;
+  box-shadow: var(--club-shadow-card), inset 0 1px rgba(255,255,255,.8);
+}
+.nc-lesson-image { clip-path: inset(0 round 26px); }
+.nc-fun-fact { position: relative; overflow: hidden; }
+.nc-fun-fact:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(#e3b56e, #d58b74);
+}
+.nc-guide-panel { box-shadow: 0 28px 85px rgba(21,42,28,.26), inset 0 1px rgba(255,255,255,.9); }
+.nc-guide-orb { animation: club-orb-float 4.8s ease-in-out infinite; }
+@keyframes club-orb-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.nc-auth-backdrop:not(.nc-auth-fullpage) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.nc-auth-panel { position: relative; }
+.nc-auth-submit { box-shadow: 0 8px 20px rgba(34,82,48,.18), inset 0 1px rgba(255,255,255,.2); }
+.nc-button:active:not(:disabled), .nc-auth-submit:active:not(:disabled), .world-action:active:not(:disabled) { transform: translateY(1px) scale(.97); }
+.world-card { border-radius: 22px; box-shadow: var(--club-shadow-soft), inset 0 1px rgba(255,255,255,.8); }
+.world-card:hover { box-shadow: var(--club-shadow-card); }
+.world-canvas-wrap { border-radius: 26px; box-shadow: var(--club-shadow-float); }
+.world-panel { border-radius: 24px; box-shadow: var(--club-shadow-card), inset 0 1px rgba(255,255,255,.9); }
+.world-toolbar { border-radius: 0 0 18px 18px; }
+.world-action, .world-back, .world-reset { border-radius: 13px; }
+.world-rack button { border-radius: 9px; transition: transform .2s var(--club-ease), box-shadow .2s ease; }
+.world-rack button:hover:not(:disabled) { transform: translateY(-3px) rotate(-2deg); }
+.world-rack button:active:not(:disabled) { transform: translateY(1px) scale(.94); }
+
+/* Drag tilt is pointer-position aware, but never intercepts board or touch gestures. */
+@media(hover:hover) and (pointer:fine) {
+  .nc-card.nc-lift-tilt:hover { transform: perspective(1000px) translateY(-5px) rotateX(var(--club-tilt-y, 1deg)) rotateY(var(--club-tilt-x, -1deg)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .nc-guide-orb { animation: none; }
+  .nc-card, .nc-feature-grid > button, .nc-saved-item, .nc-save-button { animation: none !important; transition: none !important; }
+  .nc-card:hover, .nc-feature-grid > button:hover, .nc-saved-item:hover { transform: none !important; }
+}
