@@ -49,6 +49,8 @@ type DictionaryEntry = {
   phonetic?: string;
   phonetics?: { text?: string; audio?: string }[];
   meanings?: { partOfSpeech: string; definitions: { definition: string; example?: string }[] }[];
+  synonyms?: string[];
+  antonyms?: string[];
 };
 type DictionarySuggestion = { word: string; score?: number };
 
@@ -107,7 +109,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         const cached = localStorage.getItem(key);
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (parsed.saved > Date.now() - 86400000 && Array.isArray(parsed.data)) data = parsed.data;
+          if (parsed.saved > Date.now() - 30 * 86400000 && Array.isArray(parsed.data)) data = parsed.data;
         }
       } catch {}
 
@@ -155,6 +157,13 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         if (!Array.isArray(data) || !data.length) throw new Error("No definition was found for that word.");
         try { localStorage.setItem(key, JSON.stringify({ saved: Date.now(), data })); } catch {}
       }
+      const related = await Promise.allSettled([
+        fetch("https://api.datamuse.com/words?rel_syn=" + encodeURIComponent(term) + "&max=5", { signal: AbortSignal.timeout(4500) }).then(response => response.ok ? response.json() as Promise<DictionarySuggestion[]> : []),
+        fetch("https://api.datamuse.com/words?rel_ant=" + encodeURIComponent(term) + "&max=5", { signal: AbortSignal.timeout(4500) }).then(response => response.ok ? response.json() as Promise<DictionarySuggestion[]> : []),
+      ]);
+      data[0].synonyms = related[0].status === "fulfilled" ? related[0].value.map(item => item.word).filter(Boolean).slice(0,5) : [];
+      data[0].antonyms = related[1].status === "fulfilled" ? related[1].value.map(item => item.word).filter(Boolean).slice(0,5) : [];
+      try { localStorage.setItem(key, JSON.stringify({ saved: Date.now(), data })); } catch {}
       setEntry(data[0]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "The dictionary could not be reached.");
@@ -203,7 +212,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         signal: AbortSignal.timeout(70000),
         body: JSON.stringify({ text: entry.word, ageBand: ageBand === "explorers" ? "5–7" : "9–12" })
       });
-      if (!response.ok) throw new Error("Gemini pronunciation is temporarily unavailable.");
+      if (!response.ok) throw new Error("The pronunciation service is temporarily unavailable.");
       const blob = await response.blob();
       if (!blob.size || !blob.type.includes("audio")) throw new Error("The pronunciation service returned invalid audio.");
       const url = URL.createObjectURL(blob);
@@ -224,14 +233,14 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         audio.onended = () => { audioRef.current = null; setSpeaking(false); };
         audio.onerror = () => { audioRef.current = null; if (!speakWithDeviceVoice(entry.word)) setSpeaking(false); };
         await audio.play();
-        if (geminiUnavailable) setError("Gemini pronunciation is unavailable. Playing the dictionary recording instead.");
+        if (geminiUnavailable) setError("The AI voice is unavailable. Playing the dictionary recording instead.");
         return;
       } catch { audioRef.current = null; }
     }
     if ("speechSynthesis" in window) {
       try {
         if (!speakWithDeviceVoice(entry.word)) throw new Error("Speech is unavailable.");
-        if (geminiUnavailable) setError("Gemini pronunciation is unavailable. Using your device's English voice instead.");
+        if (geminiUnavailable) setError("The AI voice is unavailable. Using your device's English voice instead.");
       } catch { setSpeaking(false); setError("Pronunciation is not available on this device right now."); }
     } else {
       setSpeaking(false);
@@ -256,6 +265,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
         <button type="button" onClick={() => void pronounce()} aria-label={speaking ? "Stop pronunciation" : "Hear " + entry.word + " pronounced"}>{speaking ? "Stop speaking" : "Hear pronunciation"}</button>
       </div>
       {entry.meanings?.slice(0, 3).map((meaning, i) => <div className="nc-dictionary-meaning" key={meaning.partOfSpeech + i}><b>{meaning.partOfSpeech}</b><ol>{meaning.definitions.slice(0, 2).map((definition, j) => <li key={j}>{definition.definition}{definition.example && <em>“{definition.example}”</em>}</li>)}</ol></div>)}
+      {(entry.synonyms?.length||entry.antonyms?.length)&&<div className="nc-dictionary-related">{entry.synonyms?.length>0&&<p><b>Similar words:</b> {entry.synonyms.join(" · ")}</p>}{entry.antonyms?.length>0&&<p><b>Opposite words:</b> {entry.antonyms.join(" · ")}</p>}</div>}
     </div>}
     <div className="nc-dictionary-foot"><span>Definitions: Free Dictionary API and Wiktionary. Spelling suggestions: Datamuse. Pronunciation uses dictionary audio or an available English device voice.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q=" + encodeURIComponent(normalizeWord(word) || "")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
   </div></details>;
