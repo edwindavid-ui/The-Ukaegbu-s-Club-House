@@ -361,3 +361,22 @@ html.lenis,html.lenis body { height:auto; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
 }
+
+
+/* Lesson journey progress and state clarity. */
+.nc-lesson-progress{display:grid;gap:9px;margin:24px 0 30px;padding:16px 18px;border:1px solid var(--lh-line);border-radius:15px;background:rgba(255,255,255,.58)}
+.nc-lesson-progress>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nc-lesson-progress>div:first-child span{color:var(--lh-muted);font-size:8px;font-weight:900;letter-spacing:.16em}
+.nc-lesson-progress>div:first-child b{font-size:15px;font-variant-numeric:tabular-nums}
+.nc-lesson-progress-track{height:5px;overflow:hidden;border-radius:99px;background:#e2e4dc}
+.nc-lesson-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--lh-ink);transition:width .45s var(--lh-ease)}
+.nc-lesson-progress>small{color:var(--lh-muted);font-size:9px}
+.nc-step-count{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 10px;color:var(--lh-muted);font-size:8px;font-weight:900;letter-spacing:.18em}
+.nc-step-count span:last-child{font-variant-numeric:tabular-nums;color:#9ba197}
+.nc-step-actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.nc-step-actions button{min-width:112px}
+.nc-lesson .nc-options{display:grid;gap:9px}
+.nc-lesson .nc-option{text-align:left;padding:12px 15px;line-height:1.5;touch-action:manipulation}
+.nc-lesson .nc-solution{margin-top:18px;padding:18px;border-radius:14px;background:#f0f2eb}
+@media(max-width:600px){.nc-lesson-progress{margin:20px 0 25px;padding:14px}.nc-step-actions button{flex:1;min-width:0}.nc-lesson .nc-option{min-height:50px}}
+@media(prefers-reduced-motion:reduce){.nc-lesson-progress-track span{transition:none}}
