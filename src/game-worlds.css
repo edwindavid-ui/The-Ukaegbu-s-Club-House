@@ -20,3 +20,45 @@
 .world-scene-loading::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#ffffff24,transparent);animation:world-skeleton-sweep 1.35s ease-in-out infinite;pointer-events:none}
 @keyframes world-skeleton-sweep{to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.world-action.hold-delete:active:not(:disabled)::after,.world-scene-loading::after{animation:none}}
+
+
+/* 3D worlds: bring the game surfaces into the new editorial Club House system. */
+.world-hub{margin:clamp(34px,5vw,72px) 0 0;color:var(--lh-ink)}
+.world-intro{max-width:760px;margin-bottom:28px}
+.world-eyebrow{color:#777f75;font-size:8px;letter-spacing:.22em}
+.world-intro h2{font:750 clamp(38px,5.4vw,72px)/.96 Inter,"Avenir Next",system-ui,sans-serif;letter-spacing:-.075em;color:var(--lh-ink);margin:14px 0}
+.world-intro p{max-width:56ch;color:var(--lh-muted);font-size:13px;line-height:1.8}
+.world-cards{gap:14px}
+.world-card{border:1px solid var(--lh-line);border-radius:22px;background:var(--lh-white);color:var(--lh-ink);box-shadow:0 12px 35px rgba(21,26,23,.045);transition:transform .28s var(--lh-ease),border-color .25s,box-shadow .25s}
+.world-card:hover{transform:translateY(-5px);border-color:rgba(167,207,39,.7);box-shadow:0 22px 48px rgba(21,26,23,.1)}
+.world-card-copy{gap:11px;padding:22px}
+.world-card-copy small{color:#7b827a;font-size:8px;letter-spacing:.2em}
+.world-card-copy strong{font:750 clamp(18px,2vw,23px)/1.1 Inter,"Avenir Next",system-ui,sans-serif;letter-spacing:-.055em}
+.world-card-copy em{color:#3c4d3e;font-size:10px;letter-spacing:.04em}
+.world-toolbar{gap:8px;margin:22px 0 14px;flex-wrap:wrap}
+.world-back,.world-reset{min-height:40px;border:1px solid var(--lh-line);border-radius:999px;background:rgba(255,255,255,.72);color:var(--lh-ink);padding:0 15px;font-size:9px;font-weight:850}
+.world-turn{color:var(--lh-muted);font-size:9px;font-weight:800;letter-spacing:.05em}
+.world-canvas-wrap{height:clamp(390px,48vw,650px);border:1px solid rgba(21,26,23,.15);border-radius:24px;background:#172d2b;box-shadow:0 24px 65px rgba(21,26,23,.14)}
+.world-canvas-label{padding:17px 19px;background:linear-gradient(0deg,rgba(15,23,19,.92),transparent);font-size:8px;letter-spacing:.2em}
+.world-canvas-label span{font-size:7px;letter-spacing:.13em}
+.world-panel{border:1px solid var(--lh-line);border-radius:22px;background:rgba(251,251,248,.9);padding:18px;color:var(--lh-ink);box-shadow:0 14px 36px rgba(21,26,23,.045)}
+.world-message{border:1px solid rgba(21,26,23,.08);border-radius:16px;background:#f0f1ec;padding:16px}
+.world-message small,.world-section-label{color:#788076;font-size:8px;letter-spacing:.2em}
+.world-message p{color:var(--lh-ink-soft);font-size:12px;line-height:1.75}
+.world-guide{color:#405a2d;font-size:10px}
+.world-stat-row{font-size:10px;border-color:var(--lh-line)}
+.world-stat-row b{color:var(--lh-ink)}
+.world-help{color:var(--lh-muted);font-size:10px;line-height:1.75}
+.world-action,.world-back,.world-reset{min-height:42px;touch-action:manipulation}
+.world-action{border-radius:999px;background:var(--lh-ink);color:var(--lh-lime);font-size:9px;letter-spacing:.03em}
+.world-action:hover{background:#303a33}
+.world-action.secondary{background:#eff1e9;border-color:var(--lh-line);color:var(--lh-ink)}
+.world-rack{gap:7px}
+.world-rack button{width:34px;height:43px;border-radius:8px;touch-action:manipulation}
+.world-rack button.active{outline:2px solid #8fae3c}
+.world-accessible{border-color:var(--lh-line)}
+.world-accessible summary{color:var(--lh-ink-soft);font-size:10px}
+.world-footnote{color:#858c83;font-size:9px}
+@media(max-width:900px){.world-play-layout{gap:12px}.world-panel{border-radius:20px}.world-canvas-wrap{height:clamp(360px,66vw,520px)}}
+@media(max-width:620px){.world-hub{margin-top:34px}.world-intro h2{font-size:42px}.world-cards{gap:10px}.world-card{border-radius:17px;grid-template-columns:112px 1fr}.world-art{min-height:126px}.world-card-copy{padding:14px}.world-card-copy strong{font-size:16px}.world-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.world-turn{grid-column:1/-1;grid-row:1;margin:0 0 3px}.world-back,.world-reset{width:100%;min-width:0}.world-canvas-wrap{height:390px;border-radius:18px}.world-panel{padding:13px;border-radius:18px}.world-message{padding:13px}.world-action{min-height:46px}.world-rack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.world-rack button{width:100%;height:44px}.world-canvas-label{align-items:flex-start;flex-direction:column;gap:6px}.world-canvas-label span{font-size:6px}}
+@media(prefers-reduced-motion:reduce){.world-card,.world-action,.world-back,.world-reset{transition:none!important}}
