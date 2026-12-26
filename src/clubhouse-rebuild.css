@@ -354,3 +354,42 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .nc-auth-fullpage *, .lh-onboarding *, .lh-app-shell * { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
   .nc-entry-orbit, .lh-age-card, .lh-visual-stage, .lh-home-art .nc-learning-universe { transform:none!important; }
 }
+
+/* Smooothy owns the inertial movement; the viewport owns clipping only. */
+.lh-smooothy-viewport {
+  width:100%;
+  overflow:hidden;
+  touch-action:pan-y;
+  cursor:grab;
+  contain:layout paint;
+}
+.lh-smooothy-viewport:active { cursor:grabbing; }
+.lh-smooothy-track {
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch;
+  gap:0!important;
+  width:100%;
+  overflow:visible!important;
+  will-change:transform;
+}
+.lh-smooothy-track > .lh-portal {
+  flex:0 0 min(46%, 520px);
+  width:min(46%, 520px);
+  min-width:0;
+  margin:0 8px;
+  box-sizing:border-box;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.lh-smooothy-track > .lh-portal:first-child { margin-left:0; }
+.lh-smooothy-track > .lh-portal:last-child { margin-right:0; }
+@media(max-width:900px) {
+  .lh-smooothy-track > .lh-portal { flex-basis:62%; width:62%; }
+}
+@media(max-width:600px) {
+  .lh-smooothy-track > .lh-portal { flex-basis:82%; width:82%; margin-inline:7px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .lh-smooothy-viewport { cursor:auto; }
+}
