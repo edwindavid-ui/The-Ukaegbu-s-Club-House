@@ -243,7 +243,13 @@ export default function ChatDock({ ageBand, context }: Props) {
   }
   function stopVoice() { if (voiceTimer.current !== null) { window.clearTimeout(voiceTimer.current); voiceTimer.current = null; } if (recorder.current?.state === "recording") recorder.current.stop(); setRecording(false); }
 
-  if (!open) return null;
+  if (!open) return <aside className="nc-guide-dock nc-guide-closed" aria-label="Learning guide">
+    <button className="nc-guide-launch" type="button" onClick={() => setOpen(true)} aria-label="Open your learning guide">
+      <span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span>
+      <span><b>Ask the Guide</b><small>Here when you need a hint</small></span>
+      <span className="nc-guide-launch-arrow" aria-hidden="true">↗</span>
+    </button>
+  </aside>;
   return <aside className="nc-guide-dock is-open" aria-label="Club House learning guide">
       <Glass className="nc-guide-panel-glass" optics={GUIDE_GLASS} style={{borderRadius:24,background:"rgba(249,252,248,.38)",boxShadow:"0 22px 70px rgba(21,42,28,.23)"}}><section className="nc-guide-panel" aria-label="Chat with the Club House Guide">
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide">−</button></header>
