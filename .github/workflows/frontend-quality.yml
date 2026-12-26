@@ -9,6 +9,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "vite.config.ts"
+      - "scripts/**"
       - ".github/workflows/frontend-quality.yml"
   push:
     paths:
@@ -17,6 +18,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "vite.config.ts"
+      - "scripts/**"
       - ".github/workflows/frontend-quality.yml"
 
 permissions:
