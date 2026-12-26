@@ -5,6 +5,21 @@ interface D1Statement { bind(...values: unknown[]): D1Statement; first<T = unkno
 export interface AuthDatabase { prepare(query: string): D1Statement }
 export interface AuthEnv { DATABASE_URL?: string; AUTH_JWT_SECRET?: string; AUTH_PASSWORD_PEPPER?: string; API_RATE_LIMITER?: { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> } }
 
+export async function checkAuthDatabase(connectionString?: string): Promise<boolean> {
+  if (!connectionString) return false;
+  try {
+    const sql = neon(connectionString);
+    await sql.query("SELECT 1");
+    return true;
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: "auth_database_probe_failed",
+      errorType: error instanceof Error ? error.name : "unknown"
+    }));
+    return false;
+  }
+}
+
 function createAuthDatabase(connectionString: string): AuthDatabase {
   const sql = neon(connectionString, { fullResults: true });
   return {
