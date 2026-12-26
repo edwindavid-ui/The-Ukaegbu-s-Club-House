@@ -187,7 +187,7 @@ export default {
       }
       headers.set("Cross-Origin-Opener-Policy", "same-origin");
       headers.set("Cross-Origin-Resource-Policy", "same-origin");
-      headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://images.unsplash.com https://*.unsplash.com https://i.ytimg.com https://*.ytimg.com; media-src 'self' data: blob: https://api.dictionaryapi.dev; connect-src 'self' https://api.dictionaryapi.dev https://api.datamuse.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests");
+      headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://images.unsplash.com https://*.unsplash.com https://i.ytimg.com https://*.ytimg.com; media-src 'self' data: blob: https://api.dictionaryapi.dev; connect-src 'self' https://api.dictionaryapi.dev https://api.datamuse.com https://en.wiktionary.org; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests");
       return new Response(assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
     }
 
