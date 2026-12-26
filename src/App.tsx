@@ -9,6 +9,7 @@ import { Glass, type GlassOptics } from "@samasante/liquid-glass";
 import "./new-clubhouse.css";
 import "./clubhouse-motion.css";
 import "./design-system.css";
+import "./clubhouse-final-polish.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask";
