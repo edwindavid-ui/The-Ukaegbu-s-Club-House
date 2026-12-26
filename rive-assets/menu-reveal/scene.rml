@@ -15,9 +15,9 @@
     </StateMachine>
     <LinearAnimation loopValue="pingPong" duration="100" name="Menu Reveal" id="0:6">
       <KeyedObject objectId="0:14"><KeyedProperty property="rotation">
-        <KeyFrameDouble value="-0.35" interpolationType="cubic"/>
-        <KeyFrameDouble value="0" interpolationType="cubic" frame="50"/>
-        <KeyFrameDouble value="-0.35" interpolationType="cubic" frame="100"/>
+        <KeyFrameDouble value="-0.35" interpolationType="linear"/>
+        <KeyFrameDouble value="0" interpolationType="linear" frame="50"/>
+        <KeyFrameDouble value="-0.35" interpolationType="linear" frame="100"/>
       </KeyedProperty></KeyedObject>
     </LinearAnimation>
   </Artboard>
