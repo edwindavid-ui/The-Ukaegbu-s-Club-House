@@ -1,0 +1,47 @@
+name: Rive CLI cloud verification
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/rive-cli-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-rive-cli:
+    name: Install and verify Rive CLI on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rive CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://releases.rive.app/cli/install.sh | sh
+          echo "$HOME/.rive/bin" >> "$GITHUB_PATH"
+
+      - name: Verify CLI installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          rive --version
+          rive doctor
+
+      - name: Create a clean Rive smoke-test project
+        shell: bash
+        run: |
+          set -euo pipefail
+          rive create rive-cli-smoke-test
+          test -f rive-cli-smoke-test/rive.yaml
+          test -f rive-cli-smoke-test/scene.rml
+
+      - name: Compile-check the sample scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          rive rive-cli-smoke-test --verify
