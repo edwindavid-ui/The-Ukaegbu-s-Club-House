@@ -6,7 +6,12 @@ import { playChime } from "./sounds";
 import ChatDock from "./ChatDock";
 import TopicReadAloud from "./TopicReadAloud";
 import DiscoveryConstellation from "./DiscoveryConstellation";
-const ClubHouseRive = lazy(() => import("./ClubHouseRive"));
+const ClubHouseRive = lazy(() => new Promise<typeof import("./ClubHouseRive")>((resolve) => {
+  const load = () => { void import("./ClubHouseRive").then(resolve); };
+  const scheduleIdle = (window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }).requestIdleCallback;
+  if (scheduleIdle) scheduleIdle.call(window, load, { timeout: 1200 });
+  else window.setTimeout(load, 350);
+}));
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
 import "./new-clubhouse.css";
 import "./clubhouse-motion.css";
