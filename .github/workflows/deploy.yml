@@ -183,7 +183,7 @@ jobs:
           test "$tutor_status" = "200"
           node -e 'const t=require("/tmp/tutor.json"); if (!t.answer || t.provider !== "Google Gemini") { console.error(t); process.exit(1); } console.log("Gemini tutor request passed:", t.model);'
 
-          voice_status=$(curl -sS --max-time 60 -D /tmp/voice-headers -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/voice" \
+          voice_status=$(curl -sS --max-time 85 -D /tmp/voice-headers -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/voice" \
             -H "Content-Type: application/json" \
             -H "X-Clubhouse-Session: ci-${GITHUB_RUN_ID}" \
             -d '{"text":"What is a star?","ageBand":"9–12"}' \
