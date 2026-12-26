@@ -79,15 +79,20 @@ function searchChess(position:Chess,depth:number,alpha:number,beta:number):numbe
     return value(b)-value(a);
   });
   let best=maximizing?-Infinity:Infinity;
+  let cutoff=false;
   for(const move of moves){
     const next=new Chess(position.fen());next.move(move);
     const value=searchChess(next,depth-1,alpha,beta);
     best=maximizing?Math.max(best,value):Math.min(best,value);
     if(maximizing)alpha=Math.max(alpha,best);else beta=Math.min(beta,best);
-    if(beta<=alpha||chessNodes>=CHESS_NODE_LIMIT)break;
+    cutoff=beta<=alpha||chessNodes>=CHESS_NODE_LIMIT;
+    if(cutoff)break;
   }
-  if(chessTranspositions.size>18000)chessTranspositions.clear();
-  chessTranspositions.set(key,{depth,score:best});
+  // A pruned result is only a bound, not an exact score. Cache fully searched nodes only.
+  if(!cutoff){
+    if(chessTranspositions.size>18000)chessTranspositions.clear();
+    chessTranspositions.set(key,{depth,score:best});
+  }
   return best;
 }
 function chooseLocalMove(position:Chess,depth=2):string{
@@ -104,7 +109,7 @@ function chooseLocalMove(position:Chess,depth=2):string{
   return best.san;
 }
 function drawRack(){return Array.from({length:7},()=>LETTERS[Math.floor(Math.random()*LETTERS.length)])}
-export default function GameWorlds({ageBand,onGuide}:{ageBand:'5–7'|'9–12';onGuide:(s:string)=>void}){const [world,setWorld]=useState<World|null>(null);const [soundEnabled,setSoundEnabled]=useState(true);const [accessibleBoardOpen,setAccessibleBoardOpen]=useState(false);const [fen,setFen]=useState(new Chess().fen());const [selected,setSelected]=useState<Square|null>(null);const [chessMode,setChessMode]=useState<'solo'|'local'>('solo');const [opponentThinking,setOpponentThinking]=useState(false);const [message,setMessage]=useState('Choose a world to begin your adventure.');const chess=useMemo(()=>new Chess(fen),[fen]);const targets=selected?chess.moves({square:selected,verbose:true}).map(m=>m.to):[];const [rack,setRack]=useState(drawRack);const [activeRack,setActiveRack]=useState<number|null>(null);const [tiles,setTiles]=useState<{r:number;c:number;l:string}[]>([]);const [wordAxis,setWordAxis]=useState<'row'|'column'|null>(null);const [score,setScore]=useState(0);const [pendingScore,setPendingScore]=useState(0);const [lastPlaced,setLastPlaced]=useState<{r:number;c:number}|null>(null);const holdDeleteTimer=useRef<number|null>(null);const [positions,setPositions]=useState([0,0]);const [owners,setOwners]=useState<number[]>(Array(40).fill(-1));const [houses,setHouses]=useState<number[]>(Array(40).fill(0));const [cash,setCash]=useState([1500,1500]);const [savings,setSavings]=useState([0,0]);const [debt,setDebt]=useState([0,0]);const [turn,setTurn]=useState(0);const [dice,setDice]=useState<number[]>([1,1]);const [rollReady,setRollReady]=useState(true);const title=world==='chess'?'The Chess Kingdom':world==='words'?'The Word Workshop':'The Property City';const wordDictionary=ageBand==='5–7'?WORDS:OLDER_WORDS;
+export default function GameWorlds({ageBand,onGuide}:{ageBand:'5–7'|'9–12';onGuide:(s:string)=>void}){const [world,setWorld]=useState<World|null>(null);const [soundEnabled,setSoundEnabled]=useState(true);const [accessibleBoardOpen,setAccessibleBoardOpen]=useState(false);const [fen,setFen]=useState(new Chess().fen());const [selected,setSelected]=useState<Square|null>(null);const [chessMode,setChessMode]=useState<'solo'|'local'>('solo');const [opponentThinking,setOpponentThinking]=useState(false);const [message,setMessage]=useState('Choose a world to begin your adventure.');const chess=useMemo(()=>new Chess(fen),[fen]);const targets=selected?chess.moves({square:selected,verbose:true}).map(m=>m.to):[];const [rack,setRack]=useState(drawRack);const [activeRack,setActiveRack]=useState<number|null>(null);const [tiles,setTiles]=useState<{r:number;c:number;l:string}[]>([]);const [wordAxis,setWordAxis]=useState<'row'|'column'|null>(null);const [wordAnchor,setWordAnchor]=useState<{r:number;c:number}|null>(null);const [score,setScore]=useState(0);const [pendingScore,setPendingScore]=useState(0);const [lastPlaced,setLastPlaced]=useState<{r:number;c:number}|null>(null);const holdDeleteTimer=useRef<number|null>(null);const [positions,setPositions]=useState([0,0]);const [owners,setOwners]=useState<number[]>(Array(40).fill(-1));const [houses,setHouses]=useState<number[]>(Array(40).fill(0));const [cash,setCash]=useState([1500,1500]);const [savings,setSavings]=useState([0,0]);const [debt,setDebt]=useState([0,0]);const [turn,setTurn]=useState(0);const [dice,setDice]=useState<number[]>([1,1]);const [rollReady,setRollReady]=useState(true);const title=world==='chess'?'The Chess Kingdom':world==='words'?'The Word Workshop':'The Property City';const wordDictionary=ageBand==='5–7'?WORDS:OLDER_WORDS;
 function enter(w:World){setAccessibleBoardOpen(false);setWorld(w);setMessage(w==='chess'?'White moves first. Select a piece, then a highlighted square.':w==='words'?'Choose one of your letter tiles, then place it on the board. Your first word crosses the centre.':'Roll the dice, travel through the city and decide which properties to buy.');}
 async function chessMove(s:Square){if(chess.isGameOver()||opponentThinking)return;if(!selected){if(chess.get(s)?.color===chess.turn()&&(chessMode==='local'||chess.turn()==='w'))setSelected(s);return}if(targets.includes(s)){const next=new Chess(fen);next.move({from:selected,to:s,promotion:'q'});setFen(next.fen());setSelected(null);if(soundEnabled)playGameChime(next.isGameOver()?'success':'move');if(next.isGameOver()){setMessage(next.isCheckmate()?'Checkmate. A brilliant game!':next.isDraw()?'The game is a draw.':'The game has ended.');return}if(chessMode==='solo'&&next.turn()==='b'){setOpponentThinking(true);setMessage('The Club House Guide is choosing a legal move…');window.setTimeout(()=>{const move=chooseLocalMove(next,ageBand==='9–12'?4:2);const reply=new Chess(next.fen());reply.move(move);setFen(reply.fen());setMessage(reply.isCheckmate()?'Checkmate. The Club House Guide wins this round.':reply.isCheck()?'The Guide moved. Your king is in check.':'The Guide played '+move+'. Your turn.');setOpponentThinking(false)},0)}else setMessage(next.isCheck()?'Check. The king is under attack.':`${next.turn()==='w'?'White':'Black'} to move.`)}else if(chess.get(s)?.color===chess.turn()&&(chessMode==='local'||chess.turn()==='w'))setSelected(s);else setSelected(null)}
 function placeTile(r:number,c:number){
@@ -113,6 +118,15 @@ function placeTile(r:number,c:number){
   if(tiles.length===0&&!(r===7&&c===7)){setMessage('Your first letter must start at the centre star.');return}
   if(tiles.length>0&&!tiles.some(t=>Math.abs(t.r-r)+Math.abs(t.c-c)===1)){
     setMessage('Connect the new letter to at least one letter already on the board.');return
+  }
+  if(wordAnchor){
+    const onRow=r===wordAnchor.r&&c!==wordAnchor.c;
+    const onColumn=c===wordAnchor.c&&r!==wordAnchor.r;
+    if(!wordAxis&&!onRow&&!onColumn){setMessage('Keep this word in one straight row or column.');return}
+    if(wordAxis==='row'&&r!==wordAnchor.r||wordAxis==='column'&&c!==wordAnchor.c){setMessage('Keep every new letter on the same row or column.');return}
+    if(!wordAxis)setWordAxis(onRow?'row':'column');
+  }else{
+    setWordAnchor({r,c});
   }
   const letter=rack[activeRack];
   const next=[...tiles,{r,c,l:letter}];
@@ -124,55 +138,84 @@ function placeTile(r:number,c:number){
   setPendingScore(s=>s+points);if(soundEnabled)playGameChime('move');setActiveRack(null);
   setMessage(letter+' placed. Build a connected word in a row or column, then check it.');
 }
-function undoLastTile(){if(!lastPlaced){setMessage('There is no new tile to remove yet.');return}const tile=tiles.find(t=>t.r===lastPlaced.r&&t.c===lastPlaced.c);if(!tile)return;const isTriple=(tile.r===0||tile.r===7||tile.r===14)&&(tile.c===0||tile.c===7||tile.c===14);const isDouble=(tile.r===1||tile.r===13)&&(tile.c===1||tile.c===13);const isLetterBonus=(tile.r+tile.c)%7===0;const points=(VALUES[tile.l]||1)*(isLetterBonus?2:1)*((tile.r===7&&tile.c===7)||isDouble?2:isTriple?3:1);const remaining=tiles.filter(t=>t.r!==tile.r||t.c!==tile.c);setTiles(remaining);if(remaining.length<2)setWordAxis(null);setRack(old=>{const next=[...old];const empty=next.findIndex(value=>!value);if(empty>=0)next[empty]=tile.l;return next});setPendingScore(value=>Math.max(0,value-points));const previous=remaining[remaining.length-1];setLastPlaced(previous?{r:previous.r,c:previous.c}:null);setMessage('The last letter was removed and returned to your rack.');if(soundEnabled)playGameChime('move')}
+function undoLastTile(){if(!lastPlaced){setMessage('There is no new tile to remove yet.');return}const tile=tiles.find(t=>t.r===lastPlaced.r&&t.c===lastPlaced.c);if(!tile)return;const isTriple=(tile.r===0||tile.r===7||tile.r===14)&&(tile.c===0||tile.c===7||tile.c===14);const isDouble=(tile.r===1||tile.r===13)&&(tile.c===1||tile.c===13);const isLetterBonus=(tile.r+tile.c)%7===0;const points=(VALUES[tile.l]||1)*(isLetterBonus?2:1)*((tile.r===7&&tile.c===7)||isDouble?2:isTriple?3:1);const remaining=tiles.filter(t=>t.r!==tile.r||t.c!==tile.c);setTiles(remaining);if(wordAnchor&&tile.r===wordAnchor.r&&tile.c===wordAnchor.c){setWordAxis(null);setWordAnchor(null)}setRack(old=>{const next=[...old];const empty=next.findIndex(value=>!value);if(empty>=0)next[empty]=tile.l;return next});setPendingScore(value=>Math.max(0,value-points));const previous=remaining[remaining.length-1];const removedAnchor=Boolean(wordAnchor&&tile.r===wordAnchor.r&&tile.c===wordAnchor.c);setLastPlaced(removedAnchor?null:previous?{r:previous.r,c:previous.c}:null);setMessage('The last letter was removed and returned to your rack.');if(soundEnabled)playGameChime('move')}
 async function checkWorkshopWord(){
   if(!lastPlaced){setMessage('Place a tile before checking a word.');return}
   const {r,c}=lastPlaced;
   const lineWord=(axis:'row'|'column')=>{
     const map=new Map(tiles.map(tile=>[(axis==='row'?tile.r:tile.c)+','+(axis==='row'?tile.c:tile.r),tile.l]));
-    const fixed=axis==='row'?r:c;let start=axis==='row'?c:r;let end=start;
+    const fixed=axis==='row'?r:c;let start=axis==='row'?c:r;let finish=start;
     while(map.has(fixed+','+(start-1)))start--;
-    while(map.has(fixed+','+(end+1)))end++;
-    if(end-start+1<2)return '';
-    let word='';for(let i=start;i<=end;i++){const value=map.get(fixed+','+i);if(!value)return '';word+=value;}
+    while(map.has(fixed+','+(finish+1)))finish++;
+    if(finish-start+1<2)return '';
+    let word='';for(let i=start;i<=finish;i++){const value=map.get(fixed+','+i);if(!value)return '';word+=value;}
     return word;
   };
-  const candidates=[lineWord('row'),lineWord('column')].filter(Boolean).sort((a,b)=>b.length-a.length);
-  const word=(candidates[0]||'').toLowerCase();
-  if(!word){setMessage('The latest letter needs at least one neighbouring letter in a straight line.');return}
-  const known=wordDictionary[word.toUpperCase()];
-  let definition=known||'';
-  if(!definition){
-    setMessage('Checking '+word.toUpperCase()+' in the dictionary…');
-    try{
-      const cacheKey='clubhouse-word-check:'+word;
-      const cached=localStorage.getItem(cacheKey);
-      if(cached){const saved=JSON.parse(cached);if(saved.expires>Date.now()&&typeof saved.definition==='string')definition=saved.definition;}
-      if(!definition){
-        const response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6500)});
-        if(response.ok){
-          const entries=await response.json() as Array<{meanings?:Array<{definitions?:Array<{definition?:string}>}>}>;
-          definition=entries.flatMap(entry=>entry.meanings||[]).flatMap(meaning=>meaning.definitions||[]).map(item=>item.definition||'').find(Boolean)||'';
-          if(definition)try{localStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+7*86400000,definition}));}catch{}
+  const words=[...new Set([lineWord('row'),lineWord('column')].filter(Boolean).map(value=>value.toUpperCase()))];
+  if(!words.length){setMessage('The latest letter needs at least one neighbouring letter in a straight line.');return}
+  const definitions:string[]=[];
+  for(const word of words){
+    let definition=wordDictionary[word]||'';
+    if(!definition){
+      setMessage('Checking '+word+' in the dictionary…');
+      try{
+        const cacheKey='clubhouse-word-check:'+word.toLowerCase();
+        const cached=localStorage.getItem(cacheKey);
+        if(cached){const saved=JSON.parse(cached);if(saved.expires>Date.now()&&typeof saved.definition==='string')definition=saved.definition;}
+        if(!definition){
+          const response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word.toLowerCase()),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6500)});
+          if(response.ok){
+            const entries=await response.json() as Array<{meanings?:Array<{definitions?:Array<{definition?:string}>}>}>;
+            definition=entries.flatMap(entry=>entry.meanings||[]).flatMap(meaning=>meaning.definitions||[]).map(item=>item.definition||'').find(Boolean)||'';
+            if(definition)try{localStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+7*86400000,definition}));}catch{}
+          }
         }
-      }
-    }catch{}
+      }catch{}
+    }
+    if(!definition){
+      setMessage('The dictionary could not confirm '+word+'. Check the spelling or try again when online. Your letters and points have been kept.');
+      return;
+    }
+    definitions.push(word+': '+definition);
   }
-  if(definition){
-    const points=pendingScore;
-    setScore(value=>value+points);setPendingScore(0);setLastPlaced(null);setRack(drawRack);setActiveRack(null);
-    setMessage(word.toUpperCase()+': '+definition+' You earned '+points+' points. Your letters remain on the board, so you can build a crossing word next.');
-  }else{
-    setMessage('The dictionary could not confirm '+word.toUpperCase()+'. Check the spelling or try again when you are online. Your tiles and points have been kept.');
-  }
+  const points=pendingScore;
+  setScore(value=>value+points);setPendingScore(0);setLastPlaced(null);setWordAxis(null);setWordAnchor(null);setRack(drawRack);setActiveRack(null);
+  setMessage(definitions.join(' · ')+' You earned '+points+' points. Your letters remain on the board, so you can build crossing words next.');
 }
-function roll(){if(!rollReady)return;const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];const total=d[0]+d[1],old=positions[turn],land=(old+total)%40;const next=[...positions];next[turn]=land;const money=[...cash];if(old+total>=40)money[turn]+=200;if(land===30){next[turn]=10;money[turn]-=50;setMessage('Go to Rest. Pay ₦50 and plan your next turn.')}else if(owners[land]!==-1&&owners[land]!==turn){const rent=Math.max(20,Math.round(PROPERTIES[land][1]*.12))*(1+houses[land]);money[turn]-=rent;money[owners[land]]+=rent;setMessage(`Rent of ₦${rent} paid to Player ${owners[land]+1}.`)}else if(PROPERTIES[land][1]>0&&owners[land]===-1){setMessage(`You reached ${PROPERTIES[land][0]}. Buy it for ₦${PROPERTIES[land][1]} or pass.`)}else if(land===4||land===27||land===38){money[turn]-=land===38?100:50;setMessage('City fee paid. Keep some money for surprises.')}else if(land===2||land===17||land===32){money[turn]+=100;setMessage('Community fund! Collect ₦100.')}else setMessage(`You reached ${PROPERTIES[land][0]}.`);if(money[turn]<0){const shortfall=Math.abs(money[turn]);const loans=[...debt];loans[turn]+=shortfall;money[turn]=0;setDebt(loans);setMessage(message+' Your cash was short, so the bank covered ₦'+shortfall+' as a loan.');}setPositions(next);setCash(money);setDice(d);if(soundEnabled)playGameChime('roll');setRollReady(false)}
+function roll(){
+  if(!rollReady)return;
+  const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
+  const total=d[0]+d[1],old=positions[turn],land=(old+total)%40;
+  const next=[...positions];next[turn]=land;
+  const money=[...cash];let outcome='';
+  if(old+total>=40){money[turn]+=200;outcome='You passed Start and collected ₦200. ';}
+  if(land===30){next[turn]=10;money[turn]-=50;outcome+='Go to Rest. Pay ₦50 and plan your next turn.';}
+  else if(owners[land]!==-1&&owners[land]!==turn){
+    const rent=Math.max(20,Math.round(PROPERTIES[land][1]*.12))*(1+houses[land]);
+    money[turn]-=rent;money[owners[land]]+=rent;
+    outcome+='Rent of ₦'+rent.toLocaleString()+' paid to Player '+(owners[land]+1)+'.';
+  }else if(PROPERTIES[land][1]>0&&owners[land]===-1){
+    outcome+='You reached '+PROPERTIES[land][0]+'. Buy it for ₦'+PROPERTIES[land][1].toLocaleString()+' or pass.';
+  }else if(land===4||land===27||land===38){
+    const fee=land===38?100:50;money[turn]-=fee;outcome+='City fee of ₦'+fee+' paid.';
+  }else if(land===2||land===17||land===32){
+    money[turn]+=100;outcome+='Community fund! Collect ₦100.';
+  }else if(!outcome)outcome='You reached '+PROPERTIES[land][0]+'.';
+  if(money[turn]<0){
+    const shortfall=Math.abs(money[turn]);const loans=[...debt];
+    loans[turn]+=shortfall;money[turn]=0;setDebt(loans);
+    outcome+=' The bank covered the ₦'+shortfall.toLocaleString()+' shortfall as a loan.';
+  }
+  setPositions(next);setCash(money);setDice(d);
+  if(soundEnabled)playGameChime('roll');
+  setRollReady(false);setMessage(outcome.trim());
+}
 function saveMoney(){if(cash[turn]<100){setMessage('You need at least ₦100 available cash to save.');return}const next=[...cash];next[turn]-=100;const bank=[...savings];bank[turn]+=100;setCash(next);setSavings(bank);setMessage('₦100 moved into savings. Savings earn 2% interest at each turn.');}
 function withdrawSavings(){if(savings[turn]<100){setMessage('You need at least ₦100 in savings to withdraw.');return}const next=[...savings];next[turn]-=100;const money=[...cash];money[turn]+=100;setSavings(next);setCash(money);setMessage('₦100 withdrawn from savings.');}
-function borrow(){const next=[...cash];const loans=[...debt];next[turn]+=200;loans[turn]+=200;setCash(next);setDebt(loans);setMessage('You borrowed ₦200. Remember: debt costs 5% interest at each turn.');}
+function borrow(){if(debt[turn]>=1000){setMessage('Your voluntary borrowing limit is ₦1,000. Repay some debt before borrowing again.');return}const amount=Math.min(200,1000-debt[turn]);const next=[...cash];const loans=[...debt];next[turn]+=amount;loans[turn]+=amount;setCash(next);setDebt(loans);setMessage('You borrowed ₦'+amount+'. Remember: debt costs 5% interest at each turn.');}
 function repayLoan(){if(debt[turn]<=0){setMessage('You have no outstanding loan.');return}const amount=Math.min(200,debt[turn],cash[turn]);if(amount<=0){setMessage('You need available cash to repay a loan.');return}const money=[...cash];money[turn]-=amount;const loans=[...debt];loans[turn]-=amount;setCash(money);setDebt(loans);setMessage('You repaid ₦'+amount+'. Remaining debt: ₦'+loans[turn]+'.');}
 function buy(){const i=positions[turn],price=PROPERTIES[i][1];if(price<=0||owners[i]!==-1||cash[turn]<price)return;const own=[...owners];own[i]=turn;const money=[...cash];money[turn]-=price;setOwners(own);setCash(money);setMessage(`${PROPERTIES[i][0]} is yours. Your city is growing.`)}
 function build(){const i=positions[turn];if(owners[i]!==turn||houses[i]>=3||cash[turn]<100)return;const h=[...houses];h[i]++;const m=[...cash];m[turn]-=100;setHouses(h);setCash(m);setMessage(`A new building is rising on ${PROPERTIES[i][0]}.`)}function sell(){const i=positions[turn];if(owners[i]!==turn)return;const refund=Math.round(PROPERTIES[i][1]*.8)+houses[i]*50;const own=[...owners];own[i]=-1;const h=[...houses];h[i]=0;const money=[...cash];money[turn]+=refund;setOwners(own);setHouses(h);setCash(money);setMessage(`You sold ${PROPERTIES[i][0]} for ₦${refund.toLocaleString()}. The bank returned 80% of its purchase price and half the building cost.`)}
 function endTurn(){const bank=[...savings];bank[turn]=Math.round(bank[turn]*1.02);const loans=[...debt];loans[turn]=Math.round(loans[turn]*1.05);setSavings(bank);setDebt(loans);setTurn(t=>1-t);setRollReady(true);setMessage('Turn settled: savings earned 2% and loans charged 5%. Player '+(turn===0?2:1)+', it is your turn.');}
-function reset(){if(world==='chess'){setFen(new Chess().fen());setSelected(null);setOpponentThinking(false)}if(world==='words'){setTiles([]);setWordAxis(null);setRack(drawRack);setScore(0);setPendingScore(0);setActiveRack(null);setLastPlaced(null)}if(world==='city'){setPositions([0,0]);setOwners(Array(40).fill(-1));setHouses(Array(40).fill(0));setCash([1500,1500]);setSavings([0,0]);setDebt([0,0]);setTurn(0);setDice([1,1]);setRollReady(true)}setMessage('A fresh game is ready. Have fun!')}
+function reset(){if(world==='chess'){setFen(new Chess().fen());setSelected(null);setOpponentThinking(false)}if(world==='words'){setTiles([]);setWordAxis(null);setWordAnchor(null);setRack(drawRack);setScore(0);setPendingScore(0);setActiveRack(null);setLastPlaced(null)}if(world==='city'){setPositions([0,0]);setOwners(Array(40).fill(-1));setHouses(Array(40).fill(0));setCash([1500,1500]);setSavings([0,0]);setDebt([0,0]);setTurn(0);setDice([1,1]);setRollReady(true)}setMessage('A fresh game is ready. Have fun!')}
 return <section className="world-hub" aria-label="Game worlds" data-lenis-prevent><div className="world-intro"><span className="world-eyebrow">THE PLAY WORLDS · AGES {ageBand}</span><h2>{world?title:'Choose your world.'}</h2><p>{world?'Explore the space, play at your own pace and use the controls when you need them.':'Three different places to explore. Each one has its own game, rules and interactive world.'}</p></div>{!world?<div className="world-cards"><button className="world-card kingdom" onClick={()=>enter('chess')}><span className="world-art"><span className="castle-tower"/><span className="castle-keep"/><span className="castle-tower"/></span><span className="world-card-copy"><small>STRATEGY · LOGIC</small><strong>The Chess Kingdom</strong><em>Enter the kingdom →</em></span></button><button className="world-card workshop" onClick={()=>enter('words')}><span className="world-art"><span className="word-block">A</span><span className="word-block">W</span><span className="word-block">Z</span></span><span className="world-card-copy"><small>LANGUAGE · VOCABULARY</small><strong>The Word Workshop</strong><em>Enter the workshop →</em></span></button><button className="world-card property" onClick={()=>enter('city')}><span className="world-art"><span className="city-tower"/><span className="city-tower tall"/><span className="city-tower"/></span><span className="world-card-copy"><small>MONEY · PLANNING</small><strong>The Property City</strong><em>Explore the city →</em></span></button></div>:<><div className="world-toolbar"><button className="world-back" aria-label="Return to game selection" onClick={()=>{setWorld(null);setAccessibleBoardOpen(false)}}>Game menu</button><span className="world-turn">{world==='chess'?`${chess.turn()==='w'?'White':'Black'} to move`:world==='words'?`Word score · ${score} · pending ${pendingScore}`:`Player ${turn+1} · ₦${cash[turn].toLocaleString()}`}</span><button className="world-reset" type="button" onClick={()=>window.dispatchEvent(new Event("clubhouse-reset-board-view"))}>Reset view</button><button className="world-reset" onClick={reset}>New game</button><button className="world-reset" type="button" aria-pressed={soundEnabled} onClick={()=>setSoundEnabled(value=>!value)}>{soundEnabled?"Sound on":"Sound off"}</button></div><div className="world-play-layout"><div className="world-canvas-wrap" role="group" aria-label={`Interactive 3D ${title}. The camera stays steady. Tap pieces, letters, spaces and the game controls to play.`}><Suspense fallback={<div className="world-scene-loading" role="status">Preparing your world…</div>}><WorldScene world={world} fen={fen} selected={selected} targets={targets} onSquare={chessMove} rack={rack} activeRack={activeRack} tiles={tiles} onCell={placeTile} onRack={setActiveRack} positions={positions} owners={owners} houses={houses}/></Suspense><div className="world-canvas-label">{world==='chess'?'THE CHESS KINGDOM':world==='words'?'THE WORD WORKSHOP':'THE PROPERTY CITY'} <span>DRAG TO ROTATE · PINCH TO ZOOM · TWO-FINGER PAN</span></div></div><aside className="world-panel"><div className="world-message" aria-live="polite"><small>YOUR NEXT MOVE</small><p>{message}</p><button className="world-guide" onClick={()=>onGuide(`Give me one helpful, age-appropriate hint for ${title}. ${message}`)}>Ask the Club House Guide</button></div>{world==='chess'&&<details className="world-accessible" onToggle={e=>setAccessibleBoardOpen(e.currentTarget.open)}><summary>Accessible chess board</summary>{accessibleBoardOpen&&<div className="world-mini-chess">{Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>{const sq=('abcdefgh'[c]+(8-r)) as Square;const piece=chess.get(sq);const glyph=piece?({w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}}[piece.color][piece.type]):'';return <button key={sq} aria-label={`${sq} ${piece?piece.type:'empty'}`} onClick={()=>chessMove(sq)}>{glyph||'·'}</button>}))}</div>}</details>}{world==='words'&&<details className="world-accessible" onToggle={e=>setAccessibleBoardOpen(e.currentTarget.open)}><summary>Accessible word board</summary>{accessibleBoardOpen&&<div className="world-mini-words">{Array.from({length:15},(_,r)=>Array.from({length:15},(_,c)=>{const tile=tiles.find(t=>t.r===r&&t.c===c);return <button key={r+'-'+c} aria-label={`Row ${r+1}, column ${c+1}, ${tile?.l||'empty'}`} onClick={()=>placeTile(r,c)}>{tile?.l||'·'}</button>}))}</div>}</details>}{world==='city'&&<details className="world-accessible" onToggle={e=>setAccessibleBoardOpen(e.currentTarget.open)}><summary>Accessible property board</summary>{accessibleBoardOpen&&<ol className="world-property-list">{PROPERTIES.map((property,i)=><li key={i} aria-label={`${property[0]}${owners[i]!==-1?`, owned by Player ${owners[i]+1}`:''}${houses[i]?`, ${houses[i]} houses`:''}${positions.includes(i)?', a player is here':''}`}><span>{property[0]}</span><small>{property[1]?'₦'+property[1].toLocaleString():'Special space'}{owners[i]!==-1?` · Player ${owners[i]+1}`:''}{houses[i]?` · ${houses[i]} houses`:''}</small></li>)}</ol>}</details>}{world==='chess'&&<><div className="world-mode-switch" aria-label="Chess opponent"><button className={chessMode==='solo'?'active':''} aria-pressed={chessMode==='solo'} onClick={()=>{setChessMode('solo');setFen(new Chess().fen());setSelected(null);setMessage('You play White. The Club House Guide plays Black.')}}>Play the Guide</button><button className={chessMode==='local'?'active':''} aria-pressed={chessMode==='local'} onClick={()=>{setChessMode('local');setFen(new Chess().fen());setSelected(null);setMessage('Two-player chess. White moves first.')}}>Two players</button></div><div className="world-stat-row"><span>Turn</span><b>{chess.turn()==='w'?'White':'Black'}</b></div><div className="world-stat-row"><span>Game state</span><b>{chess.isCheckmate()?'Checkmate':chess.isCheck()?'Check':chess.isDraw()?'Draw':'In play'}</b></div><p className="world-help">{opponentThinking?'The Guide is choosing a legal move…':chessMode==='solo'?'You are White. Tap a piece, then choose a glowing destination. The Guide replies as Black.':'Tap a piece for the current player, then choose a glowing destination.'}</p></>}{world==='words'&&<><small className="world-section-label">YOUR LETTER RACK</small><div className="world-rack">{rack.map((l,i)=><button key={i} disabled={!l} className={activeRack===i?'active':''} onClick={()=>setActiveRack(i)} aria-label={`Select letter ${l||'used'}`}>{l||'—'}<small>{VALUES[l]||''}</small></button>)}</div><p className="world-help">Select a tile, then tap an empty board square. Start at the centre and connect letters. Learning dictionary contains {Object.keys(wordDictionary).length} words.</p><button className="world-action hold-delete" type="button" onPointerDown={()=>{if(holdDeleteTimer.current!==null)window.clearTimeout(holdDeleteTimer.current);holdDeleteTimer.current=window.setTimeout(()=>{undoLastTile();holdDeleteTimer.current=null},650)}} onPointerUp={()=>{if(holdDeleteTimer.current!==null){window.clearTimeout(holdDeleteTimer.current);holdDeleteTimer.current=null}}} onPointerLeave={()=>{if(holdDeleteTimer.current!==null){window.clearTimeout(holdDeleteTimer.current);holdDeleteTimer.current=null}}} onPointerCancel={()=>{if(holdDeleteTimer.current!==null){window.clearTimeout(holdDeleteTimer.current);holdDeleteTimer.current=null}}} onContextMenu={event=>event.preventDefault()} disabled={!lastPlaced||!rack.some(value=>!value)}>Hold to remove last letter</button><button className="world-action" type="button" onClick={()=>void checkWorkshopWord()} disabled={!lastPlaced}>Check word in dictionary</button></>}{world==='city'&&<><div className="world-money">{[0,1].map(player=>{const propertyValue=owners.reduce((total,owner,index)=>total+(owner===player?PROPERTIES[index][1]+houses[index]*100:0),0);return <div key={player}><small>PLAYER {player+1} · CASH</small><b>₦{cash[player].toLocaleString()}</b><small>SAVINGS · ₦{savings[player].toLocaleString()} · DEBT · ₦{debt[player].toLocaleString()}</small><small>PROPERTY VALUE · ₦{propertyValue.toLocaleString()}</small><small>NET WORTH · ₦{(cash[player]+savings[player]+propertyValue-debt[player]).toLocaleString()}</small></div>})}</div><div className="world-dice">{dice[0]} <span>+</span> {dice[1]}</div><button className="world-action" disabled={!rollReady} onClick={roll}>Roll the dice</button>{PROPERTIES[positions[turn]][1]>0&&owners[positions[turn]]===-1&&<button className="world-action secondary" onClick={buy} disabled={cash[turn]<PROPERTIES[positions[turn]][1]}>Buy {PROPERTIES[positions[turn]][0]} · ₦{PROPERTIES[positions[turn]][1]}</button>}{owners[positions[turn]]===turn&&<><button className="world-action secondary" onClick={build} disabled={houses[positions[turn]]>=3||cash[turn]<100}>Build here · ₦100</button><button className="world-action secondary" onClick={sell}>Sell property · ₦{(Math.round(PROPERTIES[positions[turn]][1]*.8)+houses[positions[turn]]*50).toLocaleString()}</button></>}<button className="world-action secondary" onClick={saveMoney} disabled={cash[turn]<100}>Save ₦100</button><button className="world-action secondary" onClick={withdrawSavings} disabled={savings[turn]<100}>Withdraw ₦100</button><button className="world-action secondary" onClick={borrow}>Borrow ₦200</button><button className="world-action secondary" onClick={repayLoan} disabled={debt[turn]<=0||cash[turn]<=0}>Repay loan</button><button className="world-action secondary" onClick={endTurn} disabled={rollReady}>End turn & apply interest</button><p className="world-help">Player tokens move around a 40-space city. Compare cash with property value and net worth, weigh purchase costs against future rent, build only when you can afford it, or sell at the bank's stated resale value. Two-player local mode.</p></>}</aside></div></>}<p className="world-footnote">Learning game edition · Word Workshop uses a child-friendly practice dictionary. Property City is a simplified property-trading game, not official Monopoly rules.</p></section>}
