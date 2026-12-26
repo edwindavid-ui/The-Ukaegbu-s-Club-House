@@ -34,13 +34,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_REF: ${{ github.head_ref }}
         run: |
+          # The pull_request checkout is a synthetic merge commit. Switch to the real
+          # PR head before committing the generated lockfile; rebasing the synthetic
+          # merge onto the head creates unrelated add/add conflicts.
+          cp package-lock.json /tmp/clubhouse-package-lock.json
+          git fetch origin "$HEAD_REF"
+          git checkout -B "$HEAD_REF" "origin/$HEAD_REF"
+          cp /tmp/clubhouse-package-lock.json package-lock.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Update lockfile for Rive runtime"
-          git fetch origin "$HEAD_REF"
-          git rebase "origin/$HEAD_REF"
+          git commit -m "Sync npm dependency lockfile"
           git push origin "HEAD:${HEAD_REF}"
 
       - name: Install frontend dependencies
@@ -80,6 +85,6 @@ jobs:
       - name: Preserve generated dependency lockfile for review
         uses: actions/upload-artifact@v4
         with:
-          name: rive-runtime-package-lock
+          name: clubhouse-package-lock
           path: package-lock.json
           if-no-files-found: error

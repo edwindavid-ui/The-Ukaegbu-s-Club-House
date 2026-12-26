@@ -1,0 +1,287 @@
+/* One motion language for the whole Club House.
+   Previous Rive/constellation loops and stacked legacy keyframes are deliberately disabled here. */
+.nc-app *, .nc-entry *,
+.nc-app *::before, .nc-app *::after,
+.nc-entry *::before, .nc-entry *::after {
+  animation: none !important;
+}
+.nc-app .nc-main {
+  animation: clubhouse-page-enter 560ms cubic-bezier(.2,.75,.25,1) both !important;
+}
+.nc-app .nc-home > .nc-eyebrow,
+.nc-app .nc-home > h1,
+.nc-app .nc-home > .nc-lead,
+.nc-app .nc-home-hero-copy,
+.nc-app .nc-learning-universe,
+.nc-app .nc-progress,
+.nc-app .nc-home-actions,
+.nc-app .nc-phase-three-pathways,
+.nc-app .nc-feature-grid {
+  animation: clubhouse-rise-in 620ms cubic-bezier(.18,.78,.22,1) both !important;
+}
+.nc-app .nc-home > h1 { animation-delay: 70ms !important; }
+.nc-app .nc-home > .nc-lead { animation-delay: 130ms !important; }
+.nc-app .nc-learning-universe { animation-delay: 190ms !important; }
+.nc-app .nc-progress { animation-delay: 250ms !important; }
+.nc-app .nc-home-actions { animation-delay: 300ms !important; }
+.nc-app .nc-phase-three-pathways { animation-delay: 350ms !important; }
+.nc-app .nc-feature-grid { animation-delay: 410ms !important; }
+
+.nc-app .nc-learning-universe {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 620px;
+  min-width: 0;
+  justify-self: center;
+  padding: 17px 18px 15px;
+  overflow: hidden;
+  border: 1px solid rgba(102,145,106,.25);
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(255,255,255,.98), rgba(241,248,237,.94) 48%, rgba(224,238,225,.96) 100%);
+  box-shadow: 0 28px 70px rgba(31,67,43,.15), inset 0 1px 0 #fff;
+}
+.nc-app .nc-universe-topline,
+.nc-app .nc-universe-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #66836b;
+  font: 800 9px/1.2 system-ui,sans-serif;
+  letter-spacing: .17em;
+}
+.nc-app .nc-universe-topline i {
+  width: 42px;
+  height: 2px;
+  border-radius: 9px;
+  background: linear-gradient(90deg,#d7ad70,transparent);
+}
+.nc-app .nc-universe-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.13;
+  min-height: 315px;
+  margin: 5px auto 2px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.nc-app .nc-universe-halo {
+  position: absolute;
+  width: 67%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle,rgba(255,255,255,.95) 0 27%,rgba(198,222,196,.34) 52%,transparent 72%);
+  filter: blur(2px);
+}
+.nc-app .nc-universe-orbit {
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(95,145,103,.32);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.nc-app .nc-universe-orbit-one {
+  will-change: transform;
+  width: 65%;
+  border-style: dashed;
+  border-color: rgba(103,151,106,.43);
+  animation: clubhouse-orbit-turn 34s linear infinite !important;
+}
+.nc-app .nc-universe-orbit-two {
+  width: 52%;
+  border-color: rgba(213,171,108,.5);
+  transform: rotateX(67deg) rotateZ(-22deg);
+}
+.nc-app .nc-universe-orbit-three {
+  width: 82%;
+  border-style: dotted;
+  border-color: rgba(113,155,114,.2);
+}
+.nc-app .nc-universe-core {
+  will-change: transform;
+  position: relative;
+  z-index: 2;
+  width: 34%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 50%;
+  background: radial-gradient(circle at 31% 24%,#fff 0 5%,#edf6e9 25%,#c7dfc5 62%,#83ad8a 100%);
+  box-shadow: 0 22px 42px rgba(50,94,58,.22), inset -13px -16px 24px rgba(49,93,55,.16), inset 8px 9px 18px rgba(255,255,255,.9);
+  animation: clubhouse-core-breathe 6.2s ease-in-out infinite !important;
+}
+.nc-app .nc-universe-core:before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 1px solid rgba(255,255,255,.68);
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px rgba(255,255,255,.12),0 0 0 21px rgba(255,255,255,.07);
+}
+.nc-app .nc-universe-core-shine {
+  position: absolute;
+  top: 12%;
+  left: 18%;
+  width: 37%;
+  height: 15%;
+  border-radius: 50%;
+  background: rgba(255,255,255,.72);
+  filter: blur(7px);
+  transform: rotate(-28deg);
+}
+.nc-app .nc-universe-core svg {
+  position: relative;
+  z-index: 1;
+  width: 58%;
+  filter: drop-shadow(0 5px 5px rgba(44,78,48,.14));
+}
+.nc-app .nc-universe-core-label {
+  position: absolute;
+  bottom: -18px;
+  color: #5d8064;
+  font: 850 8px/1 system-ui,sans-serif;
+  letter-spacing: .22em;
+}
+.nc-app .nc-universe-node {
+  will-change: transform;
+  position: absolute;
+  z-index: 3;
+  width: clamp(92px, 18vw, 122px);
+  min-height: 102px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 8px;
+  border: 1px solid rgba(111,153,111,.26);
+  border-radius: 21px;
+  background: linear-gradient(145deg,rgba(255,255,252,.97),rgba(233,244,229,.93));
+  box-shadow: 0 13px 28px rgba(35,76,46,.1),inset 0 1px #fff;
+  text-align: center;
+  animation: clubhouse-satellite-float 5.4s ease-in-out infinite !important;
+}
+.nc-app .nc-universe-node > span {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #4f7c58;
+  background: linear-gradient(145deg,#f8fbf4,#e2efdf);
+  box-shadow: inset 0 1px #fff,0 4px 10px rgba(47,83,53,.08);
+}
+.nc-app .nc-universe-node svg { width: 25px; height: 25px; }
+.nc-app .nc-universe-node b { color: #315a3d; font: 850 9px/1 system-ui,sans-serif; letter-spacing: .13em; }
+.nc-app .nc-universe-node small { color: #788b7a; font: 550 10px/1.2 system-ui,sans-serif; }
+.nc-app .nc-universe-science { left: 2%; top: 5%; animation-delay: -1.1s !important; }
+.nc-app .nc-universe-words { right: 2%; top: 5%; animation-delay: -2.4s !important; }
+.nc-app .nc-universe-numbers { left: 2%; bottom: 5%; animation-delay: -3.7s !important; }
+.nc-app .nc-universe-making { right: 2%; bottom: 5%; animation-delay: -4.5s !important; }
+.nc-app .nc-universe-star {
+  will-change: transform, opacity;
+  position: absolute;
+  z-index: 4;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d6ad70;
+  box-shadow: 0 0 0 5px rgba(214,173,112,.13),0 0 17px rgba(214,173,112,.35);
+  animation: clubhouse-star-glow 3.2s ease-in-out infinite !important;
+}
+.nc-app .nc-universe-star.star-one { top: 16%; left: 49%; }
+.nc-app .nc-universe-star.star-two { bottom: 17%; left: 24%; animation-delay: -1s !important; }
+.nc-app .nc-universe-star.star-three { bottom: 18%; right: 24%; animation-delay: -2s !important; }
+.nc-app .nc-universe-footer {
+  padding: 2px 2px 0;
+  color: #6d846f;
+  font-size: 10px;
+  letter-spacing: .025em;
+}
+.nc-app .nc-universe-footer > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  letter-spacing: .14em;
+  font-variant-numeric: tabular-nums;
+}
+.nc-app .nc-universe-footer i { width: 22px; height: 1px; background: #c4d4bd; }
+
+.nc-app .nc-home .nc-feature-grid > button {
+  animation: clubhouse-card-arrive 520ms cubic-bezier(.2,.85,.25,1) both !important;
+}
+.nc-app .nc-home .nc-feature-grid > button:nth-child(2) { animation-delay: 70ms !important; }
+.nc-app .nc-home .nc-feature-grid > button:nth-child(3) { animation-delay: 140ms !important; }
+.nc-app .nc-card,
+.nc-app .nc-phase-three-card,
+.nc-app .nc-feature-grid > button,
+.nc-app .nc-age-options > button {
+  transition: transform 320ms cubic-bezier(.2,.8,.2,1), box-shadow 320ms ease !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .nc-app .nc-card:hover,
+  .nc-app .nc-phase-three-card:hover,
+  .nc-app .nc-feature-grid > button:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 18px 40px rgba(32,67,43,.13) !important;
+  }
+}
+.nc-app .nc-button,
+.nc-app .nc-quick-nav-panel button,
+.nc-app .nc-header button {
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1), background-color 220ms ease, box-shadow 220ms ease !important;
+}
+.nc-app .nc-button:active:not(:disabled),
+.nc-app .nc-quick-nav-panel button:active:not(:disabled) {
+  transform: scale(.97) !important;
+}
+.nc-app .nc-guide-orb {
+  animation: clubhouse-guide-breathe 5.8s ease-in-out infinite !important;
+}
+.nc-entry .nc-age-options > button {
+  transition: transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease !important;
+}
+@media (max-width: 760px) {
+  .nc-app .nc-learning-universe { max-width: 650px; padding: 14px 13px 13px; border-radius: 24px; }
+  .nc-app .nc-universe-stage { min-height: 290px; }
+}
+@media (max-width: 520px) {
+  .nc-app .nc-universe-stage { min-height: 258px; }
+  .nc-app .nc-universe-node { width: clamp(78px, 24vw, 98px); min-height: 84px; padding: 7px 5px; border-radius: 16px; }
+  .nc-app .nc-universe-node > span { width: 31px; height: 31px; border-radius: 11px; }
+  .nc-app .nc-universe-node svg { width: 21px; height: 21px; }
+  .nc-app .nc-universe-node b { font-size: 8px; }
+  .nc-app .nc-universe-node small { font-size: 9px; }
+  .nc-app .nc-universe-core { width: 32%; }
+  .nc-app .nc-universe-orbit-three { width: 90%; }
+}
+@media (max-width: 370px) {
+  .nc-app .nc-universe-stage { min-height: 238px; }
+  .nc-app .nc-universe-node { width: 74px; min-height: 76px; }
+}
+@keyframes clubhouse-page-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes clubhouse-rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes clubhouse-card-arrive { from { opacity: 0; transform: translateY(9px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes clubhouse-orbit-turn { to { transform: rotate(360deg); } }
+@keyframes clubhouse-core-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@keyframes clubhouse-satellite-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes clubhouse-star-glow { 0%,100% { opacity: .42; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.28); } }
+@keyframes clubhouse-guide-breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .nc-app *, .nc-app *::before, .nc-app *::after, .nc-entry *, .nc-entry *::before, .nc-entry *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .nc-app .nc-main, .nc-app .nc-home > *, .nc-app .nc-learning-universe,
+  .nc-app .nc-universe-core, .nc-app .nc-universe-node, .nc-app .nc-universe-star {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
