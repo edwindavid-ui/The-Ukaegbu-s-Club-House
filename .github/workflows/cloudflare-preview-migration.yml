@@ -1,4 +1,4 @@
-name: Inspect Cloudflare Preview Configuration
+name: Inspect Cloudflare Worker Identity
 
 on:
   push:
@@ -14,16 +14,16 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect current Worker build and Preview configuration
+      - name: Resolve exact Worker tag
         env:
           CF_BUILDS_TOKEN: ${{ secrets.CLOUDFLARE_BUILDS_API_TOKEN }}
         run: |
           set -euo pipefail
           echo "::add-mask::$CF_BUILDS_TOKEN"
-          base="https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4/builds/workers/13fcd17fecc74aefac1a4ea2f3789a79"
-          config="$(curl --silent --show-error --fail --header "Authorization: Bearer $CF_BUILDS_TOKEN" "$base")"
-          echo "Current build configuration:"
+          base="https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4"
+          scripts="$(curl --silent --show-error --fail --header "Authorization: Bearer $CF_BUILDS_TOKEN" "$base/workers/scripts")"
+          echo "$scripts" | jq '{success,errors,result:[.result[] | select(.id=="the-ukaegbu-s-club-house") | {id,tag}] }'
+          tag="$(echo "$scripts" | jq -er '.result[] | select(.id=="the-ukaegbu-s-club-house") | .tag')"
+          config="$(curl --silent --show-error --fail --header "Authorization: Bearer $CF_BUILDS_TOKEN" "$base/builds/workers/$tag")"
+          echo "Build config for actual script tag:"
           echo "$config" | jq '{success,errors,result:{script_tag,git_repository,production_settings:(.result.production_settings|{build_command,deploy_command,root_directory,build_token_uuid}),previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,root_directory,build_token_uuid})}}'
-          previews="$(curl --silent --show-error --fail --header "Authorization: Bearer $CF_BUILDS_TOKEN" "$base/previews")"
-          echo "Existing Worker Previews:"
-          echo "$previews" | jq '{success,errors,result}'
