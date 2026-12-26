@@ -84,10 +84,14 @@ function searchChess(position:Chess,depth:number,alpha:number,beta:number):numbe
     const value=searchChess(next,depth-1,alpha,beta);
     best=maximizing?Math.max(best,value):Math.min(best,value);
     if(maximizing)alpha=Math.max(alpha,best);else beta=Math.min(beta,best);
-    if(beta<=alpha||chessNodes>=CHESS_NODE_LIMIT)break;
+    const cutoff=beta<=alpha||chessNodes>=CHESS_NODE_LIMIT;
+    if(cutoff)break;
   }
-  if(chessTranspositions.size>18000)chessTranspositions.clear();
-  chessTranspositions.set(key,{depth,score:best});
+  // A pruned result is only a bound, not an exact score. Cache fully searched nodes only.
+  if(!cutoff){
+    if(chessTranspositions.size>18000)chessTranspositions.clear();
+    chessTranspositions.set(key,{depth,score:best});
+  }
   return best;
 }
 function chooseLocalMove(position:Chess,depth=2):string{
@@ -130,46 +134,75 @@ async function checkWorkshopWord(){
   const {r,c}=lastPlaced;
   const lineWord=(axis:'row'|'column')=>{
     const map=new Map(tiles.map(tile=>[(axis==='row'?tile.r:tile.c)+','+(axis==='row'?tile.c:tile.r),tile.l]));
-    const fixed=axis==='row'?r:c;let start=axis==='row'?c:r;let end=start;
+    const fixed=axis==='row'?r:c;let start=axis==='row'?c:r;let finish=start;
     while(map.has(fixed+','+(start-1)))start--;
-    while(map.has(fixed+','+(end+1)))end++;
-    if(end-start+1<2)return '';
-    let word='';for(let i=start;i<=end;i++){const value=map.get(fixed+','+i);if(!value)return '';word+=value;}
+    while(map.has(fixed+','+(finish+1)))finish++;
+    if(finish-start+1<2)return '';
+    let word='';for(let i=start;i<=finish;i++){const value=map.get(fixed+','+i);if(!value)return '';word+=value;}
     return word;
   };
-  const candidates=[lineWord('row'),lineWord('column')].filter(Boolean).sort((a,b)=>b.length-a.length);
-  const word=(candidates[0]||'').toLowerCase();
-  if(!word){setMessage('The latest letter needs at least one neighbouring letter in a straight line.');return}
-  const known=wordDictionary[word.toUpperCase()];
-  let definition=known||'';
-  if(!definition){
-    setMessage('Checking '+word.toUpperCase()+' in the dictionary…');
-    try{
-      const cacheKey='clubhouse-word-check:'+word;
-      const cached=localStorage.getItem(cacheKey);
-      if(cached){const saved=JSON.parse(cached);if(saved.expires>Date.now()&&typeof saved.definition==='string')definition=saved.definition;}
-      if(!definition){
-        const response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6500)});
-        if(response.ok){
-          const entries=await response.json() as Array<{meanings?:Array<{definitions?:Array<{definition?:string}>}>}>;
-          definition=entries.flatMap(entry=>entry.meanings||[]).flatMap(meaning=>meaning.definitions||[]).map(item=>item.definition||'').find(Boolean)||'';
-          if(definition)try{localStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+7*86400000,definition}));}catch{}
+  const words=[...new Set([lineWord('row'),lineWord('column')].filter(Boolean).map(value=>value.toUpperCase()))];
+  if(!words.length){setMessage('The latest letter needs at least one neighbouring letter in a straight line.');return}
+  const definitions:string[]=[];
+  for(const word of words){
+    let definition=wordDictionary[word]||'';
+    if(!definition){
+      setMessage('Checking '+word+' in the dictionary…');
+      try{
+        const cacheKey='clubhouse-word-check:'+word.toLowerCase();
+        const cached=localStorage.getItem(cacheKey);
+        if(cached){const saved=JSON.parse(cached);if(saved.expires>Date.now()&&typeof saved.definition==='string')definition=saved.definition;}
+        if(!definition){
+          const response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word.toLowerCase()),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6500)});
+          if(response.ok){
+            const entries=await response.json() as Array<{meanings?:Array<{definitions?:Array<{definition?:string}>}>}>;
+            definition=entries.flatMap(entry=>entry.meanings||[]).flatMap(meaning=>meaning.definitions||[]).map(item=>item.definition||'').find(Boolean)||'';
+            if(definition)try{localStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+7*86400000,definition}));}catch{}
+          }
         }
-      }
-    }catch{}
+      }catch{}
+    }
+    if(!definition){
+      setMessage('The dictionary could not confirm '+word+'. Check the spelling or try again when online. Your letters and points have been kept.');
+      return;
+    }
+    definitions.push(word+': '+definition);
   }
-  if(definition){
-    const points=pendingScore;
-    setScore(value=>value+points);setPendingScore(0);setLastPlaced(null);setRack(drawRack);setActiveRack(null);
-    setMessage(word.toUpperCase()+': '+definition+' You earned '+points+' points. Your letters remain on the board, so you can build a crossing word next.');
-  }else{
-    setMessage('The dictionary could not confirm '+word.toUpperCase()+'. Check the spelling or try again when you are online. Your tiles and points have been kept.');
-  }
+  const points=pendingScore;
+  setScore(value=>value+points);setPendingScore(0);setLastPlaced(null);setRack(drawRack);setActiveRack(null);
+  setMessage(definitions.join(' · ')+' You earned '+points+' points. Your letters remain on the board, so you can build crossing words next.');
 }
-function roll(){if(!rollReady)return;const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];const total=d[0]+d[1],old=positions[turn],land=(old+total)%40;const next=[...positions];next[turn]=land;const money=[...cash];if(old+total>=40)money[turn]+=200;if(land===30){next[turn]=10;money[turn]-=50;setMessage('Go to Rest. Pay ₦50 and plan your next turn.')}else if(owners[land]!==-1&&owners[land]!==turn){const rent=Math.max(20,Math.round(PROPERTIES[land][1]*.12))*(1+houses[land]);money[turn]-=rent;money[owners[land]]+=rent;setMessage(`Rent of ₦${rent} paid to Player ${owners[land]+1}.`)}else if(PROPERTIES[land][1]>0&&owners[land]===-1){setMessage(`You reached ${PROPERTIES[land][0]}. Buy it for ₦${PROPERTIES[land][1]} or pass.`)}else if(land===4||land===27||land===38){money[turn]-=land===38?100:50;setMessage('City fee paid. Keep some money for surprises.')}else if(land===2||land===17||land===32){money[turn]+=100;setMessage('Community fund! Collect ₦100.')}else setMessage(`You reached ${PROPERTIES[land][0]}.`);if(money[turn]<0){const shortfall=Math.abs(money[turn]);const loans=[...debt];loans[turn]+=shortfall;money[turn]=0;setDebt(loans);setMessage(message+' Your cash was short, so the bank covered ₦'+shortfall+' as a loan.');}setPositions(next);setCash(money);setDice(d);if(soundEnabled)playGameChime('roll');setRollReady(false)}
+function roll(){
+  if(!rollReady)return;
+  const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
+  const total=d[0]+d[1],old=positions[turn],land=(old+total)%40;
+  const next=[...positions];next[turn]=land;
+  const money=[...cash];let outcome='';
+  if(old+total>=40){money[turn]+=200;outcome='You passed Start and collected ₦200. ';}
+  if(land===30){next[turn]=10;money[turn]-=50;outcome+='Go to Rest. Pay ₦50 and plan your next turn.';}
+  else if(owners[land]!==-1&&owners[land]!==turn){
+    const rent=Math.max(20,Math.round(PROPERTIES[land][1]*.12))*(1+houses[land]);
+    money[turn]-=rent;money[owners[land]]+=rent;
+    outcome+='Rent of ₦'+rent.toLocaleString()+' paid to Player '+(owners[land]+1)+'.';
+  }else if(PROPERTIES[land][1]>0&&owners[land]===-1){
+    outcome+='You reached '+PROPERTIES[land][0]+'. Buy it for ₦'+PROPERTIES[land][1].toLocaleString()+' or pass.';
+  }else if(land===4||land===27||land===38){
+    const fee=land===38?100:50;money[turn]-=fee;outcome+='City fee of ₦'+fee+' paid.';
+  }else if(land===2||land===17||land===32){
+    money[turn]+=100;outcome+='Community fund! Collect ₦100.';
+  }else if(!outcome)outcome='You reached '+PROPERTIES[land][0]+'.';
+  if(money[turn]<0){
+    const shortfall=Math.abs(money[turn]);const loans=[...debt];
+    loans[turn]+=shortfall;money[turn]=0;setDebt(loans);
+    outcome+=' The bank covered the ₦'+shortfall.toLocaleString()+' shortfall as a loan.';
+  }
+  setPositions(next);setCash(money);setDice(d);
+  if(soundEnabled)playGameChime('roll');
+  setRollReady(false);setMessage(outcome.trim());
+}
 function saveMoney(){if(cash[turn]<100){setMessage('You need at least ₦100 available cash to save.');return}const next=[...cash];next[turn]-=100;const bank=[...savings];bank[turn]+=100;setCash(next);setSavings(bank);setMessage('₦100 moved into savings. Savings earn 2% interest at each turn.');}
 function withdrawSavings(){if(savings[turn]<100){setMessage('You need at least ₦100 in savings to withdraw.');return}const next=[...savings];next[turn]-=100;const money=[...cash];money[turn]+=100;setSavings(next);setCash(money);setMessage('₦100 withdrawn from savings.');}
-function borrow(){const next=[...cash];const loans=[...debt];next[turn]+=200;loans[turn]+=200;setCash(next);setDebt(loans);setMessage('You borrowed ₦200. Remember: debt costs 5% interest at each turn.');}
+function borrow(){if(debt[turn]>=1000){setMessage('Your voluntary borrowing limit is ₦1,000. Repay some debt before borrowing again.');return}const amount=Math.min(200,1000-debt[turn]);const next=[...cash];const loans=[...debt];next[turn]+=amount;loans[turn]+=amount;setCash(next);setDebt(loans);setMessage('You borrowed ₦'+amount+'. Remember: debt costs 5% interest at each turn.');}
 function repayLoan(){if(debt[turn]<=0){setMessage('You have no outstanding loan.');return}const amount=Math.min(200,debt[turn],cash[turn]);if(amount<=0){setMessage('You need available cash to repay a loan.');return}const money=[...cash];money[turn]-=amount;const loans=[...debt];loans[turn]-=amount;setCash(money);setDebt(loans);setMessage('You repaid ₦'+amount+'. Remaining debt: ₦'+loans[turn]+'.');}
 function buy(){const i=positions[turn],price=PROPERTIES[i][1];if(price<=0||owners[i]!==-1||cash[turn]<price)return;const own=[...owners];own[i]=turn;const money=[...cash];money[turn]-=price;setOwners(own);setCash(money);setMessage(`${PROPERTIES[i][0]} is yours. Your city is growing.`)}
 function build(){const i=positions[turn];if(owners[i]!==turn||houses[i]>=3||cash[turn]<100)return;const h=[...houses];h[i]++;const m=[...cash];m[turn]-=100;setHouses(h);setCash(m);setMessage(`A new building is rising on ${PROPERTIES[i][0]}.`)}function sell(){const i=positions[turn];if(owners[i]!==turn)return;const refund=Math.round(PROPERTIES[i][1]*.8)+houses[i]*50;const own=[...owners];own[i]=-1;const h=[...houses];h[i]=0;const money=[...cash];money[turn]+=refund;setOwners(own);setHouses(h);setCash(money);setMessage(`You sold ${PROPERTIES[i][0]} for ₦${refund.toLocaleString()}. The bank returned 80% of its purchase price and half the building cost.`)}
