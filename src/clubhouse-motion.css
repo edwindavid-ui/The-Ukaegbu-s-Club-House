@@ -16,14 +16,14 @@
 .nc-card img{transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .5s ease}
 .nc-card:hover img{transform:scale(1.035);filter:saturate(1.06)}
 .nc-button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(35,65,45,.12)}
-.nc-visual-lab,.nc-progress,.nc-video-resource,.nc-sources,.nc-fun-fact{transition:box-shadow .3s ease,border-color .3s ease,transform .3s ease}
-.nc-visual-lab:focus-within{border-color:#b7cbb7;box-shadow:0 12px 32px rgba(35,65,45,.07)}
+.nc-progress,.nc-video-resource,.nc-sources,.nc-fun-fact{transition:box-shadow .3s ease,border-color .3s ease,transform .3s ease}
+:focus-within{border-color:#b7cbb7;box-shadow:0 12px 32px rgba(35,65,45,.07)}
 @keyframes nc-page-arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes nc-title-arrive{from{opacity:0;transform:translateY(18px);letter-spacing:-.055em}to{opacity:1;transform:translateY(0)}}
 @keyframes nc-fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes nc-card-arrive{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(hover:none){.nc-feature-grid button:hover,.nc-lesson-grid .nc-card:hover,.nc-age-options button:hover,.nc-button:hover{transform:none;box-shadow:none}.nc-card:hover img{transform:none}}
-@media(prefers-reduced-motion:reduce){.nc-main,.nc-entry-inner,.nc-home h1,.nc-discover h1,.nc-games h1,.nc-lesson h1,.nc-lead,.nc-home-actions,.nc-feature-grid button,.nc-lesson-grid .nc-card,.nc-age-options button{animation:none!important;opacity:1!important;transform:none!important}.nc-header,.nc-header nav button,.nc-age-switch,.nc-wordmark,.nc-button,.nc-back,.nc-text-button,.nc-card img,.nc-visual-lab,.nc-progress,.nc-video-resource,.nc-sources,.nc-fun-fact{transition:none!important}.nc-feature-grid button:hover,.nc-lesson-grid .nc-card:hover,.nc-age-options button:hover,.nc-button:hover{transform:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.nc-main,.nc-entry-inner,.nc-home h1,.nc-discover h1,.nc-games h1,.nc-lesson h1,.nc-lead,.nc-home-actions,.nc-feature-grid button,.nc-lesson-grid .nc-card,.nc-age-options button{animation:none!important;opacity:1!important;transform:none!important}.nc-header,.nc-header nav button,.nc-age-switch,.nc-wordmark,.nc-button,.nc-back,.nc-text-button,.nc-card img,.nc-progress,.nc-video-resource,.nc-sources,.nc-fun-fact{transition:none!important}.nc-feature-grid button:hover,.nc-lesson-grid .nc-card:hover,.nc-age-options button:hover,.nc-button:hover{transform:none;box-shadow:none}}
 
 
 /* Editorial learning-world hero: responsive art direction with layered real photography. */
@@ -57,7 +57,7 @@
 .nc-discover .nc-filters{position:sticky;top:78px;z-index:8;padding:10px 0;background:rgba(248,248,244,.88);backdrop-filter:blur(12px)}
 .nc-step,.nc-quiz,.nc-try,.nc-vocabulary article{border-radius:18px;box-shadow:0 8px 28px rgba(37,66,43,.035)}
 .nc-step h2,.nc-quiz h2,.nc-vocabulary h2{letter-spacing:-.025em;text-wrap:balance}
-.nc-visual-lab{border-radius:22px;overflow:hidden}
+{border-radius:22px;overflow:hidden}
 .nc-video-resource{border-radius:18px;overflow:hidden}
 .nc-quick-nav{box-shadow:0 12px 42px rgba(27,54,36,.12)}
 .nc-quick-nav-panel button{transition:background .22s ease,color .22s ease,transform .22s ease}
