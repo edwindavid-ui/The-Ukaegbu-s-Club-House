@@ -1,0 +1,26 @@
+/* Club House motion foundation — restrained, responsive, and reduced-motion aware. */
+.nc-header{transition:background-color .35s ease,border-color .35s ease,box-shadow .35s ease}
+.nc-header nav button,.nc-age-switch,.nc-wordmark,.nc-button,.nc-back,.nc-text-button{transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease}
+.nc-main{animation:nc-page-arrive .65s cubic-bezier(.2,.7,.2,1) both}
+.nc-entry-inner{animation:nc-page-arrive .8s cubic-bezier(.2,.7,.2,1) both}
+.nc-home h1,.nc-discover h1,.nc-games h1,.nc-lesson h1{animation:nc-title-arrive .85s cubic-bezier(.18,.72,.24,1) both}
+.nc-lead{animation:nc-fade-up .75s .12s both}
+.nc-home-actions{animation:nc-fade-up .7s .2s both}
+.nc-feature-grid button,.nc-lesson-grid .nc-card,.nc-age-options button{animation:nc-card-arrive .65s cubic-bezier(.2,.7,.2,1) both;transform-style:preserve-3d;will-change:transform}
+.nc-feature-grid button:nth-child(2),.nc-lesson-grid .nc-card:nth-child(2),.nc-age-options button:nth-child(2){animation-delay:.08s}
+.nc-feature-grid button:nth-child(3),.nc-lesson-grid .nc-card:nth-child(3){animation-delay:.16s}
+.nc-feature-grid button:nth-child(4),.nc-lesson-grid .nc-card:nth-child(4){animation-delay:.24s}
+.nc-feature-grid button:nth-child(5),.nc-lesson-grid .nc-card:nth-child(5){animation-delay:.32s}
+.nc-feature-grid button:nth-child(6),.nc-lesson-grid .nc-card:nth-child(6){animation-delay:.4s}
+.nc-feature-grid button:hover,.nc-lesson-grid .nc-card:hover,.nc-age-options button:hover{transform:translateY(-5px) rotateX(1deg);box-shadow:0 18px 38px rgba(35,65,45,.09)}
+.nc-card img{transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .5s ease}
+.nc-card:hover img{transform:scale(1.035);filter:saturate(1.06)}
+.nc-button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(35,65,45,.12)}
+.nc-visual-lab,.nc-progress,.nc-video-resource,.nc-sources,.nc-fun-fact{transition:box-shadow .3s ease,border-color .3s ease,transform .3s ease}
+.nc-visual-lab:focus-within{border-color:#b7cbb7;box-shadow:0 12px 32px rgba(35,65,45,.07)}
+@keyframes nc-page-arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nc-title-arrive{from{opacity:0;transform:translateY(18px);letter-spacing:-.055em}to{opacity:1;transform:translateY(0)}}
+@keyframes nc-fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nc-card-arrive{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(hover:none){.nc-feature-grid button:hover,.nc-lesson-grid .nc-card:hover,.nc-age-options button:hover,.nc-button:hover{transform:none;box-shadow:none}.nc-card:hover img{transform:none}}
+@media(prefers-reduced-motion:reduce){.nc-main,.nc-entry-inner,.nc-home h1,.nc-discover h1,.nc-games h1,.nc-lesson h1,.nc-lead,.nc-home-actions,.nc-feature-grid button,.nc-lesson-grid .nc-card,.nc-age-options button{animation:none!important;opacity:1!important;transform:none!important}.nc-header,.nc-header nav button,.nc-age-switch,.nc-wordmark,.nc-button,.nc-back,.nc-text-button,.nc-card img,.nc-visual-lab,.nc-progress,.nc-video-resource,.nc-sources,.nc-fun-fact{transition:none!important}.nc-feature-grid button:hover,.nc-lesson-grid .nc-card:hover,.nc-age-options button:hover,.nc-button:hover{transform:none;box-shadow:none}}
