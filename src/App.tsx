@@ -263,6 +263,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
 
 function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;onBack:()=>void;ageBand:AgeBand;completed:boolean;onComplete:()=>void}) {
   const [step,setStep]=useState(0);const [choice,setChoice]=useState<number|null>(null);
+  useEffect(()=>{setStep(0);setChoice(null)},[lesson.id,ageBand]);
   const guideKey:Record<string,string>={electricity:"circuit",engineering:"machines",forces:"machines"};
   const ageGuide=ageGuides[guideKey[lesson.id]||lesson.id]?.[ageBand==="explorers"?"little":"older"];
   const steps=ageGuide?.steps||lesson.steps||[];
@@ -275,17 +276,19 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
   const video=videos[lesson.id];
   const keyVocabulary=topicVocabulary[lesson.id]||[];
   const narration=[lesson.title,intro,...steps.flatMap(([heading,body])=>[heading,body]),"Try it yourself",activity,funFacts[lesson.id]].filter((part):part is string=>Boolean(part)).join(". ");
+  const lessonProgress=completed?100:step===steps.length&&choice===answer?100:Math.round(step/Math.max(1,steps.length+1)*100);
   return <article className="nc-lesson" data-age-band={ageBand}>
     <button className="nc-back" onClick={onBack}>← Back to discoveries</button>
     <DictionaryLookup ageBand={ageBand}/>
     <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
+    <div className="nc-lesson-progress" role="group" aria-label="Lesson progress"><div><span>{completed?"DISCOVERY COMPLETE":step===steps.length?"QUICK CHECK":"YOUR LEARNING JOURNEY"}</span><b>{lessonProgress}%</b></div><div className="nc-lesson-progress-track" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={lessonProgress}><span style={{width:lessonProgress+"%"}}/></div><small>{step<steps.length?`Part ${step+1} of ${steps.length}`:choice===answer?"Quick check passed":"Quick check"}</small></div>
     <TopicReadAloud text={narration} ageBand={ageBand==="explorers"?"5–7":"9–12"}/>
     {(lesson.id === "water" || lesson.id === "weather") && <Suspense fallback={<div className="nc-loading">Preparing the 3D water-cycle model…</div>}><WaterCycleModel/></Suspense>}
     <button className="nc-button nc-secondary nc-lesson-guide-cta" type="button" onClick={()=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:`Help me understand ${lesson.title}. Give me one age-appropriate explanation and a fun fact.`}))}>Ask the Guide about this lesson</button>
     {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
     {funFacts[lesson.id]&&<aside className="nc-fun-fact"><span>ONE MORE THING</span><p>{funFacts[lesson.id]}</p></aside>}
     {keyVocabulary.length>0&&<section className="nc-vocabulary" aria-label="Key words for this lesson"><p className="nc-eyebrow">WORDS TO KNOW</p><h2>Build your vocabulary</h2><div>{keyVocabulary.map(item=><article key={item.term}><strong>{item.term}</strong><p>{ageBand==="explorers"?item.little:item.older}</p></article>)}</div></section>}
-    <div className="nc-step-count">{step<steps.length?`PART ${step+1} OF ${steps.length}`:"QUICK CHECK"}</div>
+    <div className="nc-step-count"><span>{step<steps.length?`PART ${step+1} OF ${steps.length}`:"QUICK CHECK"}</span><span>{String(Math.min(step+1,steps.length+1)).padStart(2,"0")} / {String(steps.length+1).padStart(2,"0")}</span></div>
     {steps[step]&&<section className="nc-step"><h2>{steps[step][0]}</h2><p>{steps[step][1]}</p><div className="nc-step-actions"><button className="nc-button nc-secondary" disabled={step===0} onClick={()=>setStep(s=>s-1)}>Previous</button><button className="nc-button nc-primary" onClick={()=>{setStep(s=>Math.min(s+1,steps.length));setChoice(null)}}>{step===steps.length-1?"Try a question":"Next"}</button></div></section>}
     {step===steps.length&&<section className="nc-quiz"><p className="nc-eyebrow">QUICK CHECK</p><h2>{question}</h2><div className="nc-options">{options?.map((opt,i)=><button key={opt} className={"nc-option nc-square-fill "+(choice===i?"selected nc-selection-hop":"")} aria-pressed={choice===i} onClick={()=>{setChoice(i);playChime(i===answer?"success":"tap");}}>{opt}</button>)}</div>{choice!==null&&<div className="nc-solution" aria-live="polite"><p className={choice===answer?"nc-correct":"nc-error"}>{choice===answer?"Correct. Well done.":"Let's work it out together."}</p><h3>Answer and working</h3><p><strong>Your answer:</strong> {options?.[choice]||"No answer selected."}</p><p><strong>Correct answer:</strong> {options?.[answer]||"See the explanation below."}</p><p><strong>Working:</strong> {explanation}</p><p className="nc-solution-next">{ageBand==="explorers"?"Say the key idea aloud and tell someone what clue helped you.":"Try writing a similar question and solve it using the same reasoning."}</p></div>}<button className="nc-button nc-primary" onClick={()=>{playChime("success");onComplete();}} disabled={choice!==answer||completed}>{completed?"Discovery completed":"Mark discovery complete"}</button><button className="nc-button nc-secondary" onClick={()=>{setStep(0);setChoice(null)}}>Review the lesson</button></section>}
     {activity&&<aside className="nc-try"><p className="nc-eyebrow">TRY IT YOURSELF</p><p>{activity}</p></aside>}
