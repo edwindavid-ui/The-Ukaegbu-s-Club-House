@@ -1,0 +1,570 @@
+/*
+ * Club House — shared frontend experience layer.
+ * Applies one coherent visual language to every route, account surface,
+ * learning flow, game shell and assistant panel. No feature markup is replaced.
+ */
+:root {
+  --club-ink: #20392d;
+  --club-ink-soft: #53695a;
+  --club-muted: #78877b;
+  --club-forest: #28583d;
+  --club-forest-deep: #1d432f;
+  --club-leaf: #8caf88;
+  --club-citrus: #e6b66d;
+  --club-coral: #d98d75;
+  --club-paper: #f7f7ef;
+  --club-paper-warm: #f2f0e3;
+  --club-white: #fffefa;
+  --club-line: rgba(62, 99, 69, .16);
+  --club-glass: rgba(255, 255, 249, .76);
+  --club-shadow-soft: 0 8px 24px rgba(30, 61, 39, .07);
+  --club-shadow-card: 0 16px 38px rgba(30, 61, 39, .10);
+  --club-shadow-float: 0 24px 70px rgba(22, 49, 31, .16);
+  --club-ease: cubic-bezier(.2, .78, .22, 1);
+  --club-radius: 22px;
+  --club-radius-lg: 30px;
+}
+html { scroll-behavior: smooth; background: var(--club-paper); }
+body {
+  color: var(--club-ink);
+  background:
+    radial-gradient(ellipse at 6% 3%, rgba(194, 220, 185, .25), transparent 34rem),
+    radial-gradient(ellipse at 94% 24%, rgba(240, 213, 163, .18), transparent 36rem),
+    var(--club-paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, textarea, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+::selection { color: #173b28; background: #d5e7ce; }
+:focus-visible { outline: 3px solid rgba(70, 130, 83, .7); outline-offset: 3px; }
+
+/* The visual atmosphere follows the user through every application route. */
+#root, .nc-app, .nc-entry { min-height: 100svh; }
+.nc-app {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--club-ink);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(194, 220, 185, .28), transparent 32rem),
+    radial-gradient(ellipse at 92% 18%, rgba(241, 215, 169, .22), transparent 34rem),
+    linear-gradient(155deg, #f8f8f0 0%, #f1f4e9 52%, #f8f2e6 100%);
+}
+.nc-app:before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .18;
+  background-image: radial-gradient(rgba(55, 91, 59, .16) .65px, transparent .8px);
+  background-size: 17px 17px;
+  mask-image: linear-gradient(140deg, #000, transparent 68%);
+}
+.nc-main, .nc-entry-inner, .nc-auth-fullpage { width: min(1180px, calc(100% - 44px)); margin-inline: auto; }
+.nc-main { padding-top: clamp(28px, 5vw, 64px); padding-bottom: 128px; }
+.nc-home, .nc-discover, .nc-games, .nc-lesson, .nc-ask-page {
+  animation: club-route-in .62s var(--club-ease) both;
+}
+.nc-home h1, .nc-discover h1, .nc-games h1, .nc-lesson h1, .nc-auth-story h1 {
+  color: var(--club-ink);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.nc-home h1 em, .nc-auth-story h1 em { color: var(--club-forest); }
+.nc-eyebrow { color: #64816a; font-weight: 800; letter-spacing: .17em; }
+.nc-lead { max-width: 62ch; color: var(--club-ink-soft); line-height: 1.8; }
+
+/* Shared header, account controls and navigation. */
+.nc-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(75, 111, 77, .12);
+  background: rgba(250, 251, 244, .78);
+  -webkit-backdrop-filter: blur(22px) saturate(1.18);
+  backdrop-filter: blur(22px) saturate(1.18);
+}
+.nc-wordmark { color: var(--club-forest-deep); letter-spacing: -.045em; }
+.nc-quick-nav, .nc-bottom-dock {
+  border: 1px solid rgba(91, 126, 87, .2);
+  background: rgba(253, 253, 246, .86);
+  box-shadow: 0 14px 42px rgba(29, 58, 37, .14), inset 0 1px rgba(255,255,255,.9);
+  -webkit-backdrop-filter: blur(24px) saturate(1.25);
+  backdrop-filter: blur(24px) saturate(1.25);
+}
+.nc-quick-nav-panel button, .nc-bottom-dock button {
+  border-radius: 13px;
+  transition: background .2s ease, color .2s ease, transform .25s var(--club-ease);
+}
+.nc-quick-nav-panel button:hover, .nc-bottom-dock button:hover { transform: translateY(-2px); }
+.nc-quick-nav-panel button.active, .nc-bottom-dock button.active {
+  background: var(--club-forest);
+  color: #fff;
+}
+
+/* All clickable surfaces share a tactile, consistent response. */
+.nc-card, .nc-feature-grid > button, .nc-age-options > button,
+.nc-progress, .nc-step, .nc-quiz, .nc-try, .nc-dictionary,
+.nc-vocabulary article, .nc-video-resource, .nc-sources,
+.nc-guide-panel, .nc-auth-panel, .nc-auth-story-image {
+  border-color: var(--club-line);
+  border-radius: var(--club-radius);
+  box-shadow: var(--club-shadow-soft);
+}
+.nc-card, .nc-feature-grid > button, .nc-age-options > button {
+  transition: transform .32s var(--club-ease), box-shadow .32s ease, border-color .25s ease, background .25s ease;
+}
+.nc-card:hover, .nc-feature-grid > button:hover, .nc-age-options > button:hover {
+  transform: translateY(-5px);
+  border-color: rgba(74, 121, 78, .34);
+  box-shadow: var(--club-shadow-card);
+}
+.nc-card:active, .nc-feature-grid > button:active, .nc-age-options > button:active {
+  transform: translateY(-1px) scale(.99);
+}
+.nc-button, .nc-back, .nc-text-button, .nc-dictionary-search button,
+.nc-dictionary-wordline button, .nc-guide-compose button, .nc-auth-submit,
+.world-back, .world-reset {
+  transition: transform .22s var(--club-ease), box-shadow .22s ease, background-color .22s ease, border-color .22s ease;
+}
+.nc-button:hover:not(:disabled), .nc-back:hover, .nc-text-button:hover,
+.nc-dictionary-search button:hover:not(:disabled), .nc-guide-compose button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(33, 76, 49, .14);
+}
+.nc-button:active:not(:disabled), .nc-back:active, .nc-text-button:active,
+.nc-dictionary-search button:active:not(:disabled), .nc-guide-compose button:active:not(:disabled) {
+  transform: translateY(1px) scale(.985);
+}
+.nc-primary, .nc-auth-submit { background: var(--club-forest); border-color: var(--club-forest); }
+.nc-primary:hover:not(:disabled), .nc-auth-submit:hover:not(:disabled) {
+  background: var(--club-forest-deep); border-color: var(--club-forest-deep);
+}
+
+/* Inputs and interactive states stay consistent in learning, games and account flows. */
+input, textarea, select {
+  accent-color: var(--club-forest);
+}
+.nc-filters input, .nc-filters select, .nc-ask-form textarea,
+.nc-dictionary-search input, .nc-guide-compose textarea,
+.nc-auth-form > input, .nc-auth-password {
+  border-color: rgba(74, 111, 77, .24);
+  border-radius: 13px;
+  background: rgba(255,255,252,.94);
+}
+.nc-option, .nc-dictionary-suggestions button, .nc-auth-tabs button {
+  transition: transform .2s var(--club-ease), background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.nc-option:hover:not(:disabled), .nc-dictionary-suggestions button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(62, 112, 68, .48);
+}
+.nc-option.selected, .nc-option[aria-pressed="true"] {
+  border-color: var(--club-forest);
+  background: #e9f2e5;
+  box-shadow: 0 0 0 3px rgba(63, 117, 68, .10);
+}
+button:disabled { cursor: not-allowed; }
+
+/* Home and discovery use the same editorial, softly layered language. */
+.nc-home-hero {
+  border: 1px solid rgba(75, 118, 75, .18);
+  border-radius: var(--club-radius-lg);
+  background: linear-gradient(120deg, rgba(255,255,249,.94), rgba(232,242,226,.84) 62%, rgba(244,239,218,.78));
+  box-shadow: var(--club-shadow-card), inset 0 1px rgba(255,255,255,.9);
+}
+.nc-home-hero figure { box-shadow: var(--club-shadow-float); }
+.nc-home-hero figure img { border-radius: 24px; }
+.nc-progress-track { overflow: hidden; border-radius: 999px; }
+.nc-progress-track span { border-radius: inherit; transition: width .7s var(--club-ease); }
+.nc-discover .nc-filters {
+  border: 1px solid rgba(73, 111, 75, .13);
+  border-radius: 18px;
+  background: rgba(250,251,245,.84);
+  box-shadow: 0 8px 24px rgba(30,61,39,.06);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* Lesson, dictionary, quiz and reading surfaces. */
+.nc-lesson-image { border-radius: 26px; box-shadow: var(--club-shadow-card); }
+.nc-step, .nc-quiz, .nc-try, .nc-dictionary, .nc-vocabulary {
+  background: rgba(255,255,251,.86);
+  border: 1px solid var(--club-line);
+}
+.nc-solution { border-radius: 16px; }
+.nc-fun-fact {
+  border: 1px solid rgba(212, 172, 100, .28);
+  border-radius: 18px;
+  background: linear-gradient(120deg, #fff9e9, #f8f0d9);
+}
+.nc-read-aloud-button { box-shadow: 0 8px 22px rgba(40, 88, 61, .10); }
+.nc-video-frame { overflow: hidden; border-radius: 18px; }
+
+/* Games: the shell is polished without interfering with board/canvas controls. */
+.nc-games, .nc-game-worlds, .world-shell, .world-stage { border-radius: var(--club-radius-lg); }
+.world-back, .world-reset { border-radius: 12px; }
+.world-back:hover, .world-reset:hover { transform: translateY(-1px); }
+.nc-games button:focus-visible, .nc-game-worlds button:focus-visible,
+.world-shell button:focus-visible { outline: 3px solid rgba(70,130,83,.72); outline-offset: 3px; }
+
+/* AI Guide and parent surfaces inherit the same material and interaction rules. */
+.nc-guide-panel, .nc-ask-page {
+  border: 1px solid var(--club-line);
+  background: rgba(255,255,251,.86);
+  box-shadow: var(--club-shadow-card);
+}
+.nc-guide-head { border-bottom-color: var(--club-line); }
+.nc-guide-compose { border-color: var(--club-line); border-radius: 18px; }
+.nc-auth-fullpage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, .82fr);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 6vw, 82px);
+  padding-block: clamp(24px, 6vh, 70px);
+  background: transparent;
+}
+.nc-auth-fullpage .nc-auth-story { display: block; max-width: 560px; }
+.nc-auth-fullpage .nc-auth-story h1 { font-size: clamp(42px, 6vw, 70px); line-height: .99; }
+.nc-auth-fullpage .nc-auth-story > p:not(.nc-eyebrow) { max-width: 48ch; color: var(--club-ink-soft); line-height: 1.8; }
+.nc-auth-fullpage .nc-auth-story-image { overflow: hidden; margin: 24px 0; }
+.nc-auth-fullpage .nc-auth-story-image img { display: block; width: 100%; max-height: 250px; object-fit: cover; }
+.nc-auth-fullpage .nc-auth-panel {
+  width: 100%;
+  max-width: 480px;
+  border: 1px solid var(--club-line);
+  border-radius: 28px;
+  background: rgba(255,255,250,.93);
+  box-shadow: var(--club-shadow-float);
+}
+.nc-auth-backdrop:not(.nc-auth-fullpage) { background: rgba(24, 43, 29, .42); }
+
+/* Visual micro-interactions used across repeated elements, not just one hero. */
+.nc-pen-underline::after { transition: transform .32s var(--club-ease), opacity .2s ease; }
+.nc-feature-grid > button:nth-child(3n + 1) { --club-stagger: 0ms; }
+.nc-feature-grid > button:nth-child(3n + 2) { --club-stagger: 70ms; }
+.nc-feature-grid > button:nth-child(3n) { --club-stagger: 140ms; }
+.nc-feature-grid > button { animation: club-card-in .65s var(--club-ease) both; animation-delay: var(--club-stagger, 0ms); }
+.nc-card:nth-child(3n + 1) { animation-delay: 40ms; }
+.nc-card:nth-child(3n + 2) { animation-delay: 100ms; }
+.nc-card:nth-child(3n) { animation-delay: 160ms; }
+.nc-cursor-ring { border-color: rgba(52, 103, 65, .6); mix-blend-mode: multiply; }
+.nc-skeleton, [aria-busy="true"] { cursor: progress; }
+
+@keyframes club-route-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes club-card-in {
+  from { opacity: 0; transform: translateY(13px) scale(.988); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 820px) {
+  .nc-main, .nc-entry-inner, .nc-auth-fullpage { width: min(100% - 28px, 720px); }
+  .nc-auth-fullpage { grid-template-columns: 1fr; gap: 20px; }
+  .nc-auth-fullpage .nc-auth-story { max-width: 650px; }
+  .nc-auth-fullpage .nc-auth-story-image { display: none; }
+  .nc-auth-fullpage .nc-auth-panel { max-width: 620px; justify-self: center; }
+}
+@media (max-width: 520px) {
+  .nc-main, .nc-entry-inner, .nc-auth-fullpage { width: calc(100% - 24px); }
+  .nc-main { padding-top: 22px; padding-bottom: 118px; }
+  .nc-home-hero { padding: 20px; border-radius: 23px; }
+  .nc-home-hero figure, .nc-home-hero figure img { border-radius: 18px; }
+  .nc-card, .nc-feature-grid > button, .nc-age-options > button { border-radius: 18px; }
+  .nc-auth-fullpage .nc-auth-story h1 { font-size: clamp(38px, 11vw, 54px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .nc-card:hover, .nc-feature-grid > button:hover, .nc-age-options > button:hover,
+  .nc-button:hover, .nc-back:hover { transform: none !important; }
+}
+
+
+/* Finishing pass: reusable interactions and visual craft across real app surfaces. */
+.nc-header { position: sticky; }
+.nc-header-glass { isolation: isolate; }
+.nc-wordmark { position: relative; }
+.nc-wordmark:after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 5px;
+  width: 0; height: 1px;
+  background: linear-gradient(90deg, #6e9a70, #e0b36c);
+  transition: width .38s var(--club-ease);
+}
+.nc-wordmark:hover:after, .nc-wordmark:focus-visible:after { width: 100%; }
+
+/* Gliding navigation indicator: the active state travels rather than flashes. */
+.nc-quick-nav-panel { position: relative; }
+.nc-quick-nav-panel button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.nc-quick-nav-panel button:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: inherit;
+  background: linear-gradient(115deg, #28583d, #477b52);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .36s var(--club-ease);
+}
+.nc-quick-nav-panel button.active { background: transparent; color: white; }
+.nc-quick-nav-panel button.active:before { transform: scaleX(1); }
+.nc-quick-nav-panel button:active { transform: scale(.96); }
+
+/* Search unrolls on focus, while keeping a stable touch target on small screens. */
+.nc-discover .nc-filters { gap: 10px; }
+.nc-discover .nc-filters input {
+  flex: 0 1 250px;
+  transform-origin: left center;
+  transition: flex .42s var(--club-ease), box-shadow .25s ease, border-color .25s ease, background .25s ease;
+}
+.nc-discover .nc-filters:focus-within input {
+  flex: 1 1 420px;
+  border-color: rgba(53, 105, 63, .55);
+  background: #fffefa;
+  box-shadow: 0 0 0 4px rgba(73, 128, 78, .10), 0 12px 28px rgba(30, 61, 39, .08);
+}
+.nc-discover .nc-filters select { transition: border-color .2s ease, box-shadow .2s ease; }
+.nc-discover .nc-filters:focus-within select { border-color: rgba(53, 105, 63, .35); }
+@media(max-width:520px) {
+  .nc-discover .nc-filters input,
+  .nc-discover .nc-filters:focus-within input { flex: 1 1 auto; }
+}
+
+/* Cards are real buttons inside semantic articles, so save controls never nest buttons. */
+.nc-lesson-grid { align-items: stretch; }
+.nc-card {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  background: rgba(255,255,251,.88);
+  border: 1px solid var(--club-line);
+  border-radius: 25px;
+  box-shadow: var(--club-shadow-soft), inset 0 1px rgba(255,255,255,.95);
+  transition: transform .36s var(--club-ease), box-shadow .36s ease, border-color .25s ease;
+}
+.nc-card-open {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  padding: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.nc-card-open:focus-visible { outline-offset: -5px; border-radius: inherit; }
+.nc-card-open img {
+  width: 100%;
+  height: 174px;
+  object-fit: cover;
+  filter: saturate(.88) contrast(1.02);
+  transition: transform .75s var(--club-ease), filter .45s ease;
+  mask-image: linear-gradient(#000 78%, rgba(0,0,0,.92));
+}
+.nc-card:hover .nc-card-open img { transform: scale(1.045); filter: saturate(1.08) contrast(1.03); }
+.nc-card-open > span { margin: 18px 20px 8px; }
+.nc-card-open > strong { margin: 0 20px; font-size: 18px; line-height: 1.32; }
+.nc-card-open > small { margin: 9px 20px 15px; color: var(--club-muted); line-height: 1.65; }
+.nc-card-open > b { margin: auto 20px 0; color: var(--club-forest); font-size: 11px; letter-spacing: .02em; }
+.nc-save-button {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 15px;
+  color: #365d40;
+  background: rgba(255,255,248,.82);
+  box-shadow: 0 7px 20px rgba(26,51,32,.16), inset 0 1px rgba(255,255,255,.95);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  font-size: 22px;
+  line-height: 1;
+  transition: transform .32s var(--club-ease), color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.nc-save-button:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 11px 24px rgba(26,51,32,.2); }
+.nc-save-button:active { transform: scale(.78); }
+.nc-save-button.is-saved {
+  color: #fff;
+  background: linear-gradient(145deg, #d7836f, #bd5f57);
+  border-color: rgba(255,255,255,.6);
+  animation: club-heart-pop .42s cubic-bezier(.18,1.4,.35,1) both;
+}
+@keyframes club-heart-pop {
+  0% { transform: scale(.72); }
+  55% { transform: scale(1.18); }
+  78% { transform: scale(.94); }
+  100% { transform: scale(1); }
+}
+
+/* Saved discoveries: compact bento shelf with an explicit remove action. */
+.nc-saved-section {
+  margin: 30px 0 12px;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid rgba(76, 116, 76, .16);
+  border-radius: 27px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(224, 184, 111, .18), transparent 50%),
+    linear-gradient(135deg, rgba(255,255,251,.9), rgba(235,243,229,.8));
+  box-shadow: var(--club-shadow-soft), inset 0 1px rgba(255,255,255,.9);
+}
+.nc-saved-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+.nc-saved-heading .nc-eyebrow { margin: 0 0 6px; }
+.nc-saved-heading h2 { margin: 0; color: var(--club-ink); font: 600 clamp(22px,3vw,30px)/1.1 'Playfair Display', Georgia, serif; letter-spacing: -.035em; }
+.nc-saved-heading > span { color: var(--club-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.nc-saved-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.nc-saved-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px 9px 14px;
+  border: 1px solid rgba(79,117,79,.14);
+  border-radius: 17px;
+  background: rgba(255,255,251,.76);
+  box-shadow: inset 0 1px rgba(255,255,255,.95);
+  transition: transform .24s var(--club-ease), box-shadow .24s ease;
+}
+.nc-saved-item:hover { transform: translateY(-2px); box-shadow: var(--club-shadow-soft); }
+.nc-saved-open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 3px 0;
+  text-align: left;
+  color: var(--club-ink);
+  border: 0;
+  background: transparent;
+}
+.nc-saved-open span { color: #6c8a6c; font-size: 8px; font-weight: 800; letter-spacing: .15em; }
+.nc-saved-open strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.nc-saved-open small { color: var(--club-muted); font-size: 10px; }
+.nc-saved-item .nc-save-button {
+  position: static;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
+  box-shadow: none;
+  font-size: 17px;
+}
+@media(max-width:600px) {
+  .nc-saved-list { grid-template-columns: 1fr; }
+  .nc-saved-section { border-radius: 22px; }
+  .nc-card-open img { height: 155px; }
+}
+
+/* Visual grammar applied to lessons, reading, games, account and Guide. */
+.nc-home-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(226, 190, 124, .25), transparent 42%),
+    radial-gradient(ellipse at 8% 88%, rgba(145, 184, 140, .24), transparent 44%),
+    linear-gradient(125deg, #fffefa 0%, #edf4e8 54%, #f8f0df 100%);
+}
+.nc-home-hero:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .24;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(46,80,52,.3) .7px, transparent .8px);
+  background-size: 13px 13px;
+  mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 68%);
+}
+.nc-home h1 { text-shadow: 0 2px 0 rgba(255,255,255,.65); }
+.nc-home h1 em { text-shadow: 1px 0 rgba(208,108,91,.14), -1px 0 rgba(85,136,93,.14); }
+.nc-eyebrow { font-variation-settings: "wght" 760; }
+.nc-progress b, .nc-saved-heading > span { font-variant-numeric: tabular-nums lining-nums; }
+.nc-feature-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.nc-feature-grid > button {
+  position: relative;
+  overflow: hidden;
+  min-height: 150px;
+  border-radius: 24px;
+  background:
+    linear-gradient(145deg, rgba(255,255,251,.95), rgba(236,244,231,.8));
+}
+.nc-feature-grid > button:after {
+  content: "";
+  position: absolute;
+  width: 120px; height: 120px;
+  right: -42px; bottom: -54px;
+  border-radius: 42%;
+  background: radial-gradient(circle, rgba(150,187,143,.26), transparent 70%);
+  transition: transform .5s var(--club-ease);
+}
+.nc-feature-grid > button:hover:after { transform: scale(1.5) translate(-8px,-8px); }
+.nc-age-options > button { border-radius: 27px; }
+.nc-age-switch { transition: transform .2s var(--club-ease), background .2s ease; }
+.nc-age-switch:active { transform: scale(.95,.91); }
+.nc-step, .nc-quiz, .nc-try, .nc-dictionary, .nc-guide-panel, .nc-auth-panel {
+  border-radius: 26px;
+  box-shadow: var(--club-shadow-card), inset 0 1px rgba(255,255,255,.8);
+}
+.nc-lesson-image { clip-path: inset(0 round 26px); }
+.nc-fun-fact { position: relative; overflow: hidden; }
+.nc-fun-fact:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(#e3b56e, #d58b74);
+}
+.nc-guide-panel { box-shadow: 0 28px 85px rgba(21,42,28,.26), inset 0 1px rgba(255,255,255,.9); }
+.nc-guide-orb { animation: club-orb-float 4.8s ease-in-out infinite; }
+@keyframes club-orb-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.nc-auth-backdrop:not(.nc-auth-fullpage) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.nc-auth-panel { position: relative; }
+.nc-auth-submit { box-shadow: 0 8px 20px rgba(34,82,48,.18), inset 0 1px rgba(255,255,255,.2); }
+.nc-button:active:not(:disabled), .nc-auth-submit:active:not(:disabled), .world-action:active:not(:disabled) { transform: translateY(1px) scale(.97); }
+.world-card { border-radius: 22px; box-shadow: var(--club-shadow-soft), inset 0 1px rgba(255,255,255,.8); }
+.world-card:hover { box-shadow: var(--club-shadow-card); }
+.world-canvas-wrap { border-radius: 26px; box-shadow: var(--club-shadow-float); }
+.world-panel { border-radius: 24px; box-shadow: var(--club-shadow-card), inset 0 1px rgba(255,255,255,.9); }
+.world-toolbar { border-radius: 0 0 18px 18px; }
+.world-action, .world-back, .world-reset { border-radius: 13px; }
+.world-rack button { border-radius: 9px; transition: transform .2s var(--club-ease), box-shadow .2s ease; }
+.world-rack button:hover:not(:disabled) { transform: translateY(-3px) rotate(-2deg); }
+.world-rack button:active:not(:disabled) { transform: translateY(1px) scale(.94); }
+
+/* Drag tilt is pointer-position aware, but never intercepts board or touch gestures. */
+@media(hover:hover) and (pointer:fine) {
+  .nc-card.nc-lift-tilt:hover { transform: perspective(1000px) translateY(-5px) rotateX(var(--club-tilt-y, 1deg)) rotateY(var(--club-tilt-x, -1deg)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .nc-guide-orb { animation: none; }
+  .nc-card, .nc-feature-grid > button, .nc-saved-item, .nc-save-button { animation: none !important; transition: none !important; }
+  .nc-card:hover, .nc-feature-grid > button:hover, .nc-saved-item:hover { transform: none !important; }
+}
