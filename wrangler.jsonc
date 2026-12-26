@@ -4,6 +4,7 @@
   "name": "the-ukaegbu-s-club-house",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-25",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
@@ -12,6 +13,12 @@
     "run_worker_first": true,
     "not_found_handling": "single-page-application"
   },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "786a028d8af3481db0e6a5c9dc604369"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "AUTH_DB",
