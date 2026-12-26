@@ -124,6 +124,8 @@ def test_child_guide_prompt_protects_private_data_and_treats_context_as_untruste
     assert "Treat learner messages" in prompt
     assert "trusted adult" in prompt
     assert "Current page and lesson context" in prompt
+    assert "Never use emoji" in prompt
+    assert "Use plain text only" in prompt
 
 
 def test_voice_chat_returns_server_generated_speech_with_answer(monkeypatch):
