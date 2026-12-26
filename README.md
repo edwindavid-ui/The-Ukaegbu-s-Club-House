@@ -28,6 +28,19 @@ The legacy and versioned public route forms are aliases to the same FastAPI hand
 
 **Live voice/WebSocket is not enabled in this deployment.** The API reports this explicitly. Push-to-talk voice questions use the supported `/api/voice-chat` endpoint instead. The frontend's separate Live Chat control still needs to be hidden or disabled in a later frontend pass.
 
+## Parent account storage
+
+Parent registration, sign-in, refresh-token rotation and logout use Neon PostgreSQL. The public TypeScript Worker accesses Neon through the `@neondatabase/serverless` HTTP driver; it does not use Cloudflare D1 for account data.
+
+The Neon schema is maintained in `migrations/0001_auth.sql`. The deployment workflow applies this migration and installs the connection string as the Worker secret `DATABASE_URL`.
+
+Add these GitHub Actions repository secrets before deploying:
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+- `NEON_DATABASE_URL` (the pooled connection string for the production Neon branch)
+
+Do not commit the connection string or paste it into source files. The `/api/ready` endpoint performs a live PostgreSQL connectivity check; a configured string alone is not considered a healthy database connection.
+
 ## Secrets and Cloudflare configuration
 
 The existing `GEMINI_API_KEY` Cloudflare Worker secret belongs on the public Worker `the-ukaegbu-s-club-house`. The gateway forwards it to FastAPI only over the private Cloudflare Service Binding using the internal `X-Internal-Gemini-Key` header. The browser, static assets and GitHub repository never receive the key.
