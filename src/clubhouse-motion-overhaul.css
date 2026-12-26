@@ -1,6 +1,8 @@
 /* One motion language for the whole Club House.
    Previous Rive/constellation loops and stacked legacy keyframes are deliberately disabled here. */
-.nc-app *, .nc-entry * {
+.nc-app *, .nc-entry *,
+.nc-app *::before, .nc-app *::after,
+.nc-entry *::before, .nc-entry *::after {
   animation: none !important;
 }
 .nc-app .nc-main {
