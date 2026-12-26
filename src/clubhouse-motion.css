@@ -57,7 +57,6 @@
 .nc-discover .nc-filters{position:sticky;top:78px;z-index:8;padding:10px 0;background:rgba(248,248,244,.88);backdrop-filter:blur(12px)}
 .nc-step,.nc-quiz,.nc-try,.nc-vocabulary article{border-radius:18px;box-shadow:0 8px 28px rgba(37,66,43,.035)}
 .nc-step h2,.nc-quiz h2,.nc-vocabulary h2{letter-spacing:-.025em;text-wrap:balance}
-{border-radius:22px;overflow:hidden}
 .nc-video-resource{border-radius:18px;overflow:hidden}
 .nc-quick-nav{box-shadow:0 12px 42px rgba(27,54,36,.12)}
 .nc-quick-nav-panel button{transition:background .22s ease,color .22s ease,transform .22s ease}
