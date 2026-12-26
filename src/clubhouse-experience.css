@@ -807,3 +807,56 @@ button:disabled { cursor: not-allowed; }
 @media(prefers-reduced-transparency:reduce) {
   .nc-loading-skeleton,.nc-game-loading,.nc-guide-thinking { background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none; }
 }
+
+
+/* Mobile-first finishing layer: conserve GPU work and keep touch targets reliable. */
+.nc-app :where(button,a,[role="button"],input,select,textarea) {
+  touch-action: manipulation;
+}
+.nc-app :where(button,a,[role="button"]):focus-visible {
+  outline: 3px solid rgba(62, 119, 76, .78);
+  outline-offset: 3px;
+}
+.nc-app :where(button,a,[role="button"]):active:not(:disabled) {
+  transform: translateY(1px) scale(.985);
+}
+.nc-card, .nc-feature-grid > button, .nc-age-options > button {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 760px) and (hover: none) {
+  .nc-header, .nc-quick-nav, .nc-bottom-dock, .nc-discover .nc-filters {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .nc-app:before { opacity: .1; }
+  .nc-card, .nc-feature-grid > button, .nc-age-options > button,
+  .nc-progress, .nc-step, .nc-quiz, .nc-try, .nc-dictionary,
+  .nc-guide-panel, .nc-auth-panel {
+    box-shadow: 0 5px 16px rgba(30, 61, 39, .055);
+  }
+  .nc-card:hover, .nc-feature-grid > button:hover, .nc-age-options > button:hover {
+    transform: none;
+    box-shadow: 0 5px 16px rgba(30, 61, 39, .055);
+  }
+  .nc-card img { transition: none; }
+  .nc-main { padding-bottom: max(96px, env(safe-area-inset-bottom)); }
+  .nc-header { padding-top: env(safe-area-inset-top); }
+  .nc-app :where(button,a,[role="button"]) { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .nc-app *, .nc-app *::before, .nc-app *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nc-header, .nc-quick-nav, .nc-bottom-dock, .nc-guide-panel,
+  .nc-discover .nc-filters {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #fbfcf6;
+  }
+}
