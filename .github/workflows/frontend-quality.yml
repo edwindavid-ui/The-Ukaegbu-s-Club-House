@@ -90,11 +90,10 @@ jobs:
             await page.evaluate(() => {
               const card = document.createElement('article');
               card.id = 'motion-qa-card';
-              card.className = 'nc-card nc-lift-tilt';
+              card.className = 'nc-card nc-lift-tilt is-motion-qa';
               card.style.cssText = 'position:fixed;left:8px;top:8px;width:120px;height:80px;z-index:9999;background:#fff;border:1px solid #ddd';
               document.body.append(card);
             });
-            await page.mouse.move(20,20);
             const tilt = await page.evaluate(() => {
               const card = document.querySelector('#motion-qa-card');
               const before = getComputedStyle(card).transform;
