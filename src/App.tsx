@@ -11,7 +11,6 @@ import "./new-clubhouse.css";
 import "./clubhouse-motion.css";
 import "./design-system.css";
 import "./clubhouse-experience.css";
-import "./discovery-constellation.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask";
