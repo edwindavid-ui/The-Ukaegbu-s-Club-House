@@ -13,6 +13,8 @@ const suggestions = ["Explain this simply", "Give me a fun fact", "Quiz me on th
 
 export default function ChatDock({ ageBand, context }: Props) {
   const [open, setOpen] = useState(false);
+  const [hasUsedGuide, setHasUsedGuide] = useState(() => { try { return localStorage.getItem("clubhouse-guide-used") === "1"; } catch { return false; } });
+  const openGuide = () => { setHasUsedGuide(true); try { localStorage.setItem("clubhouse-guide-used", "1"); } catch {} setOpen(true); };
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
@@ -60,6 +62,8 @@ export default function ChatDock({ ageBand, context }: Props) {
     stopNaturalVoice();
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     setVoiceReady(false);
+    setHasUsedGuide(true);
+    try { localStorage.setItem("clubhouse-guide-used", "1"); } catch {}
     setOpen(false);
   }
 
@@ -69,50 +73,29 @@ export default function ChatDock({ ageBand, context }: Props) {
     playback.current?.pause();
     audioSource.current?.stop();
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
-    // Unlock Web Audio synchronously in the learner's tap before awaiting Gemini.
-    let context: AudioContext | null = null;
-    try {
-      const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (AudioContextClass) {
-        context = audioContext.current || new AudioContextClass();
-        audioContext.current = context;
-        void context.resume();
-      }
-    } catch { context = null; }
     try {
       const response = await fetch("/api/v1/voice", {
         method: "POST", headers: { ...sessionHeaders(), Accept: "audio/wav" },
         signal: AbortSignal.timeout(45000),
         body: JSON.stringify({ text: text.slice(0, 1800), ageBand: age })
       });
-      if (!response.ok) { const detail = await response.json().catch(() => ({})); throw new Error(detail.error || "Voice playback is temporarily unavailable."); }
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.error || "Gemini voice is temporarily unavailable.");
+      }
       const blob = await response.blob();
-      if (!blob.size || !blob.type.includes("audio")) throw new Error("The voice service returned an invalid audio file.");
-      if (context) {
-        if (context.state !== "running") await context.resume();
-        const buffer = await context.decodeAudioData(await blob.arrayBuffer());
-        const source = context.createBufferSource();
-        source.buffer = buffer;
-        source.connect(context.destination);
-        audioSource.current = source;
-        source.onended = () => { if (audioSource.current === source) audioSource.current = null; };
-        source.start(0);
-        return;
+      if (!blob.size || !(blob.type.includes("audio") || blob.type.includes("octet-stream"))) {
+        throw new Error("The voice service returned an invalid audio file.");
       }
       playbackUrl.current = URL.createObjectURL(blob);
-      playback.current = new Audio(playbackUrl.current);
-      await playback.current.play();
+      const audio = new Audio(playbackUrl.current);
+      playback.current = audio;
+      audio.onended = () => { if (playback.current === audio) playback.current = null; };
+      await audio.play();
     } catch (err) {
-      // If Google is rate-limited, use only a recognised high-quality English
-      // voice (for example Samantha/Ava on iOS), never an arbitrary male default.
-      const usedNaturalVoice = await speakWithNaturalVoice(
-        text,
-        age,
-        () => setError(""),
-        () => setError(""),
-      );
+      const usedNaturalVoice = await speakWithNaturalVoice(text, age, () => setError(""), () => setError(""));
       setError(usedNaturalVoice
-        ? "Studio voice is temporarily at capacity. Using the best natural English voice available on this device."
+        ? "Gemini voice is temporarily unavailable. Your device's English voice is reading this instead."
         : (err instanceof Error ? err.message : "The Club House voice is temporarily unavailable. Please try again."));
     }
   }
@@ -137,9 +120,9 @@ export default function ChatDock({ ageBand, context }: Props) {
   useEffect(() => {
     const prefill = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
-      if (detail) { setQuestion(detail); setOpen(true); }
+      if (detail) { setQuestion(detail); openGuide(); }
     };
-    const show = () => setOpen(true);
+    const show = () => openGuide();
     window.addEventListener("clubhouse-prefill-question", prefill);
     window.addEventListener("clubhouse-open-guide", show);
     return () => {
@@ -243,16 +226,17 @@ export default function ChatDock({ ageBand, context }: Props) {
   }
   function stopVoice() { if (voiceTimer.current !== null) { window.clearTimeout(voiceTimer.current); voiceTimer.current = null; } if (recorder.current?.state === "recording") recorder.current.stop(); setRecording(false); }
 
-  if (!open) return <aside className="nc-guide-dock nc-guide-closed" aria-label="Learning guide">
-    <button className="nc-guide-launch" type="button" onClick={() => setOpen(true)} aria-label="Open your learning guide">
+  if (!open) return <aside className={"nc-guide-dock nc-guide-closed" + (hasUsedGuide ? " is-tucked" : "")} aria-label="Learning guide">
+    <button className="nc-guide-launch" type="button" onClick={openGuide} aria-label="Open your learning guide" title="Open your learning guide">
       <span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span>
-      <span><b>Ask the Guide</b><small>Here when you need a hint</small></span>
-      <span className="nc-guide-launch-arrow" aria-hidden="true">↗</span>
+      {!hasUsedGuide && <span className="nc-guide-launch-copy"><b>Ask the Guide</b><small>Here when you need a hint</small></span>}
+      {!hasUsedGuide && <span className="nc-guide-launch-arrow" aria-hidden="true">↗</span>}
+      {hasUsedGuide && <span className="nc-guide-launch-label">Guide</span>}
     </button>
   </aside>;
   return <aside className="nc-guide-dock is-open" aria-label="Club House learning guide">
       <Glass className="nc-guide-panel-glass" optics={GUIDE_GLASS} style={{borderRadius:24,background:"rgba(249,252,248,.38)",boxShadow:"0 22px 70px rgba(21,42,28,.23)"}}><section className="nc-guide-panel" aria-label="Chat with the Club House Guide">
-        <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide">−</button></header>
+        <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide" title="Close guide">×</button></header>
         <div className="nc-guide-messages" aria-live="polite">
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
           {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceAnswer(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
