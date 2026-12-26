@@ -5,7 +5,7 @@ export default function ClubHouseRive({ className = "", label = "Animated learni
   return (
     <div className={["nc-rive-motion", className].filter(Boolean).join(" ")} role="img" aria-label={label}>
       <Rive
-        src="/rive-assets/discovery-pulse/build/discovery-pulse.riv"
+        src="/rive-assets/discovery-pulse/discovery-pulse.riv"
         stateMachine="Discovery Pulse State Machine"
         style={{ width: "100%", height: "100%" }}
       />
