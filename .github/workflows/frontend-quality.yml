@@ -1,0 +1,100 @@
+name: Frontend responsive and performance verification
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/frontend-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  responsive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start production preview
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/clubhouse-preview.log 2>&1 &
+          echo $! > /tmp/clubhouse-preview.pid
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/clubhouse-preview.log
+          exit 1
+      - name: Verify mobile, tablet and desktop layouts
+        run: |
+          mkdir -p artifacts/responsive
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true});
+          const sizes = [
+            {name:'iphone-xs-max', width:414, height:896, mobile:true},
+            {name:'tablet', width:768, height:1024, mobile:false},
+            {name:'desktop', width:1440, height:900, mobile:false}
+          ];
+          const failures = [];
+          for (const size of sizes) {
+            const page = await browser.newPage({viewport:{width:size.width,height:size.height}, isMobile:size.mobile, hasTouch:size.mobile, deviceScaleFactor:size.mobile?2:1});
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await page.goto('http://127.0.0.1:4173/', {waitUntil:'networkidle',timeout:45000});
+            await page.screenshot({path:'artifacts/responsive/'+size.name+'.png',fullPage:true});
+            const result = await page.evaluate(() => ({
+              title: document.title,
+              root: !!document.querySelector('#root')?.firstElementChild,
+              viewport: document.documentElement.clientWidth,
+              document: document.documentElement.scrollWidth,
+              body: document.body.scrollWidth,
+              mainText: document.querySelector('main')?.innerText?.slice(0,180) || document.body.innerText.slice(0,180),
+              buttons: document.querySelectorAll('button').length
+            }));
+            if (!result.root) failures.push(size.name+': React root is empty');
+            if (result.document > result.viewport + 1 || result.body > result.viewport + 1) failures.push(size.name+': horizontal overflow ('+result.document+' > '+result.viewport+')');
+            if (!result.title.includes('Club House')) failures.push(size.name+': unexpected document title');
+            if (errors.length) failures.push(size.name+': browser errors '+errors.join('; '));
+            console.log(JSON.stringify({device:size.name,...result,errors}));
+            await page.close();
+          }
+          await browser.close();
+          if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
+          NODE
+      - name: Record production bundle sizes
+        run: |
+          node --input-type=module <<'NODE'
+          import { readdir, stat, writeFile } from 'node:fs/promises';
+          const files = await readdir('dist/assets');
+          const rows = await Promise.all(files.filter(f => /\.(js|css)$/.test(f)).map(async file => ({file, bytes:(await stat('dist/assets/'+file)).size})));
+          rows.sort((a,b)=>b.bytes-a.bytes);
+          const total = rows.reduce((sum,row)=>sum+row.bytes,0);
+          console.log(JSON.stringify({totalUncompressedBytes:total,assets:rows},null,2));
+          await writeFile('artifacts/responsive/bundle-report.json',JSON.stringify({totalUncompressedBytes:total,assets:rows},null,2));
+          const largest = rows.find(row=>row.file.endsWith('.js'));
+          if (largest && largest.bytes > 900000) { console.error('A single JavaScript asset exceeds the 900 KB uncompressed budget:',largest); process.exit(1); }
+          NODE
+      - name: Upload responsive screenshots and bundle report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clubhouse-responsive-qa
+          path: artifacts/responsive/
+          if-no-files-found: warn
