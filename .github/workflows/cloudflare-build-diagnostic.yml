@@ -12,10 +12,10 @@ permissions:
   contents: read
 
 jobs:
-  retrieve-build-logs:
+  inspect-build-configuration:
     runs-on: ubuntu-latest
     steps:
-      - name: Retrieve failed Cloudflare Workers Build logs
+      - name: Inspect Cloudflare Worker build configuration
         env:
           CF_BUILDS_TOKEN: ${{ secrets.CLOUDFLARE_BUILDS_API_TOKEN }}
         run: |
@@ -25,13 +25,20 @@ jobs:
             exit 1
           fi
           echo "::add-mask::$CF_BUILDS_TOKEN"
-          response_file="$(mktemp)"
-          status="$(curl --silent --show-error --output "$response_file" --write-out '%{http_code}' \
+          base="https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4"
+          scripts="$(curl --silent --show-error --fail \
             --header "Authorization: Bearer $CF_BUILDS_TOKEN" \
-            --header "Accept: application/json" \
-            --header "Content-Type: application/json" \
-            "https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4/builds/builds/2363e353-766b-452f-ba0a-75f35986f348/logs")"
-          echo "Cloudflare API HTTP status: $status"
-          cat "$response_file"
-          rm -f "$response_file"
-          test "$status" = "200"
+            "$base/workers/scripts")"
+          echo "Worker script identifiers:"
+          echo "$scripts" | jq -r '.result[] | select(.id == "the-ukaegbu-s-club-house" or .id == "the-ukaegbu-s-club-house") | {id,name}'
+          tag="$(echo "$scripts" | jq -er '.result[] | select(.id == "the-ukaegbu-s-club-house" or .id == "the-ukaegbu-s-club-house") | .id' | head -n1)"
+          if [ -z "$tag" ]; then
+            echo "Could not resolve Worker script tag from the account script list."
+            echo "$scripts" | jq -r '.result[] | [.id,.name] | @tsv'
+            exit 1
+          fi
+          config="$(curl --silent --show-error --fail \
+            --header "Authorization: Bearer $CF_BUILDS_TOKEN" \
+            "$base/builds/workers/$tag")"
+          echo "Cloudflare Workers Builds configuration (secret values excluded):"
+          echo "$config" | jq '{success,errors,messages,result:{git_repository:.result.git_repository,production_settings:(.result.production_settings|{build_command,deploy_command,root_directory,build_caching_enabled}),previews_enabled:.result.previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,root_directory,build_caching_enabled})}}'
