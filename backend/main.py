@@ -267,9 +267,8 @@ async def gemini_with_fallback(
             # a transient transport interruption from a provider/model outage.
             # Use a shorter retry budget so voice-chat does not stall children.
             transport_abort = "transport error (aborterror)" in detail
-            retry_same_model = exc.status_code == 429 or (
-                exc.status_code in (502, 503, 504)
-                and ("transport error" not in detail or transport_abort)
+            retry_same_model = exc.status_code in (502, 503, 504) and (
+                "transport error" not in detail or transport_abort
             )
             if retry_same_model:
                 delay = 1.2 if exc.status_code == 429 else (0.35 if transport_abort else 0.55)
