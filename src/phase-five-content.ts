@@ -1,5 +1,3 @@
-import type { Lesson } from "./types";
-
 /**
  * Phase five: curriculum-linked learning extensions.
  * Keep lesson data separate from the app shell so new learning can be added
