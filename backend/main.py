@@ -261,15 +261,22 @@ async def gemini_with_fallback(
                 raise
             # Retry one short-lived provider overload/timeout before switching
             # models. Keep the retry bounded so a slow model cannot stall a child.
+            detail = str(exc.detail).lower()
+            # Cloudflare Workers can occasionally abort an otherwise valid
+            # outbound Gemini request. A single bounded retry helps distinguish
+            # a transient transport interruption from a provider/model outage.
+            # Use a shorter retry budget so voice-chat does not stall children.
+            transport_abort = "transport error (aborterror)" in detail
             retry_same_model = exc.status_code == 429 or (
                 exc.status_code in (502, 503, 504)
-                and "transport error" not in str(exc.detail).lower()
+                and ("transport error" not in detail or transport_abort)
             )
             if retry_same_model:
-                delay = 1.2 if exc.status_code == 429 else 0.55
+                delay = 1.2 if exc.status_code == 429 else (0.35 if transport_abort else 0.55)
                 await asyncio.sleep(delay)
+                retry_timeout = min(model_timeout, 12) if transport_abort else model_timeout
                 try:
-                    return await gemini(api_key, model, body, model_timeout), model
+                    return await gemini(api_key, model, body, retry_timeout), model
                 except HTTPException as retry_exc:
                     last_error = retry_exc
                     if retry_exc.status_code not in (429, 502, 503, 504):
