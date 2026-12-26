@@ -46,9 +46,7 @@ for (const viewport of [
   const guideLauncher = page.getByRole("button", { name: "Open your learning guide" });
   await guideLauncher.waitFor({ state: "visible" });
   await guideLauncher.click();
-  await page.getByRole("region", { name: "Club House learning guide" }).waitFor().catch(async () => {
-    await page.locator(".nc-guide-panel").waitFor();
-  });
+  await page.locator(".nc-guide-panel").waitFor();
   await page.locator("#nc-guide-question").fill("Why do plants need sunlight?");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
