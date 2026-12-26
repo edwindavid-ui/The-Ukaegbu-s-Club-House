@@ -84,13 +84,6 @@ jobs:
             exit 1
           fi
           echo "Cloudflare Account API token verified."
-      - name: Apply Neon PostgreSQL schema and configure Worker secret
-        if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.NEON_DATABASE_URL != ''
-        run: |
-          set -euo pipefail
-          node scripts/migrate-neon.mjs
-          printf '%s' "$NEON_DATABASE_URL" | npx wrangler versions secret put DATABASE_URL
-          echo "Neon PostgreSQL schema applied and DATABASE_URL configured on the public Worker."
       - name: Create a persistent JWT signing secret once
         if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.NEON_DATABASE_URL != ''
         env:
@@ -98,7 +91,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          secret_list=$(npx wrangler versions secret list --latest-version)
+          secret_list=$(npx wrangler secret list --format json)
           for secret_name in AUTH_JWT_SECRET AUTH_PASSWORD_PEPPER; do
             if ! printf '%s' "$secret_list" | jq -e --arg name "$secret_name" 'any(.[]; .name == $name)' >/dev/null; then
               openssl rand -hex 32 | npx wrangler versions secret put "$secret_name"
@@ -107,6 +100,13 @@ jobs:
               echo "Persistent $secret_name already exists; leaving it unchanged."
             fi
           done
+      - name: Apply Neon PostgreSQL schema and configure Worker secret
+        if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.NEON_DATABASE_URL != ''
+        run: |
+          set -euo pipefail
+          node scripts/migrate-neon.mjs
+          printf '%s' "$NEON_DATABASE_URL" | npx wrangler versions secret put DATABASE_URL
+          echo "Neon PostgreSQL schema applied and DATABASE_URL configured on the public Worker."
       - name: Deploy private FastAPI Worker first
         if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.NEON_DATABASE_URL != ''
         working-directory: backend
