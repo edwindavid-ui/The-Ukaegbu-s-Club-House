@@ -42,8 +42,9 @@ export async function speakWithNaturalVoice(
     return preferredFemaleVoices.some(preferredName => name.includes(preferredName));
   });
   const explicitlyFemale = englishVoices.find(voice => /female/i.test(voice.name));
-  const voice = preferred || explicitlyFemale;
-  // Do not silently choose a random or male system voice if no suitable voice exists.
+  const voice = preferred || explicitlyFemale || englishVoices.find(candidate => candidate.default) || englishVoices[0];
+  // Prefer named premium voices, but keep speech available when iOS only exposes
+  // its standard English system voice.
   if (!voice) return false;
 
   const utterance = new SpeechSynthesisUtterance(text.slice(0, 1800));
