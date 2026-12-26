@@ -89,7 +89,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/migrate-neon.mjs
-          printf '%s' "$NEON_DATABASE_URL" | npx wrangler secret put DATABASE_URL
+          printf '%s' "$NEON_DATABASE_URL" | npx wrangler versions secret put DATABASE_URL
           echo "Neon PostgreSQL schema applied and DATABASE_URL configured on the public Worker."
       - name: Create a persistent JWT signing secret once
         if: steps.freshness.outputs.current == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.NEON_DATABASE_URL != ''
@@ -98,10 +98,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          secret_list=$(npx wrangler secret list --format json)
+          secret_list=$(npx wrangler versions secret list --latest-version)
           for secret_name in AUTH_JWT_SECRET AUTH_PASSWORD_PEPPER; do
             if ! printf '%s' "$secret_list" | jq -e --arg name "$secret_name" 'any(.[]; .name == $name)' >/dev/null; then
-              openssl rand -hex 32 | npx wrangler secret put "$secret_name"
+              openssl rand -hex 32 | npx wrangler versions secret put "$secret_name"
               echo "Created persistent $secret_name in Cloudflare."
             else
               echo "Persistent $secret_name already exists; leaving it unchanged."
