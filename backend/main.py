@@ -26,7 +26,7 @@ VOICE_MODEL = "gemini-3.8-flash"
 TTS_MODEL = "gemini-3.8-flash-tts"
 TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.5-flash-lite"]))
 VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.5-flash-lite"]))
-TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-tts", "gemini-2.5-pro-tts"]))
+TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"]))
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
     "Perform as a warm, natural, expressive female educator and friendly conversation partner. "
