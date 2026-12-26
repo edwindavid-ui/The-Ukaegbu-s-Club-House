@@ -278,3 +278,31 @@ def test_legacy_gemini_tts_pcm_is_wrapped_as_a_valid_wav():
     assert audio is not None
     assert audio.startswith(b"RIFF")
     assert audio[8:12] == b"WAVE"
+
+
+def test_gemini_retries_transient_worker_abort_before_using_backup(monkeypatch):
+    calls = {"primary-model": 0}
+    timeouts = []
+
+    async def fake_gemini(api_key, model, body, timeout=10):
+        if model == "primary-model":
+            calls[model] += 1
+            timeouts.append(timeout)
+            if calls[model] == 1:
+                from fastapi import HTTPException
+                raise HTTPException(503, "Gemini backend transport error (AbortError).")
+        return {"candidates": [{"content": {"parts": [{"text": "transport recovered"}]}}]}
+
+    monkeypatch.setattr(main, "gemini", fake_gemini)
+    payload, selected = asyncio.run(
+        main.gemini_with_fallback(
+            "test-key",
+            {"contents": []},
+            ["primary-model", "backup-model"],
+            timeout=24,
+        )
+    )
+    assert selected == "primary-model"
+    assert calls["primary-model"] == 2
+    assert timeouts == [24, 12]
+    assert main.response_text(payload) == "transport recovered"
