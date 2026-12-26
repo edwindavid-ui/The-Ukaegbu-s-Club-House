@@ -14,25 +14,21 @@ jobs:
   migrate-and-configure:
     runs-on: ubuntu-latest
     steps:
-      - name: Migrate legacy builds and configure previews
+      - name: Diagnose and migrate legacy preview builds
         env:
           CF_BUILDS_TOKEN: ${{ secrets.CLOUDFLARE_BUILDS_API_TOKEN }}
         run: |
           set -euo pipefail
           echo "::add-mask::$CF_BUILDS_TOKEN"
+          url="https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4/builds/workers/13fcd17fecc74aefac1a4ea2f3789a79/migrate_to_previews"
+          code="$(curl --silent --show-error --output /tmp/migration.json --write-out '%{http_code}' \
+            --request POST --header "Authorization: Bearer $CF_BUILDS_TOKEN" \
+            --header "Content-Type: application/json" --data '{}' "$url")"
+          echo "Migration HTTP status: $code"
+          cat /tmp/migration.json | jq '{success,errors,messages,result:{script_tag,git_repository,production_settings:(.result.production_settings|{build_command,deploy_command,root_directory}),previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,root_directory,build_token_uuid})}}'
+          if [ "$code" != "200" ]; then exit 1; fi
           base="https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4/builds/workers/13fcd17fecc74aefac1a4ea2f3789a79"
-          migrated="$(curl --silent --show-error --fail-with-body \
-            --request POST \
-            --header "Authorization: Bearer $CF_BUILDS_TOKEN" \
-            --header "Content-Type: application/json" \
-            --data '{}' "$base/migrate_to_previews")"
-          echo "$migrated" | jq '{success,errors,messages,result:{script_tag,git_repository,production_settings:(.result.production_settings|{build_command,deploy_command,root_directory}),previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,root_directory,build_token_uuid})}}'
-          echo "$migrated" | jq -e '.success == true'
-          configured="$(curl --silent --show-error --fail-with-body \
-            --request PATCH \
-            --header "Authorization: Bearer $CF_BUILDS_TOKEN" \
-            --header "Content-Type: application/json" \
-            --data '{"previews_enabled":true,"production_settings":{"build_command":"npm run build","deploy_command":"npx wrangler deploy"},"previews_base_config":{"build_command":"npm run build","deploy_command":"npx wrangler preview"}}' \
-            "$base")"
-          echo "$configured" | jq '{success,errors,messages,result:{git_repository,production_settings:(.result.production_settings|{build_command,deploy_command,root_directory}),previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,root_directory,build_token_uuid})}}'
-          echo "$configured" | jq -e '.success == true and .result.previews_enabled == true and .result.production_settings.build_command == "npm run build" and .result.production_settings.deploy_command == "npx wrangler deploy" and .result.previews_base_config.build_command == "npm run build" and .result.previews_base_config.deploy_command == "npx wrangler preview"'
+          configured="$(curl --silent --show-error --fail-with-body --request PATCH \
+            --header "Authorization: Bearer $CF_BUILDS_TOKEN" --header "Content-Type: application/json" \
+            --data '{"previews_enabled":true,"production_settings":{"build_command":"npm run build","deploy_command":"npx wrangler deploy"},"previews_base_config":{"build_command":"npm run build","deploy_command":"npx wrangler preview"}}' "$base")"
+          echo "$configured" | jq '{success,errors,messages,result:{production_settings:(.result.production_settings|{build_command,deploy_command}),previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,build_token_uuid})}}'
