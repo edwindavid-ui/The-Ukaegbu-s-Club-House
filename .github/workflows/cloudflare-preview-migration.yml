@@ -1,4 +1,4 @@
-name: Migrate Cloudflare Worker Previews
+name: Configure Cloudflare Worker Previews
 
 on:
   push:
@@ -11,26 +11,21 @@ permissions:
   contents: read
 
 jobs:
-  migrate-and-configure:
+  configure:
     runs-on: ubuntu-latest
     steps:
-      - name: Migrate the correct Worker to Previews
+      - name: Correct production and preview build settings
         env:
           CF_BUILDS_TOKEN: ${{ secrets.CLOUDFLARE_BUILDS_API_TOKEN }}
         run: |
           set -euo pipefail
           echo "::add-mask::$CF_BUILDS_TOKEN"
           base="https://api.cloudflare.com/client/v4/accounts/83946311aa3e1ba65ef83603c1adafc4/builds/workers/d3bad95624e2499dae96b1af827e2d03"
-          code="$(curl --silent --show-error --output /tmp/migration.json --write-out '%{http_code}' \
-            --request POST --header "Authorization: Bearer $CF_BUILDS_TOKEN" \
-            --header "Content-Type: application/json" --data '{}' "$base/migrate_to_previews")"
-          echo "Migration HTTP status: $code"
-          cat /tmp/migration.json | jq '{success,errors,messages,result:{script_tag,git_repository,production_settings:(.result.production_settings|{build_command,deploy_command,root_directory,build_token_uuid}),previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,root_directory,build_token_uuid,proposed_deploy_command})}}'
-          test "$code" = "200"
-          migrated="$(cat /tmp/migration.json)"
-          echo "$migrated" | jq -e '.success == true'
-          configured="$(curl --silent --show-error --fail-with-body --request PATCH \
+          response="$(curl --silent --show-error --fail-with-body --request PATCH \
             --header "Authorization: Bearer $CF_BUILDS_TOKEN" --header "Content-Type: application/json" \
             --data '{"previews_enabled":true,"production_settings":{"build_command":"npm run build","deploy_command":"npx wrangler deploy --config ./wrangler.jsonc"},"previews_base_config":{"build_command":"npm run build","deploy_command":"npx wrangler preview --config ./wrangler.jsonc"}}' "$base")"
-          echo "$configured" | jq '{success,errors,messages,result:{git_repository,production_settings:(.result.production_settings|{build_command,deploy_command,root_directory,build_token_uuid}),previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,root_directory,build_token_uuid})}}'
-          echo "$configured" | jq -e '.success == true and .result.previews_enabled == true and .result.production_settings.build_command == "npm run build" and .result.production_settings.deploy_command == "npx wrangler deploy --config ./wrangler.jsonc" and .result.previews_base_config.build_command == "npm run build" and .result.previews_base_config.deploy_command == "npx wrangler preview --config ./wrangler.jsonc"'
+          echo "$response" | jq '{success,errors,messages,result:{script_tag,production_settings:(.result.production_settings|{build_command,deploy_command,root_directory,build_token_uuid}),previews_enabled,previews_base_config:(.result.previews_base_config|{build_command,deploy_command,root_directory,build_token_uuid})}}'
+          echo "$response" | jq -e '.success == true and .result.previews_enabled == true and .result.production_settings.build_command == "npm run build" and .result.production_settings.deploy_command == "npx wrangler deploy --config ./wrangler.jsonc" and .result.previews_base_config.build_command == "npm run build" and .result.previews_base_config.deploy_command == "npx wrangler preview --config ./wrangler.jsonc"'
+          verified="$(curl --silent --show-error --fail --header "Authorization: Bearer $CF_BUILDS_TOKEN" "$base")"
+          echo "Verified saved settings:"
+          echo "$verified" | jq -e '.result.previews_enabled == true and .result.previews_base_config.build_command == "npm run build" and .result.previews_base_config.deploy_command == "npx wrangler preview --config ./wrangler.jsonc"'
