@@ -24,7 +24,6 @@ html.lenis,html.lenis body { height:auto; }
 .lenis.lenis-smooth { scroll-behavior:auto!important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior:contain; }
 .lenis.lenis-stopped { overflow:hidden; }
-.lenis.lenis-smooth iframe { pointer-events:none; }
 .lh-app-shell { min-height:100svh; overflow:clip; background:var(--lh-paper); color:var(--lh-ink); padding-bottom:calc(104px + env(safe-area-inset-bottom)); }
 .lh-skip { position:fixed; top:10px; left:10px; z-index:1000; padding:12px 16px; border-radius:9px; background:var(--lh-lime); color:var(--lh-ink); transform:translateY(-150%); }
 .lh-skip:focus { transform:none; }
