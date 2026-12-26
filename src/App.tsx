@@ -98,27 +98,44 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
       if (!data) {
         const response = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(term), {
           headers: { Accept: "application/json" },
-          signal: AbortSignal.timeout(9000),
+          signal: AbortSignal.timeout(10000),
         });
-        if (!response.ok) {
-          if (response.status === 404) {
+        if (response.ok) {
+          data = await response.json() as DictionaryEntry[];
+        } else {
+          // Independent Wiktionary fallback broadens coverage for inflections,
+          // contractions, compounds and less common vocabulary.
+          const wikiResponse = await fetch(
+            "https://en.wiktionary.org/api/rest_v1/page/definition/" + encodeURIComponent(term),
+            { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(9000) },
+          );
+          if (wikiResponse.ok) {
+            const wiki = await wikiResponse.json() as Record<string, Array<{ partOfSpeech?: string; definitions?: Array<{ definition?: string; examples?: string[] }> }>>;
+            const meanings = (wiki.en || []).map(group => ({
+              partOfSpeech: group.partOfSpeech || "meaning",
+              definitions: (group.definitions || []).map(item => ({
+                definition: (item.definition || "").replace(/<[^>]*>/g, "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&"),
+                example: item.examples?.[0]?.replace(/<[^>]*>/g, ""),
+              })).filter(item => item.definition),
+            })).filter(group => group.definitions.length);
+            if (meanings.length) data = [{ word: term, meanings }];
+          }
+          if (!data) {
             try {
               const correctionResponse = await fetch(
-                "https://api.datamuse.com/words?sp=" + encodeURIComponent(term) + "&max=5&md=d",
+                "https://api.datamuse.com/words?sp=" + encodeURIComponent(term.replace(/['-]/g, "")) + "&max=8&md=d",
                 { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(6000) },
               );
               if (correctionResponse.ok) {
                 const candidates = await correctionResponse.json() as DictionarySuggestion[];
                 setSuggestions(Array.isArray(candidates) ? candidates.filter(item =>
                   typeof item.word === "string" && /^[a-z]+(?:['-][a-z]+)*$/i.test(item.word) && item.word.toLowerCase() !== term
-                ).slice(0, 5) : []);
+                ).slice(0, 6) : []);
               }
             } catch {}
-            throw new Error("We couldn't find “" + term + "”. Check the spelling or choose a suggestion below.");
+            throw new Error("We couldn't find “" + term + "” in either dictionary. Check the spelling or try a simpler form.");
           }
-          throw new Error("The dictionary is taking a little break. Please try again.");
         }
-        data = await response.json() as DictionaryEntry[];
         if (!Array.isArray(data) || !data.length) throw new Error("No definition was found for that word.");
         try { localStorage.setItem(key, JSON.stringify({ saved: Date.now(), data })); } catch {}
       }
@@ -200,7 +217,7 @@ function DictionaryLookup({ ageBand }: { ageBand: AgeBand }) {
       </div>
       {entry.meanings?.slice(0, 3).map((meaning, i) => <div className="nc-dictionary-meaning" key={meaning.partOfSpeech + i}><b>{meaning.partOfSpeech}</b><ol>{meaning.definitions.slice(0, 2).map((definition, j) => <li key={j}>{definition.definition}{definition.example && <em>“{definition.example}”</em>}</li>)}</ol></div>)}
     </div>}
-    <div className="nc-dictionary-foot"><span>Definitions and pronunciation: Free Dictionary API. Spelling suggestions: Datamuse. Speech uses available device voices when audio is not supplied.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q=" + encodeURIComponent(normalizeWord(word) || "")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
+    <div className="nc-dictionary-foot"><span>Definitions: Free Dictionary API and Wiktionary. Spelling suggestions: Datamuse. Pronunciation uses dictionary audio or an available English device voice.</span><a className="nc-pen-underline" href={"https://www.oxfordlearnersdictionaries.com/search/english/?q=" + encodeURIComponent(normalizeWord(word) || "")} target="_blank" rel="noreferrer">Check Oxford Learner’s Dictionaries ↗</a></div>
   </section>;
 }
 
@@ -282,7 +299,7 @@ export default function App() {
   return <div className="nc-app"><CursorRing/>
     <a className="nc-skip" href="#main-content">Skip to content</a><Glass className="nc-header-glass" optics={NAV_GLASS} style={{position:"sticky",top:0,zIndex:30,background:"rgba(247,251,247,.24)",borderRadius:0}}><header className="nc-header"><button className="nc-wordmark nc-arrow-relay" onClick={()=>navigate("home")}>THE UKAEGBU’S <span><RollLetters text="CLUB HOUSE"/></span></button><button className="nc-age-switch" onClick={()=>{setAgeBand(null);setSelected(null)}}>{ageBand==="explorers"?"Ages 5–7":"Ages 9–12"}</button></header></Glass>
     <main className="nc-main" id="main-content">
-      {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="home"?<section className="nc-home"><p className="nc-eyebrow">A WORLD OF CURIOSITY</p><h1>What will you<br/><em><RollLetters text="discover today?"/></em></h1><p className="nc-lead">Explore ideas, learn something new, and put your knowledge to the test.</p><div className="nc-home-hero"><div className="nc-home-hero-copy"><span>CURIOUS MINDS START HERE</span><strong>See it. Explore it. Understand it.</strong><p>Real-world pictures, guided discoveries, age-aware challenges and games make every new idea easier to explore.</p><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Start exploring</button></div><figure><img src={lessons.find(item=>item.id==="space")?.img||lessons[0].img} alt="Earth seen from space" loading="eager"/><figcaption>Our world is full of things to discover.</figcaption></figure></div><div className="nc-progress"><div><span>YOUR DISCOVERIES</span><b>{completed.length} / {lessons.length} completed</b></div><div className="nc-progress-track nc-tracing-line"><span style={{width:`${Math.min(100,completed.length/lessons.length*100)}%`}}/></div></div>{savedLessons.length>0&&<section className="nc-saved-section" aria-label="Saved discoveries"><div className="nc-saved-heading"><div><p className="nc-eyebrow">YOUR LITTLE LIBRARY</p><h2>Saved for later</h2></div><span>{savedLessons.length} saved</span></div><div className="nc-saved-list">{lessons.filter(item=>savedLessons.includes(item.id)).map(item=><article className="nc-saved-item" key={item.id}><button type="button" className="nc-saved-open" onClick={()=>{setSelected(item);window.scrollTo({top:0,behavior:"smooth"})}}><span>{item.tag}</span><strong>{item.title}</strong><small>{completed.includes(item.id)?"Completed":"Ready when you are"}</small></button><button type="button" className="nc-save-button is-saved" aria-label={`Remove ${item.title} from saved discoveries`} title="Remove saved discovery" onClick={()=>toggleSavedLesson(item.id)}>♥</button></article>)}</div></section>}<div className="nc-home-actions"><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Explore lessons</button><button className="nc-button nc-secondary" onClick={()=>navigate("play")}>Go to games</button></div><div className="nc-feature-grid"><button onClick={()=>navigate("learn")}><span>01</span><strong>Discover</strong><small>Stories, science, maths and more.</small></button><button onClick={()=>navigate("play")}><span>02</span><strong>Games Arcade</strong><small>Chess, word play and strategy worlds.</small></button><button onClick={()=>navigate("ask")}><span>03</span><strong>Ask</strong><small>Talk through a question with your guide.</small></button></div></section>
+      {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="home"?<section className="nc-home"><p className="nc-eyebrow">A WORLD OF CURIOSITY</p><h1>What will you<br/><em>discover today?</em></h1><p className="nc-lead">Explore ideas, learn something new, and put your knowledge to the test.</p><div className="nc-home-hero"><div className="nc-home-hero-copy"><span>CURIOUS MINDS START HERE</span><strong>See it. Explore it. Understand it.</strong><p>Real-world pictures, guided discoveries, age-aware challenges and games make every new idea easier to explore.</p><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Start exploring</button></div><figure><img src={lessons.find(item=>item.id==="space")?.img||lessons[0].img} alt="Earth seen from space" loading="eager"/><figcaption>Our world is full of things to discover.</figcaption></figure></div><div className="nc-progress"><div><span>YOUR DISCOVERIES</span><b>{completed.length} / {lessons.length} completed</b></div><div className="nc-progress-track nc-tracing-line"><span style={{width:`${Math.min(100,completed.length/lessons.length*100)}%`}}/></div></div>{savedLessons.length>0&&<section className="nc-saved-section" aria-label="Saved discoveries"><div className="nc-saved-heading"><div><p className="nc-eyebrow">YOUR LITTLE LIBRARY</p><h2>Saved for later</h2></div><span>{savedLessons.length} saved</span></div><div className="nc-saved-list">{lessons.filter(item=>savedLessons.includes(item.id)).map(item=><article className="nc-saved-item" key={item.id}><button type="button" className="nc-saved-open" onClick={()=>{setSelected(item);window.scrollTo({top:0,behavior:"smooth"})}}><span>{item.tag}</span><strong>{item.title}</strong><small>{completed.includes(item.id)?"Completed":"Ready when you are"}</small></button><button type="button" className="nc-save-button is-saved" aria-label={`Remove ${item.title} from saved discoveries`} title="Remove saved discovery" onClick={()=>toggleSavedLesson(item.id)}>♥</button></article>)}</div></section>}<div className="nc-home-actions"><button className="nc-button nc-primary" onClick={()=>navigate("learn")}>Explore lessons</button><button className="nc-button nc-secondary" onClick={()=>navigate("play")}>Go to games</button></div><div className="nc-feature-grid"><button onClick={()=>navigate("learn")}><span>01</span><strong>Discover</strong><small>Stories, science, maths and more.</small></button><button onClick={()=>navigate("play")}><span>02</span><strong>Games Arcade</strong><small>Chess, word play and strategy worlds.</small></button><button onClick={()=>navigate("ask")}><span>03</span><strong>Ask</strong><small>Talk through a question with your guide.</small></button></div></section>
       :page==="learn"?<section className="nc-discover"><p className="nc-eyebrow">THE LEARNING LIBRARY</p><h1>Choose a discovery.</h1><div className="nc-filters"><label className="nc-sr" htmlFor="nc-search">Search lessons</label><input id="nc-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search a topic…"/><label className="nc-sr" htmlFor="nc-subject">Filter by subject</label><select id="nc-subject" value={subject} onChange={e=>setSubject(e.target.value)}>{subjects.map(s=><option key={s}>{s}</option>)}</select></div><div className="nc-lesson-grid">{visible.map(l=><article className="nc-card nc-lift-tilt" key={l.id}><button type="button" className="nc-card-open" onClick={()=>{setSelected(l);window.scrollTo({top:0,behavior:"smooth"})}}>{l.img&&<img src={l.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}<span>{l.tag}</span><strong>{l.title}</strong><small>{l.intro}</small><b>{completed.includes(l.id)?"Completed":"Open discovery"}</b></button><button type="button" className={`nc-save-button ${savedLessons.includes(l.id)?"is-saved":""}`} aria-label={savedLessons.includes(l.id)?`Remove ${l.title} from saved discoveries`:`Save ${l.title} for later`} aria-pressed={savedLessons.includes(l.id)} onClick={()=>toggleSavedLesson(l.id)}>{savedLessons.includes(l.id)?"♥":"♡"}</button></article>)}</div>{visible.length===0&&<p className="nc-muted">No lessons match that search. Try another word.</p>}</section>
       :page==="play"?<section className="nc-games"><p className="nc-eyebrow">THE GAME ROOM</p><h1>Play with purpose.</h1><p className="nc-lead">Take a break, practise strategy and challenge yourself.</p><Suspense fallback={<Loading/>}><GameWorlds ageBand={ageBand==="explorers"?"5–7":"9–12"} onGuide={(question)=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:question}))}/></Suspense></section>
       :<section className="nc-ask-page"><p className="nc-eyebrow">YOUR LEARNING COMPANION</p><h1>Wonder about something?</h1><p className="nc-lead">The Club House Guide follows you around the site. It can explain a lesson, offer a hint while you play, or help you explore a new idea.</p><button className="nc-button nc-primary" onClick={()=>window.dispatchEvent(new Event("clubhouse-open-guide"))}>Start a conversation</button></section>}
