@@ -66,6 +66,7 @@ jobs:
             const page = await browser.newPage({viewport:{width:size.width,height:size.height}, isMobile:size.mobile, hasTouch:size.mobile, deviceScaleFactor:size.mobile?2:1});
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
+            if (size.width > 900) await page.emulateMedia({reducedMotion:'no-preference'});
             await page.goto('http://127.0.0.1:4173/', {waitUntil:'networkidle',timeout:45000});
             await page.screenshot({path:'artifacts/responsive/'+size.name+'.png',fullPage:true});
             const result = await page.evaluate(() => ({
