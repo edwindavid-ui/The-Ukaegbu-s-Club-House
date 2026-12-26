@@ -248,6 +248,29 @@ export default function App() {
   const [accountOpen,setAccountOpen]=useState(false);
   const [quickNavOpen,setQuickNavOpen]=useState(true);
   const navTouchStart=useRef<number|null>(null);
+  useEffect(()=>{
+    const move=(event:PointerEvent)=>{
+      if(event.pointerType==="touch")return;
+      const card=(event.target as HTMLElement|null)?.closest<HTMLElement>(".nc-card.nc-lift-tilt");
+      if(!card)return;
+      const rect=card.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      const x=(event.clientX-rect.left)/rect.width-.5;
+      const y=(event.clientY-rect.top)/rect.height-.5;
+      card.style.setProperty("--club-tilt-x",`${(x*5).toFixed(2)}deg`);
+      card.style.setProperty("--club-tilt-y",`${(-y*5).toFixed(2)}deg`);
+    };
+    const reset=(event:PointerEvent)=>{
+      const card=(event.target as HTMLElement|null)?.closest<HTMLElement>(".nc-card.nc-lift-tilt");
+      if(card&&!card.contains(event.relatedTarget as Node|null)){
+        card.style.removeProperty("--club-tilt-x");
+        card.style.removeProperty("--club-tilt-y");
+      }
+    };
+    document.addEventListener("pointermove",move,{passive:true});
+    document.addEventListener("pointerout",reset,{passive:true});
+    return()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerout",reset)};
+  },[]);
   const subjects=useMemo(()=>["All",...Array.from(new Set(lessons.map(l=>l.tag)))],[ ]);
   const visible=useMemo(()=>lessons.filter(l=>(subject==="All"||l.tag===subject)&&((l.title+" "+l.intro+" "+l.tag).toLowerCase().includes(search.toLowerCase()))),[subject,search]);
   function chooseAge(v:AgeBand){setAgeBand(v);setPage("home");setSelected(null);setQuickNavOpen(true);setCompleted(loadCompleted(v));try{localStorage.setItem("ukaegbu-age-band",v)}catch{}}
