@@ -19,6 +19,7 @@ import "./design-system.css";
 import "./clubhouse-experience.css";
 import "./phase-two-experience.css";
 import "./phase-two-finish.css";
+import "./clubhouse-visual-redesign.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask";
