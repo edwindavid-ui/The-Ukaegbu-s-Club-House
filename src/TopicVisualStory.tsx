@@ -68,8 +68,20 @@ function Model({ theme, onSelect }: { theme: Theme; onSelect: (value:string)=>vo
   </group>;
 }
 
+function themeFor(lessonId:string,tag:string):Theme{
+  if(THEMES[lessonId])return THEMES[lessonId];
+  const subject=tag.toLowerCase();
+  if(/math|data|measurement|number|statistics/.test(subject))return {primary:"#7188ad",secondary:"#cbd9eb",accent:"#e4bb70",kind:"data"};
+  if(/money|econom|business|enterprise|finance/.test(subject))return {primary:"#b58b4c",secondary:"#e8d29d",accent:"#6d9b7a",kind:"city"};
+  if(/comput|digital|technology|electric/.test(subject))return {primary:"#668caf",secondary:"#c5d9e8",accent:"#e3b96d",kind:"circuit"};
+  if(/biology|ecology|geography|environment|living|habitat|farming/.test(subject))return {primary:"#57865b",secondary:"#c0d9a0",accent:"#d99a68",kind:"ecosystem"};
+  if(/language|english|literacy|french|story/.test(subject))return {primary:"#8e79aa",secondary:"#d7c9e5",accent:"#d9ad67",kind:"language"};
+  if(/art|design|engineering|material|craft/.test(subject))return {primary:"#ad795f",secondary:"#e2c3a7",accent:"#7e9d9b",kind:"geometry"};
+  if(/health|physical|movement|music|sound/.test(subject))return {primary:"#659783",secondary:"#c3dfcf",accent:"#e1b76e",kind:"growth"};
+  return {primary:"#668f83",secondary:"#c6dcd2",accent:"#e0b66d",kind:"orbit"};
+}
 export default function TopicVisualStory({lessonId,title,tag,image,ageBand}:Props){
-  const theme=THEMES[lessonId]||{primary:"#668f83",secondary:"#c6dcd2",accent:"#e0b66d",kind:"orbit" as const};
+  const theme=themeFor(lessonId,tag);
   const [selected,setSelected]=useState("Observe");
   const description=ageBand==="explorers"?"Drag the model to look around. Tap an object to explore it.":"Rotate the model and select each part to examine how the ideas connect.";
   return <section className="topic-visual-story" aria-label={"Interactive 3D visual story for "+title}>
