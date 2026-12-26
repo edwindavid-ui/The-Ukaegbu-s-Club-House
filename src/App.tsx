@@ -290,11 +290,11 @@ export default function App() {
     return()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerout",reset)};
   },[]);
   const subjects=useMemo(()=>["All",...Array.from(new Set(lessons.map(l=>l.tag)))],[ ]);
-  const normalizedSearch=search.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9\\s-]/g," ").replace(/\\s+/g," ").trim();
+  const normalizedSearch=search.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
   const visible=useMemo(()=>lessons.filter(l=>{
     if(subject!=="All"&&l.tag!==subject)return false;
     if(!normalizedSearch)return true;
-    const haystack=(l.title+" "+l.intro+" "+l.tag+" "+l.id).normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/-/g," ");
+    const haystack=(l.title+" "+l.intro+" "+l.tag+" "+l.id).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/-/g," ");
     return normalizedSearch.split(" ").every(term=>haystack.includes(term));
   }),[subject,normalizedSearch]);
   function chooseAge(v:AgeBand){setAgeBand(v);setPage("home");setSelected(null);setCompleted(loadCompleted(v));try{localStorage.setItem("ukaegbu-age-band",v)}catch{}}
