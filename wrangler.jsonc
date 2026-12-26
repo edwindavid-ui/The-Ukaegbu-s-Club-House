@@ -1,5 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // Explicit root Worker configuration used by Cloudflare preview deployments.
   "name": "the-ukaegbu-s-club-house",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-25",
