@@ -8,6 +8,7 @@ on:
       - "index.html"
       - "package.json"
       - "package-lock.json"
+      - "vite.config.ts"
       - ".github/workflows/frontend-quality.yml"
 
 permissions:
