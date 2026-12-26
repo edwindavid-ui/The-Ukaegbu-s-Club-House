@@ -15,6 +15,7 @@ type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask";
 type Lesson = (typeof lessons)[number];
 const GameWorlds = lazy(() => import("./GameWorlds"));
+const WaterCycleModel = lazy(() => import("./WaterCycleModel"));
 const AuthPanel = lazy(() => import("./AuthPanel"));
 const NAV_GLASS: Partial<GlassOptics> = { mapSize: 256, depth: 0.22, curvature: 0.34, strength: 0.16, dispersion: 0.18, bend: 0.28, bendWidth: 0.08, frost: 2.2, brightness: 0.12, specular: 1.15, sheen: 0.85, sheenWidth: 2, glow: 0.18, clipToShape: true, softEdge: true };
 
@@ -240,6 +241,7 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
     <DictionaryLookup ageBand={ageBand}/>
     <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
     <TopicReadAloud text={narration} ageBand={ageBand==="explorers"?"5–7":"9–12"}/>
+    {(lesson.id === "water" || lesson.id === "weather") && <Suspense fallback={<div className="nc-loading">Preparing the 3D water-cycle model…</div>}><WaterCycleModel/></Suspense>}
     <button className="nc-button nc-secondary nc-lesson-guide-cta" type="button" onClick={()=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:`Help me understand ${lesson.title}. Give me one age-appropriate explanation and a fun fact.`}))}>Ask the Guide about this lesson</button>
     {lesson.img&&<img className="nc-lesson-image" src={lesson.img} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
     {funFacts[lesson.id]&&<aside className="nc-fun-fact"><span>ONE MORE THING</span><p>{funFacts[lesson.id]}</p></aside>}
