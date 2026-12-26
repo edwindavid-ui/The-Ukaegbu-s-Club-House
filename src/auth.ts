@@ -1,7 +1,32 @@
+import { neon } from "@neondatabase/serverless";
+
 interface D1Result<T = unknown> { results?: T[]; success?: boolean; meta?: { changes?: number } }
 interface D1Statement { bind(...values: unknown[]): D1Statement; first<T = unknown>(): Promise<T | null>; run<T = unknown>(): Promise<D1Result<T>> }
 export interface AuthDatabase { prepare(query: string): D1Statement }
-export interface AuthEnv { AUTH_DB?: AuthDatabase; AUTH_JWT_SECRET?: string; AUTH_PASSWORD_PEPPER?: string; API_RATE_LIMITER?: { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> } }
+export interface AuthEnv { DATABASE_URL?: string; AUTH_JWT_SECRET?: string; AUTH_PASSWORD_PEPPER?: string; API_RATE_LIMITER?: { limit(input: { key: string; delta?: number }): Promise<{ success: boolean }> } }
+
+function createAuthDatabase(connectionString: string): AuthDatabase {
+  const sql = neon(connectionString, { fullResults: true });
+  return {
+    prepare(query: string): D1Statement {
+      let values: unknown[] = [];
+      const postgresQuery = query.replace(/\\?/g, () => "$" + (valuesIndex++));
+      let valuesIndex = 0;
+      const statement: D1Statement = {
+        bind(...bound: unknown[]) { values = bound; valuesIndex = 0; return statement; },
+        async first<T>() {
+          const result = await sql.query(postgresQuery, values);
+          return (result.rows[0] as T | undefined) ?? null;
+        },
+        async run<T>() {
+          const result = await sql.query(postgresQuery, values);
+          return { meta: { changes: result.rowCount ?? result.rows.length } } as D1Result<T>;
+        }
+      };
+      return statement;
+    }
+  };
+}
 
 const ISSUER = "https://the-ukaegbu-s-club-house.princendukaihe799.workers.dev";
 const AUDIENCE = "ukaegbu-club-house-web";
@@ -176,10 +201,11 @@ async function enforceRateLimit(env: AuthEnv, request: Request, keySuffix: strin
 }
 async function getAuthenticatedUser(request: Request, env: AuthEnv): Promise<{ id: string; email: string; role: "parent" } | null> {
   const token = cookieValue(request, "clubhouse_access");
-  if (!token || !env.AUTH_JWT_SECRET || !env.AUTH_DB) return null;
+  if (!token || !env.AUTH_JWT_SECRET || !env.DATABASE_URL) return null;
+  const db = createAuthDatabase(env.DATABASE_URL);
   const claims = await verifyAccessToken(token, env.AUTH_JWT_SECRET);
   if (!claims) return null;
-  const session = await env.AUTH_DB.prepare("SELECT s.id, s.user_id, s.expires_at, s.revoked_at, u.email, u.role FROM auth_sessions s JOIN auth_users u ON u.id = s.user_id WHERE s.id = ? LIMIT 1").bind(claims.sid).first<{ id: string; user_id: string; expires_at: number; revoked_at: number | null; email: string; role: string }>();
+  const session = await db.prepare("SELECT s.id, s.user_id, s.expires_at, s.revoked_at, u.email, u.role FROM auth_sessions s JOIN auth_users u ON u.id = s.user_id WHERE s.id = ? LIMIT 1").bind(claims.sid).first<{ id: string; user_id: string; expires_at: number; revoked_at: number | null; email: string; role: string }>();
   if (!session || session.user_id !== claims.sub || session.revoked_at !== null || session.expires_at <= Math.floor(Date.now() / 1000) || session.role !== "parent") return null;
   return { id: session.user_id, email: session.email, role: "parent" };
 }
@@ -188,8 +214,9 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
   let stage = "configuration";
   try {
   if (!path.startsWith("/api/auth/")) return null;
-  if (!env.AUTH_DB || !env.AUTH_JWT_SECRET || env.AUTH_JWT_SECRET.length < 32 || !env.AUTH_PASSWORD_PEPPER || env.AUTH_PASSWORD_PEPPER.length < 32) {
-    console.error(JSON.stringify({ event: "auth_configuration_missing", databaseBound: Boolean(env.AUTH_DB), jwtSecretPresent: Boolean(env.AUTH_JWT_SECRET), jwtSecretLengthValid: Boolean(env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32), passwordPepperPresent: Boolean(env.AUTH_PASSWORD_PEPPER), passwordPepperLengthValid: Boolean(env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32) }));
+  const db = env.DATABASE_URL ? createAuthDatabase(env.DATABASE_URL) : null;
+  if (!db || !env.AUTH_JWT_SECRET || env.AUTH_JWT_SECRET.length < 32 || !env.AUTH_PASSWORD_PEPPER || env.AUTH_PASSWORD_PEPPER.length < 32) {
+    console.error(JSON.stringify({ event: "auth_configuration_missing", databaseBound: Boolean(env.DATABASE_URL), jwtSecretPresent: Boolean(env.AUTH_JWT_SECRET), jwtSecretLengthValid: Boolean(env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32), passwordPepperPresent: Boolean(env.AUTH_PASSWORD_PEPPER), passwordPepperLengthValid: Boolean(env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32) }));
     return response({ error: "Account services are temporarily unavailable. Please try again later.", code: "AUTH_CONFIGURATION_MISSING" }, 503);
   }
   stage = "request_validation";
@@ -212,11 +239,11 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
   if (route === "/logout") {
     stage = "logout";
     const refresh = parseRefresh(cookieValue(request, "clubhouse_refresh"));
-    if (refresh) await env.AUTH_DB.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), refresh.sessionId).run();
+    if (refresh) await db.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), refresh.sessionId).run();
     const token = cookieValue(request, "clubhouse_access");
     if (token) {
       const claims = await verifyAccessToken(token, env.AUTH_JWT_SECRET);
-      if (claims) await env.AUTH_DB.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), claims.sid).run();
+      if (claims) await db.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), claims.sid).run();
     }
     return response({ ok: true }, 200, clearCookies());
   }
@@ -225,17 +252,17 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
     stage = "refresh";
     const refresh = parseRefresh(cookieValue(request, "clubhouse_refresh"));
     if (!refresh) return response({ error: "Your session has expired. Please sign in again." }, 401, clearCookies());
-    const session = await env.AUTH_DB.prepare("SELECT s.id, s.user_id, s.refresh_hash, s.expires_at, s.revoked_at, u.email, u.role FROM auth_sessions s JOIN auth_users u ON u.id = s.user_id WHERE s.id = ? LIMIT 1").bind(refresh.sessionId).first<{ id: string; user_id: string; refresh_hash: string; expires_at: number; revoked_at: number | null; email: string; role: string }>();
+    const session = await db.prepare("SELECT s.id, s.user_id, s.refresh_hash, s.expires_at, s.revoked_at, u.email, u.role FROM auth_sessions s JOIN auth_users u ON u.id = s.user_id WHERE s.id = ? LIMIT 1").bind(refresh.sessionId).first<{ id: string; user_id: string; refresh_hash: string; expires_at: number; revoked_at: number | null; email: string; role: string }>();
     const now = Math.floor(Date.now() / 1000);
     if (!session || session.revoked_at !== null || session.expires_at <= now || session.role !== "parent") return response({ error: "Your session has expired. Please sign in again." }, 401, clearCookies());
     const suppliedHash = await sha256(refresh.secret);
     if (!constantTimeEqual(encoder.encode(suppliedHash), encoder.encode(session.refresh_hash))) {
-      await env.AUTH_DB.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(now, refresh.sessionId).run();
+      await db.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(now, refresh.sessionId).run();
       return response({ error: "This session could not be renewed. Please sign in again." }, 401, clearCookies());
     }
     const nextSecret = b64url(crypto.getRandomValues(new Uint8Array(32)));
     const nextRefresh = sessionCookie(refresh.sessionId, nextSecret);
-    const update = await env.AUTH_DB.prepare("UPDATE auth_sessions SET refresh_hash = ?, rotated_at = ? WHERE id = ? AND refresh_hash = ? AND revoked_at IS NULL AND expires_at > ?")
+    const update = await db.prepare("UPDATE auth_sessions SET refresh_hash = ?, rotated_at = ? WHERE id = ? AND refresh_hash = ? AND revoked_at IS NULL AND expires_at > ?")
       .bind(await sha256(nextSecret), now, refresh.sessionId, session.refresh_hash, now).run();
     if ((update.meta?.changes || 0) !== 1) return response({ error: "Your session changed. Please sign in again." }, 401, clearCookies());
     const access = await signAccessToken({ sub: session.user_id, sid: session.id, email: session.email, role: "parent", iss: ISSUER, aud: AUDIENCE, iat: now, exp: now + ACCESS_SECONDS, jti: crypto.randomUUID() }, env.AUTH_JWT_SECRET);
@@ -260,7 +287,7 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
     const now = Math.floor(Date.now() / 1000);
     try {
       stage = "user_insert";
-      await env.AUTH_DB.prepare("INSERT INTO auth_users (id, email, password_hash, role, created_at, updated_at) VALUES (?, ?, ?, 'parent', ?, ?)")
+      await db.prepare("INSERT INTO auth_users (id, email, password_hash, role, created_at, updated_at) VALUES (?, ?, ?, 'parent', ?, ?)")
         .bind(userId, email, passwordHash, now, now).run();
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
@@ -271,7 +298,7 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
     let session: { sid: string; refresh: string; expiresAt: number };
     try {
       stage = "registration_session_create";
-      session = await createSession(env.AUTH_DB, { id: userId, email });
+      session = await createSession(db, { id: userId, email });
     } catch (error) {
       console.error(JSON.stringify({
         event: "auth_register_session_failed",
@@ -287,7 +314,7 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
   }
 
   stage = "user_lookup";
-  const user = await env.AUTH_DB.prepare("SELECT id, email, password_hash, role FROM auth_users WHERE email = ? LIMIT 1").bind(email).first<{ id: string; email: string; password_hash: string; role: string }>();
+  const user = await db.prepare("SELECT id, email, password_hash, role FROM auth_users WHERE email = ? LIMIT 1").bind(email).first<{ id: string; email: string; password_hash: string; role: string }>();
   if (!user || user.role !== "parent") {
     await derivePassword(await pepperPassword(password, env.AUTH_PASSWORD_PEPPER), new Uint8Array(16), ITERATIONS, "SHA-512"); // Keep unknown-account login timing close to a real password check.
     return response({ error: "Email or password is incorrect." }, 401);
@@ -296,7 +323,7 @@ export async function handleAuthRequest(request: Request, env: AuthEnv, path: st
   const valid = await verifyPassword(password, user.password_hash, env.AUTH_PASSWORD_PEPPER);
   if (!valid) return response({ error: "Email or password is incorrect." }, 401);
   stage = "login_session_create";
-  const session = await createSession(env.AUTH_DB, user);
+  const session = await createSession(db, user);
   const now = Math.floor(Date.now() / 1000);
   stage = "login_token_sign";
   const access = await signAccessToken({ sub: user.id, sid: session.sid, email: user.email, role: "parent", iss: ISSUER, aud: AUDIENCE, iat: now, exp: now + ACCESS_SECONDS, jti: crypto.randomUUID() }, env.AUTH_JWT_SECRET);
