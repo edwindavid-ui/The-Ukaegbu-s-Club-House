@@ -392,12 +392,6 @@ export default function App() {
   },[]);
 
   useEffect(()=>{
-    const root=document.documentElement;
-    if(appearanceOpen)root.dataset.appearanceOpen="true";else root.removeAttribute("data-appearance-open");
-    return()=>root.removeAttribute("data-appearance-open");
-  },[appearanceOpen]);
-
-  useEffect(()=>{
     const lenis = new Lenis({
       autoRaf: true,
       anchors: true,
