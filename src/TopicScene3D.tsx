@@ -436,6 +436,14 @@ function modelAccuracyNote(lessonId: string): string {
   if (["evidence-lab"].includes(lessonId)) return "The equipment is illustrative. A reliable investigation also needs a clear method, suitable controls, repeated observations and recorded measurements.";
   if (["geography", "earth", "nigeria", "city-planners"].includes(lessonId)) return "This is a schematic landscape, not a geographic map. Locations, distances and building proportions are not to scale.";
   if (["health", "health-body"].includes(lessonId)) return "This is a simplified anatomy illustration. It does not show every structure or represent an individual person's body.";
+  if (["reading", "stories", "languages", "french", "word-builders"].includes(lessonId)) return "The book is a symbolic visual, not a model of how the brain reads or how language is processed. Pronunciation and spelling can vary by word and language.";
+  if (["coding", "engineering", "engineering-design"].includes(lessonId)) return "The components represent a simplified input-process-output system. They are not a running program, circuit schematic or engineering specification.";
+  if (["history", "nigerian-history", "citizenship"].includes(lessonId)) return "This is a conceptual scene, not a reconstruction of a specific historical site, event or cultural artefact. Check dates and primary sources for historical claims.";
+  if (["music", "movement", "sound-music"].includes(lessonId)) return "The wave is an abstract representation of a repeating pattern. It is not a measured audio waveform and does not encode a particular pitch or loudness.";
+  if (["art"].includes(lessonId)) return "This abstract composition illustrates colour, shape and arrangement; it does not represent a specific cultural style or artwork.";
+  if (["materials"].includes(lessonId)) return "This is a simplified visual comparison of material properties. Real materials vary with composition, temperature, processing and test conditions.";
+  if (["systems-thinking"].includes(lessonId)) return "The nodes and links are a schematic system map. Real systems may include delays, feedback loops, dependencies and relationships not shown here.";
+  if (["shapes"].includes(lessonId)) return "The geometric forms are idealised mathematical shapes. Real objects may have manufacturing tolerances, surface texture and measurement uncertainty.";
   return "Interactive learning model: selected shapes and motions illustrate the lesson idea. They are simplified and are not to scale.";
 }
 
@@ -491,7 +499,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
       <button type="button" onClick={() => setRainEnabled(value => !value)} aria-pressed={rainEnabled}>{rainEnabled ? "Pause rainfall" : "Start rainfall"}</button>
     </div>}
     {lessonId === "plants" && <div className="lh-experiment-controls" aria-label="Plant growth experiment">
-      <div><span>GROWTH INVESTIGATION</span><b>{plantWatered && plantSunlight ? "The plant has water and light. Growth conditions are favourable." : plantWatered ? "Water is available, but the plant also needs light." : plantSunlight ? "Light is available, but the plant also needs water." : "The plant has limited water and light, so growth is restricted."}</b></div>
+      <div><span>GROWTH INVESTIGATION</span><b>{plantWatered && plantSunlight ? "Water and light are available. Healthy growth also needs oxygen, suitable temperature and mineral nutrients." : plantWatered ? "Water is available, but the plant also needs light, oxygen, suitable temperature and mineral nutrients." : plantSunlight ? "Light is available, but the plant also needs water, oxygen, suitable temperature and mineral nutrients." : "The plant has limited water and light, so growth is restricted."}</b></div>
       <div className="lh-experiment-actions">
         <button type="button" onClick={() => setPlantWatered(value => !value)} aria-pressed={plantWatered}>{plantWatered ? "Remove water" : "Add water"}</button>
         <button type="button" onClick={() => setPlantSunlight(value => !value)} aria-pressed={plantSunlight}>{plantSunlight ? "Block sunlight" : "Add sunlight"}</button>
