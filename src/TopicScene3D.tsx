@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Shape, BufferGeometry, Vector3 } from "three";
 import type { Group, Mesh } from "three";
 import nigeriaBoundary from "./data/nigeria-boundary.json";
+import nigeriaEcologicalZones from "./data/nigeria-ecological-zones.json";
 
 type NigeriaMapFeature = {
   type: "Feature";
@@ -39,6 +40,30 @@ function MapStroke({ coordinates, color, closed = false, width = 1, z = 0.23 }: 
     : <line geometry={geometry}><lineBasicMaterial color={color} linewidth={width} transparent opacity={0.96} /></line>;
 }
 
+const nigeriaZoneColors: Record<string, string> = Object.fromEntries(
+  nigeriaEcologicalZones.zones.flatMap(zone => zone.states.map(state => [state, zone.color]))
+);
+
+function NigeriaEcologicalZoneLegend() {
+  return <details className="lh-nigeria-zone-details">
+    <summary>Explore Nigeria’s ecological zones and LGA exceptions</summary>
+    <p className="lh-nigeria-zone-intro">State outlines use the predominant agricultural zone. Local Government Areas can belong to a different zone; open each group to see the NAERLS exceptions.</p>
+    <div className="lh-nigeria-zone-grid">
+      {nigeriaEcologicalZones.zones.map(zone => (
+        <section className="lh-nigeria-zone-card" key={zone.id}>
+          <h4><span style={{ backgroundColor: zone.color }} aria-hidden="true" />{zone.name}</h4>
+          <p>{zone.states.length ? zone.states.join(", ") : "Highland pockets in Bauchi, Adamawa, Plateau and Taraba."}</p>
+          <details>
+            <summary>Local exceptions</summary>
+            <p>{zone.lgaExceptions}</p>
+          </details>
+        </section>
+      ))}
+    </div>
+    <p className="lh-nigeria-zone-footnote">Humid Forest includes Lowland Rainforest, Freshwater Swamp Forest and Mangrove Forest/Coastal Vegetation. Mid Altitude is also known as the Jos Plateau. Source: NAERLS National Farmers’ Helpline, 2024.</p>
+  </details>;
+}
+
 function NigeriaStateBoundaries() {
   const [features, setFeatures] = useState<NigeriaMapFeature[]>([]);
   useEffect(() => {
@@ -62,7 +87,7 @@ function NigeriaStateBoundaries() {
         ? [feature.geometry.coordinates]
         : feature.geometry.coordinates;
       return polygons.map((polygon: number[][][], index: number) => (
-        <MapStroke key={feature.properties.code + "-" + index} coordinates={polygon[0]} color="#f7ead0" closed width={1.1} z={0.24} />
+        <MapStroke key={feature.properties.code + "-" + index} coordinates={polygon[0]} color={nigeriaZoneColors[feature.properties.name] || "#f7ead0"} closed width={1.7} z={0.24} />
       ));
     })}
   </group>;
@@ -683,6 +708,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
         <OrbitControls ref={controlsRef} autoRotate={autoRotate && !reducedMotion} autoRotateSpeed={.7} enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.16} rotateSpeed={.66} zoomSpeed={.72}/>
       </Canvas>
     </div>
+    {["geography", "earth", "nigeria", "city-planners"].includes(lessonId) && <NigeriaEcologicalZoneLegend />}
     <div className="lh-model-view-controls" role="group" aria-label="3D model view controls">
       <button type="button" onClick={() => controlsRef.current?.reset()} aria-label="Reset 3D model view">Reset view</button>
       <button type="button" onClick={() => setAutoRotate(value => !value)} aria-pressed={autoRotate} disabled={reducedMotion} aria-label={autoRotate ? "Stop automatic model rotation" : "Start automatic model rotation"}>{autoRotate ? "Stop rotation" : "Auto-rotate"}</button>
