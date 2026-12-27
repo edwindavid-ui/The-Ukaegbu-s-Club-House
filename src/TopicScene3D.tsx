@@ -5,7 +5,7 @@ import type { Group, Mesh } from "three";
 
 type Props = { lessonId: string; active: number; ageBand: "explorers" | "innovators" };
 
-function WaterModel({ active }: { active: number }) {
+function WaterModel({ active, raining }: { active: number; raining:boolean }) {
   const cloud = useRef<Group>(null);
   useFrame(({ clock }) => { if (cloud.current) cloud.current.position.x = Math.sin(clock.elapsedTime * .22) * .32; });
   return <group>
@@ -15,7 +15,7 @@ function WaterModel({ active }: { active: number }) {
     <group ref={cloud} position={[.2,1.35,0]}>
       {[[-.5,0,0],[0,.18,0],[.48,0,0],[.1,-.08,.22]].map(([x,y,z],i)=><mesh key={i} position={[x,y,z]}><sphereGeometry args={[.38,24,18]}/><meshStandardMaterial color="#f4f7f7" roughness={.9}/></mesh>)}
     </group>
-    {Array.from({length:5},(_,i)=><mesh key={i} position={[-.65+i*.32,.55-(active===2?.12:0),.15]} rotation={[0,0,-.25]}><capsuleGeometry args={[.045,.2,5,10]}/><meshStandardMaterial color="#83d8f1" transparent opacity={active===2?.95:.45}/></mesh>)}
+    {raining && Array.from({length:5},(_,i)=><mesh key={i} position={[-.65+i*.32,.55-(active===2?.12:0),.15]} rotation={[0,0,-.25]}><capsuleGeometry args={[.045,.2,5,10]}/><meshStandardMaterial color="#83d8f1" transparent opacity={active===2?.95:.45}/></mesh>)}
     <mesh position={[1.55,-.18,.1]}><coneGeometry args={[.36,.9,5]}/><meshStandardMaterial color="#78a66a"/></mesh>
     <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">EVAPORATION → CONDENSATION → RAIN</span></Html>
   </group>;
@@ -163,8 +163,8 @@ function MultiplicationModel({active}:{active:number}) {
     <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{rows} ROWS × {cols} COLUMNS = {rows*cols}</span></Html>
   </group>;
 }
-function Model({lessonId,active,watered,sunlight}:{lessonId:string;active:number;watered:boolean;sunlight:boolean}) {
-  if(lessonId==="water"||lessonId==="weather") return <WaterModel active={active}/>;
+function Model({lessonId,active,watered,sunlight,raining}:{lessonId:string;active:number;watered:boolean;sunlight:boolean;raining:boolean}) {
+  if(lessonId==="water"||lessonId==="weather") return <WaterModel active={active} raining={raining}/>;
   if(lessonId==="plants") return <PlantModel watered={watered} sunlight={sunlight}/>;
   if(lessonId==="reading"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <ReadingModel active={active}/>;
   if(lessonId==="multiplication"||lessonId==="times-tables") return <MultiplicationModel active={active}/>;
@@ -194,10 +194,14 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
     <div className="lh-topic-canvas">
       <Canvas camera={{position:[0,1.3,5.8],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}>
         <ambientLight intensity={1.15}/><directionalLight position={[4,5,4]} intensity={2.1}/><pointLight position={[-3,2,2]} intensity={1.1} color="#8fc8ff"/>
-        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight}/></Float>
+        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled}/></Float>
         <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.08}/>
       </Canvas>
     </div>
+    {(lessonId === "water" || lessonId === "weather") && <div className="lh-experiment-controls" aria-label="Water cycle investigation">
+      <div><span>WATER CYCLE INVESTIGATION</span><b>{rainEnabled ? "Rain is falling. Water returns to the surface and can collect in rivers and oceans." : "Rain has stopped. Water can still evaporate and condense before precipitation begins again."}</b></div>
+      <button type="button" onClick={() => setRainEnabled(value => !value)} aria-pressed={rainEnabled}>{rainEnabled ? "Pause rainfall" : "Start rainfall"}</button>
+    </div>}
     {lessonId === "plants" && <div className="lh-experiment-controls" aria-label="Plant growth experiment">
       <div><span>GROWTH INVESTIGATION</span><b>{plantWatered && plantSunlight ? "The plant has water and light. Growth conditions are favourable." : plantWatered ? "Water is available, but the plant also needs light." : plantSunlight ? "Light is available, but the plant also needs water." : "The plant has limited water and light, so growth is restricted."}</b></div>
       <div className="lh-experiment-actions">
