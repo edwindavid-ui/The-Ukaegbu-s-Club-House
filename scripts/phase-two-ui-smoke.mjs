@@ -108,6 +108,22 @@ for (const viewport of [
     return !!main && Number.parseFloat(getComputedStyle(main).opacity) >= .99 &&
       getComputedStyle(nav).getPropertyValue("--nav-index").trim() === "1";
   }, null, { timeout: 5000 }).catch(() => failures.push(`${viewport.name}: Library content or active navigation did not settle after the page transition`));
+  const libraryLayout = await page.locator(".lh-lesson-grid").evaluate(grid => {
+    const card = grid.querySelector(".lh-lesson-card");
+    const open = card?.querySelector(".nc-card-open");
+    const image = open?.querySelector("img");
+    return {
+      columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      cardWidth: card?.getBoundingClientRect().width || 0,
+      imageWidth: image?.getBoundingClientRect().width || 0,
+      buttonDisplay: open ? getComputedStyle(open).display : "missing"
+    };
+  });
+  const expectedColumns = viewport.mobile ? 1 : 3;
+  if (libraryLayout.columns !== expectedColumns || libraryLayout.buttonDisplay !== "flex" ||
+      Math.abs(libraryLayout.cardWidth - libraryLayout.imageWidth) > 2) {
+    failures.push(`${viewport.name}: lesson cards are not arranged as a readable ${expectedColumns}-column library: ${JSON.stringify(libraryLayout)}`);
+  }
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
