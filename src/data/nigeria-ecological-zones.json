@@ -1,0 +1,111 @@
+{
+  "source": "National Farmers' Helpline / NAERLS, 'States in Nigeria by Ecological Zone', published 2024-05-09",
+  "sourceUrl": "https://nfhl.naerls.gov.ng/index.php?action=faq&artlang=en&cat=1&id=1",
+  "zones": [
+    {
+      "id": "sahel",
+      "name": "Sahel Savanna",
+      "color": "#d6ad62",
+      "description": "Dry northern belt.",
+      "states": [
+        "Yobe",
+        "Borno"
+      ],
+      "lgaExceptions": "Yobe: Gulani, Gujba, Jakusko and Damaturu are listed under Sudan Savanna. Borno: Shani, Hawul, Bayo, Biu, Kwayakusar, Chibok, Damboa, Gwoza and Askira/Uba are listed under Sudan Savanna."
+    },
+    {
+      "id": "sudan",
+      "name": "Sudan Savanna",
+      "color": "#b98550",
+      "description": "Northern savanna belt.",
+      "states": [
+        "Jigawa",
+        "Kano",
+        "Katsina",
+        "Zamfara",
+        "Sokoto",
+        "Kebbi"
+      ],
+      "lgaExceptions": "Jigawa: Birniwa, Maigatari, Malam-Maduri, Guri and Hadejia are Sahel. Kano: Doguwa, Tudun Wada, Sumaila and Kibiya are Northern Guinea. Katsina: Sabuwa, Dandume, Bakori, Faskari, Funtua, Kankari and Malumfashi are Northern Guinea. Zamfara: Maru, Gusau and Tsare are Northern Guinea. Sokoto: Sabon Birni, Gada and Illela are Sahel. Kebbi: Ngaski and Sakaba are Northern Guinea."
+    },
+    {
+      "id": "northern-guinea",
+      "name": "Northern Guinea Savanna",
+      "color": "#78986d",
+      "description": "Northern-central savanna transition.",
+      "states": [
+        "Kaduna",
+        "Bauchi",
+        "Gombe"
+      ],
+      "lgaExceptions": "Kaduna: Sanga, Jema'a and Jaba are Southern Guinea. Bauchi: Ningi, Warji and Toro are Mid Altitude. Gombe: Nafada and Dukku are Sudan; Shangom, Balanga, Kaltungo and Billiri are Southern Guinea."
+    },
+    {
+      "id": "southern-guinea",
+      "name": "Southern Guinea Savanna",
+      "color": "#4d9990",
+      "description": "Central belt south of the Northern Guinea zone.",
+      "states": [
+        "Niger",
+        "Adamawa"
+      ],
+      "lgaExceptions": "Adamawa: Ganye is Mid Altitude and Toungo is Derived Savanna. Additional local exceptions in Kaduna, Gombe, FCT and Plateau are listed under their state records."
+    },
+    {
+      "id": "derived",
+      "name": "Derived Savanna",
+      "color": "#a96c59",
+      "description": "Transition zone between savanna and humid forest.",
+      "states": [
+        "Nasarawa",
+        "Kwara",
+        "FCT",
+        "Plateau",
+        "Kogi",
+        "Benue",
+        "Taraba",
+        "Oyo",
+        "Osun",
+        "Ogun",
+        "Ekiti",
+        "Enugu"
+      ],
+      "lgaExceptions": "Kwara: Kaiama and Baruten are Northern Guinea. FCT: Gwagwalada is Southern Guinea. Plateau: Jos-East, Bassa, Jos-North, Jos-South, Barkin Ladi and Riyom are Mid Altitude; Kanam is Northern Guinea; Wase is Southern Guinea. Taraba: Zing, Ardo Kola, Jalingo, Yorro, Lau and Karim Lamido are Humid Forest; Sardauna is Mid Altitude. Osun: Oriade, Atakunmasa-East and Ife-Osun are Humid Forest. Ogun: Ogun Waterside, Odo Ogbolu, Shagamu and Ifo are Humid Forest. Enugu: Oji-river, Awgu and Aniri are Humid Forest."
+    },
+    {
+      "id": "humid-forest",
+      "name": "Humid Forest",
+      "color": "#8c5965",
+      "description": "Southern humid forest and coastal belt.",
+      "states": [
+        "Lagos",
+        "Ondo",
+        "Edo",
+        "Delta",
+        "Bayelsa",
+        "Rivers",
+        "Anambra",
+        "Imo",
+        "Ebonyi",
+        "Abia",
+        "Akwa Ibom",
+        "Cross River"
+      ],
+      "lgaExceptions": "Ondo: Owo, Akoko South-West, Akoko South-East, Akoko North-East and Akoko North-West are Derived Savanna. Edo: Owan West, Akoko Edo, Etsako East, Etsako Central and Etsako West are Derived Savanna. Cross River: Yala, Ogoja, Obudu, Bekwara and Obanliku are Derived Savanna. The NAERLS table identifies Aghamelum in Anambra and Izzi, Ishielu and Ohaukwu in Ebonyi as exceptions but does not state their alternate zone."
+    },
+    {
+      "id": "mid-altitude",
+      "name": "Mid Altitude / Jos Plateau",
+      "color": "#8c9da7",
+      "description": "Highland pockets; not a whole-state assignment.",
+      "states": [],
+      "lgaExceptions": "Bauchi: Ningi, Warji and Toro. Adamawa: Ganye. Plateau: Jos-East, Bassa, Jos-North, Jos-South, Barkin Ladi and Riyom. Taraba: Sardauna."
+    }
+  ],
+  "notes": [
+    "The source classifies states by their predominant agricultural ecological zone and then records LGA-level exceptions. State-level colors therefore indicate the predominant zone only; they do not mean every LGA in that state belongs to that zone.",
+    "Humid Forest is further divided into Lowland Rainforest, Freshwater Swamp Forest, and Mangrove Forest/Coastal Vegetation.",
+    "Mid Altitude is also known as the Jos Plateau.",
+    "This is an agricultural ecological-zone classification, not a complete vegetation, climate, or legal land-use map."
+  ]
+}
