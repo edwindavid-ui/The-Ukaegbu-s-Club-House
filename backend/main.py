@@ -18,9 +18,8 @@ from pydantic import BaseModel, ConfigDict, Field
 # The public TypeScript Worker is only a gateway. It forwards this key over
 # a private Cloudflare Service Binding; the browser never receives it.
 ENV_API_KEY = os.getenv("GEMINI_API_KEY", "")
-# Pin production to the stable Gemini 3.8 Flash generation endpoint that has
-# passed the live Worker smoke test. Keep Gemini 4 as a last-resort fallback
-# until its generateContent behavior is verified against this Worker runtime.
+# Prefer the model that passed the latest production quota probe. Keep the
+# 3.8 model as a fallback so a recovered quota can be used without changing code.
 TEXT_MODEL = "gemini-3.5-flash-lite"
 VOICE_MODEL = "gemini-3.5-flash-lite"
 TTS_MODEL = "gemini-3.8-flash-tts"
