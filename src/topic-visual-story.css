@@ -133,3 +133,77 @@
 .lh-topic-model.is-advanced .lh-model-view-controls button[aria-pressed="true"]{background:#d8f36a;color:#142039;border-color:#d8f36a}
 @media(max-width:480px){.lh-model-view-controls{display:grid;grid-template-columns:1fr 1fr}.lh-model-view-controls button{width:100%}}
 @media(prefers-reduced-motion:reduce){.lh-model-view-controls button{transition:none}}
+
+.lh-nigeria-zone-details {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--lh-line, #d9c9bb);
+  border-radius: 16px;
+  background: var(--lh-surface, #fffaf3);
+  color: var(--lh-ink, #302721);
+}
+.lh-nigeria-zone-details > summary,
+.lh-nigeria-zone-card > details > summary {
+  cursor: pointer;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.lh-nigeria-zone-intro,
+.lh-nigeria-zone-footnote {
+  max-width: 78ch;
+  color: var(--lh-muted, #6f625b);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.lh-nigeria-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.lh-nigeria-zone-card {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--lh-line, #d9c9bb) 78%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--lh-surface, #fffaf3) 82%, #e8ded0);
+}
+.lh-nigeria-zone-card h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 7px;
+  font-size: .84rem;
+  line-height: 1.25;
+}
+.lh-nigeria-zone-card h4 span {
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+}
+.lh-nigeria-zone-card p {
+  margin: 0 0 7px;
+  color: var(--lh-muted, #6f625b);
+  font-size: .76rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.lh-nigeria-zone-card > details {
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--lh-line, #d9c9bb) 65%, transparent);
+}
+.lh-nigeria-zone-card > details > summary {
+  font-size: .73rem;
+}
+.lh-nigeria-zone-card > details > p {
+  margin-top: 7px;
+}
+@media(max-width:560px) {
+  .lh-nigeria-zone-grid { grid-template-columns: 1fr; }
+  .lh-nigeria-zone-details { padding: 10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .lh-nigeria-zone-details * { scroll-behavior: auto; }
+}
