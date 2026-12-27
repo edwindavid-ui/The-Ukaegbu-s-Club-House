@@ -194,12 +194,14 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const [switchOpen, setSwitchOpen] = useState(false);
   const [plantWatered, setPlantWatered] = useState(true);
   const [plantSunlight, setPlantSunlight] = useState(true);
-  const [rainEnabled, setRainEnabled] = useState(true);\n  const [highFriction, setHighFriction] = useState(false);
+  const [rainEnabled, setRainEnabled] = useState(true);
+  const [highFriction, setHighFriction] = useState(false);
   useEffect(() => {
     setSwitchOpen(false);
     setPlantWatered(true);
     setPlantSunlight(true);
     setRainEnabled(true);
+    setHighFriction(false);
   }, [lessonId]);
   const modelStage = isCircuit ? (switchOpen ? 1 : 0) : active;
   return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
