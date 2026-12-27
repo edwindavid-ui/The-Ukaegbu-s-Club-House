@@ -896,16 +896,18 @@ html.lenis,html.lenis body{height:auto}
 
 /* Saved discoveries live in the library, not as a second navigation system on Home. */
 .lh-library-saved{margin:30px 0 34px;padding:20px 0 6px;border-top:1px solid var(--lh-line)}
-.lh-saved-card{
+ .lh-saved-card{
+  --slide-parallax:0px;--slide-velocity:0;
   flex:0 0 clamp(220px,25vw,290px);
   min-height:142px;
   display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:9px;
   padding:19px;border:1px solid var(--lh-line);border-radius:16px;
   background:var(--lh-surface);color:var(--lh-ink);text-align:left;
   box-shadow:0 8px 24px rgba(58,30,23,.055);
+  transform:translate3d(var(--slide-parallax),calc(var(--slide-velocity)*-2px),0);
   transition:transform .25s,box-shadow .25s,border-color .25s;
 }
-.lh-saved-card:hover{transform:translateY(-4px);border-color:var(--lh-copper);box-shadow:var(--lh-shadow)}
+.lh-saved-card:hover{transform:translate3d(var(--slide-parallax),calc(var(--slide-velocity)*-2px - 4px),0);border-color:var(--lh-copper);box-shadow:var(--lh-shadow)}
 .lh-saved-card>span{color:var(--lh-red);font-size:8px;font-weight:900;letter-spacing:.14em}
 .lh-saved-card>b{max-width:20ch;font-size:20px;letter-spacing:-.04em;line-height:1.1}
 .lh-saved-card>small{color:var(--lh-muted);font-size:10px;font-weight:750}
