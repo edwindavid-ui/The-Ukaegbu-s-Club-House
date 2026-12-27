@@ -440,7 +440,8 @@ function modelAccuracyNote(lessonId: string): string {
 }
 
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
-  const isCircuit = lessonId === "electricity" || lessonId === "circuit";\n  const animatedModel = ["water", "weather", "space", "electricity", "circuit", "forces", "machines"].includes(lessonId);
+  const isCircuit = lessonId === "electricity" || lessonId === "circuit";
+  const animatedModel = ["water", "weather", "space", "electricity", "circuit", "forces", "machines"].includes(lessonId);
   const [switchOpen, setSwitchOpen] = useState(false);
   const [plantWatered, setPlantWatered] = useState(true);
   const [plantSunlight, setPlantSunlight] = useState(true);
@@ -502,6 +503,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
         {switchOpen ? "Close the switch" : "Open the switch"}
       </button>
     </div>}
-    <p className="lh-topic-model-accuracy" aria-label="Model accuracy note">{modelAccuracyNote(lessonId)}</p>\n    <p className="lh-topic-model-note">{ageBand==="explorers"?"Use one finger to turn the model. What changes when you choose a different stage?":"Rotate the model to inspect its structure. Compare the components and explain how they interact."}</p>
+    <p className="lh-topic-model-accuracy" aria-label="Model accuracy note">{modelAccuracyNote(lessonId)}</p>
+    <p className="lh-topic-model-note">{ageBand==="explorers"?"Use one finger to turn the model. What changes when you choose a different stage?":"Rotate the model to inspect its structure. Compare the components and explain how they interact."}</p>
   </section>;
 }
