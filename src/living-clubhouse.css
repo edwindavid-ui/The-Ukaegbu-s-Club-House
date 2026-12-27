@@ -910,3 +910,7 @@ html.lenis,html.lenis body{height:auto}
 .lh-saved-card>b{max-width:20ch;font-size:20px;letter-spacing:-.04em;line-height:1.1}
 .lh-saved-card>small{color:var(--lh-muted);font-size:10px;font-weight:750}
 @media(prefers-reduced-motion:reduce){.lh-saved-card{transition:none}.lh-saved-card:hover{transform:none}}
+
+
+/* The Ask page has its own clear entry point; avoid showing a second Guide launcher there. */
+.lh-app-shell[data-page="ask"] .nc-guide-dock.nc-guide-closed{display:none}
