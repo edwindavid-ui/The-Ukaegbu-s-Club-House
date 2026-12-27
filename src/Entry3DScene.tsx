@@ -10,14 +10,6 @@ function LearningObject({ variant, ageBand, reducedMotion }: { variant: Variant;
   const root = useRef<Group>(null);
   const book = useRef<Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
-  const reduced = useRef(false);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    reduced.current = media.matches;
-    const update = () => { reduced.current = media.matches; };
-    media.addEventListener?.("change", update);
-    return () => media.removeEventListener?.("change", update);
-  }, []);
   useFrame(({ clock }) => {
     if (!root.current) return;
     const t = clock.elapsedTime;
