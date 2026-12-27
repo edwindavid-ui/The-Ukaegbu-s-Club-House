@@ -193,6 +193,6 @@
 
 /* The feedback controls retain screen-reader labels without leaking them into the header layout. */
 .lh-feedback-toggle{position:relative;flex:0 0 38px}
-.lh-feedback-toggle>span:last-child{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.lh-feedback-toggle>span:last-child{display:none!important}
 @media(max-width:760px){.lh-topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px}.lh-topbar-center{display:none}.lh-topbar-actions{gap:6px}.lh-age-pill,.lh-account-button{min-height:40px;padding-inline:9px}.lh-feedback-toggle{width:34px;min-width:34px;flex-basis:34px;height:34px;min-height:34px}}
 @media(max-width:390px){.lh-brand-type b{font-size:8px}.lh-brand-type small{font-size:7px}.lh-account-label,.lh-account-arrow{display:none}.lh-age-pill{font-size:10px}}
