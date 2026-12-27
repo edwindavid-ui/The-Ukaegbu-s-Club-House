@@ -76,7 +76,7 @@ Audit source: `src/TopicScene3D.tsx`, lesson sources `src/content.ts`, `src/curr
 
 ## Remaining scientific and visual work
 
-This branch adds a lazy-loaded 37-feature Nigeria ADM1 outline layer (36 states + FCT), schematic major-river centerlines, and explicit ecological-zone caveats. The rivers are not authoritative hydrography and ecological zones are described rather than spatially polygonized; these remain open data tasks.
+This branch adds a lazy-loaded 37-feature Nigeria ADM1 outline layer (36 states + FCT), schematic major-river centerlines, and state-outline colors plus an NAERLS state/LGA ecological-zone legend. The rivers are not authoritative hydrography and the ecological zones are not yet LGA-level polygon overlays; these remain open data tasks.
 
 The water scene now depicts evaporation, condensation, precipitation, transpiration, sublimation, infiltration, groundwater and runoff. The plant scene now shows roots, mineral/water uptake, atmospheric CO₂, oxygen release and the distinct requirements for germination versus photosynthesis. The heart scene now includes four chambers, valve rings and the major vessel groups. These are improved conceptual models, not numerical or clinical simulations.
 
