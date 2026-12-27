@@ -40,6 +40,8 @@ for (const viewport of [
 
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 45000 });
   await page.locator(".lh-age-card").first().waitFor({ state: "visible", timeout: 15000 });
+  await page.locator(".lh-feedback-controls").getByRole("button", { name: "Sound on" }).waitFor({ state: "visible" });
+  await page.locator(".lh-feedback-controls").getByRole("button", { name: /Touch feedback on/ }).waitFor({ state: "visible" });
   await page.locator(".lh-age-card").nth(0).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
