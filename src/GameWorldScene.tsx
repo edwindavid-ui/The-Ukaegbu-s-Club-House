@@ -1,4 +1,4 @@
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { CanvasTexture, SRGBColorSpace, type Group } from 'three';
@@ -69,6 +69,7 @@ function citySpacePosition(index:number,player:number):[number,number,number]{
 }
 function CityToken({space,player}:{space:number;player:number}){
   const group=useRef<Group>(null);
+  const invalidate=useThree(state=>state.invalidate);
   const initialPosition=useRef(citySpacePosition(space,player));
   const currentSpace=useRef(space);
   const travel=useRef({from:space,steps:0,elapsed:1});
@@ -77,7 +78,8 @@ function CityToken({space,player}:{space:number;player:number}){
     const steps=(space-from+40)%40;
     currentSpace.current=space;
     travel.current=steps>20?{from:space,steps:0,elapsed:1}:{from,steps,elapsed:0};
-  },[space]);
+    if(steps>0&&steps<=20)invalidate();
+  },[space,invalidate]);
   useFrame((_,delta)=>{
     if(!group.current)return;
     const route=travel.current;
@@ -90,7 +92,7 @@ function CityToken({space,player}:{space:number;player:number}){
     const from=citySpacePosition((route.from+segment)%40,player);
     const to=citySpacePosition((route.from+segment+1)%40,player);
     group.current.position.set(from[0]+(to[0]-from[0])*blend,from[1]+Math.sin(blend*Math.PI)*.22,from[2]+(to[2]-from[2])*blend);
-    if(progress>=1)route.steps=0;
+    if(progress>=1)route.steps=0;else invalidate();
   });
   return <group ref={group} position={initialPosition.current}>
     <mesh castShadow><dodecahedronGeometry args={[.27,1]}/><meshStandardMaterial color={player===0?'#b45f4d':'#557fa0'} metalness={.25} roughness={.3}/></mesh>
