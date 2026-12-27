@@ -53,11 +53,16 @@ jobs:
       - name: Verify iPhone, Android, iPad, laptop and desktop layouts
         run: node scripts/responsive-viewport-smoke.mjs
 
+      - name: Verify 3D chess, Word Workshop and Property City interactions
+        run: node scripts/game-world-interaction-smoke.mjs
+
       - name: Upload responsive screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: clubhouse-ten-viewport-evidence
-          path: artifacts/responsive/
+          path: |
+            artifacts/responsive/
+            artifacts/game-worlds/
           if-no-files-found: warn
           retention-days: 14
