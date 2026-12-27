@@ -78,3 +78,34 @@
 .lh-experiment-actions{display:flex;flex-wrap:wrap;gap:8px}
 .lh-experiment-actions button[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(216,243,106,.28)}
 @media(max-width:480px){.lh-experiment-actions{display:grid;grid-template-columns:1fr 1fr}.lh-experiment-actions button{width:100%}}
+
+
+/* A soft, pointer-following studio light adds depth without obscuring the source image. */
+.lh-visual-stage{--visual-light-x:50%;--visual-light-y:50%}
+.lh-visual-stage::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  pointer-events:none;
+  opacity:.72;
+  background:radial-gradient(360px circle at var(--visual-light-x) var(--visual-light-y),rgba(255,255,255,.17),transparent 72%);
+  mix-blend-mode:screen;
+  transition:opacity .35s ease;
+}
+.lh-visual-stage:not(:hover)::after{opacity:.22}
+.lh-visual-image-wrap img{will-change:transform}
+.lh-visual-step-list button{position:relative}
+.lh-visual-step-list button.is-active::before{
+  content:"";
+  position:absolute;
+  left:-1px;
+  top:50%;
+  width:2px;
+  height:18px;
+  border-radius:2px;
+  background:currentColor;
+  transform:translateY(-50%);
+}
+@media(hover:none){.lh-visual-stage::after{display:none}}
+@media(prefers-reduced-motion:reduce){.lh-visual-stage::after{display:none}.lh-visual-image-wrap img{will-change:auto}}
