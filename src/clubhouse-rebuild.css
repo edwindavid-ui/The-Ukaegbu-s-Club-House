@@ -449,3 +449,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .lh-feedback-toggle, .lh-feedback-pulse { transition: none; animation: none; }
 }
+
+.nc-auth-feedback-row { display:flex; justify-content:flex-end; margin:0 0 14px; }
+.nc-auth-feedback-row .lh-feedback-controls { margin-right:0; }
+.lh-onboarding-brand .lh-feedback-controls { margin-left:auto; margin-right:8px; }
+@media(max-width:600px) {
+  .lh-onboarding-brand { flex-wrap:wrap; }
+  .lh-onboarding-brand .lh-feedback-controls { margin-left:auto; }
+  .nc-auth-feedback-row { margin-bottom:10px; }
+}
