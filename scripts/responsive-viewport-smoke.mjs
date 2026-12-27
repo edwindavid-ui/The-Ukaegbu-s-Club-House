@@ -69,6 +69,8 @@ for (const device of devices) {
   await page.locator(".lh-age-card").first().click();
   await page.locator('.lh-app-shell[data-age-band="explorers"]').waitFor({ timeout: 20000 });
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor({ timeout: 15000 });
+  const heroCopy = await page.locator(".lh-home-copy > p").innerText();
+  if (heroCopy.trim() !== "Follow the questions that make you wonder. Explore clear explanations, stories, nature and playful experiments at your own pace.") failures.push(device.name + ": home hero copy does not match the approved curiosity text");
   const entryScene = page.locator(".nc-entry-3d-home");
   await entryScene.waitFor({ state: "visible", timeout: 15000 });
   const entryLayout = await page.evaluate(() => {
