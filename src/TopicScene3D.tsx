@@ -63,7 +63,7 @@ function ForcesModel({active,highFriction}:{active:number;highFriction:boolean})
   const ball=useRef<Mesh>(null);
   useFrame(({clock})=>{
     if(ball.current){
-      const speed=highFriction?.14:.42;
+      const speed = highFriction ? 0.14 : 0.42;
       ball.current.position.x=-1.25+((clock.elapsedTime*speed)%(2.5));
     }
   });
