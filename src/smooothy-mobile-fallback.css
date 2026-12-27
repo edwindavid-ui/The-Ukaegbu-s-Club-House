@@ -1,0 +1,40 @@
+/* Native horizontal-scroll fallback keeps swipe reliable on iOS Safari while Smooothy adds momentum. */
+.lh-featured-topics .lh-smooothy-viewport,
+.lh-saved-shelf .lh-smooothy-viewport {
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+  scroll-snap-type:x proximity;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y pinch-zoom!important;
+  scrollbar-width:none;
+}
+.lh-featured-topics .lh-smooothy-viewport::-webkit-scrollbar,
+.lh-saved-shelf .lh-smooothy-viewport::-webkit-scrollbar { display:none; }
+.lh-featured-topics .lh-smooothy-track,
+.lh-saved-shelf .lh-smooothy-track {
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  flex-wrap:nowrap!important;
+}
+.lh-featured-topics .lh-smooothy-track>*,
+.lh-saved-shelf .lh-smooothy-track>* { scroll-snap-align:start; }
+@media(prefers-reduced-motion:reduce) {
+  .lh-featured-topics .lh-smooothy-viewport,
+  .lh-saved-shelf .lh-smooothy-viewport { scroll-behavior:auto; }
+}
+/* Visible tactile fallback for platforms, including iOS Safari, that do not expose Vibration API. */
+.world-canvas-wrap.lh-feedback-pulse {
+  animation: clubhouse-game-tactile .2s ease-out!important;
+}
+@keyframes clubhouse-game-tactile {
+  0% { transform:translate3d(0,0,0); filter:brightness(1); }
+  28% { transform:translate3d(-1px,0,0); filter:brightness(1.055); }
+  56% { transform:translate3d(1px,0,0); filter:brightness(1.025); }
+  100% { transform:translate3d(0,0,0); filter:brightness(1); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .world-canvas-wrap.lh-feedback-pulse { animation:none!important; outline:3px solid var(--lh-lime,#d8f36a); }
+}
