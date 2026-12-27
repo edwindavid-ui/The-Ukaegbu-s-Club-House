@@ -160,3 +160,22 @@
  .lh-age-card:focus-visible h2,.nc-phase-three-card:focus-within h3 {animation:none!important}
  .nc-guide-dock.is-open .nc-guide-scrim {backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* Save state is a compact text pill, not a 38px icon circle: labels must never stack one character per line. */
+.nc-card .nc-save-button {
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  width:auto!important;
+  min-width:58px;
+  min-height:36px;
+  height:36px;
+  padding:0 12px!important;
+  border-radius:999px!important;
+  white-space:nowrap;
+  word-break:normal;
+  overflow-wrap:normal;
+  flex:0 0 auto;
+  font-size:10px;
+  line-height:1;
+}
