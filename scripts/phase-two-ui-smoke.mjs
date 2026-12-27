@@ -124,6 +124,10 @@ for (const viewport of [
       Math.abs(libraryLayout.cardWidth - libraryLayout.imageWidth) > 2) {
     failures.push(`${viewport.name}: lesson cards are not arranged as a readable ${expectedColumns}-column library: ${JSON.stringify(libraryLayout)}`);
   }
+  if (viewport.name === "desktop") {
+    const waterSubject = await page.locator(".lh-lesson-card").filter({ hasText: "The great water journey" }).locator(".nc-card-open > span").innerText();
+    if (!waterSubject.includes("Science")) failures.push("Earth science lessons must not be classified as Creative arts.");
+  }
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
