@@ -514,6 +514,7 @@ async def health(request: Request, probe: bool = False):
 
 @app.post("/api/v1/tutor")
 async def tutor(data: TutorRequest, request: Request):
+    started_at = time.perf_counter()
     api_key = api_key_for(request)
     context = dict(data.context)
     if data.lesson:
@@ -556,6 +557,7 @@ async def tutor(data: TutorRequest, request: Request):
         "provider": "Google Gemini",
         "model": selected_model,
         "contextUsed": bool(context),
+        "latencyMs": round((time.perf_counter() - started_at) * 1000),
     }
 
 
