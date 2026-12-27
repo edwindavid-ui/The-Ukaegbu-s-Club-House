@@ -262,6 +262,6 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
     <div className="nc-entry-word-field" aria-hidden="true">
       {labels.map((word, index) => <span key={word} className={"nc-entry-word nc-entry-word-" + (index + 1)}>{word}</span>)}
     </div>
-    <span className="nc-entry-3d-caption" aria-hidden="true">{variant === "login" ? "A SPACE FOR QUESTIONS" : variant === "landing" ? "CHOOSE YOUR WAY TO WONDER" : "LEARN / MAKE / DISCOVER"}</span>
+    <span className="nc-entry-3d-caption" aria-hidden="true">{variant === "login" ? "A SPACE FOR QUESTIONS" : "LEARN / MAKE / DISCOVER"}</span>
   </div>;
 }
