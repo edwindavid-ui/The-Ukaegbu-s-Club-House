@@ -85,7 +85,7 @@ for (const viewport of [
   if (await accountButton.locator(".lh-account-label").innerText() !== "Account") failures.push(`${viewport.name}: authenticated account control label is unclear`);
   await accountButton.click();
   await page.getByRole("heading", { name: "Your account" }).waitFor({ timeout: 12000 });
-  if (!viewport.mobile) await page.screenshot({ path: "artifacts/responsive/login-desktop.png", fullPage: true });
+  if (!viewport.mobile) await page.screenshot({ path: "artifacts/responsive/parent-account-panel-desktop.png", fullPage: true });
   await page.waitForFunction(() => document.querySelector(".lh-account-label")?.textContent?.trim() === "Account");
   await page.locator(".nc-auth-close").click();
 
