@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import Core, { damp } from "smooothy";
 
 /**
- * Smooothy-powered track for the home learning portals.
+ * Smooothy-powered, touch-friendly carousel for related learning cards.
  * Uses the library's own momentum, touch-direction detection and snapping;
  * the component only owns the requestAnimationFrame lifecycle.
  */
