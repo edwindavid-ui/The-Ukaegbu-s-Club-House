@@ -103,3 +103,6 @@ html,body,.lh-app-shell{background:var(--lh-paper);color:var(--lh-ink)}
 .nc-auth-hint{color:#52656d}.nc-auth-form .nc-button,.nc-auth-panel .nc-button.nc-primary{border-radius:11px;background:#1d5552;color:#fff}
 .nc-auth-profile{border:1px solid #d6e0dc;border-radius:14px;background:#f5f8f6;padding:15px}.nc-auth-profile strong{color:#17252b}.nc-auth-profile small{color:#52656d}
 @media(max-width:600px){.nc-auth-fullpage .nc-auth-story{border-radius:16px}.nc-auth-fullpage .nc-auth-panel{border-radius:16px}}
+
+.nc-auth-story-image{transition:transform .5s var(--lh-ease),box-shadow .5s var(--lh-ease);transform-origin:center}.nc-auth-story-image:hover{transform:translateY(-5px) scale(1.008);box-shadow:0 30px 70px rgba(8,30,32,.3)}
+.nc-entry-orbit{transition:transform .35s var(--lh-ease),border-color .35s ease}.nc-entry-orbit:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.48)}.nc-entry-orbit:active,.nc-auth-story-image:active{transform:scale(.99)}

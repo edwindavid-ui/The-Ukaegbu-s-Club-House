@@ -356,7 +356,7 @@ export default function App() {
   useEffect(()=>{
     const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer=window.matchMedia("(pointer: fine)").matches;
-    const revealTargets=Array.from(document.querySelectorAll<HTMLElement>(".lh-home-hero,.lh-progress-strip,.lh-section-block,.lh-portal,.lh-page > *"));
+    const revealTargets=Array.from(document.querySelectorAll<HTMLElement>(".lh-home-hero,.lh-progress-strip,.lh-section-block,.lh-portal,.lh-age-card,.nc-auth-story-image,.nc-entry-orbit,.lh-page > *"));
     if(!reduceMotion && "IntersectionObserver" in window){
       const observer=new IntersectionObserver(entries=>{
         for(const entry of entries){
