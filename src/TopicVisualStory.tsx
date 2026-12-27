@@ -59,9 +59,11 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
   function moveStage(event: ReactPointerEvent<HTMLElement>) {
     if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - .5;
-    const y = (event.clientY - bounds.top) / bounds.height - .5;
-    setTilt({ x: y * -3.2, y: x * 4.2 });
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    setTilt({ x: (y - .5) * -3.2, y: (x - .5) * 4.2 });
+    event.currentTarget.style.setProperty("--visual-light-x", (x * 100).toFixed(1) + "%");
+    event.currentTarget.style.setProperty("--visual-light-y", (y * 100).toFixed(1) + "%");
   }
 
   const description = ageBand === "explorers"
@@ -83,7 +85,7 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
         <div
           className={"lh-visual-stage " + (imageReady ? "is-ready" : "") + (imageFailed ? "is-fallback" : "")}
           onPointerMove={moveStage}
-          onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+          onPointerLeave={event => { setTilt({ x: 0, y: 0 }); event.currentTarget.style.setProperty("--visual-light-x", "50%"); event.currentTarget.style.setProperty("--visual-light-y", "50%"); }}
           style={{ "--visual-tilt-x": tilt.x + "deg", "--visual-tilt-y": tilt.y + "deg" } as CSSProperties}
         >
           <div className="lh-visual-image-wrap">
