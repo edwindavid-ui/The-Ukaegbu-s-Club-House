@@ -111,12 +111,12 @@
   will-change: transform;
 }
 
-.nc-entry-word-1 { top: 13%; left: 6%; animation-delay: -.8s; }
-.nc-entry-word-2 { top: 17%; right: 5%; animation-delay: -2.2s; }
-.nc-entry-word-3 { top: 46%; left: 1%; animation-delay: -3.4s; }
-.nc-entry-word-4 { top: 48%; right: 1%; animation-delay: -1.4s; }
-.nc-entry-word-5 { bottom: 19%; left: 9%; animation-delay: -4.1s; }
-.nc-entry-word-6 { bottom: 15%; right: 7%; animation-delay: -2.8s; }
+.nc-entry-word-1 { top: 16%; left: 7%; animation-delay: -.8s; }
+.nc-entry-word-2 { top: 18%; right: 7%; animation-delay: -2.2s; }
+.nc-entry-word-3 { top: 47%; left: 5%; animation-delay: -3.4s; }
+.nc-entry-word-4 { top: 49%; right: 5%; animation-delay: -1.4s; }
+.nc-entry-word-5 { bottom: 24%; left: 9%; animation-delay: -4.1s; }
+.nc-entry-word-6 { bottom: 23%; right: 8%; animation-delay: -2.8s; }
 
 .nc-entry-3d-caption {
   position: absolute;
@@ -298,12 +298,12 @@
   .nc-auth-story-gallery { gap: 7px; }
   .nc-auth-story-gallery img { height: 74px; }
   .nc-entry-word { font-size: 8px; letter-spacing: .13em; }
-  .nc-entry-word-1 { left: 3%; }
-  .nc-entry-word-2 { right: 3%; }
-  .nc-entry-word-3 { left: 0; }
-  .nc-entry-word-4 { right: 0; }
-  .nc-entry-word-5 { left: 4%; }
-  .nc-entry-word-6 { right: 4%; }
+  .nc-entry-word-1 { left: 6%; }
+  .nc-entry-word-2 { right: 6%; }
+  .nc-entry-word-3 { left: 4%; }
+  .nc-entry-word-4 { right: 4%; }
+  .nc-entry-word-5 { left: 7%; }
+  .nc-entry-word-6 { right: 7%; }
   .nc-entry-3d-caption { font-size: 7px; bottom: 1%; }
   .nc-auth-story h1 { font-size: clamp(42px, 12vw, 62px); }
   .nc-auth-image-label, .nc-auth-image-index { font-size: 7px; }
