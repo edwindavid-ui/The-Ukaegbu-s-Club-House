@@ -20,11 +20,14 @@ function tactileFallback(target: HTMLElement) {
 }
 
 export default function FeedbackControls() {
-  const [preferences, setPreferences] = useState<FeedbackPreferences>(readPreferences);\n  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [preferences, setPreferences] = useState<FeedbackPreferences>(readPreferences);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); } catch {}
-    window.dispatchEvent(new CustomEvent("clubhouse-feedback-preferences-change", { detail: preferences }));\n    document.documentElement.dataset.clubhouseTheme = preferences.theme;\n    document.documentElement.dataset.clubhouseIconStyle = preferences.iconStyle;
+    window.dispatchEvent(new CustomEvent("clubhouse-feedback-preferences-change", { detail: preferences }));
+    document.documentElement.dataset.clubhouseTheme = preferences.theme;
+    document.documentElement.dataset.clubhouseIconStyle = preferences.iconStyle;
   }, [preferences]);
 
   useEffect(() => {
