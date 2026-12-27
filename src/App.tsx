@@ -472,7 +472,7 @@ export default function App() {
 
   if(!ageBand&&page==="parent")return <main className="lh-onboarding">
     <header className="lh-onboarding-brand"><span className="lh-brand-symbol">U.</span><span><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span><FeedbackControls/><button type="button" onClick={()=>setAccountOpen(true)}>Account settings ↗</button></header>
-    <div className="lh-main"><Suspense fallback={<Loading/>}><Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense></Suspense></div>
+    <div className="lh-main"><Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense></div>
     <footer className="lh-onboarding-footer"><button type="button" onClick={()=>setPage("home")}>Back to learning group selection</button><span>FAMILY SPACE</span></footer>
     {accountOpen&&<Suspense fallback={<Loading/>}><AuthPanel onClose={()=>setAccountOpen(false)} onSignedOut={signOut}/></Suspense>}
   </main>;
