@@ -514,8 +514,8 @@ export default function App() {
 
   const subjects=useMemo(()=>["All",...librarySubjects],[]);
   const normalizedSearch=search.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
-  const visible=useMemo(()=>lessons.filter(l=>{
-    if(subject!=="All"&&l.tag!==subject)return false;
+  const visible=useMemo(()=>libraryLessons.filter(l=>{
+    if(subject!=="All"&&subjectFor(l.tag)!==subject)return false;
     if(!normalizedSearch)return true;
     const haystack=(l.title+" "+l.intro+" "+l.tag+" "+l.id).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/-/g," ");
     return normalizedSearch.split(" ").every(term=>haystack.includes(term));
@@ -599,7 +599,7 @@ export default function App() {
           <div className="lh-home-copy"><span className="lh-index">01 — A WORLD OF POSSIBILITY</span><h1>Curiosity has<br/><em>no edges.</em></h1><p>{ageBand==="explorers"?"Follow the questions that make you wonder. Explore clear explanations, stories, nature and playful experiments at your own pace.":"Follow a question further. Connect science, mathematics, technology and enterprise through deeper explanations and practical challenges."}</p><div className="lh-hero-actions"><button data-feedback="tap" type="button" className="lh-primary-action" onClick={()=>navigate("learn")}>Explore the library <span>↗</span></button><button data-feedback="tap" type="button" className="lh-text-action" onClick={()=>navigate("play")}>Enter the play room <span>→</span></button></div><div className="lh-hero-footnote"><span>01 / 04</span><span>READ · QUESTION · CREATE</span></div></div>
           <div className="lh-home-art"><div className="lh-art-caption"><span>YOUR WORLD</span><span>EST. CURIOSITY</span></div><Suspense fallback={<div className="nc-loading" role="status">Preparing your learning world…</div>}><LearningUniverse ageBand={ageBand}/></Suspense><div className="lh-art-side-note">THE MORE YOU EXPLORE,<br/>THE MORE YOU NOTICE.</div></div>
         </div>
-        <div className="lh-progress-strip"><div><span>YOUR DISCOVERIES</span><b>{completed.length.toString().padStart(2,"0")} <small>/ {lessons.length.toString().padStart(2,"0")}</small></b></div><div className="lh-progress-line"><span style={{width:Math.min(100,completed.length/lessons.length*100)+"%"}}/></div><span>{Math.round(completed.length/Math.max(1,lessons.length)*100)}% COMPLETE</span></div>
+        <div className="lh-progress-strip"><div><span>YOUR DISCOVERIES</span><b>{completed.length.toString().padStart(2,"0")} <small>/ {libraryLessons.length.toString().padStart(2,"0")}</small></b></div><div className="lh-progress-line"><span style={{width:Math.min(100,completed.length/libraryLessons.length*100)+"%"}}/></div><span>{Math.round(completed.length/Math.max(1,libraryLessons.length)*100)}% COMPLETE</span></div>
         <section className="lh-section-block"><div className="lh-section-heading"><div><span>02 — LEARN BY MAKING</span><h2>{ageBand==="explorers"?"Small projects. Big discoveries.":"Turn knowledge into real work."}</h2><p>{ageBand==="explorers"?"Read, notice and make something you can explain.":"Investigate a question, build a prototype and communicate what the evidence tells you."}</p></div><span className="lh-section-index">02</span></div>
           <Suspense fallback={<Loading/>}><PhaseThreePathways ageBand={ageBand} completedProjects={completedProjects} onToggleProject={toggleProject}/></Suspense>
         </section>
