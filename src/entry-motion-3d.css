@@ -289,7 +289,7 @@
 @media (max-width: 760px) {
   .lh-home-hero { grid-template-columns: minmax(0, 1fr); }
   .lh-home-copy { padding: 30px 24px 8px; }
-  .lh-home-copy h1 { font-size: clamp(48px, 12vw, 68px); }
+  .lh-home-copy h1 { max-width: 10ch; font-size: clamp(54px, 14vw, 76px); }
   .lh-home-art { min-height: 350px; padding: 4px 12px 22px; }
   .lh-home-art .nc-entry-3d { min-height: 350px; }
   .lh-hero-footnote { margin-top: 28px; }
