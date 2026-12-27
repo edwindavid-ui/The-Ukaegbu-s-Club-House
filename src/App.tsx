@@ -41,7 +41,7 @@ function playLessonFeedback(kind: "tap" | "success") {
     soundEnabled = preferences.sound !== false;
   } catch {}
   if (soundEnabled) playChime(kind);
-  window.dispatchEvent(new CustomEvent("clubhouse-feedback-action", { detail: { kind } }));
+  window.dispatchEvent(new CustomEvent("clubhouse-feedback-action", { detail: { kind, target: document.activeElement instanceof HTMLElement ? document.activeElement : null } }));
 }
 
 function savedAge(): AgeBand | null {
