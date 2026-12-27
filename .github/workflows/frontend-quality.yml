@@ -64,9 +64,16 @@ jobs:
           import { chromium } from 'playwright';
           const browser = await chromium.launch({headless:true});
           const sizes = [
+            {name:'iphone-se', width:375, height:667, mobile:true},
+            {name:'iphone-standard', width:390, height:844, mobile:true},
             {name:'iphone-xs-max', width:414, height:896, mobile:true},
-            {name:'tablet', width:768, height:1024, mobile:false},
-            {name:'desktop', width:1440, height:900, mobile:false}
+            {name:'android-compact', width:360, height:800, mobile:true},
+            {name:'android-large', width:412, height:915, mobile:true},
+            {name:'ipad-portrait', width:768, height:1024, mobile:true},
+            {name:'ipad-landscape', width:1024, height:768, mobile:true},
+            {name:'laptop', width:1280, height:800, mobile:false},
+            {name:'desktop', width:1440, height:900, mobile:false},
+            {name:'wide-desktop', width:1920, height:1080, mobile:false}
           ];
           const failures = [];
           for (const size of sizes) {
@@ -84,6 +91,7 @@ jobs:
               body: document.body.scrollWidth,
               mainText: document.querySelector('main')?.innerText?.slice(0,180) || document.body.innerText.slice(0,180),
               buttons: document.querySelectorAll('button').length,
+              appearanceTrigger: !!document.querySelector('.lh-appearance-trigger'),
               storyItems: Array.from(document.querySelectorAll('.nc-auth-story li')).map(item => ({
                 label: item.querySelector('strong')?.textContent?.trim() || '',
                 description: item.querySelector('span')?.textContent?.trim() || '',
@@ -93,7 +101,18 @@ jobs:
             if (!result.root) failures.push(size.name+': React root is empty');
             if (result.document > result.viewport + 1 || result.body > result.viewport + 1) failures.push(size.name+': horizontal overflow ('+result.document+' > '+result.viewport+')');
             if (!result.title.includes('Club House')) failures.push(size.name+': unexpected document title');
+            if (!result.appearanceTrigger) failures.push(size.name+': appearance settings trigger is missing');
             if (result.storyItems.length !== 3 || result.storyItems.some(item => !item.label || !item.description || item.descriptionDisplay !== 'block')) failures.push(size.name+': parent-story labels and descriptions must be visibly separated');
+            // Verify the appearance panel remains inside the viewport and that font-size
+            // preferences apply without introducing horizontal overflow.
+            await page.locator('.lh-appearance-trigger').click();
+            const panel = await page.locator('#lh-appearance-popover').boundingBox();
+            if (!panel || panel.x < 0 || panel.y < 0 || panel.x + panel.width > size.width + 1 || panel.y + panel.height > size.height + 1) failures.push(size.name+': appearance panel is clipped or outside viewport');
+            await page.locator('#lh-appearance-popover select').nth(1).selectOption('large');
+            const scaled = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+            if (!scaled || parseFloat(scaled) <= 16) failures.push(size.name+': large typography scale did not apply');
+            await page.locator('#lh-appearance-popover select').nth(1).selectOption('standard');
+            await page.locator('#lh-appearance-popover button').click();
             // Layout and runtime checks remain the release gate; pointer tilt is a visual interaction
             // and is not reliably measurable through synthetic hover in headless Chromium.
             if (errors.length) failures.push(size.name+': browser errors '+errors.join('; '));
