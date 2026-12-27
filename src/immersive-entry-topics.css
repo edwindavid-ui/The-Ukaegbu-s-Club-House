@@ -238,3 +238,19 @@
     padding-bottom: calc(190px + env(safe-area-inset-bottom));
   }
 }
+
+
+/* Screenshot-driven final refinements. */
+.lh-app-shell .lh-topbar-actions { display:flex; flex-wrap:nowrap; align-items:center; min-width:0; }
+.lh-app-shell .lh-feedback-controls { position:relative; z-index:2; flex:0 0 auto; }
+.lh-app-shell .lh-feedback-toggle { font-size:0; line-height:0; }
+.lh-app-shell .lh-feedback-toggle .lh-feedback-glyph { display:block; font-size:17px; line-height:1; }
+.lh-app-shell .lh-topbar-actions .lh-age-pill,
+.lh-app-shell .lh-topbar-actions .lh-account-button { flex:0 0 auto; white-space:nowrap; }
+.lh-app-shell .lh-bottom-nav.is-parent-page {
+  position:sticky; left:auto; bottom:auto; transform:none;
+  margin:20px auto 14px; width:min(720px,calc(100% - 36px));
+}
+@media(max-width:560px) {
+  .lh-app-shell .lh-bottom-nav.is-parent-page { width:calc(100% - 18px); margin:16px auto 10px; }
+}
