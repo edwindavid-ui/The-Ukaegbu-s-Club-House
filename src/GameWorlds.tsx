@@ -83,7 +83,7 @@ function askOpponent(position:Chess){
       fallback();
     };
     worker.postMessage({id:requestId,fen:positionFen,depth});
-  }catch{fallback()}
+  }catch{chessWorkerRef.current?.terminate();chessWorkerRef.current=null;fallback()}
 }
 async function chessMove(s:Square){if(chess.isGameOver()||opponentThinking)return;if(!selected){if(chess.get(s)?.color===chess.turn()&&(chessMode==='local'||chess.turn()==='w'))setSelected(s);return}if(targets.includes(s)){const next=new Chess(fen);next.move({from:selected,to:s,promotion:'q'});setFen(next.fen());setSelected(null);if(next.isGameOver()){gameHaptic('success');setMessage(next.isCheckmate()?'Checkmate. A brilliant game!':next.isDraw()?'The game is a draw.':'The game has ended.');return}if(soundEnabled)playGameChime('move');if(chessMode==='solo'&&next.turn()==='b'){setOpponentThinking(true);setMessage('The Club House Guide is choosing a legal move…');askOpponent(next)}else setMessage(next.isCheck()?'Check. The king is under attack.':`${next.turn()==='w'?'White':'Black'} to move.`)}else if(chess.get(s)?.color===chess.turn()&&(chessMode==='local'||chess.turn()==='w'))setSelected(s);else setSelected(null)}
 function placeTile(r:number,c:number){
