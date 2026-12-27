@@ -208,7 +208,9 @@ function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId
   if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active} highFriction={highFriction}/>;
   if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming"||lessonId==="ecosystems-nigeria") return <FoodWebModel active={active}/>;
   if(lessonId==="materials") return <MaterialsModel active={active}/>;
-  if(lessonId==="fractions") return <FractionModel active={active}/>;\n  if(lessonId==="shapes") return <GeometryModel active={active}/>;\n  if(lessonId==="measurement") return <MeasurementModel active={active}/>;
+  if(lessonId==="fractions") return <FractionModel active={active}/>;
+  if(lessonId==="shapes") return <GeometryModel active={active}/>;
+  if(lessonId==="measurement") return <MeasurementModel active={active}/>;
   if(lessonId==="money") return <MoneyModel active={active}/>;
   if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;
   if(lessonId==="nigeria"||lessonId==="earth"||lessonId==="geography") return <GeographyModel active={active}/>;
