@@ -332,3 +332,10 @@ def test_tutor_latency_policy_skips_same_model_retry(monkeypatch):
     assert selected == "fallback-model"
     assert calls == [("primary-model", 9), ("fallback-model", 9)]
     assert main.response_text(payload) == "direct answer"
+
+
+def test_text_tutor_prefers_the_model_verified_available_in_production():
+    assert main.TEXT_MODEL == "gemini-3.5-flash-lite"
+    assert main.TEXT_FALLBACK_MODELS[0] == "gemini-3.5-flash-lite"
+    assert main.TEXT_FALLBACK_MODELS[1] == "gemini-3.8-flash"
+    assert main.VOICE_FALLBACK_MODELS[0] == "gemini-3.5-flash-lite"
