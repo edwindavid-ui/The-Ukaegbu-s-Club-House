@@ -808,3 +808,28 @@ html.lenis,html.lenis body{height:auto}
   .nc-step-editorial,.nc-step-editorial .nc-step-read,.nc-option{transition:none!important}
   .nc-step-editorial .nc-step-read:hover,.nc-option:hover{transform:none}
 }
+
+
+/* A quiet, always-available Guide orb replaces the oversized floating prompt. */
+.nc-guide-dock.nc-guide-closed{right:clamp(14px,2.4vw,30px);bottom:calc(var(--lh-nav-height) + 18px + env(safe-area-inset-bottom));width:auto}
+.nc-guide-dock.nc-guide-closed .nc-guide-launch{
+  width:60px;height:60px;min-height:60px;justify-content:center;padding:5px;
+  border:1px solid rgba(71,115,78,.3);border-radius:50%;
+  background:rgba(255,253,249,.94);
+  box-shadow:0 10px 30px rgba(36,62,42,.17),inset 0 1px rgba(255,255,255,.9);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;
+}
+.nc-guide-dock.nc-guide-closed .nc-guide-launch:hover{transform:translateY(-3px) scale(1.035);box-shadow:0 16px 34px rgba(36,62,42,.2)}
+.nc-guide-orb{flex:0 0 auto;background:transparent;box-shadow:none}
+.nc-guide-orb svg{display:block;width:100%;height:100%}
+.nc-guide-dock.nc-guide-closed .nc-guide-orb{width:48px;height:48px}
+.nc-guide-dock.nc-guide-closed .nc-guide-launch-copy,
+.nc-guide-dock.nc-guide-closed .nc-guide-launch-arrow,
+.nc-guide-dock.nc-guide-closed .nc-guide-launch-label{display:none}
+.nc-guide-head .nc-guide-orb{width:40px;height:40px}
+@media(max-width:520px){
+  .nc-guide-dock.nc-guide-closed{right:12px;bottom:calc(var(--lh-nav-height) + 13px + env(safe-area-inset-bottom))}
+  .nc-guide-dock.nc-guide-closed .nc-guide-launch{width:54px;height:54px;min-height:54px}
+  .nc-guide-dock.nc-guide-closed .nc-guide-orb{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.nc-guide-dock.nc-guide-closed .nc-guide-launch{transition:none}}
