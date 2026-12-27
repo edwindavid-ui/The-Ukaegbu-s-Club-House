@@ -1,0 +1,80 @@
+name: Cloudflare Builds read-only diagnostics
+
+on:
+  push:
+    branches: [feat/frontend-motion-visual-rebuild]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-build-configuration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_BUILDS_API_TOKEN: ${{ secrets.CLOUDFLARE_BUILDS_API_TOKEN }}
+      WORKER_NAME: the-ukaegbu-s-club-house
+    steps:
+      - name: Verify diagnostic credentials are available
+        run: |
+          set -euo pipefail
+          [[ -n "$CLOUDFLARE_ACCOUNT_ID" ]] || { echo "::error::CLOUDFLARE_ACCOUNT_ID secret is missing."; exit 1; }
+          [[ -n "$CLOUDFLARE_BUILDS_API_TOKEN" ]] || { echo "::error::CLOUDFLARE_BUILDS_API_TOKEN is missing. Cloudflare Builds API requires a user-owned token with Workers Builds Configuration: Read and Workers Scripts: Read for this account."; exit 1; }
+          echo "Required secret names are present. Values are not printed."
+
+      - name: Resolve immutable Worker script tag
+        id: worker
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o /tmp/scripts.json -w '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts" \
+            -H "Authorization: Bearer $CLOUDFLARE_BUILDS_API_TOKEN")
+          echo "Workers Scripts API HTTP status: $status"
+          if [[ "$status" != "200" ]] || [[ "$(jq -r '.success' /tmp/scripts.json)" != "true" ]]; then
+            jq '{success, errors: [.errors[]? | {code, message}]}' /tmp/scripts.json
+            echo "::error::Could not list Worker scripts. Check token ownership and Workers Scripts: Read permission."
+            exit 1
+          fi
+          tag=$(jq -r --arg name "$WORKER_NAME" '.result[] | select(.id == $name) | .tag' /tmp/scripts.json | head -n 1)
+          if [[ -z "$tag" || "$tag" == "null" ]]; then
+            echo "::error::Worker $WORKER_NAME was not returned by the scripts API."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Resolved the configured Worker tag without changing Worker settings."
+
+      - name: Read current Cloudflare Builds configuration
+        env:
+          WORKER_TAG: ${{ steps.worker.outputs.tag }}
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o /tmp/build-config.json -w '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/builds/workers/$WORKER_TAG" \
+            -H "Authorization: Bearer $CLOUDFLARE_BUILDS_API_TOKEN")
+          echo "Worker Builds configuration HTTP status: $status"
+          jq '{
+            success,
+            errors: [.errors[]? | {code, message}],
+            result: (if .result then {
+              git_repository: (if .result.git_repository then {
+                provider_type: .result.git_repository.provider_type,
+                repo_name: .result.git_repository.repo_name,
+                branch: .result.git_repository.branch
+              } else null end),
+              previews_enabled: .result.previews_enabled,
+              production_settings: (if .result.production_settings then {
+                build_command: .result.production_settings.build_command,
+                deploy_command: .result.production_settings.deploy_command
+              } else null end),
+              previews_base_config: (if .result.previews_base_config then {
+                build_command: .result.previews_base_config.build_command,
+                deploy_command: .result.previews_base_config.deploy_command
+              } else null end)
+            } else null end)
+          }' /tmp/build-config.json
+          if [[ "$status" != "200" ]] || [[ "$(jq -r '.success' /tmp/build-config.json)" != "true" ]]; then
+            echo "::error::Cloudflare did not return the Worker Builds configuration. No settings were changed."
+            exit 1
+          fi
+          echo "Read-only Cloudflare Builds inspection completed. No PATCH, migration, build, or deployment request was sent."
