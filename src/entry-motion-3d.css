@@ -15,7 +15,8 @@
 .nc-auth-story,
 .nc-auth-story-image,
 .nc-auth-story-gallery,
-.nc-entry-3d {
+.nc-entry-3d-home,
+.nc-entry-3d-login {
   min-width: 0;
 }
 
@@ -80,7 +81,8 @@
   touch-action: pan-y;
 }
 
-.nc-entry-3d canvas {
+.nc-entry-3d-home canvas,
+.nc-entry-3d-login canvas {
   position: absolute !important;
   inset: 0;
   z-index: 1;
@@ -118,7 +120,8 @@
 .nc-entry-word-5 { bottom: 24%; left: 9%; animation-delay: -4.1s; }
 .nc-entry-word-6 { bottom: 23%; right: 8%; animation-delay: -2.8s; }
 
-.nc-entry-3d-caption {
+.nc-entry-3d-home .nc-entry-3d-caption,
+.nc-entry-3d-login .nc-entry-3d-caption {
   position: absolute;
   z-index: 4;
   left: 50%;
@@ -133,7 +136,8 @@
   pointer-events: none;
 }
 
-.nc-entry-static-fallback {
+.nc-entry-3d-home .nc-entry-static-fallback,
+.nc-entry-3d-login .nc-entry-static-fallback {
   position: absolute;
   inset: 0;
   display: grid;
@@ -142,7 +146,8 @@
   background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.2), transparent 70%);
 }
 
-.nc-entry-static-book {
+.nc-entry-3d-home .nc-entry-static-book,
+.nc-entry-3d-login .nc-entry-static-book {
   position: relative;
   width: min(48%, 230px);
   aspect-ratio: 3 / 4;
@@ -156,7 +161,8 @@
   transform: perspective(700px) rotateY(-20deg) rotateZ(-6deg);
 }
 
-.nc-entry-static-pages {
+.nc-entry-3d-home .nc-entry-static-pages,
+.nc-entry-3d-login .nc-entry-static-pages {
   position: absolute;
   top: 3%;
   right: -9%;
@@ -166,7 +172,8 @@
   background: repeating-linear-gradient(0deg, #f1eadf 0 2px, #cfc4b4 3px 4px);
 }
 
-.nc-entry-static-cover {
+.nc-entry-3d-home .nc-entry-static-cover,
+.nc-entry-3d-login .nc-entry-static-cover {
   max-width: 80%;
   font: 600 clamp(9px, 1.2vw, 14px)/1.5 Georgia, serif;
   letter-spacing: .12em;
@@ -292,7 +299,7 @@
 }
 
 @media (max-width: 520px) {
-  .nc-entry-3d { min-height: 300px; }
+  .nc-entry-3d-home, .nc-entry-3d-login { min-height: 300px; }
   .lh-home-art, .lh-home-art .nc-entry-3d { min-height: 320px; }
   .nc-auth-story-image.nc-auth-story-3d { height: 260px; min-height: 260px; }
   .nc-auth-story-gallery { gap: 7px; }
@@ -311,7 +318,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nc-entry-word { animation: none; transform: none; }
-  .nc-entry-3d canvas { transition: none !important; }
+  .nc-entry-3d-home canvas, .nc-entry-3d-login canvas { transition: none !important; }
 }
 
 .nc-entry-3d-login .nc-entry-3d-caption { left: 5%; top: 6%; bottom: auto; max-width: 40%; text-align: left; transform: none; }
