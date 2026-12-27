@@ -26,6 +26,8 @@ function StudioEnvironment() {
     return () => {
       scene.environment = previousEnvironment;
       scene.environmentIntensity = previousIntensity;
+      gl.toneMapping = previousToneMapping;
+      gl.outputColorSpace = previousOutputColorSpace;
       target.dispose();
       generator.dispose();
     };
@@ -82,11 +84,9 @@ function makeCoverTexture(variant: Variant) {
     context.fillRect(392, 665, 240, 3);
     context.fillStyle = "rgba(239,226,206,.8)";
     context.font = "500 25px Arial, sans-serif";
-    context.letterSpacing = "8px";
     context.fillText(variant === "login" ? "A SPACE FOR QUESTIONS" : "READ · QUESTION · CREATE", 512, 735);
     context.fillStyle = "rgba(239,226,206,.48)";
     context.font = "22px Arial, sans-serif";
-    context.letterSpacing = "5px";
     context.fillText("LEARN / MAKE / DISCOVER", 512, 1260);
   }
   const texture = new CanvasTexture(canvas);
@@ -242,7 +242,7 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
   const labels = ["READ", "QUESTION", "CREATE", "LEARN", "MAKE", "DISCOVER"];
   return <div className={"nc-entry-3d nc-entry-3d-" + variant} data-entry-scene="book" role="img" aria-label="A dimensional hardcover learning book slowly rotating in a softly lit studio, with words that move gently as you explore.">
     <EntrySceneBoundary fallback={fallback}>
-      <Canvas fallback={fallback} camera={{ position: [0, 0.12, 4.65], fov: 36 }} dpr={quality ? [1, 1.12] : [1, 1.35]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power", toneMapping: ACESFilmicToneMapping }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
+      <Canvas fallback={fallback} camera={{ position: [0, 0.12, 4.65], fov: 36 }} dpr={quality ? [1, 1.12] : [1, 1.35]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
         <StudioEnvironment/>
         <ambientLight intensity={0.54}/>
         <directionalLight position={[3.2, 4.5, 4]} intensity={1.35}/>
