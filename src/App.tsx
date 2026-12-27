@@ -393,6 +393,12 @@ export default function App() {
           if(entry.isIntersecting){entry.target.classList.add("lh-motion-visible");observer.unobserve(entry.target);}
         }
       },{threshold:0.12,rootMargin:"0px 0px -6% 0px"});
+      // Never leave content hidden if a browser, full-page capture, or interrupted scroll
+      // fails to deliver IntersectionObserver callbacks.
+      const revealFallback=window.setTimeout(()=>{
+        revealTargets.forEach(element=>element.classList.add("lh-motion-visible"));
+        observer.disconnect();
+      },1600);
       revealTargets.forEach((element,index)=>{
         if(element.getBoundingClientRect().top<window.innerHeight*.92){element.classList.add("lh-motion-visible");return;}
         element.classList.add("lh-motion-reveal");
@@ -400,7 +406,7 @@ export default function App() {
         observer.observe(element);
       });
       if(!finePointer){
-        return ()=>observer.disconnect();
+        return ()=>{window.clearTimeout(revealFallback);observer.disconnect();};
       }
       const heroes=Array.from(document.querySelectorAll<HTMLElement>(".lh-home-hero"));
       const cleanups:(()=>void)[]=[];
@@ -420,7 +426,7 @@ export default function App() {
         hero.addEventListener("pointermove",move,{passive:true});hero.addEventListener("pointerleave",reset,{passive:true});
         cleanups.push(()=>{cancelAnimationFrame(frame);hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerleave",reset);});
       });
-      return ()=>{observer.disconnect();cleanups.forEach(cleanup=>cleanup());};
+      return ()=>{window.clearTimeout(revealFallback);observer.disconnect();cleanups.forEach(cleanup=>cleanup());};
     }
     if(!reduceMotion && finePointer){
       const heroes=Array.from(document.querySelectorAll<HTMLElement>(".lh-home-hero"));
