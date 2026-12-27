@@ -8,7 +8,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Component, useEffect, useMemo, useRef, useState } from "react";
-import type { ErrorInfo, ReactNode } from "react";
+import type { ErrorInfo, MutableRefObject, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import type { Group } from "three";
 import LandingEntry3DScene from "./LandingEntry3DScene";
 
@@ -112,7 +112,7 @@ function StaticBookFallback({ variant }: { variant: Variant }) {
   </div>;
 }
 
-function LearningObject({ variant, reducedMotion }: { variant: Variant; reducedMotion: boolean }) {
+function LearningObject({ variant, reducedMotion, pointer }: { variant: Variant; reducedMotion: boolean; pointer: MutableRefObject<{ x: number; y: number }> }) {
   const root = useRef<Group>(null);
   const book = useRef<Group>(null);
   const orbit = useRef<Group>(null);
@@ -120,45 +120,6 @@ function LearningObject({ variant, reducedMotion }: { variant: Variant; reducedM
   const coverTexture = useMemo(() => makeCoverTexture(variant), [variant]);
 
   useEffect(() => () => coverTexture.dispose(), [coverTexture]);
-
-  useEffect(() => {
-    const host = document.querySelector<HTMLElement>(".nc-entry-3d-" + variant);
-    if (!host) return;
-    const labels = Array.from(host.querySelectorAll<HTMLElement>(".nc-entry-word"));
-    const factors = [0.35, 0.62, 0.46, 0.72, 0.28, 0.54];
-    const move = (event: PointerEvent) => {
-      const rect = host.getBoundingClientRect();
-      const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2));
-      const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2));
-      pointer.current.x = x;
-      pointer.current.y = y;
-      host.style.setProperty("--entry-pointer-x", (x * 18).toFixed(2) + "px");
-      host.style.setProperty("--entry-pointer-y", (y * 14).toFixed(2) + "px");
-      labels.forEach((label, index) => {
-        const factor = factors[index] ?? 0.4;
-        label.style.setProperty("--entry-word-x", (x * 24 * factor).toFixed(2) + "px");
-        label.style.setProperty("--entry-word-y", (y * 18 * factor).toFixed(2) + "px");
-      });
-    };
-    const reset = () => {
-      pointer.current.x = 0;
-      pointer.current.y = 0;
-      host.style.setProperty("--entry-pointer-x", "0px");
-      host.style.setProperty("--entry-pointer-y", "0px");
-      labels.forEach(label => {
-        label.style.setProperty("--entry-word-x", "0px");
-        label.style.setProperty("--entry-word-y", "0px");
-      });
-    };
-    host.addEventListener("pointermove", move, { passive: true });
-    host.addEventListener("pointerleave", reset, { passive: true });
-    window.addEventListener("blur", reset);
-    return () => {
-      host.removeEventListener("pointermove", move);
-      host.removeEventListener("pointerleave", reset);
-      window.removeEventListener("blur", reset);
-    };
-  }, [variant]);
 
   useFrame(({ clock }, delta) => {
     if (!root.current) return;
@@ -237,7 +198,35 @@ function LearningObject({ variant, reducedMotion }: { variant: Variant; reducedM
 }
 
 export default function Entry3DScene({ variant, ageBand = "explorers" }: { variant: Variant; ageBand?: AgeBand }) {
+  const pointer = useRef({ x: 0, y: 0 });
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const host = event.currentTarget;
+    const rect = host.getBoundingClientRect();
+    const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2));
+    const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2));
+    pointer.current.x = x;
+    pointer.current.y = y;
+    const labels = Array.from(host.querySelectorAll<HTMLElement>(".nc-entry-word"));
+    const factors = [0.35, 0.62, 0.46, 0.72, 0.28, 0.54];
+    host.style.setProperty("--entry-pointer-x", (x * 18).toFixed(2) + "px");
+    host.style.setProperty("--entry-pointer-y", (y * 14).toFixed(2) + "px");
+    labels.forEach((label, index) => {
+      const factor = factors[index] ?? 0.4;
+      label.style.setProperty("--entry-word-x", (x * 24 * factor).toFixed(2) + "px");
+      label.style.setProperty("--entry-word-y", (y * 18 * factor).toFixed(2) + "px");
+    });
+  };
+  const handlePointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    pointer.current.x = 0;
+    pointer.current.y = 0;
+    event.currentTarget.style.setProperty("--entry-pointer-x", "0px");
+    event.currentTarget.style.setProperty("--entry-pointer-y", "0px");
+    event.currentTarget.querySelectorAll<HTMLElement>(".nc-entry-word").forEach(label => {
+      label.style.setProperty("--entry-word-x", "0px");
+      label.style.setProperty("--entry-word-y", "0px");
+    });
+  };
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
@@ -249,14 +238,14 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
   const fallback = <StaticBookFallback variant={variant}/>;
   if (variant === "landing") return <LandingEntry3DScene variant="landing" ageBand={ageBand}/>;
   const labels = ["READ", "QUESTION", "CREATE", "LEARN", "MAKE", "DISCOVER"];
-  return <div className={"nc-entry-3d nc-entry-3d-" + variant} data-entry-scene="book" role="img" aria-label="A dimensional hardcover learning book slowly rotating in a softly lit studio, with words that move gently as you explore.">
+  return <div className={"nc-entry-3d nc-entry-3d-" + variant} data-entry-scene="book" role="img" aria-label="A dimensional hardcover learning book slowly rotating in a softly lit studio, with words that move gently as you explore." onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave}>
     <EntrySceneBoundary fallback={fallback}>
       <Canvas fallback={fallback} camera={{ position: [0, 0.12, 4.65], fov: 36 }} dpr={quality ? [1, 1.12] : [1, 1.35]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
         <StudioEnvironment/>
         <ambientLight intensity={0.54}/>
         <directionalLight position={[3.2, 4.5, 4]} intensity={1.35}/>
         <pointLight position={[-3, 1.4, 2.5]} intensity={0.38} color="#f5e7d0"/>
-        <LearningObject variant={variant} reducedMotion={reducedMotion}/>
+        <LearningObject variant={variant} reducedMotion={reducedMotion} pointer={pointer}/>
       </Canvas>
     </EntrySceneBoundary>
     <div className="nc-entry-word-field" aria-hidden="true">
