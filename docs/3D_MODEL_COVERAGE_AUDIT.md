@@ -7,9 +7,9 @@ Audit source: `src/TopicScene3D.tsx`, lesson sources `src/content.ts`, `src/curr
 - 44 distinct lesson IDs were found in the four current lesson source files.
 - 25 named React Three Fiber model components are defined in `TopicScene3D.tsx`.
 - Every one of the 44 lesson IDs has an explicit model route.
-- This is **not** 44 unique bespoke models: several related lessons intentionally share a conceptual model.
+- This is **not** 44 unique bespoke models: related lessons intentionally share a conceptual model.
 - The scene components primarily use procedural geometry and illustrative materials. They are interactive teaching diagrams, not photorealistic scientific replicas.
-- The existing `modelAccuracyNote()` caveats must remain visible. They explain where scale, dimensions, physical behaviour or data are simplified.
+- Existing `modelAccuracyNote()` caveats explain where scale, dimensions, physical behaviour or data are simplified.
 - Do not describe a scene as scientifically validated solely because it is routed to a model component.
 
 ## Per-lesson routing
@@ -18,7 +18,6 @@ Audit source: `src/TopicScene3D.tsx`, lesson sources `src/content.ts`, `src/curr
 |---|---|---|
 | `animals` | FoodWebModel | Shared by 5 lessons |
 | `art` | ArtModel | Dedicated mapping |
-| `circuit` | CircuitModel | Shared by 2 lessons |
 | `citizenship` | HistoryModel | Shared by 3 lessons |
 | `city-planners` | CityModel | Dedicated mapping |
 | `climate-resilience` | ClimateModel | Dedicated mapping |
@@ -26,23 +25,20 @@ Audit source: `src/TopicScene3D.tsx`, lesson sources `src/content.ts`, `src/curr
 | `creative-economics` | MoneyModel | Shared by 4 lessons |
 | `data-detectives` | DataModel | Dedicated mapping |
 | `digital-citizenship` | PrivacyModel | Dedicated mapping |
-| `earth` | GeographyModel | Shared by 3 lessons |
 | `ecosystems-nigeria` | FoodWebModel | Shared by 5 lessons |
-| `electricity` | CircuitModel | Shared by 2 lessons |
+| `electricity` | CircuitModel | Dedicated mapping |
 | `engineering` | CodingModel | Shared by 3 lessons |
 | `engineering-design` | CodingModel | Shared by 3 lessons |
 | `evidence-lab` | EvidenceModel | Dedicated mapping |
 | `farming` | FoodWebModel | Shared by 5 lessons |
 | `foodweb` | FoodWebModel | Shared by 5 lessons |
-| `forces` | ForcesModel | Shared by 2 lessons |
+| `forces` | ForcesModel | Dedicated mapping |
 | `fractions` | FractionModel | Dedicated mapping |
 | `french` | ReadingModel | Shared by 5 lessons |
-| `geography` | GeographyModel | Shared by 3 lessons |
 | `health` | HeartModel | Shared by 2 lessons |
 | `health-body` | HeartModel | Shared by 2 lessons |
 | `history` | HistoryModel | Shared by 3 lessons |
 | `languages` | ReadingModel | Shared by 5 lessons |
-| `machines` | ForcesModel | Shared by 2 lessons |
 | `materials` | MaterialsModel | Dedicated mapping |
 | `measurement` | MeasurementModel | Dedicated mapping |
 | `money` | MoneyModel | Shared by 4 lessons |
@@ -51,7 +47,7 @@ Audit source: `src/TopicScene3D.tsx`, lesson sources `src/content.ts`, `src/curr
 | `movement` | WaveModel | Shared by 3 lessons |
 | `multiplication` | MultiplicationModel | Dedicated mapping |
 | `music` | WaveModel | Shared by 3 lessons |
-| `nigeria` | GeographyModel | Shared by 3 lessons |
+| `nigeria` | GeographyModel | Dedicated mapping |
 | `nigerian-ecosystems` | FoodWebModel | Shared by 5 lessons |
 | `nigerian-history` | HistoryModel | Shared by 3 lessons |
 | `plants` | PlantModel | Dedicated mapping |
