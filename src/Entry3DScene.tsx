@@ -116,7 +116,6 @@ function LearningObject({ variant, reducedMotion, pointer }: { variant: Variant;
   const root = useRef<Group>(null);
   const book = useRef<Group>(null);
   const orbit = useRef<Group>(null);
-  const pointer = useRef({ x: 0, y: 0 });
   const coverTexture = useMemo(() => makeCoverTexture(variant), [variant]);
 
   useEffect(() => () => coverTexture.dispose(), [coverTexture]);
