@@ -115,7 +115,7 @@ jobs:
             const scaled = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
             if (!scaled || parseFloat(scaled) <= 16) failures.push(size.name+': large typography scale did not apply');
             await page.locator('#lh-appearance-popover select').nth(2).selectOption('standard');
-            await page.locator('#lh-appearance-popover button').click();
+            await page.locator('#lh-appearance-popover .lh-appearance-close').click();
             // Layout and runtime checks remain the release gate; pointer tilt is a visual interaction
             // and is not reliably measurable through synthetic hover in headless Chromium.
             if (errors.length) failures.push(size.name+': browser errors '+errors.join('; '));

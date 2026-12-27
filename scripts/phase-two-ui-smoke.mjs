@@ -57,8 +57,7 @@ for (const viewport of [
 
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 45000 });
   await page.locator(".lh-age-card").first().waitFor({ state: "visible", timeout: 15000 });
-  await page.locator(".lh-feedback-controls").getByRole("button", { name: "Sound on" }).waitFor({ state: "visible" });
-  await page.locator(".lh-feedback-controls").getByRole("button", { name: /Touch feedback on/ }).waitFor({ state: "visible" });
+  await page.locator(".lh-feedback-controls").getByRole("button", { name: "Appearance settings" }).waitFor({ state: "visible" });
   await page.locator(".lh-age-card").nth(0).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
@@ -71,18 +70,21 @@ for (const viewport of [
 
   // Sound and touch preferences must be visible, independently switchable and persistent.
   const feedbackControls = page.locator(".lh-feedback-controls");
-  await feedbackControls.getByRole("button", { name: "Sound on" }).click();
+  await feedbackControls.getByRole("button", { name: "Appearance settings" }).click();
+  const prefsPanel = page.locator("#lh-appearance-popover");
+  await prefsPanel.getByRole("button", { name: "Sound On" }).click();
   let feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
   if (feedbackPrefs.sound !== false) failures.push(`${viewport.name}: sound-off preference was not persisted`);
-  await feedbackControls.getByRole("button", { name: "Sound off" }).click();
-  await feedbackControls.getByRole("button", { name: /Touch feedback on/ }).click();
+  await prefsPanel.getByRole("button", { name: "Sound Off" }).click();
+  await prefsPanel.getByRole("button", { name: "Touch feedback On" }).click();
   feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
   if (feedbackPrefs.haptics !== false) failures.push(`${viewport.name}: touch-off preference was not persisted`);
-  await feedbackControls.getByRole("button", { name: /Touch feedback off/ }).click();
+  await prefsPanel.getByRole("button", { name: "Touch feedback Off" }).click();
   feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
   if (feedbackPrefs.sound !== true || feedbackPrefs.haptics !== true) failures.push(`${viewport.name}: sound and touch preferences did not restore independently`);
-  const touchTogglePulse = await feedbackControls.locator("button").nth(1).evaluate(element => element.classList.contains("lh-feedback-pulse"));
+  const touchTogglePulse = await prefsPanel.locator(".lh-feedback-preference-toggles button").nth(1).evaluate(element => element.classList.contains("lh-feedback-pulse"));
   if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
+  await prefsPanel.locator(".lh-appearance-close").click();
   await settleFullPage(page);
   if (!viewport.mobile) await page.mouse.move(12, 120);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
@@ -166,8 +168,11 @@ for (const viewport of [
   await page.getByText(/The Guide (played|moved)|Checkmate/).waitFor({ timeout: 20000 });
   await page.locator(".world-turn").filter({ hasText: "White to move" }).waitFor({ timeout: 20000 });
   await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).click();
-  await feedbackControls.getByRole("button", { name: "Sound off" }).waitFor();
-  await feedbackControls.getByRole("button", { name: "Sound off" }).click();
+  await feedbackControls.getByRole("button", { name: "Appearance settings" }).click();
+  const gamePrefsPanel = page.locator("#lh-appearance-popover");
+  await gamePrefsPanel.getByRole("button", { name: "Sound Off" }).waitFor();
+  await gamePrefsPanel.getByRole("button", { name: "Sound Off" }).click();
+  await gamePrefsPanel.locator(".lh-appearance-close").click();
   await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).waitFor();
   const worldToolbar = page.locator(".world-toolbar");
   await worldToolbar.waitFor({ state: "visible" });

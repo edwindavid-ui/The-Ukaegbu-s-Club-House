@@ -649,3 +649,14 @@ body,.lh-app-shell,.lh-main,.nc-auth-panel,.nc-guide-panel-glass {
 @media(prefers-reduced-motion:reduce) { .nc-auth-strength-track span { transition:none; } }
 
 :root[data-appearance-open="true"] .lh-topbar { z-index:1002; }
+
+.lh-feedback-preference-toggles { display:grid; grid-template-columns:1fr 1fr; gap:8px; min-width:0; }
+.lh-setting-toggle {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  min-width:0; min-height:42px; padding:8px 10px;
+  border:1px solid var(--lh-line); border-radius:12px;
+  background:var(--lh-paper); color:var(--lh-ink);
+  font-size:12px; font-weight:750; text-align:left;
+}
+.lh-setting-toggle b { flex:0 0 auto; color:var(--lh-red); font-variant-numeric:tabular-nums; }
+@media(max-width:420px) { .lh-feedback-preference-toggles { grid-template-columns:1fr; } }
