@@ -24,18 +24,20 @@ export default function FeedbackControls() {
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); } catch {}
+    window.dispatchEvent(new CustomEvent("clubhouse-feedback-preferences-change", { detail: preferences }));
   }, [preferences]);
 
   useEffect(() => {
     const handleFeedback = (event: MouseEvent) => {
       const origin = event.target;
       if (!(origin instanceof Element)) return;
-      const control = origin.closest<HTMLElement>("button,a,[role=button],summary,input[type=checkbox],select");
+      const control = origin.closest<HTMLElement>("button,a,[role=button],summary,input[type=checkbox],select,.world-canvas-wrap");
       if (!control || control.classList.contains("lh-feedback-toggle")) return;
       const feedback = control.dataset.feedback ?? control.closest<HTMLElement>("[data-feedback]")?.dataset.feedback;
       if (feedback === "none") return;
       const kind = feedback === "success" ? "success" : "tap";
-      if (preferences.sound) kind === "success" ? playChime("success") : playUiTick();
+      const inGame = Boolean(control.closest(".world-hub"));
+      if (preferences.sound && !inGame) kind === "success" ? playChime("success") : playUiTick();
       if (preferences.haptics) {
         let vibrated = false;
         try {
@@ -44,8 +46,29 @@ export default function FeedbackControls() {
         if (!vibrated) tactileFallback(control);
       }
     };
+    const handleGamePreference = (event: Event) => {
+      const detail = (event as CustomEvent<{ key?: keyof FeedbackPreferences; value?: boolean }>).detail;
+      if (detail?.key && typeof detail.value === "boolean") {
+        setPreferences(current => ({ ...current, [detail.key!]: detail.value! }));
+      }
+    };
+    const handleActionFeedback = (event: Event) => {
+      const detail = (event as CustomEvent<{ kind?: "tap" | "success" }>).detail;
+      if (!preferences.haptics) return;
+      let vibrated = false;
+      try {
+        if ("vibrate" in navigator) vibrated = navigator.vibrate(detail?.kind === "success" ? [12, 28, 18] : 9);
+      } catch {}
+      if (!vibrated && event.target instanceof HTMLElement) tactileFallback(event.target);
+    };
     document.addEventListener("click", handleFeedback);
-    return () => document.removeEventListener("click", handleFeedback);
+    window.addEventListener("clubhouse-set-feedback-preference", handleGamePreference);
+    window.addEventListener("clubhouse-feedback-action", handleActionFeedback);
+    return () => {
+      document.removeEventListener("click", handleFeedback);
+      window.removeEventListener("clubhouse-set-feedback-preference", handleGamePreference);
+      window.removeEventListener("clubhouse-feedback-action", handleActionFeedback);
+    };
   }, [preferences]);
 
   function toggle(key: keyof FeedbackPreferences) {
