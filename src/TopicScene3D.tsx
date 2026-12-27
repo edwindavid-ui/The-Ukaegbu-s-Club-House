@@ -138,7 +138,14 @@ function FoodWebModel({active}:{active:number}) {
    <mesh position={[0,.2,0]}><sphereGeometry args={[.28,24,16,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#c66e57"/></mesh>
    {[-.12,.05,.15].map((x,i)=><mesh key={i} position={[x,.31,.13]}><sphereGeometry args={[.035,10,8]}/><meshStandardMaterial color="#f3e6c9"/></mesh>)}
   </group>
-  {[[grass,"GRASS · PRODUCER"],[insect,"GRASSHOPPER · HERBIVORE"],[frog,"FROG · CONSUMER"],[snake,"SNAKE · CONSUMER"],[hawk,"HAWK · PREDATOR"],[fungi,"FUNGI · DECOMPOSER"]].map(([point,label],i)=><Html key={i} position={[point[0],point[1]-.55,.2]} center distanceFactor={7}><span className="lh-scene-label">{label}</span></Html>)}
+  {[
+   {point:grass,label:"GRASS · PRODUCER"},
+   {point:insect,label:"GRASSHOPPER · HERBIVORE"},
+   {point:frog,label:"FROG · CONSUMER"},
+   {point:snake,label:"SNAKE · CONSUMER"},
+   {point:hawk,label:"HAWK · PREDATOR"},
+   {point:fungi,label:"FUNGI · DECOMPOSER"}
+  ].map(({point,label},i)=><Html key={i} position={[point[0],point[1]-.55,.2]} center distanceFactor={7}><span className="lh-scene-label">{label}</span></Html>)}
   <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">ARROWS SHOW ENERGY FLOW · FOOD WEB</span></Html>
  </group>;
 }
