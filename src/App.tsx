@@ -1,5 +1,15 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lessons, funFacts } from "./content";
+import { ageGuides, videos } from "./age-content";
+import { topicVocabulary } from "./vocabulary";
+import { playChime } from "./sounds";
+import FeedbackControls from "./FeedbackControls";
+import TopicReadAloud from "./TopicReadAloud";
+import type { ParentProgressRecord } from "./ParentDashboard";
+import SmooothyTrack from "./SmooothyTrack";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+
 const libraryLessons = lessons.filter((lesson, index, all) => all.findIndex(item => item.id === lesson.id) === index);
 const librarySubjects = ["Science", "Mathematics", "English", "Computing", "History & citizenship", "Geography", "Design & technology", "Financial literacy", "Creative arts", "Languages", "Health & PE"];
 function subjectFor(tag: string) {
@@ -16,16 +26,6 @@ function subjectFor(tag: string) {
   if (/health|wellbeing|physical education/.test(value)) return "Health & PE";
   return "Science";
 }
-
-import { ageGuides, videos } from "./age-content";
-import { topicVocabulary } from "./vocabulary";
-import { playChime } from "./sounds";
-import FeedbackControls from "./FeedbackControls";
-import TopicReadAloud from "./TopicReadAloud";
-import type { ParentProgressRecord } from "./ParentDashboard";
-import SmooothyTrack from "./SmooothyTrack";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
 
 
 type AgeBand = "explorers" | "innovators";
