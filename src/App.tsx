@@ -382,6 +382,29 @@ export default function App() {
   const [progressError,setProgressError]=useState("");
   const [accountOpen,setAccountOpen]=useState(false);
   const [navMinimized,setNavMinimized]=useState(false);
+  const [appearanceOpen,setAppearanceOpen]=useState(false);
+  const [theme,setTheme]=useState<"classic"|"meadow"|"lavender">("classic");
+  const [fontScale,setFontScale]=useState<"compact"|"standard"|"large">("standard");
+  const [fontStyle,setFontStyle]=useState<"rounded"|"editorial"|"system">("rounded");
+  const [iconStyle,setIconStyle]=useState<"classic"|"soft"|"minimal">("classic");
+
+  useEffect(()=>{
+    try {
+      const saved=JSON.parse(localStorage.getItem("ukaegbu-appearance")||"{}") as Record<string,string>;
+      if(["classic","meadow","lavender"].includes(saved.theme||""))setTheme(saved.theme as "classic"|"meadow"|"lavender");
+      if(["compact","standard","large"].includes(saved.fontScale||""))setFontScale(saved.fontScale as "compact"|"standard"|"large");
+      if(["rounded","editorial","system"].includes(saved.fontStyle||""))setFontStyle(saved.fontStyle as "rounded"|"editorial"|"system");
+      if(["classic","soft","minimal"].includes(saved.iconStyle||""))setIconStyle(saved.iconStyle as "classic"|"soft"|"minimal");
+    } catch {}
+  },[]);
+  useEffect(()=>{
+    const root=document.documentElement;
+    if(theme==="classic")root.removeAttribute("data-clubhouse-theme");else root.dataset.clubhouseTheme=theme;
+    root.dataset.clubhouseFontScale=fontScale;
+    root.dataset.clubhouseFontStyle=fontStyle;
+    root.dataset.clubhouseIconStyle=iconStyle;
+    try{localStorage.setItem("ukaegbu-appearance",JSON.stringify({theme,fontScale,fontStyle,iconStyle}));}catch{}
+  },[theme,fontScale,fontStyle,iconStyle]);
 
   useEffect(()=>{
     const lenis = new Lenis({
@@ -706,7 +729,7 @@ export default function App() {
     <header className="lh-topbar">
       <button data-feedback="tap" type="button" className="lh-brand" onClick={()=>navigate("home")} aria-label="The Ukaegbu's Club House home"><span className="lh-brand-symbol">U.</span><span className="lh-brand-type"><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span></button>
       <div className="lh-topbar-center"><span className="lh-status-dot"/><span>AN OPEN WORLD OF LEARNING</span></div>
-      <div className="lh-topbar-actions"><FeedbackControls/><button data-feedback="tap" type="button" className="lh-age-pill" aria-label={`Switch learning group. Current group: ${currentLabel}`} onClick={()=>{setAgeBand(null);setSelected(null);setPage("home");}}>{ageBand==="explorers"?"Explorer":"Innovator"}<span>⌄</span></button><button data-feedback="tap" type="button" className={"lh-account-button"+(authenticated?" is-authenticated":"")} onClick={()=>setAccountOpen(true)} aria-label={authenticated?"Open parent account":"Sign in to parent account"} aria-haspopup="dialog" aria-expanded={accountOpen}><span className="lh-account-avatar" aria-hidden="true">P</span><span className="lh-account-label">Account</span><span className="lh-account-arrow" aria-hidden="true">↗</span></button></div>
+      <div className="lh-topbar-actions"><FeedbackControls/><div className="lh-appearance-control"><button type="button" className="lh-appearance-trigger" aria-label="Appearance and text settings" aria-expanded={appearanceOpen} aria-controls="lh-appearance-popover" onClick={()=>setAppearanceOpen(value=>!value)}>Aa</button>{appearanceOpen&&<section className="lh-appearance-popover" id="lh-appearance-popover" aria-label="Appearance settings"><strong>Display settings</strong><label>Colour theme<select value={theme} onChange={event=>setTheme(event.target.value as typeof theme)}><option value="classic">Classic</option><option value="meadow">Meadow</option><option value="lavender">Lavender</option></select></label><label>Text size<select value={fontScale} onChange={event=>setFontScale(event.target.value as typeof fontScale)}><option value="compact">Compact</option><option value="standard">Standard</option><option value="large">Large</option></select></label><label>Font style<select value={fontStyle} onChange={event=>setFontStyle(event.target.value as typeof fontStyle)}><option value="rounded">Rounded</option><option value="editorial">Editorial</option><option value="system">System</option></select></label><label>Icon style<select value={iconStyle} onChange={event=>setIconStyle(event.target.value as typeof iconStyle)}><option value="classic">Classic</option><option value="soft">Soft</option><option value="minimal">Minimal</option></select></label><button className="lh-appearance-close" type="button" onClick={()=>setAppearanceOpen(false)}>Close settings</button></section>}</div><button data-feedback="tap" type="button" className="lh-age-pill" aria-label={`Switch learning group. Current group: ${currentLabel}`} onClick={()=>{setAgeBand(null);setSelected(null);setPage("home");}}>{ageBand==="explorers"?"Explorer":"Innovator"}<span>⌄</span></button><button data-feedback="tap" type="button" className={"lh-account-button"+(authenticated?" is-authenticated":"")} onClick={()=>setAccountOpen(true)} aria-label={authenticated?"Open parent account":"Sign in to parent account"} aria-haspopup="dialog" aria-expanded={accountOpen}><span className="lh-account-avatar" aria-hidden="true">P</span><span className="lh-account-label">Account</span><span className="lh-account-arrow" aria-hidden="true">↗</span></button></div>
     </header>
     <main className="lh-main" id="lh-main" key={selected?.id || page}>
       {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="parent"?
