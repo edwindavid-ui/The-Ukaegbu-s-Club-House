@@ -1,9 +1,72 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Float, Html, ContactShadows } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Shape } from "three";
+import { Shape, BufferGeometry, Vector3 } from "three";
 import type { Group, Mesh } from "three";
 import nigeriaBoundary from "./data/nigeria-boundary.json";
+
+type NigeriaMapFeature = {
+  type: "Feature";
+  properties: { name: string; code: string };
+  geometry: { type: "Polygon" | "MultiPolygon"; coordinates: any };
+};
+
+function nigeriaMapPoint(lon: number, lat: number, z = 0.23): [number, number, number] {
+  const box = nigeriaBoundary.bboxWgs84;
+  return [
+    ((lon - box[0]) / (box[2] - box[0]) - 0.5) * 2.75,
+    ((lat - box[1]) / (box[3] - box[1]) - 0.5) * 2.25,
+    z,
+  ];
+}
+
+function MapStroke({ coordinates, color, closed = false, width = 1, z = 0.23 }: {
+  coordinates: ReadonlyArray<ReadonlyArray<number>>;
+  color: string;
+  closed?: boolean;
+  width?: number;
+  z?: number;
+}) {
+  const geometry = useMemo(() => {
+    const points = closed ? coordinates.slice(0, -1) : coordinates;
+    const result = new BufferGeometry();
+    result.setFromPoints(points.map(([lon, lat]) => new Vector3(...nigeriaMapPoint(lon, lat, z))));
+    return result;
+  }, [coordinates, closed, z]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return closed
+    ? <lineLoop geometry={geometry}><lineBasicMaterial color={color} linewidth={width} transparent opacity={0.96} /></lineLoop>
+    : <line geometry={geometry}><lineBasicMaterial color={color} linewidth={width} transparent opacity={0.96} /></line>;
+}
+
+function NigeriaStateBoundaries() {
+  const [features, setFeatures] = useState<NigeriaMapFeature[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/data/nigeria-states.geojson")
+      .then(response => {
+        if (!response.ok) throw new Error("Nigeria state boundary data unavailable");
+        return response.json();
+      })
+      .then((data: { features?: NigeriaMapFeature[] }) => {
+        if (!cancelled) setFeatures(Array.isArray(data.features) ? data.features : []);
+      })
+      .catch(() => {
+        if (!cancelled) setFeatures([]);
+      });
+    return () => { cancelled = true; };
+  }, []);
+  return <group>
+    {features.flatMap(feature => {
+      const polygons = feature.geometry.type === "Polygon"
+        ? [feature.geometry.coordinates]
+        : feature.geometry.coordinates;
+      return polygons.map((polygon: number[][][], index: number) => (
+        <MapStroke key={feature.properties.code + "-" + index} coordinates={polygon[0]} color="#f7ead0" closed width={1.1} z={0.24} />
+      ));
+    })}
+  </group>;
+}
 
 type Props = { lessonId: string; active: number; ageBand: "explorers" | "innovators" };
 
@@ -294,25 +357,35 @@ function GeographyModel({active}:{active:number}) {
   {name:"KANO",lon:8.52,lat:12.0,index:0},
   {name:"ABUJA",lon:7.49,lat:9.06,index:1},
   {name:"LAGOS",lon:3.39,lat:6.52,index:2},
-  {name:"NIGER–BENUE CONFLUENCE",lon:6.15,lat:7.2,index:3}
+  {name:"LOKOJA · CONFLUENCE",lon:6.74,lat:7.80,index:3},
+  {name:"YOLA",lon:12.46,lat:9.20,index:4},
+  {name:"MAKURDI",lon:8.54,lat:7.73,index:5}
  ];
- const point=(lon:number,lat:number):[number,number,number]=>[
-  ((lon-nigeriaBoundary.bboxWgs84[0])/(nigeriaBoundary.bboxWgs84[2]-nigeriaBoundary.bboxWgs84[0])-.5)*2.75,
-  ((lat-nigeriaBoundary.bboxWgs84[1])/(nigeriaBoundary.bboxWgs84[3]-nigeriaBoundary.bboxWgs84[1])-.5)*2.25,
-  .19
+ const rivers=[
+  {name:"NIGER",coordinates:[[4.45,13.0],[4.45,11.65],[4.75,10.6],[5.15,9.75],[5.65,8.9],[6.74,7.8],[6.55,6.55],[6.2,5.35]]},
+  {name:"BENUE",coordinates:[[13.45,9.25],[12.35,9.2],[11.2,8.95],[10.0,8.55],[8.54,7.73],[7.6,7.7],[6.74,7.8]]},
+  {name:"KADUNA",coordinates:[[7.45,10.65],[7.05,10.15],[6.65,9.8],[6.1,9.35],[5.8,9.05]]},
+  {name:"GONGOLA",coordinates:[[12.05,10.8],[11.6,10.1],[10.9,9.55],[10.0,9.1],[9.25,8.8]]},
+  {name:"CROSS",coordinates:[[8.95,6.9],[8.7,6.2],[8.55,5.55],[8.45,4.9]]},
+  {name:"SOKOTO–RIMA",coordinates:[[5.15,13.0],[5.05,12.3],[4.85,11.65],[4.55,10.95]]},
+  {name:"HADEJIA–YOBE",coordinates:[[9.95,12.1],[10.85,12.05],[11.8,12.15],[12.75,12.25]]}
  ];
  return <group>
   <mesh position={[0,-.08,-.18]}><boxGeometry args={[3.12,2.62,.12]}/><meshStandardMaterial color="#d8c9a6" roughness={.95}/></mesh>
   <mesh position={[0,0,0]}><extrudeGeometry args={[shape,{depth:.12,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.035,bevelThickness:.025}]}/><meshStandardMaterial color="#6f9d76" roughness={.88}/></mesh>
+  <NigeriaStateBoundaries />
+  {rivers.map((river,index)=><MapStroke key={river.name} coordinates={river.coordinates} color={index<2?"#4b9bc4":"#7db4cb"} width={index<2?2.4:1.5} z={.28}/>)}
   {places.map(place=>{
-   const p=point(place.lon,place.lat);
+   const p=nigeriaMapPoint(place.lon,place.lat,.31);
    return <group key={place.name} position={p}>
-    <mesh><sphereGeometry args={[place.index===3?.075:.055,16,12]}/><meshStandardMaterial color={active===place.index?"#e7a84f":"#2c6685"} emissive={active===place.index?"#d18a35":"#000"} emissiveIntensity={.35}/></mesh>
+    <mesh><sphereGeometry args={[place.index===3?.075:.045,16,12]}/><meshStandardMaterial color={active===place.index?"#e7a84f":"#2c6685"} emissive={active===place.index?"#d18a35":"#000"} emissiveIntensity={.35}/></mesh>
     <Html position={[.1,.12,.08]} center distanceFactor={7}><span className="lh-scene-label">{place.name}</span></Html>
    </group>;
   })}
-  <Html position={[0,1.48,.22]} center distanceFactor={8}><span className="lh-scene-label">NIGERIA · WEST AFRICA</span></Html>
-  <Html position={[0,-1.55,.22]} center distanceFactor={8}><span className="lh-scene-label">GENERALIZED COUNTRY OUTLINE · NOT TO SCALE</span></Html>
+  <Html position={[0,1.48,.31]} center distanceFactor={8}><span className="lh-scene-label">NIGERIA · 36 STATES + FCT</span></Html>
+  <Html position={[0,-1.55,.31]} center distanceFactor={8}><span className="lh-scene-label">NIGER + BENUE CONFLUENCE NEAR LOKOJA</span></Html>
+  <Html position={[-1.05,-1.18,.31]} center distanceFactor={9}><span className="lh-scene-label">KADUNA · GONGOLA · CROSS</span></Html>
+  <Html position={[1.05,-1.18,.31]} center distanceFactor={9}><span className="lh-scene-label">SOKOTO–RIMA · HADEJIA–YOBE</span></Html>
  </group>;
 }
 function HistoryModel({active}:{active:number}) {
@@ -513,7 +586,7 @@ function modelAccuracyNote(lessonId: string): string {
   if (["digital-citizenship"].includes(lessonId)) return "This model illustrates privacy and permission concepts; it is not a live network-security test or a guarantee that a website is safe.";
   if (["climate-resilience"].includes(lessonId)) return "This is a conceptual flood-resilience scene. Actual flood risk depends on local elevation, drainage, rainfall, soil, river levels and infrastructure.";
   if (["evidence-lab"].includes(lessonId)) return "The equipment is illustrative. A reliable investigation also needs a clear method, suitable controls, repeated observations and recorded measurements.";
-  if (["geography", "earth", "nigeria", "city-planners"].includes(lessonId)) return "The country outline is generalized from Natural Earth 1:10m Admin-0 Nigeria boundary data (public domain; WGS84 source coordinates). It is suitable for country-level learning, not legal boundaries or navigation. City markers are approximate; ecological zones, rivers and distances are not mapped.";
+  if (["geography", "earth", "nigeria", "city-planners"].includes(lessonId)) return "The map shows 36 states plus the Federal Capital Territory using generalized ADM1 boundaries; it is a learning map, not a legal boundary product. River Niger and Benue are schematic, with their confluence near Lokoja; Kaduna, Gongola, Cross, Sokoto–Rima and Hadejia–Yobe are also indicated schematically. Nigeria has multiple ecological zones: Sahel, Sudan, Northern and Southern Guinea Savanna, Derived Savanna, Jos Plateau/Mid Altitude, Lowland Rainforest, Freshwater Swamp Forest, Montane Forest, and Mangrove/Coastal Vegetation. Ecological zones cross state borders and can vary within a state, so no state is assigned a single zone. Boundary data: OpenStreetMap-derived Nigeria ADM1 layer, ODbL 1.0; see the map data source note.";
   if (["health", "health-body"].includes(lessonId)) return "This is a simplified four-chamber heart schematic: two atria and two ventricles are shown, with the right side in blue and left side in red. It is not to scale and omits valves, detailed vessel connections and the full pulmonary/systemic circulation; use it to recognise the chamber layout, not as a clinical anatomy model.";
   if (["reading", "stories", "languages", "french", "word-builders"].includes(lessonId)) return "The book is a symbolic visual, not a model of how the brain reads or how language is processed. Pronunciation and spelling can vary by word and language.";
   if (["coding", "engineering", "engineering-design"].includes(lessonId)) return "The components represent a simplified input-process-output system. They are not a running program, circuit schematic or engineering specification.";
