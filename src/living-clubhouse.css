@@ -746,3 +746,65 @@ html.lenis,html.lenis body{height:auto}
   .lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{transform:none!important;transform-style:flat}
   .lh-lesson-card img,.nc-card img,.lh-age-art,.world-art{transition:none!important}
 }
+
+
+/* Editorial learning chapters: a visible reading path with a tactile, calm response. */
+.nc-lesson{counter-reset:lesson-chapter}
+.nc-step-editorial{
+  position:relative;
+  counter-increment:lesson-chapter;
+  padding-left:clamp(62px,8vw,94px);
+  overflow:hidden;
+  transition:border-color .28s,box-shadow .28s,background .28s;
+}
+.nc-step-editorial::before{
+  content:counter(lesson-chapter,decimal-leading-zero);
+  position:absolute;
+  left:clamp(18px,2.8vw,30px);
+  top:clamp(20px,3vw,29px);
+  color:var(--lh-copper);
+  font-size:clamp(25px,3vw,38px);
+  font-weight:750;
+  letter-spacing:-.08em;
+  font-variant-numeric:tabular-nums;
+}
+.nc-step-editorial::after{
+  content:"";
+  position:absolute;
+  left:clamp(31px,4.2vw,46px);
+  top:clamp(66px,7vw,83px);
+  bottom:20px;
+  width:1px;
+  background:linear-gradient(180deg,var(--lh-line-strong),transparent);
+}
+.nc-step-editorial.is-explored::before{color:var(--lh-teal)}
+.nc-step-editorial.is-explored{box-shadow:inset 3px 0 var(--lh-teal),0 12px 32px rgba(32,93,91,.06)}
+.nc-step-editorial h2{max-width:22ch}
+.nc-step-editorial p{max-width:72ch}
+.nc-step-editorial .nc-step-read{transition:transform .22s cubic-bezier(.2,.75,.22,1),box-shadow .22s}
+.nc-step-editorial .nc-step-read:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(58,30,23,.09)}
+.nc-quiz{position:relative;overflow:hidden}
+.nc-quiz::before{
+  content:"";
+  position:absolute;
+  width:210px;
+  height:210px;
+  right:-95px;
+  top:-115px;
+  border:1px solid rgba(182,106,67,.2);
+  border-radius:50%;
+  box-shadow:0 0 0 22px rgba(182,106,67,.035),0 0 0 48px rgba(182,106,67,.025);
+  pointer-events:none;
+}
+.nc-option{transition:transform .2s cubic-bezier(.2,.75,.22,1),border-color .2s,box-shadow .2s}
+.nc-option:hover{transform:translateX(4px);border-color:var(--lh-copper);box-shadow:0 7px 18px rgba(58,30,23,.06)}
+.nc-option.selected{box-shadow:inset 3px 0 var(--lh-teal)}
+@media(max-width:520px){
+  .nc-step-editorial{padding-left:58px}
+  .nc-step-editorial::before{left:16px;top:20px;font-size:25px}
+  .nc-step-editorial::after{left:28px;top:58px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nc-step-editorial,.nc-step-editorial .nc-step-read,.nc-option{transition:none!important}
+  .nc-step-editorial .nc-step-read:hover,.nc-option:hover{transform:none}
+}
