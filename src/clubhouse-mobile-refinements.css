@@ -641,3 +641,9 @@ body,.lh-app-shell,.lh-main,.nc-auth-panel,.nc-guide-panel-glass {
   .lh-bottom-nav { transition:none !important; }
   :root[data-appearance-open="true"] body::after { backdrop-filter:none; }
 }
+
+.nc-auth-password-strength { display:grid; gap:6px; margin:-2px 0 10px; min-width:0; }
+.nc-auth-strength-track { height:5px; overflow:hidden; border-radius:999px; background:var(--lh-paper-deep); }
+.nc-auth-strength-track span { display:block; height:100%; border-radius:inherit; background:var(--lh-red); transition:width .22s ease; }
+.nc-auth-password-strength small { color:var(--lh-muted); font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+@media(prefers-reduced-motion:reduce) { .nc-auth-strength-track span { transition:none; } }
