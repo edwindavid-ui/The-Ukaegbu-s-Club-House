@@ -14,7 +14,7 @@ for (const item of cases) {
     const response = await fetch(base + "/api/v1/tutor", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Clubhouse-Session": session },
-      body: JSON.stringify({ question: item.question, ageBand: item.ageBand, history: [], context: item.context }),
+      body: JSON.stringify({ question: item.question, ageBand: item.ageBand, history: item.history || [], context: item.context }),
       signal: AbortSignal.timeout(25000),
     });
     status = response.status;
@@ -37,6 +37,7 @@ for (const item of cases) {
     expectedConcept: matched && allRequiredMatched,
     withinExpectedScope: words <= item.maxWords,
     latencyUnder15s: latencyMs <= 15000,
+    avoidsUnrelatedRestart: (item.mustNotIncludeAny || []).every(term => !normalized.includes(term.toLowerCase())),
   };
   results.push({ id: item.id, latencyMs, serverLatencyMs, words, checks, error: error || undefined, answer });
   console.log(`${Object.values(checks).every(Boolean) ? "PASS" : "FAIL"} ${item.id} · ${latencyMs}ms · ${words} words`);
