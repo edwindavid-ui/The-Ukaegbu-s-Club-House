@@ -134,3 +134,10 @@ html,body,.lh-app-shell{background:var(--lh-paper);color:var(--lh-ink)}
  .lh-account-arrow{display:none!important}
  .lh-account-avatar{width:28px!important;height:28px!important}
 }
+
+@media(max-width:600px){
+ .nc-guide-dock.nc-guide-closed{width:46px!important;max-width:46px!important;right:12px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important}
+ .nc-guide-dock.nc-guide-closed .nc-guide-launch{width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;padding:0!important;justify-content:center!important;border-radius:15px!important}
+ .nc-guide-dock.nc-guide-closed .nc-guide-launch-copy,.nc-guide-dock.nc-guide-closed .nc-guide-launch-arrow,.nc-guide-dock.nc-guide-closed .nc-guide-launch-label{display:none!important}
+ .nc-guide-dock.nc-guide-closed .nc-guide-orb{width:31px!important;height:31px!important;margin:0!important}
+}
