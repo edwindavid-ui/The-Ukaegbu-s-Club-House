@@ -107,6 +107,22 @@ for (const viewport of [
   await worldToolbar.waitFor({ state: "visible" });
   await worldToolbar.locator(".world-back").click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
+
+  // Word Workshop tracks only the current turn's letters; hold-to-undo must restore the rack and disable checking.
+  await page.getByRole("button", { name: /The Word Workshop/ }).click();
+  const accessibleWords = page.locator(".world-accessible").filter({ hasText: "Accessible word board" });
+  await accessibleWords.locator("summary").click();
+  await page.locator(".world-rack button:not([disabled])").first().click();
+  await accessibleWords.getByRole("button", { name: "Row 8, column 8, empty" }).click();
+  const checkAllWords = page.getByRole("button", { name: "Check all words" });
+  if (!(await checkAllWords.isEnabled())) failures.push(`${viewport.name}: Word Workshop did not enable checking after a new tile was placed`);
+  const undoWordTile = page.getByRole("button", { name: "Hold to remove last letter" });
+  await undoWordTile.dispatchEvent("pointerdown");
+  await page.waitForTimeout(700);
+  await undoWordTile.dispatchEvent("pointerup");
+  if (await checkAllWords.isEnabled()) failures.push(`${viewport.name}: undo did not clear current-turn word validation state`);
+  await page.locator(".world-toolbar .world-back").click();
+  await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
   await nav.getByRole("button", { name: /Ask/ }).click();
   await page.getByRole("heading", { name: "What would you like to find out?" }).waitFor();
 
