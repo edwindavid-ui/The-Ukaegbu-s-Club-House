@@ -73,3 +73,8 @@
 .lh-topic-model.is-advanced .lh-experiment-controls button{border-color:#d8f36a;background:#d8f36a;color:#142039}
 @media(max-width:480px){.lh-experiment-controls{align-items:stretch;flex-direction:column}.lh-experiment-controls button{width:100%}}
 @media(prefers-reduced-motion:reduce){.lh-experiment-controls button{transition:none}}
+
+
+.lh-experiment-actions{display:flex;flex-wrap:wrap;gap:8px}
+.lh-experiment-actions button[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(216,243,106,.28)}
+@media(max-width:480px){.lh-experiment-actions{display:grid;grid-template-columns:1fr 1fr}.lh-experiment-actions button{width:100%}}
