@@ -10,21 +10,6 @@ import SmooothyTrack from "./SmooothyTrack";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
-import { Glass, type GlassOptics } from "@samasante/liquid-glass";
-import "./new-clubhouse.css";
-import "./clubhouse-motion.css";
-import "./design-system.css";
-import "./clubhouse-experience.css";
-import "./phase-two-experience.css";
-import "./phase-two-finish.css";
-import "./clubhouse-visual-redesign.css";
-import "./phase-three-experience.css";
-import "./clubhouse-motion-overhaul.css";
-import "./lenis-clubhouse.css";
-import "./clubhouse-rebuild.css";
-import "./entry-editorial.css";
-import "./phase-seven-live-motion.css";
-import "./learning-universe-live.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask" | "parent";
@@ -36,8 +21,6 @@ const ChatDock = lazy(() => import("./ChatDock"));
 const LearningUniverse = lazy(() => import("./LearningUniverse"));
 const PhaseThreePathways = lazy(() => import("./PhaseThreePathways"));
 const ParentDashboard = lazy(() => import("./ParentDashboard"));
-const NAV_GLASS: Partial<GlassOptics> = { mapSize: 256, depth: 0.22, curvature: 0.34, strength: 0.16, dispersion: 0.18, bend: 0.28, bendWidth: 0.08, frost: 2.2, brightness: 0.12, specular: 1.15, sheen: 0.85, sheenWidth: 2, glow: 0.18, clipToShape: true, softEdge: true };
-
 function playLessonFeedback(kind: "tap" | "success") {
   let soundEnabled = true;
   try {
@@ -54,7 +37,7 @@ function savedAge(): AgeBand | null {
 }
 function Loading() { return <div className="nc-loading nc-loading-skeleton" role="status" aria-label="Loading the Club House"><span/><span/><span/></div>; }
 function GameLoading() { return <div className="nc-game-loading" role="status" aria-label="Preparing the game worlds"><div className="nc-game-loading-art"/><div className="nc-game-loading-copy"><i/><i/><i/></div><span>Preparing your worlds…</span></div>; }
-function CursorRing(){const ref=useRef<HTMLSpanElement>(null);useEffect(()=>{const el=ref.current;if(!el||window.matchMedia('(pointer: coarse)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;let frame=0;const move=(e:PointerEvent)=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(!el)return;el.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;el.style.opacity='1';const target=e.target as HTMLElement|null;el.classList.toggle('is-hovering',!!target?.closest('button,a,input,select,textarea,[role=button]'))})};const hide=()=>{if(el)el.style.opacity='0'};window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',hide);return()=>{cancelAnimationFrame(frame);window.removeEventListener('pointermove',move);window.removeEventListener('blur',hide)}},[]);return <span ref={ref} className="nc-cursor-ring" aria-hidden="true"/>;}
+function CursorRing(){const ref=useRef<HTMLSpanElement>(null);useEffect(()=>{const el=ref.current;if(!el||window.matchMedia('(pointer: coarse)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;let frame=0;const move=(e:PointerEvent)=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(!el)return;el.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;el.style.opacity='1';const target=e.target as HTMLElement|null;const control=target?.closest<HTMLElement>('button,a,input,select,textarea,[role=button]');el.classList.toggle('is-hovering',!!control);el.dataset.label=control?.dataset.cursorLabel||control?.getAttribute("aria-label")||"Open"})};const hide=()=>{if(el){el.style.opacity='0';el.classList.remove('is-hovering')}};window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',hide);return()=>{cancelAnimationFrame(frame);window.removeEventListener('pointermove',move);window.removeEventListener('blur',hide)}},[]);return <span ref={ref} className="nc-cursor-ring" aria-hidden="true"/>;}
 function RollLetters({text}:{text:string}){return <span className="nc-letter-roll" aria-label={text}>{Array.from(text).map((char,i)=><span aria-hidden="true" key={i} style={{'--letter-index':i} as React.CSSProperties}>{char===' '?'\u00a0':char}</span>)}</span>}
 function loadCompleted(band:AgeBand){try{const value=JSON.parse(localStorage.getItem(`ukaegbu-completed-${band}`)||"[]");return Array.isArray(value)?value.filter((x):x is string=>typeof x==="string"):[]}catch{return []}}
 function loadCompletedProjects(band:AgeBand){try{const value=JSON.parse(localStorage.getItem("ukaegbu-phase-three-pathways-"+band)||"[]");return Array.isArray(value)?value.filter((x):x is string=>typeof x==="string"):[]}catch{return []}}
@@ -345,13 +328,26 @@ export default function App() {
       autoRaf: true,
       anchors: true,
       allowNestedScroll: false,
-      lerp: 0.11,
+      lerp: 0.105,
       smoothWheel: true,
       syncTouch: false,
       respectReducedMotion: true,
+      stopInertiaOnNavigate: true,
       prevent: (node) => node instanceof HTMLElement && Boolean(node.closest("[data-lenis-prevent]"))
     });
-    return () => lenis.destroy();
+    const updateLivingScene = (event: { progress?: number; velocity?: number }) => {
+      const root = document.documentElement;
+      root.style.setProperty("--lh-scroll-progress", String(event.progress ?? 0));
+      root.style.setProperty("--lh-scroll-velocity", String(Math.max(-1, Math.min(1, event.velocity ?? 0))));
+      const hero = document.querySelector<HTMLElement>(".lh-home-hero");
+      if (hero) {
+        const rect = hero.getBoundingClientRect();
+        const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
+        hero.style.setProperty("--lh-scene-progress", progress.toFixed(3));
+      }
+    };
+    lenis.on("scroll", updateLivingScene);
+    return () => { lenis.off("scroll", updateLivingScene); lenis.destroy(); };
   },[]);
 
   useEffect(()=>{
@@ -379,11 +375,11 @@ export default function App() {
             const rect=hero.getBoundingClientRect();
             const x=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;
             const y=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;
-            hero.style.setProperty("--lh-pointer-x",x.toFixed(3));
-            hero.style.setProperty("--lh-pointer-y",y.toFixed(3));
+            hero.style.setProperty("--lh-pointer-x",(x*22).toFixed(2)+"px");
+            hero.style.setProperty("--lh-pointer-y",(y*18).toFixed(2)+"px");
           });
         };
-        const reset=()=>{cancelAnimationFrame(frame);hero.style.setProperty("--lh-pointer-x","0");hero.style.setProperty("--lh-pointer-y","0");};
+        const reset=()=>{cancelAnimationFrame(frame);hero.style.setProperty("--lh-pointer-x","0px");hero.style.setProperty("--lh-pointer-y","0px");};
         hero.addEventListener("pointermove",move,{passive:true});hero.addEventListener("pointerleave",reset,{passive:true});
         cleanups.push(()=>{cancelAnimationFrame(frame);hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerleave",reset);});
       });
@@ -393,12 +389,39 @@ export default function App() {
       const heroes=Array.from(document.querySelectorAll<HTMLElement>(".lh-home-hero"));
       const cleanups:(()=>void)[]=[];
       heroes.forEach(hero=>{
-        const move=(event:PointerEvent)=>{const rect=hero.getBoundingClientRect();hero.style.setProperty("--lh-pointer-x",(((event.clientX-rect.left)/Math.max(1,rect.width)-.5)).toFixed(3));hero.style.setProperty("--lh-pointer-y",(((event.clientY-rect.top)/Math.max(1,rect.height)-.5)).toFixed(3));};
-        const reset=()=>{hero.style.setProperty("--lh-pointer-x","0");hero.style.setProperty("--lh-pointer-y","0");};
+        const move=(event:PointerEvent)=>{const rect=hero.getBoundingClientRect();hero.style.setProperty("--lh-pointer-x",((((event.clientX-rect.left)/Math.max(1,rect.width)-.5)*22).toFixed(2))+"px");hero.style.setProperty("--lh-pointer-y",((((event.clientY-rect.top)/Math.max(1,rect.height)-.5)*18).toFixed(2))+"px");};
+        const reset=()=>{hero.style.setProperty("--lh-pointer-x","0px");hero.style.setProperty("--lh-pointer-y","0px");};
         hero.addEventListener("pointermove",move,{passive:true});hero.addEventListener("pointerleave",reset,{passive:true});cleanups.push(()=>{hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerleave",reset);});
       });
       return ()=>cleanups.forEach(cleanup=>cleanup());
     }
+  },[ageBand,page,selected]);
+
+  // On touch screens the same scene responds to a short, non-blocking finger drag.
+  useEffect(()=>{
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(pointer: fine)").matches)return;
+    const hero=document.querySelector<HTMLElement>(".lh-home-hero");
+    if(!hero)return;
+    let active=false;
+    let frame=0;
+    const move=(event:PointerEvent)=>{
+      if(!active || event.pointerType!=="touch")return;
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>{
+        const rect=hero.getBoundingClientRect();
+        const x=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;
+        const y=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;
+        hero.style.setProperty("--lh-pointer-x",(x*18).toFixed(2)+"px");
+        hero.style.setProperty("--lh-pointer-y",(y*14).toFixed(2)+"px");
+      });
+    };
+    const down=(event:PointerEvent)=>{if(event.pointerType==="touch"){active=true;move(event)}};
+    const up=()=>{active=false;cancelAnimationFrame(frame);hero.style.setProperty("--lh-pointer-x","0px");hero.style.setProperty("--lh-pointer-y","0px")};
+    hero.addEventListener("pointerdown",down,{passive:true});
+    hero.addEventListener("pointermove",move,{passive:true});
+    hero.addEventListener("pointerup",up,{passive:true});
+    hero.addEventListener("pointercancel",up,{passive:true});
+    return ()=>{cancelAnimationFrame(frame);hero.removeEventListener("pointerdown",down);hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerup",up);hero.removeEventListener("pointercancel",up)};
   },[ageBand,page,selected]);
 
   useEffect(()=>{
@@ -538,14 +561,15 @@ export default function App() {
   </main>;
 
   const currentLabel=ageBand==="explorers"?"LITTLE EXPLORER / 05—07":"YOUNG INNOVATOR / 09—12";
+  const navIndex=selected?1:page==="home"?0:page==="learn"?1:page==="play"?2:page==="ask"?3:4;
   return <div className="lh-app-shell" data-age-band={ageBand} data-page={selected?"lesson":page}>
     <a className="lh-skip" href="#lh-main">Skip to content</a>
     <header className="lh-topbar">
       <button data-feedback="tap" type="button" className="lh-brand" onClick={()=>navigate("home")} aria-label="The Ukaegbu's Club House home"><span className="lh-brand-symbol">U.</span><span className="lh-brand-type"><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span></button>
       <div className="lh-topbar-center"><span className="lh-status-dot"/><span>AN OPEN WORLD OF LEARNING</span></div>
-      <div className="lh-topbar-actions"><FeedbackControls/><button data-feedback="tap" type="button" className="lh-age-pill" aria-label={`Switch learning group. Current group: ${currentLabel}`} title={`Current group: ${currentLabel}`} onClick={()=>{setAgeBand(null);setSelected(null);setPage("home");}}>{ageBand==="explorers"?"Explorer":"Innovator"}<span>⌄</span></button><button data-feedback="tap" type="button" className={"lh-account-button"+(authenticated?" is-authenticated":"")} onClick={()=>setAccountOpen(true)} aria-label={authenticated?"Open parent account":"Sign in to parent account"} title={authenticated?"Parent account":"Sign in to parent account"} aria-haspopup="dialog" aria-expanded={accountOpen}><span className="lh-account-avatar" aria-hidden="true">P</span><span className="lh-account-label">{authenticated?"Parent account":"Parent sign in"}</span><span className="lh-account-arrow" aria-hidden="true">↗</span></button></div>
+      <div className="lh-topbar-actions"><FeedbackControls/><button data-feedback="tap" type="button" className="lh-age-pill" aria-label={`Switch learning group. Current group: ${currentLabel}`} title={`Current group: ${currentLabel}`} onClick={()=>{setAgeBand(null);setSelected(null);setPage("home");}}>{ageBand==="explorers"?"Explorer":"Innovator"}<span>⌄</span></button><button data-feedback="tap" type="button" className={"lh-account-button"+(authenticated?" is-authenticated":"")} onClick={()=>setAccountOpen(true)} aria-label={authenticated?"Open parent account":"Sign in to parent account"} title={authenticated?"Parent account":"Sign in to parent account"} aria-haspopup="dialog" aria-expanded={accountOpen}><span className="lh-account-avatar" aria-hidden="true">P</span><span className="lh-account-label">Account</span><span className="lh-account-arrow" aria-hidden="true">↗</span></button></div>
     </header>
-    <main className="lh-main" id="lh-main">
+    <main className="lh-main" id="lh-main" key={selected?.id || page}>
       {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="parent"?
         <Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense>
       :page==="home"?<section className="lh-home">
@@ -567,8 +591,9 @@ export default function App() {
       :<section className="lh-page lh-ask"><div className="lh-kicker"><span>THE LEARNING COMPANION</span><i/> {currentLabel}</div><h1>{ageBand==="explorers"?"What would you like to find out?":"What are you curious enough to investigate?"}</h1><p className="lh-page-intro">{ageBand==="explorers"?"Ask the Guide to explain a new word, tell you why something happens or help you understand a lesson step by step.":"Ask for a deeper explanation, a worked example, a counter-argument or a project idea."}</p><button type="button" className="lh-primary-action" onClick={()=>window.dispatchEvent(new Event("clubhouse-open-guide"))}>Start a conversation ↗</button></section>}
     </main>
     <footer className="lh-footer"><span>THE UKAEGBU’S CLUB HOUSE</span><span>BUILT FOR CURIOUS MINDS</span><button type="button" onClick={()=>{try{localStorage.removeItem("ukaegbu-age-band")}catch{}setAgeBand(null);setPage("home")}}>Change learning group</button></footer>
-    <nav data-feedback="tap" className="lh-bottom-nav" aria-label="Primary navigation"><button type="button" className={page==="home"&&!selected?"active":""} aria-current={page==="home"&&!selected?"page":undefined} onClick={()=>navigate("home")}><span>01</span>Home</button><button type="button" className={page==="learn"||!!selected?"active":""} aria-current={page==="learn"||!!selected?"page":undefined} onClick={()=>navigate("learn")}><span>02</span>Library</button><button type="button" className={page==="play"?"active":""} aria-current={page==="play"?"page":undefined} onClick={()=>navigate("play")}><span>03</span>Play</button><button type="button" className={page==="ask"?"active":""} aria-current={page==="ask"?"page":undefined} onClick={()=>navigate("ask")}><span>04</span>Ask</button><button type="button" className={page==="parent"?"active":""} aria-current={page==="parent"?"page":undefined} onClick={()=>navigate("parent")}><span>05</span>Parent</button></nav>
+    <nav data-feedback="tap" className="lh-bottom-nav" aria-label="Primary navigation" data-active-index={navIndex}><button type="button" className={page==="home"&&!selected?"active":""} aria-current={page==="home"&&!selected?"page":undefined} onClick={()=>navigate("home")}><span>01</span>Home</button><button type="button" className={page==="learn"||!!selected?"active":""} aria-current={page==="learn"||!!selected?"page":undefined} onClick={()=>navigate("learn")}><span>02</span>Library</button><button type="button" className={page==="play"?"active":""} aria-current={page==="play"?"page":undefined} onClick={()=>navigate("play")}><span>03</span>Play</button><button type="button" className={page==="ask"?"active":""} aria-current={page==="ask"?"page":undefined} onClick={()=>navigate("ask")}><span>04</span>Ask</button><button type="button" className={page==="parent"?"active":""} aria-current={page==="parent"?"page":undefined} onClick={()=>navigate("parent")}><span>05</span>Parent</button></nav>
     {page!=="parent"&&<Suspense fallback={null}><ChatDock ageBand={ageBand} context={{pageLabel:selected?"Lesson: "+selected.title:page==="learn"?"Library lessons":page==="play"?"Game room":page==="ask"?"Ask the Guide":"Home",lessonTitle:selected?.title||"",lessonIntro:selected?.intro||"",ageBand:ageBand==="explorers"?"5–7":"9–12"}}/></Suspense>}
     {accountOpen&&<Suspense fallback={<Loading/>}><AuthPanel onClose={()=>setAccountOpen(false)} onSignedOut={signOut}/></Suspense>}
+    <CursorRing/>
   </div>;
 }

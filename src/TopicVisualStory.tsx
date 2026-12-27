@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type CSSProperties } from "react";
 import "./topic-visual-story.css";
+import "./living-clubhouse.css";
 import TopicScene3D from "./TopicScene3D";
 
 type Props = {

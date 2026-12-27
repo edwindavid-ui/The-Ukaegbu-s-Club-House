@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { chooseLocalMove } from './chess-engine';
 import './game-worlds.css';
+import './living-clubhouse.css';
 const WorldScene = lazy(() => import('./GameWorldScene'));
 
 type World = 'chess' | 'words' | 'city';
