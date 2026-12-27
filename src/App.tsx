@@ -338,12 +338,16 @@ export default function App() {
     const updateLivingScene = (event: { progress?: number; velocity?: number }) => {
       const root = document.documentElement;
       root.style.setProperty("--lh-scroll-progress", String(event.progress ?? 0));
-      root.style.setProperty("--lh-scroll-velocity", String(Math.max(-1, Math.min(1, event.velocity ?? 0))));
+      const velocity = Math.max(-1, Math.min(1, event.velocity ?? 0));
+      root.style.setProperty("--lh-scroll-velocity", String(velocity));
+      root.style.setProperty("--lh-scroll-stretch", (1 + Math.abs(velocity) * .12).toFixed(3));
       const hero = document.querySelector<HTMLElement>(".lh-home-hero");
       if (hero) {
         const rect = hero.getBoundingClientRect();
         const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
         hero.style.setProperty("--lh-scene-progress", progress.toFixed(3));
+        hero.style.setProperty("--lh-scene-shift", ((progress - .5) * -18).toFixed(2) + "px");
+        hero.style.setProperty("--lh-scene-rotate", ((progress - .5) * 1.4).toFixed(2) + "deg");
       }
     };
     lenis.on("scroll", updateLivingScene);
