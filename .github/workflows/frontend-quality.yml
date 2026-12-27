@@ -91,7 +91,6 @@ jobs:
               body: document.body.scrollWidth,
               mainText: document.querySelector('main')?.innerText?.slice(0,180) || document.body.innerText.slice(0,180),
               buttons: document.querySelectorAll('button').length,
-              appearanceTrigger: !!document.querySelector('.lh-appearance-trigger'),
               storyItems: Array.from(document.querySelectorAll('.nc-auth-story li')).map(item => ({
                 label: item.querySelector('strong')?.textContent?.trim() || '',
                 description: item.querySelector('span')?.textContent?.trim() || '',
@@ -101,11 +100,14 @@ jobs:
             if (!result.root) failures.push(size.name+': React root is empty');
             if (result.document > result.viewport + 1 || result.body > result.viewport + 1) failures.push(size.name+': horizontal overflow ('+result.document+' > '+result.viewport+')');
             if (!result.title.includes('Club House')) failures.push(size.name+': unexpected document title');
-            if (!result.appearanceTrigger) failures.push(size.name+': appearance settings trigger is missing');
             if (result.storyItems.length !== 3 || result.storyItems.some(item => !item.label || !item.description || item.descriptionDisplay !== 'block')) failures.push(size.name+': parent-story labels and descriptions must be visibly separated');
             // Verify the appearance panel remains inside the viewport and that font-size
             // preferences apply without introducing horizontal overflow.
-            await page.locator('.lh-appearance-trigger').click();
+            await page.evaluate(() => localStorage.setItem('ukaegbu-age-band','explorers'));
+            await page.reload({waitUntil:'networkidle',timeout:45000});
+            const appearanceButton = page.locator('.lh-appearance-trigger');
+            if (await appearanceButton.count() !== 1) failures.push(size.name+': appearance settings trigger is missing after entering the learning world');
+            await appearanceButton.click();
             const panel = await page.locator('#lh-appearance-popover').boundingBox();
             if (!panel || panel.x < 0 || panel.y < 0 || panel.x + panel.width > size.width + 1 || panel.y + panel.height > size.height + 1) failures.push(size.name+': appearance panel is clipped or outside viewport');
             await page.locator('#lh-appearance-popover select').nth(1).selectOption('large');
