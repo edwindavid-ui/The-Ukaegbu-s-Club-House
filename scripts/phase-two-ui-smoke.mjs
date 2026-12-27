@@ -84,6 +84,7 @@ for (const viewport of [
   if (feedbackPrefs.sound !== true || feedbackPrefs.haptics !== true) failures.push(`${viewport.name}: sound and touch preferences did not restore independently`);
   const touchTogglePulse = await prefsPanel.locator(".lh-feedback-preference-toggles button").nth(1).evaluate(element => element.classList.contains("lh-feedback-pulse"));
   if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
+  await prefsPanel.locator(".lh-appearance-close").click();
   await settleFullPage(page);
   if (!viewport.mobile) await page.mouse.move(12, 120);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
