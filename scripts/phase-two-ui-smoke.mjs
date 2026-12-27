@@ -125,6 +125,40 @@ for (const viewport of [
   await settleFullPage(page);
   if (!viewport.mobile) await page.mouse.move(12, 120);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
+  // The featured-discovery rail must have real travel in both directions on touch devices.
+  const discoveryRail = page.locator(".lh-featured-topics .lh-smooothy-viewport");
+  if (await discoveryRail.count()) {
+    await discoveryRail.scrollIntoViewIfNeeded();
+    const railMetrics = await discoveryRail.evaluate(el => ({client:el.clientWidth,scroll:el.scrollWidth}));
+    if (railMetrics.scroll <= railMetrics.client + 2) failures.push(`${viewport.name}: featured discovery rail has no horizontal travel`);
+    if (viewport.mobile) {
+      await discoveryRail.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+      await page.waitForTimeout(180);
+      const rightEdge = await discoveryRail.evaluate(el => el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
+      if (!rightEdge) failures.push(`${viewport.name}: touch rail cannot reach the final discovery moving left-to-right`);
+      await discoveryRail.evaluate(el => { el.scrollLeft = 0; });
+      await page.waitForTimeout(180);
+      const leftEdge = await discoveryRail.evaluate(el => el.scrollLeft <= 1);
+      if (!leftEdge) failures.push(`${viewport.name}: touch rail cannot return to the first discovery moving right-to-left`);
+    }
+    await page.screenshot({path:`artifacts/responsive/${viewport.name}-featured-discoveries.png`,fullPage:true});
+  }
+  // Expanding a guided mini-adventure must not let long copy escape its text bubble.
+  const projectExpand = page.locator(".nc-phase-three-expand").first();
+  if (await projectExpand.count()) {
+    await projectExpand.scrollIntoViewIfNeeded();
+    await projectExpand.click();
+    const textBounds = await page.locator(".nc-phase-three-detail").first().evaluate(el => {
+      const bubble=el.getBoundingClientRect();
+      const copy=el.querySelector(".nc-phase-three-step-copy")?.getBoundingClientRect();
+      return {bubbleRight:bubble.right,copyRight:copy?.right??bubble.right,bubbleLeft:bubble.left,copyLeft:copy?.left??bubble.left,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth};
+    });
+    if (textBounds.copyRight > textBounds.bubbleRight + 1 || textBounds.copyLeft < textBounds.bubbleLeft - 1 || textBounds.scrollWidth > textBounds.clientWidth + 1)
+      failures.push(`${viewport.name}: expanded project text overflows its text bubble: ${JSON.stringify(textBounds)}`);
+    await page.screenshot({path:`artifacts/responsive/${viewport.name}-guided-project-expanded.png`,fullPage:true});
+  }
+  await page.evaluate(() => window.scrollTo(0,0));
+
 
   const nav = page.locator(".lh-bottom-nav");
   let guideLauncher;
