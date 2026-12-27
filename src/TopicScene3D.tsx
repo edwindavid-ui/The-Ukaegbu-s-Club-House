@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Float, Html } from "@react-three/drei";
+import { OrbitControls, Float, Html, ContactShadows } from "@react-three/drei";
 import { useEffect, useRef, useState } from "react";
 import type { Group, Mesh } from "three";
 
@@ -491,6 +491,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
         <directionalLight position={[-4,2.5,-3]} intensity={.72} color="#a9d4e8"/>
         <pointLight position={[-3,2,2]} intensity={.82} color="#8fc8ff"/>
         {animatedModel ? <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/></Float> : <Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/>} 
+        <ContactShadows position={[0,-1.14,0]} opacity={lowPower ? .12 : .28} scale={5.2} blur={2.8} far={3.4} resolution={lowPower ? 256 : 512} frames={1}/>
         <OrbitControls ref={controlsRef} autoRotate={autoRotate && !reducedMotion} autoRotateSpeed={.7} enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.16} rotateSpeed={.66} zoomSpeed={.72}/>
       </Canvas>
     </div>
