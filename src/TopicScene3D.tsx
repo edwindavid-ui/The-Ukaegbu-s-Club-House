@@ -145,30 +145,41 @@ function ArtModel({active}:{active:number}) {
  <Html position={[0,1.2,0]} center distanceFactor={8}><span className="lh-scene-label">COLOUR · SHAPE · COMPOSITION</span></Html></group>;
 }
 
-function GenericModel({lessonId}:{lessonId:string}) {
-  return <group>
-    <mesh><sphereGeometry args={[.9,48,32]}/><meshStandardMaterial color="#69a9a0" roughness={.5}/></mesh>
-    <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[1.3,.025,12,100]}/><meshStandardMaterial color="#e6bd63" metalness={.45}/></mesh>
-    <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{lessonId.toUpperCase()} · EXPLORE THE MODEL</span></Html>
+function ReadingModel({active}:{active:number}) {
+  return <group rotation={[0,0,-.08]}>
+    <mesh position={[-.52,0,0]} rotation={[0,0,.08]}><boxGeometry args={[1.15,1.65,.12]}/><meshStandardMaterial color={active===0?"#e7c778":"#f0e7d1"}/></mesh>
+    <mesh position={[.52,0,0]} rotation={[0,0,-.08]}><boxGeometry args={[1.15,1.65,.12]}/><meshStandardMaterial color={active===1?"#e7c778":"#f0e7d1"}/></mesh>
+    {Array.from({length:5},(_,i)=><group key={i}><mesh position={[-.52,.48-i*.22,.075]}><boxGeometry args={[.72,.025,.012]}/><meshBasicMaterial color="#58746c"/></mesh><mesh position={[.52,.48-i*.22,.075]}><boxGeometry args={[.72,.025,.012]}/><meshBasicMaterial color="#58746c"/></mesh></group>)}
+    <mesh position={[0,0,-.1]}><boxGeometry args={[.12,1.72,.16]}/><meshStandardMaterial color="#a47b4b"/></mesh>
+    <Html position={[0,1.25,.1]} center distanceFactor={8}><span className="lh-scene-label">LETTERS · WORDS · MEANING</span></Html>
+  </group>;
+}
+function MultiplicationModel({active}:{active:number}) {
+  const rows=active===0?2:active===1?3:4;
+  const cols=4;
+  return <group>{Array.from({length:rows*cols},(_,i)=><mesh key={i} position={[(i%cols-(cols-1)/2)*.48,(Math.floor(i/cols)-(rows-1)/2)*.48,0]}><boxGeometry args={[.36,.36,.16]}/><meshStandardMaterial color={i<cols?"#e7bd63":"#5b9fa4"} roughness={.38}/></mesh>)}
+    <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{rows} ROWS × {cols} COLUMNS = {rows*cols}</span></Html>
   </group>;
 }
 function Model({lessonId,active}:{lessonId:string;active:number}) {
   if(lessonId==="water"||lessonId==="weather") return <WaterModel active={active}/>;
   if(lessonId==="plants") return <PlantModel active={active}/>;
+  if(lessonId==="reading"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <ReadingModel active={active}/>;
+  if(lessonId==="multiplication"||lessonId==="times-tables") return <MultiplicationModel active={active}/>;
   if(lessonId==="space") return <SolarModel active={active}/>;
   if(lessonId==="electricity"||lessonId==="circuit") return <CircuitModel active={active}/>;
   if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active}/>;
-  if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming") return <FoodWebModel active={active}/>;
+  if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming"||lessonId==="ecosystems-nigeria") return <FoodWebModel active={active}/>;
   if(lessonId==="materials") return <MaterialsModel active={active}/>;
   if(lessonId==="fractions"||lessonId==="shapes"||lessonId==="measurement") return <FractionModel active={active}/>;
   if(lessonId==="money") return <MoneyModel active={active}/>;
   if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;
-  if(lessonId==="nigeria"||lessonId==="earth") return <GeographyModel active={active}/>;
-  if(lessonId==="history") return <HistoryModel active={active}/>;
+  if(lessonId==="nigeria"||lessonId==="earth"||lessonId==="geography") return <GeographyModel active={active}/>;
+  if(lessonId==="history"||lessonId==="nigerian-history") return <HistoryModel active={active}/>;
   if(lessonId==="health") return <HeartModel active={active}/>;
-  if(lessonId==="music"||lessonId==="movement") return <WaveModel active={active}/>;
+  if(lessonId==="music"||lessonId==="movement"||lessonId==="sound-music") return <WaveModel active={active}/>;
   if(lessonId==="art") return <ArtModel active={active}/>;
-  if(lessonId==="citizenship"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <HistoryModel active={active}/>;
+  if(lessonId==="citizenship") return <HistoryModel active={active}/>;
   return null;
 }
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
