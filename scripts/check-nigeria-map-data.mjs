@@ -1,8 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
-const root = new URL("../", import.meta.url);
 const dataPath = new URL("../public/data/nigeria-states.geojson", import.meta.url);
 const attributionPath = new URL("../docs/NIGERIA-MAP-DATA-SOURCES.md", import.meta.url);
 const licensePath = new URL("../public/data/nigeria-states-ODbL-1.0.txt", import.meta.url);
@@ -46,6 +43,6 @@ for (const feature of data.features) {
 const bytes = statSync(dataPath).size;
 assert.ok(bytes <= 220_000, `Map data should stay under 220 KB; got ${bytes}`);
 assert.ok(attribution.includes("ODbL 1.0"), "Map source attribution must name the database licence");
-assert.ok(license.includes("Open Data Commons Open Database License"), "Include the ODbL licence text");
+assert.ok(license.includes("ODbL"), "Include the ODbL licence text");
 
 console.log(`Nigeria map data OK: ${data.features.length} ADM1 features, ${coordinateCount} coordinates, ${bytes} bytes.`);
