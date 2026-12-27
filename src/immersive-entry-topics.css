@@ -341,3 +341,26 @@
   .lh-featured-topics .lh-topic-preview-card {transform:none!important;will-change:auto;}
   .lh-featured-topics .lh-topic-preview-card img {transform:none!important;}
 }
+
+/* Guided projects respond to pointer movement without demanding precision on touch screens. */
+.nc-phase-three-card {
+  transform:perspective(1100px) rotateX(var(--project-tilt-x,0deg)) rotateY(var(--project-tilt-y,0deg));
+  transform-style:preserve-3d;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
+}
+.nc-phase-three-visual {overflow:hidden;}
+.nc-phase-three-visual img {
+  transform:translate3d(var(--project-image-x,0px),var(--project-image-y,0px),0) scale(1.015);
+  transition:transform .7s cubic-bezier(.18,.75,.22,1),filter .5s;
+  will-change:transform;
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .nc-phase-three-card:hover .nc-phase-three-visual img {
+    transform:translate3d(var(--project-image-x,0px),var(--project-image-y,0px),0) scale(1.08);
+    filter:saturate(1.12) contrast(1.03);
+  }
+}
+.nc-phase-three-card:focus-within {box-shadow:0 0 0 3px rgba(122,37,30,.12),var(--lh-shadow);}
+@media(prefers-reduced-motion:reduce) {
+  .nc-phase-three-card,.nc-phase-three-visual img {transform:none!important;transition:none!important;will-change:auto;}
+}
