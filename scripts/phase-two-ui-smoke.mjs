@@ -48,6 +48,12 @@ for (const viewport of [
   await page.locator(".lh-age-card").nth(0).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
+  const accountButton = page.locator(".lh-account-button");
+  if (await accountButton.locator(".lh-account-label").innerText() !== "Parent sign in") failures.push(`${viewport.name}: signed-out account control label is unclear`);
+  await accountButton.click();
+  await page.getByRole("heading", { name: "Your account" }).waitFor({ timeout: 12000 });
+  await page.waitForFunction(() => document.querySelector(".lh-account-label")?.textContent?.trim() === "Parent account");
+  await page.locator(".nc-auth-close").click();
 
   // Sound and touch preferences must be visible, independently switchable and persistent.
   const feedbackControls = page.locator(".lh-feedback-controls");
@@ -69,6 +75,14 @@ for (const viewport of [
   await guideLauncher.waitFor({ state: "visible" });
   await guideLauncher.click();
   await page.locator(".nc-guide-panel").waitFor();
+  const guideNavGeometry = await page.evaluate(() => {
+    const guide = document.querySelector(".nc-guide-dock")?.getBoundingClientRect();
+    const nav = document.querySelector(".lh-bottom-nav")?.getBoundingClientRect();
+    const guideZ = Number.parseInt(getComputedStyle(document.querySelector(".nc-guide-dock")).zIndex || "0", 10);
+    const navZ = Number.parseInt(getComputedStyle(document.querySelector(".lh-bottom-nav")).zIndex || "0", 10);
+    return { guideBottom: guide?.bottom ?? 0, guideLeft: guide?.left ?? 0, guideRight: guide?.right ?? 0, guideTop: guide?.top ?? 0, navTop: nav?.top ?? 0, navLeft: nav?.left ?? 0, navRight: nav?.right ?? 0, guideZ, navZ };
+  });
+  if (guideNavGeometry.guideBottom > guideNavGeometry.navTop + 1 || guideNavGeometry.navZ <= guideNavGeometry.guideZ) failures.push(`${viewport.name}: open Guide overlaps or sits above the bottom navigation`);
   await page.locator("#nc-guide-question").fill("Why do plants need sunlight?");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
