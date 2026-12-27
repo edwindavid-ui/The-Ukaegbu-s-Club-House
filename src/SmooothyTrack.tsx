@@ -6,7 +6,7 @@ import Core, { damp } from "smooothy";
  * Uses the library's own momentum, touch-direction detection and snapping;
  * the component only owns the requestAnimationFrame lifecycle.
  */
-export default function SmooothyTrack({ children }: { children: ReactNode }) {
+export default function SmooothyTrack({ children, label = "Explore learning destinations. Drag, swipe or use the arrow keys to move between cards." }: { children: ReactNode; label?: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function SmooothyTrack({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="lh-smooothy-viewport" role="region" aria-roledescription="carousel" aria-label="Explore learning destinations. Drag, swipe or use the arrow keys to move between cards." tabIndex={0}>
+    <div className="lh-smooothy-viewport" role="region" aria-roledescription="carousel" aria-label={label} tabIndex={0}>
       <div className="lh-portal-grid lh-smooothy-track" ref={trackRef}>
         {children}
       </div>
