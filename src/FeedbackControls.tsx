@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { playChime, playUiTick } from "./sounds";
 
-type FeedbackPreferences = { sound: boolean; haptics: boolean; theme: "warm" | "meadow" | "lavender"; iconStyle: "classic" | "soft" | "minimal" };
+type FeedbackPreferences = { sound: boolean; haptics: boolean; theme: "warm" | "meadow" | "lavender"; iconStyle: "classic" | "soft" | "minimal"; fontScale: "compact" | "standard" | "large"; fontStyle: "rounded" | "editorial" | "system" };
 const STORAGE_KEY = "ukaegbu-feedback-preferences";
-const DEFAULTS: FeedbackPreferences = { sound: true, haptics: true, theme: "warm", iconStyle: "classic" };
+const DEFAULTS: FeedbackPreferences = { sound: true, haptics: true, theme: "warm", iconStyle: "classic", fontScale: "standard", fontStyle: "rounded" };
 
 function readPreferences(): FeedbackPreferences {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Partial<FeedbackPreferences> | null;
-    return { sound: saved?.sound ?? DEFAULTS.sound, haptics: saved?.haptics ?? DEFAULTS.haptics, theme: saved?.theme ?? DEFAULTS.theme, iconStyle: saved?.iconStyle ?? DEFAULTS.iconStyle };
+    return { sound: saved?.sound ?? DEFAULTS.sound, haptics: saved?.haptics ?? DEFAULTS.haptics, theme: saved?.theme ?? DEFAULTS.theme, iconStyle: saved?.iconStyle ?? DEFAULTS.iconStyle, fontScale: saved?.fontScale ?? DEFAULTS.fontScale, fontStyle: saved?.fontStyle ?? DEFAULTS.fontStyle };
   } catch { return DEFAULTS; }
 }
 
@@ -28,6 +28,8 @@ export default function FeedbackControls() {
     window.dispatchEvent(new CustomEvent("clubhouse-feedback-preferences-change", { detail: preferences }));
     document.documentElement.dataset.clubhouseTheme = preferences.theme;
     document.documentElement.dataset.clubhouseIconStyle = preferences.iconStyle;
+    document.documentElement.dataset.clubhouseFontScale = preferences.fontScale;
+    document.documentElement.dataset.clubhouseFontStyle = preferences.fontStyle;
   }, [preferences]);
 
   useEffect(() => {
