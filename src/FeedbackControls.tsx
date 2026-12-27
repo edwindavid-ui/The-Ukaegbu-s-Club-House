@@ -117,6 +117,12 @@ export default function FeedbackControls() {
         <label>Icon style<select value={preferences.iconStyle} onChange={event => setPreferences(current => ({...current,iconStyle:event.target.value as FeedbackPreferences["iconStyle"]}))}>
           <option value="classic">Classic</option><option value="soft">Soft rounded</option><option value="minimal">Minimal</option>
         </select></label>
+        <label>Text size<select value={preferences.fontScale} onChange={event => setPreferences(current => ({...current,fontScale:event.target.value as FeedbackPreferences["fontScale"]}))}>
+          <option value="compact">Compact</option><option value="standard">Standard</option><option value="large">Large</option>
+        </select></label>
+        <label>Font style<select value={preferences.fontStyle} onChange={event => setPreferences(current => ({...current,fontStyle:event.target.value as FeedbackPreferences["fontStyle"]}))}>
+          <option value="rounded">Rounded</option><option value="editorial">Editorial</option><option value="system">System</option>
+        </select></label>
         <button type="button" className="lh-appearance-close" onClick={() => setAppearanceOpen(false)}>Close</button>
       </div>}
     </div>
