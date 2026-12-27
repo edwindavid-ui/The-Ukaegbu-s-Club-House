@@ -34,9 +34,38 @@ function evaluateChess(position:Chess):number{
   score+=(position.turn()==='w'?1:-1)*mobility*1.2;
   return score;
 }
+function quiescenceChess(position:Chess,alpha:number,beta:number,ply=0):number{
+  chessNodes++;
+  const checked=position.isCheck();
+  const standPat=evaluateChess(position);
+  if(position.isGameOver()||ply>=3||chessNodes>=CHESS_NODE_LIMIT)return standPat;
+  const maximizing=position.turn()==='w';
+  if(!checked){
+    if(maximizing){if(standPat>=beta)return standPat;alpha=Math.max(alpha,standPat);}
+    else{if(standPat<=alpha)return standPat;beta=Math.min(beta,standPat);}
+  }
+  // At a quiet leaf, continue only forcing captures/promotions. In check, search
+  // every legal evasion so the engine never evaluates a king left under attack.
+  const moves=position.moves({verbose:true})
+    .filter(move=>checked||Boolean(move.captured)||Boolean(move.promotion))
+    .sort((a,b)=>{
+      const value=(move:typeof a)=>((move.captured?(({p:100,n:320,b:330,r:500,q:900} as Record<string,number>)[move.captured]||0):0)*10)+(move.promotion?800:0);
+      return value(b)-value(a);
+    });
+  let best=checked?(maximizing?-Infinity:Infinity):standPat;
+  for(const move of moves){
+    const next=new Chess(position.fen());next.move(move);
+    const score=quiescenceChess(next,alpha,beta,ply+1);
+    best=maximizing?Math.max(best,score):Math.min(best,score);
+    if(maximizing)alpha=Math.max(alpha,best);else beta=Math.min(beta,best);
+    if(beta<=alpha||chessNodes>=CHESS_NODE_LIMIT)break;
+  }
+  return best;
+}
 function searchChess(position:Chess,depth:number,alpha:number,beta:number):number{
   chessNodes++;
-  if(depth<=0||position.isGameOver()||chessNodes>=CHESS_NODE_LIMIT)return evaluateChess(position);
+  if(position.isGameOver()||chessNodes>=CHESS_NODE_LIMIT)return evaluateChess(position);
+  if(depth<=0)return quiescenceChess(position,alpha,beta);
   const key=position.fen();
   const cached=chessTranspositions.get(key);
   if(cached&&cached.depth>=depth)return cached.score;
