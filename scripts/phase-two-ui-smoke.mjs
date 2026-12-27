@@ -76,7 +76,15 @@ for (const viewport of [
   await page.locator(".nc-entry-3d-landing canvas").waitFor({ state: "attached", timeout: 15000 });
   await page.waitForTimeout(650);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-age-landing.png`, fullPage: true });
-  await page.locator(".lh-feedback-controls").getByRole("button", { name: "Appearance settings" }).waitFor({ state: "visible" });
+  const landingAppearance = page.locator(".lh-feedback-controls").getByRole("button", { name: "Appearance settings" });
+  await landingAppearance.waitFor({ state: "visible" });
+  await landingAppearance.click();
+  const landingPrefs = page.locator("#lh-appearance-popover");
+  await landingPrefs.getByLabel("Colour theme").selectOption("dark");
+  if (await page.locator("html").getAttribute("data-clubhouse-theme") !== "dark") failures.push(`${viewport.name}: dark theme did not apply on age landing`);
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-age-landing-dark.png`, fullPage: true });
+  await landingPrefs.getByLabel("Colour theme").selectOption("warm");
+  await landingPrefs.locator(".lh-appearance-close").click();
   await page.locator(".lh-age-card").nth(0).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
@@ -93,6 +101,10 @@ for (const viewport of [
   const feedbackControls = page.locator(".lh-feedback-controls");
   await feedbackControls.getByRole("button", { name: "Appearance settings" }).click();
   const prefsPanel = page.locator("#lh-appearance-popover");
+  await prefsPanel.getByLabel("Colour theme").selectOption("dark");
+  if (await page.locator("html").getAttribute("data-clubhouse-theme") !== "dark") failures.push(`${viewport.name}: dark theme did not apply on home`);
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home-dark.png`, fullPage: true });
+  await prefsPanel.getByLabel("Colour theme").selectOption("warm");
   await prefsPanel.getByRole("button", { name: "Sound On" }).click();
   let feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
   if (feedbackPrefs.sound !== false) failures.push(`${viewport.name}: sound-off preference was not persisted`);
