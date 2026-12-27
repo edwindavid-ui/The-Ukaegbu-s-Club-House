@@ -25,12 +25,12 @@ function LearningObject({ variant, ageBand, reducedMotion }: { variant: Variant;
   });
   const metal = variant === "home" ? "#dedbd4" : "#c9c9c9";
   const accent = variant === "home" ? (ageBand === "explorers" ? "#d7d0c3" : "#b9c1c8") : "#f0f0f0";
-  return <group ref={root} onPointerMove={event => { pointer.current.x = event.point.x / 2.6; pointer.current.y = event.point.y / 2.1; }} onPointerOut={() => { pointer.current.x = 0; pointer.current.y = 0; }}>
+  return <group ref={root} scale={1.34} onPointerMove={event => { pointer.current.x = event.point.x / 2.6; pointer.current.y = event.point.y / 2.1; }} onPointerOut={() => { pointer.current.x = 0; pointer.current.y = 0; }}>
     <group ref={book} rotation={[-.16, -.2, -.12]}>
-      <mesh position={[-.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,.12,1.45]}/><meshStandardMaterial color={metal} metalness={.68} roughness={.28}/></mesh>
-      <mesh position={[.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,.12,1.45]}/><meshStandardMaterial color={accent} metalness={.52} roughness={.34}/></mesh>
-      <mesh position={[0,.075,0]}><boxGeometry args={[.035,.035,1.43]}/><meshStandardMaterial color="#777777" metalness={.55} roughness={.32}/></mesh>
-      {[-.82,-.56,-.3,.3,.56,.82].map((x,i)=><mesh key={i} position={[x,.073,.15-(i%2)*.25]}><boxGeometry args={[.28,.009,.018]}/><meshStandardMaterial color="#777777" roughness={.7}/></mesh>)}
+      <mesh position={[-.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,1.45,.12]}/><meshStandardMaterial color={metal} metalness={.68} roughness={.28}/></mesh>
+      <mesh position={[.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,1.45,.12]}/><meshStandardMaterial color={accent} metalness={.52} roughness={.34}/></mesh>
+      <mesh position={[0,0,.075]}><boxGeometry args={[.035,1.43,.035]}/><meshStandardMaterial color="#777777" metalness={.55} roughness={.32}/></mesh>
+      {[-.82,-.56,-.3,.3,.56,.82].flatMap((x,i)=>[.38,.12,-.14,-.4].map((y,j)=><mesh key={`${i}-${j}`} position={[x,y,.078]}><boxGeometry args={[.22,.012,.008]}/><meshStandardMaterial color="#777777" roughness={.7}/></mesh>))}
     </group>
     <mesh position={[0,.34,-.12]} rotation={[.2,0,.12]} castShadow><torusGeometry args={[1.22,.018,8,96]}/><meshStandardMaterial color="#a7a7a7" metalness={.85} roughness={.22}/></mesh>
     <mesh position={[0,.46,-.12]} rotation={[1.18,.1,-.2]}><torusGeometry args={[1.02,.012,8,96]}/><meshStandardMaterial color="#777777" metalness={.8} roughness={.25}/></mesh>
