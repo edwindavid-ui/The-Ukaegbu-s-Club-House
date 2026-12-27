@@ -41,12 +41,14 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [imageReady, setImageReady] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
+  const [imageSource, setImageSource] = useState(visual);
 
   useEffect(() => {
     setActive(0);
     setTilt({ x: 0, y: 0 });
     setImageReady(false);
     setImageFailed(false);
+    setImageSource(visual);
   }, [lessonId, visual]);
 
   const selected = visualSteps[active];
@@ -85,12 +87,20 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
         >
           <div className="lh-visual-image-wrap">
             <img
-              src={visual}
+              src={imageSource}
               alt={"Detailed visual reference for " + title}
               loading="lazy"
               decoding="async"
               onLoad={() => setImageReady(true)}
-              onError={() => setImageFailed(true)}
+              onError={() => {
+                const fallback = fallbackFor(tag);
+                if (imageSource !== fallback) {
+                  setImageReady(false);
+                  setImageSource(fallback);
+                } else {
+                  setImageFailed(true);
+                }
+              }}
             />
           </div>
           <div className="lh-visual-image-shade" />
