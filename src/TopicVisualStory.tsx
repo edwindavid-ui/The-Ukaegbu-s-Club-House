@@ -106,7 +106,7 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
           </div>
           <div className="lh-visual-image-shade" />
           <div className="lh-visual-grid" aria-hidden="true" />
-          <div className="lh-visual-hotspots" aria-label="Explore details in the reference image">
+          <div className="lh-visual-hotspots" role="group" aria-label="Explore details in the reference image">
             {visualSteps.map((step, index) => {
               const points = [[24, 34], [53, 25], [76, 43], [34, 68], [66, 73], [84, 78]];
               const [left, top] = points[index % points.length];
