@@ -87,3 +87,4 @@
 .world-city-goal-track { height:7px; overflow:hidden; border-radius:99px; background:rgba(89,59,42,.14); }
 .world-city-goal-track span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#9a5739,#d59b63); transition:width .45s cubic-bezier(.2,.75,.2,1); }
 .world-city-goal p { margin:8px 0 0; color:#755f50; font-size:11px; line-height:1.55; }
+

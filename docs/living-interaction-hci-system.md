@@ -1,6 +1,6 @@
 # Living interaction and HCI system
 
-This implementation replaces the stacked editorial/green-glass visual layers with a single warm paper, oxblood, copper and deep-teal system. The video reference is treated as motion and composition inspiration, not as a literal copy of another brand.
+The video reference is treated as interaction, motion and composition inspiration, not as a literal copy of another brand. Existing component colour treatments are preserved unless a separate visual-design brief explicitly requests a change.
 
 ## Repository audit
 
@@ -20,7 +20,7 @@ The supplied Reel shows several contrasting directions: a dark copper architectu
 - The closed Guide is not a floating obstruction on phones. On mobile it opens from the Ask destination, and its open panel stops above the fixed bottom navigation.
 - Navigation, account, sound and touch controls have explicit names and visible focus. Buttons keep a minimum 44px target.
 - Colour is not the only status signal. Text labels, active states and focus indicators remain visible.
-- Oxblood, deep teal and dark ink are used for important text/actions on warm paper; accent copper is reserved for decoration. The primary red and teal tokens meet WCAG AA contrast for normal text on the paper surface.
+- Colour is not used as a substitute for hierarchy, labels, focus states or interaction feedback. Preserve established component palettes; check contrast against the actual surface whenever a visual change is requested.
 - Reduced-motion preference disables the nonessential transitions. Motion is CSS-transform/opacity-led, with no scroll hijacking or continuous heavy 3D render on the home page.
 - The Scrabble rack and placed tiles show a high-contrast, enlarged letter on each physical tile, with the point value kept secondary.
 

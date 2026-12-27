@@ -10,6 +10,24 @@ import SmooothyTrack from "./SmooothyTrack";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
+const libraryLessons = lessons.filter((lesson, index, all) => all.findIndex(item => item.id === lesson.id) === index);
+const librarySubjects = ["Science", "Mathematics", "English", "Computing", "History & citizenship", "Geography", "Design & technology", "Financial literacy", "Creative arts", "Languages", "Health & PE"];
+function subjectFor(tag: string) {
+  const value = tag.toLowerCase();
+  if (/financial|money|enterprise/.test(value)) return "Financial literacy";
+  if (/math|data/.test(value)) return "Mathematics";
+  if (/english|literacy/.test(value)) return "English";
+  if (/comput|digital/.test(value)) return "Computing";
+  if (/geograph|nigeria/.test(value)) return "Geography";
+  if (/history|citizenship|civic/.test(value)) return "History & citizenship";
+  if (/engineering|design|technology|pre-vocational/.test(value)) return "Design & technology";
+  if (/music|(^|[^a-z])art([^a-z]|$)|creative/.test(value)) return "Creative arts";
+  if (/language|french/.test(value)) return "Languages";
+  if (/health|wellbeing|physical education/.test(value)) return "Health & PE";
+  if (/science|earth|ecology|living world|materials|space|weather/.test(value)) return "Science";
+  return "Science";
+}
+
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask" | "parent";
@@ -289,11 +307,11 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
   const lessonProgress=completed?100:step===steps.length&&choice===answer?100:Math.round(step/Math.max(1,steps.length+1)*100);
   return <article className="nc-lesson" data-age-band={ageBand}>
     <button className="nc-back" onClick={onBack}>← Back to discoveries</button>
-    <DictionaryLookup ageBand={ageBand}/>
     <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
     <div className="nc-lesson-progress" role="group" aria-label="Lesson progress"><div><span>{completed?"DISCOVERY COMPLETE":step===steps.length?"QUICK CHECK":"YOUR LEARNING JOURNEY"}</span><b>{lessonProgress}%</b></div><div className="nc-lesson-progress-track" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={lessonProgress}><span style={{width:lessonProgress+"%"}}/></div><small>{step<steps.length?`${step} of ${steps.length} chapters explored`:choice===answer?"Quick check passed":"Quick check"}</small></div>
-    <TopicReadAloud text={narration} ageBand={ageBand==="explorers"?"5–7":"9–12"}/>
     <Suspense fallback={<div className="nc-loading" role="status">Preparing the interactive 3D topic model…</div>}><TopicVisualStory lessonId={lesson.id} title={lesson.title} tag={lesson.tag} image={lesson.img} ageBand={ageBand} steps={steps}/></Suspense>
+    <TopicReadAloud text={narration} ageBand={ageBand==="explorers"?"5–7":"9–12"}/>
+    <DictionaryLookup ageBand={ageBand}/>
     <button className="nc-button nc-secondary nc-lesson-guide-cta" type="button" onClick={()=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:`Help me understand ${lesson.title}. Give me one age-appropriate explanation and a fun fact.`}))}>Ask the Guide about this lesson</button>
     
     {funFacts[lesson.id]&&<aside className="nc-fun-fact"><span>ONE MORE THING</span><p>{funFacts[lesson.id]}</p></aside>}
@@ -364,8 +382,12 @@ export default function App() {
           if(entry.isIntersecting){entry.target.classList.add("lh-motion-visible");observer.unobserve(entry.target);}
         }
       },{threshold:0.12,rootMargin:"0px 0px -6% 0px"});
-      revealTargets.forEach((element,index)=>{element.classList.add("lh-motion-reveal");element.style.setProperty("--lh-reveal-order",String(Math.min(index,8)));observer.observe(element);});
-      if(revealTargets.length) requestAnimationFrame(()=>{for(const element of revealTargets){if(element.getBoundingClientRect().top<window.innerHeight*.92)element.classList.add("lh-motion-visible");}});
+      revealTargets.forEach((element,index)=>{
+        if(element.getBoundingClientRect().top<window.innerHeight*.92){element.classList.add("lh-motion-visible");return;}
+        element.classList.add("lh-motion-reveal");
+        element.style.setProperty("--lh-reveal-order",String(Math.min(index,8)));
+        observer.observe(element);
+      });
       if(!finePointer){
         return ()=>observer.disconnect();
       }
@@ -427,6 +449,54 @@ export default function App() {
     hero.addEventListener("pointercancel",up,{passive:true});
     return ()=>{cancelAnimationFrame(frame);hero.removeEventListener("pointerdown",down);hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerup",up);hero.removeEventListener("pointercancel",up)};
   },[ageBand,page,selected]);
+
+  // Event delegation keeps movement-responsive surfaces working after filters and game menus re-render.
+  useEffect(()=>{
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches)return;
+    const root=document.querySelector<HTMLElement>(".lh-app-shell")||document.body;
+    const selector=".lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card";
+    let activeCard:HTMLElement|null=null;
+    let frame=0;
+    const reset=(card:HTMLElement)=>{
+      card.style.setProperty("--surface-tilt-x","0deg");
+      card.style.setProperty("--surface-tilt-y","0deg");
+      card.style.setProperty("--surface-x","50%");
+      card.style.setProperty("--surface-y","50%");
+    };
+    const move=(event:PointerEvent)=>{
+      const target=event.target instanceof HTMLElement?event.target:null;
+      const card=target?.closest<HTMLElement>(selector)||null;
+      if(activeCard&&activeCard!==card)reset(activeCard);
+      activeCard=card;
+      if(!card)return;
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>{
+        const rect=card.getBoundingClientRect();
+        const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/Math.max(1,rect.width)));
+        const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/Math.max(1,rect.height)));
+        card.style.setProperty("--surface-tilt-x",((.5-y)*4.2).toFixed(2)+"deg");
+        card.style.setProperty("--surface-tilt-y",((x-.5)*5.2).toFixed(2)+"deg");
+        card.style.setProperty("--surface-x",(x*100).toFixed(1)+"%");
+        card.style.setProperty("--surface-y",(y*100).toFixed(1)+"%");
+      });
+    };
+    const leave=(event:PointerEvent)=>{
+      if(!activeCard)return;
+      const next=event.relatedTarget;
+      if(next instanceof Node&&activeCard.contains(next))return;
+      cancelAnimationFrame(frame);
+      reset(activeCard);
+      activeCard=null;
+    };
+    root.addEventListener("pointermove",move,{passive:true});
+    root.addEventListener("pointerout",leave,{passive:true});
+    return()=>{
+      cancelAnimationFrame(frame);
+      root.removeEventListener("pointermove",move);
+      root.removeEventListener("pointerout",leave);
+      if(activeCard)reset(activeCard);
+    };
+  },[ageBand,page,selected,search,subject]);
 
   useEffect(()=>{
     if(!authenticated)return;
@@ -495,10 +565,11 @@ export default function App() {
     return()=>window.clearTimeout(timer);
   },[authenticated,progressReady,ageBand,completed,savedLessons,completedProjects]);
 
-  const subjects=useMemo(()=>["All",...Array.from(new Set(lessons.map(l=>l.tag)))],[]);
+  const subjects=useMemo(()=>["All",...librarySubjects],[]);
   const normalizedSearch=search.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
-  const visible=useMemo(()=>lessons.filter(l=>{
-    if(subject!=="All"&&l.tag!==subject)return false;
+  const savedLibraryLessons=useMemo(()=>libraryLessons.filter(item=>savedLessons.includes(item.id)),[savedLessons]);
+  const visible=useMemo(()=>libraryLessons.filter(l=>{
+    if(subject!=="All"&&subjectFor(l.tag)!==subject)return false;
     if(!normalizedSearch)return true;
     const haystack=(l.title+" "+l.intro+" "+l.tag+" "+l.id).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/-/g," ");
     return normalizedSearch.split(" ").every(term=>haystack.includes(term));
@@ -549,7 +620,7 @@ export default function App() {
 
   if(!ageBand&&page==="parent")return <main className="lh-onboarding">
     <header className="lh-onboarding-brand"><span className="lh-brand-symbol">U.</span><span><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span><FeedbackControls/><button type="button" onClick={()=>setAccountOpen(true)}>Account settings ↗</button></header>
-    <div className="lh-main"><Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense></div>
+    <div className="lh-main"><Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={libraryLessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense></div>
     <footer className="lh-onboarding-footer"><button type="button" onClick={()=>setPage("home")}>Back to learning group selection</button><span>FAMILY SPACE</span></footer>
     {accountOpen&&<Suspense fallback={<Loading/>}><AuthPanel onClose={()=>setAccountOpen(false)} onSignedOut={signOut}/></Suspense>}
   </main>;
@@ -575,22 +646,18 @@ export default function App() {
     </header>
     <main className="lh-main" id="lh-main" key={selected?.id || page}>
       {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="parent"?
-        <Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense>
+        <Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={libraryLessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense>
       :page==="home"?<section className="lh-home">
         <div className="lh-kicker"><span>THE LEARNING WORLD</span><i/> {currentLabel}</div>
         <div className="lh-home-hero">
           <div className="lh-home-copy"><span className="lh-index">01 — A WORLD OF POSSIBILITY</span><h1>Curiosity has<br/><em>no edges.</em></h1><p>{ageBand==="explorers"?"Follow the questions that make you wonder. Explore clear explanations, stories, nature and playful experiments at your own pace.":"Follow a question further. Connect science, mathematics, technology and enterprise through deeper explanations and practical challenges."}</p><div className="lh-hero-actions"><button data-feedback="tap" type="button" className="lh-primary-action" onClick={()=>navigate("learn")}>Explore the library <span>↗</span></button><button data-feedback="tap" type="button" className="lh-text-action" onClick={()=>navigate("play")}>Enter the play room <span>→</span></button></div><div className="lh-hero-footnote"><span>01 / 04</span><span>READ · QUESTION · CREATE</span></div></div>
           <div className="lh-home-art"><div className="lh-art-caption"><span>YOUR WORLD</span><span>EST. CURIOSITY</span></div><Suspense fallback={<div className="nc-loading" role="status">Preparing your learning world…</div>}><LearningUniverse ageBand={ageBand}/></Suspense><div className="lh-art-side-note">THE MORE YOU EXPLORE,<br/>THE MORE YOU NOTICE.</div></div>
         </div>
-        <div className="lh-progress-strip"><div><span>YOUR DISCOVERIES</span><b>{completed.length.toString().padStart(2,"0")} <small>/ {lessons.length.toString().padStart(2,"0")}</small></b></div><div className="lh-progress-line"><span style={{width:Math.min(100,completed.length/lessons.length*100)+"%"}}/></div><span>{Math.round(completed.length/Math.max(1,lessons.length)*100)}% COMPLETE</span></div>
+        <div className="lh-progress-strip"><div><span>YOUR DISCOVERIES</span><b>{completed.length.toString().padStart(2,"0")} <small>/ {libraryLessons.length.toString().padStart(2,"0")}</small></b></div><div className="lh-progress-line"><span style={{width:Math.min(100,completed.length/libraryLessons.length*100)+"%"}}/></div><span>{Math.round(completed.length/Math.max(1,libraryLessons.length)*100)}% COMPLETE</span></div>
         <section className="lh-section-block"><div className="lh-section-heading"><div><span>02 — LEARN BY MAKING</span><h2>{ageBand==="explorers"?"Small projects. Big discoveries.":"Turn knowledge into real work."}</h2><p>{ageBand==="explorers"?"Read, notice and make something you can explain.":"Investigate a question, build a prototype and communicate what the evidence tells you."}</p></div><span className="lh-section-index">02</span></div>
           <Suspense fallback={<Loading/>}><PhaseThreePathways ageBand={ageBand} completedProjects={completedProjects} onToggleProject={toggleProject}/></Suspense>
         </section>
-        <section className="lh-portals"><div className="lh-section-heading"><div><span>03 — CHOOSE YOUR NEXT MOVE</span><h2>Where will curiosity take you?</h2></div><span className="lh-section-index">03</span></div>
-          <SmooothyTrack><button data-feedback="tap" type="button" className="lh-portal is-library" onClick={()=>navigate("learn")}><span>01 / LIBRARY</span><h3>Discover<br/>something new.</h3><p>Lessons, ideas, vocabulary and explanations.</p><b>Open library ↗</b></button><button data-feedback="tap" type="button" className="lh-portal is-games" onClick={()=>navigate("play")}><span>02 / PLAY ROOM</span><h3>Think. Play.<br/>Try again.</h3><p>Strategy, patterns and playful challenges.</p><b>Enter the games ↗</b></button><button data-feedback="tap" type="button" className="lh-portal is-guide" onClick={()=>navigate("ask")}><span>03 / THE GUIDE</span><h3>Ask a better<br/>question.</h3><p>Talk through a tricky idea, one step at a time.</p><b>Ask the Guide ↗</b></button></SmooothyTrack>
-        </section>
-        {savedLessons.length>0&&<section className="lh-saved-shelf"><div className="lh-section-heading"><div><span>04 — YOUR LIBRARY</span><h2>Saved for another day.</h2></div></div><div className="lh-saved-list">{lessons.filter(item=>savedLessons.includes(item.id)).map(item=><article key={item.id}><button type="button" onClick={()=>setSelected(item)}><span>{item.tag}</span><b>{item.title}</b></button><button type="button" aria-label={"Remove "+item.title+" from saved lessons"} onClick={()=>toggleSavedLesson(item.id)}>×</button></article>)}</div></section>}
-      </section>:page==="learn"?<section className="lh-page lh-discover"><div className="lh-kicker"><span>THE LIBRARY</span><i/> {currentLabel}</div><h1>{ageBand==="explorers"?"What shall we explore?":"Choose a question worth investigating."}</h1><p className="lh-page-intro">{ageBand==="explorers"?"Pick a topic, discover something surprising and practise explaining it in your own words.":"Move beyond the first explanation: compare evidence, connect subjects and test your understanding with practical challenges."}</p><div className="nc-filters"><label className="nc-sr" htmlFor="nc-search">Search lessons by topic, subject or keyword</label><input id="nc-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search topics, ideas or keywords…" autoComplete="off"/><label className="nc-sr" htmlFor="nc-subject">Filter by subject</label><select id="nc-subject" value={subject} onChange={e=>setSubject(e.target.value)}>{subjects.map(s=><option key={s}>{s}</option>)}</select></div><p className="lh-result-count" aria-live="polite">{visible.length} {visible.length===1?"discovery":"discoveries"} available</p><div className="nc-lesson-grid">{visible.map((lesson,index)=><article className="nc-card lh-lesson-card" key={lesson.id}><button type="button" className="nc-card-open" onClick={()=>setSelected(lesson)}>{lesson.img&&<img src={lesson.img} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true}}/>}<span>{String(index+1).padStart(2,"0")} / {lesson.tag}</span><strong>{lesson.title}</strong><small>{lesson.intro}</small><b>{completed.includes(lesson.id)?"Completed":"Open discovery ↗"}</b></button><button type="button" className={"nc-save-button "+(savedLessons.includes(lesson.id)?"is-saved":"")} aria-label={savedLessons.includes(lesson.id)?"Remove saved lesson":"Save lesson"} aria-pressed={savedLessons.includes(lesson.id)} onClick={()=>toggleSavedLesson(lesson.id)}>{savedLessons.includes(lesson.id)?"Saved":"Save"}</button></article>)}</div>{visible.length===0&&<section className="lh-empty-state"><h2>No matches this time.</h2><p>Try another subject or a shorter search.</p><button type="button" onClick={()=>{setSearch("");setSubject("All")}}>Reset the library ↗</button></section>}</section>
+      </section>:page==="learn"?<section className="lh-page lh-discover"><div className="lh-kicker"><span>THE LIBRARY</span><i/> {currentLabel}</div><h1>{ageBand==="explorers"?"What shall we explore?":"Choose a question worth investigating."}</h1><p className="lh-page-intro">{ageBand==="explorers"?"Pick a topic, discover something surprising and practise explaining it in your own words.":"Move beyond the first explanation: compare evidence, connect subjects and test your understanding with practical challenges."}</p>{savedLibraryLessons.length>0&&<section className="lh-saved-shelf lh-library-saved"><div className="lh-section-heading"><div><span>YOUR SHORTLIST · {savedLibraryLessons.length.toString().padStart(2,"0")}</span><h2>Saved for another day.</h2></div><span className="lh-section-index">↗</span></div><SmooothyTrack label="Your saved lessons. Drag, swipe or use the arrow keys to move between saved discoveries.">{savedLibraryLessons.map(item=><button data-feedback="tap" className="lh-saved-card" type="button" key={item.id} onClick={()=>setSelected(item)}><span>{subjectFor(item.tag)}</span><b>{item.title}</b><small>Open saved discovery ↗</small></button>)}</SmooothyTrack></section>}<div className="nc-filters"><label className="nc-sr" htmlFor="nc-search">Search lessons by topic, subject or keyword</label><input id="nc-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search topics, ideas or keywords…" autoComplete="off"/><label className="nc-sr" htmlFor="nc-subject">Filter by subject</label><select id="nc-subject" value={subject} onChange={e=>setSubject(e.target.value)}>{subjects.map(s=><option key={s}>{s}</option>)}</select></div><p className="lh-result-count" aria-live="polite">{visible.length} {visible.length===1?"discovery":"discoveries"} available</p><div className="lh-lesson-grid">{visible.map((lesson,index)=><article className="nc-card lh-lesson-card" key={lesson.id}><button type="button" className="nc-card-open" onClick={()=>setSelected(lesson)}>{lesson.img&&<img src={lesson.img} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true}}/>}<span>{String(index+1).padStart(2,"0")} / {subjectFor(lesson.tag)}</span><strong>{lesson.title}</strong><small>{lesson.intro}</small><b>{completed.includes(lesson.id)?"Completed":"Open discovery ↗"}</b></button><button type="button" className={"nc-save-button "+(savedLessons.includes(lesson.id)?"is-saved":"")} aria-label={savedLessons.includes(lesson.id)?"Remove saved lesson":"Save lesson"} aria-pressed={savedLessons.includes(lesson.id)} onClick={()=>toggleSavedLesson(lesson.id)}>{savedLessons.includes(lesson.id)?"Saved":"Save"}</button></article>)}</div>{visible.length===0&&<section className="lh-empty-state"><h2>No matches this time.</h2><p>Try another subject or a shorter search.</p><button type="button" onClick={()=>{setSearch("");setSubject("All")}}>Reset the library ↗</button></section>}</section>
       :page==="play"?<section className="lh-page lh-games"><div className="lh-kicker"><span>THE PLAY ROOM</span><i/> {currentLabel}</div><h1>{ageBand==="explorers"?"Play, notice and learn.":"Think ahead. Make a move. Learn from it."}</h1><p className="lh-page-intro">{ageBand==="explorers"?"Try a friendly challenge, practise taking turns and spot patterns as you play.":"Build strategic thinking through chess, word construction and a city-building money challenge. Every move is a chance to explain your reasoning."}</p><Suspense fallback={<GameLoading/>}><GameWorlds ageBand={ageBand==="explorers"?"5–7":"9–12"} onGuide={question=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:question}))}/></Suspense></section>
       :<section className="lh-page lh-ask"><div className="lh-kicker"><span>THE LEARNING COMPANION</span><i/> {currentLabel}</div><h1>{ageBand==="explorers"?"What would you like to find out?":"What are you curious enough to investigate?"}</h1><p className="lh-page-intro">{ageBand==="explorers"?"Ask the Guide to explain a new word, tell you why something happens or help you understand a lesson step by step.":"Ask for a deeper explanation, a worked example, a counter-argument or a project idea."}</p><button type="button" className="lh-primary-action" onClick={()=>window.dispatchEvent(new Event("clubhouse-open-guide"))}>Start a conversation ↗</button></section>}
     </main>

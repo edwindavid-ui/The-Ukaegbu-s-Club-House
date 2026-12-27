@@ -7,7 +7,7 @@ export const phaseSixLessons = [
   {
     id: "systems-thinking",
     tag: "SCIENCE & SYSTEMS",
-    title: "Think in systems: how parts work together",
+    title: "How systems work together",
     img: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=900&q=80",
     intro: "A system is a group of connected parts that work together. A living ecosystem, a water supply network and a computer all contain parts, relationships, inputs and outputs.",
     steps: [
@@ -27,7 +27,7 @@ export const phaseSixLessons = [
   {
     id: "evidence-lab",
     tag: "SCIENTIFIC INVESTIGATION",
-    title: "The evidence lab: ask, test and explain",
+    title: "Scientific investigations: ask, test and explain",
     img: "https://images.unsplash.com/photo-1582719471384-894fbb16e074?w=900&q=80",
     intro: "Scientific thinking begins with questions and improves through careful observation, fair tests and honest explanations. Evidence helps us decide which ideas are supported and which need changing.",
     steps: [
@@ -47,7 +47,7 @@ export const phaseSixLessons = [
   {
     id: "money-decisions",
     tag: "FINANCIAL LITERACY",
-    title: "Money decisions: saving, borrowing and risk",
+    title: "Saving, borrowing and money choices",
     img: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=900&q=80",
     intro: "Financial decisions involve choices about limited resources. A useful plan considers income, spending, saving, borrowing, interest and the risks that can affect a goal.",
     steps: [
@@ -67,7 +67,7 @@ export const phaseSixLessons = [
   {
     id: "word-builders",
     tag: "ENGLISH & LANGUAGE",
-    title: "Word builders: roots, prefixes and meaning",
+    title: "Word roots, prefixes and meaning",
     img: "https://images.unsplash.com/photo-1455390582262-044c62a932e8?w=900&q=80",
     intro: "Words carry meaning through their sounds, spelling, history and structure. Recognising roots and word parts can help readers understand unfamiliar vocabulary and express ideas precisely.",
     steps: [
@@ -87,7 +87,7 @@ export const phaseSixLessons = [
   {
     id: "city-planners",
     tag: "GEOGRAPHY, DESIGN & CIVICS",
-    title: "Plan a thriving city",
+    title: "Designing a thriving city",
     img: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=900&q=80",
     intro: "A city is a connected place where people live, work, travel and use shared services. Good planning balances housing, transport, green space, jobs, safety and the needs of different communities.",
     steps: [

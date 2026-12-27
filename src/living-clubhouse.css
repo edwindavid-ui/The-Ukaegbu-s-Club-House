@@ -672,3 +672,293 @@ html.lenis,html.lenis body{height:auto}
 @keyframes lh-scene-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.world-scene-loading:before{animation:none}}
 @media(max-width:680px){.nc-entry-orbits{grid-template-columns:1fr 1fr}.nc-entry-orbit{min-height:102px;padding:10px}.nc-entry-orbit strong{font-size:14px}.nc-auth-profile button{margin-left:0}.world-property-list{max-height:190px}}
+
+
+/* Final visual-consistency pass: keep every destination inside one Club House palette. */
+.lh-app-shell :where(button,a,input,select,textarea){font-family:inherit}
+.lh-app-shell :where(button,a){-webkit-tap-highlight-color:transparent}
+.lh-app-shell :where(button:not(:disabled),a){touch-action:manipulation}
+.lh-app-shell :where(button:disabled){cursor:not-allowed}
+.lh-app-shell :where(.lh-page,.lh-home,.lh-parent-dashboard){min-width:0}
+.lh-app-shell :where(.lh-lesson-grid,.nc-phase-three-grid,.lh-parent-grid){align-items:stretch}
+.lh-app-shell :where(.lh-lesson-card,.nc-card,.nc-phase-three-card,.lh-parent-card){min-width:0}
+.lh-app-shell :where(.lh-lesson-card p,.nc-card p,.nc-phase-three-card p){overflow-wrap:anywhere}
+
+
+/* Keep motion meaningful, bounded and comfortable on touch devices. */
+@media(hover:hover) and (pointer:fine){
+  .lh-app-shell :where(.lh-portal,.lh-lesson-card,.nc-card,.nc-phase-three-card,.world-card){will-change:transform}
+}
+@media(max-width:760px){
+  .lh-app-shell .lh-main{width:min(100% - 32px,1360px)}
+  .lh-app-shell .lh-home-hero{grid-template-columns:1fr;min-height:0}
+  .lh-app-shell .lh-home-copy{padding:clamp(28px,8vw,48px)}
+  .lh-app-shell .lh-home-copy h1{font-size:clamp(48px,13vw,76px)}
+  .lh-app-shell .lh-home-art{min-height:300px;padding:20px}
+  .lh-app-shell .lh-progress-strip{grid-template-columns:1fr;gap:10px}
+  .lh-app-shell .lh-section-heading{align-items:flex-start}
+  .lh-app-shell .lh-lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lh-app-shell .world-play-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+  .lh-app-shell .lh-main{width:calc(100% - 28px);padding-top:22px}
+  .lh-app-shell .lh-topbar{grid-template-columns:1fr auto;gap:8px;padding-inline:14px}
+  .lh-app-shell .lh-topbar-center{display:none}
+  .lh-app-shell .lh-topbar-actions{gap:6px}
+  .lh-app-shell .lh-account-label,.lh-app-shell .lh-account-arrow{display:none}
+  .lh-app-shell .lh-age-pill{min-height:40px;padding-inline:10px}
+  .lh-app-shell .lh-lesson-grid{grid-template-columns:1fr}
+  .lh-app-shell .lh-bottom-nav{width:calc(100% - 22px);height:64px;bottom:calc(7px + env(safe-area-inset-bottom))}
+  .lh-app-shell .lh-footer{width:calc(100% - 28px);margin-bottom:104px}
+  .lh-app-shell .lh-home-hero{border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lh-app-shell :where(.lh-portal,.lh-lesson-card,.nc-card,.nc-phase-three-card,.world-card){will-change:auto!important;transition:none!important}
+}
+
+
+/* Hand-following depth: restrained tilt, moving light and image parallax on desktop only. */
+.lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{
+  --surface-tilt-x:0deg;
+  --surface-tilt-y:0deg;
+  --surface-x:50%;
+  --surface-y:50%;
+  transform-style:preserve-3d;
+}
+@media(hover:hover) and (pointer:fine){
+  .lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{
+    transition:transform .18s cubic-bezier(.2,.75,.22,1),box-shadow .28s,border-color .28s;
+  }
+  .lh-lesson-card:hover,.nc-phase-three-card:hover,.lh-age-card:hover,.world-card:hover{
+    transform:perspective(920px) rotateX(var(--surface-tilt-x)) rotateY(var(--surface-tilt-y)) translateY(-5px);
+    box-shadow:0 24px 54px rgba(58,30,23,.15);
+  }
+  .lh-lesson-card img,.nc-card img,.lh-age-art,.world-art{
+    transition:transform .65s cubic-bezier(.2,.75,.22,1),filter .4s;
+  }
+  .lh-lesson-card:hover img,.nc-card:hover img,.lh-age-card:hover .lh-age-art,.world-card:hover .world-art{
+    transform:scale(1.045);
+    filter:saturate(1.08);
+  }
+}
+.lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{backface-visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+  .lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{transform:none!important;transform-style:flat}
+  .lh-lesson-card img,.nc-card img,.lh-age-art,.world-art{transition:none!important}
+}
+
+
+/* Editorial learning chapters: a visible reading path with a tactile, calm response. */
+.nc-lesson{counter-reset:lesson-chapter}
+.nc-step-editorial{
+  position:relative;
+  counter-increment:lesson-chapter;
+  padding-left:clamp(62px,8vw,94px);
+  overflow:hidden;
+  transition:border-color .28s,box-shadow .28s,background .28s;
+}
+.nc-step-editorial::before{
+  content:counter(lesson-chapter,decimal-leading-zero);
+  position:absolute;
+  left:clamp(18px,2.8vw,30px);
+  top:clamp(20px,3vw,29px);
+  color:var(--lh-copper);
+  font-size:clamp(25px,3vw,38px);
+  font-weight:750;
+  letter-spacing:-.08em;
+  font-variant-numeric:tabular-nums;
+}
+.nc-step-editorial::after{
+  content:"";
+  position:absolute;
+  left:clamp(31px,4.2vw,46px);
+  top:clamp(66px,7vw,83px);
+  bottom:20px;
+  width:1px;
+  background:linear-gradient(180deg,var(--lh-line-strong),transparent);
+}
+.nc-step-editorial.is-explored::before{color:var(--lh-teal)}
+.nc-step-editorial.is-explored{box-shadow:inset 3px 0 var(--lh-teal),0 12px 32px rgba(32,93,91,.06)}
+.nc-step-editorial h2{max-width:22ch}
+.nc-step-editorial p{max-width:72ch}
+.nc-step-editorial .nc-step-read{transition:transform .22s cubic-bezier(.2,.75,.22,1),box-shadow .22s}
+.nc-step-editorial .nc-step-read:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(58,30,23,.09)}
+.nc-quiz{position:relative;overflow:hidden}
+.nc-quiz::before{
+  content:"";
+  position:absolute;
+  width:210px;
+  height:210px;
+  right:-95px;
+  top:-115px;
+  border:1px solid rgba(182,106,67,.2);
+  border-radius:50%;
+  box-shadow:0 0 0 22px rgba(182,106,67,.035),0 0 0 48px rgba(182,106,67,.025);
+  pointer-events:none;
+}
+.nc-option{transition:transform .2s cubic-bezier(.2,.75,.22,1),border-color .2s,box-shadow .2s}
+.nc-option:hover{transform:translateX(4px);border-color:var(--lh-copper);box-shadow:0 7px 18px rgba(58,30,23,.06)}
+.nc-option.selected{box-shadow:inset 3px 0 var(--lh-teal)}
+@media(max-width:520px){
+  .nc-step-editorial{padding-left:58px}
+  .nc-step-editorial::before{left:16px;top:20px;font-size:25px}
+  .nc-step-editorial::after{left:28px;top:58px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nc-step-editorial,.nc-step-editorial .nc-step-read,.nc-option{transition:none!important}
+  .nc-step-editorial .nc-step-read:hover,.nc-option:hover{transform:none}
+}
+
+
+/* A quiet, always-available Guide orb replaces the oversized floating prompt. */
+.nc-guide-dock.nc-guide-closed{right:clamp(14px,2.4vw,30px);bottom:calc(var(--lh-nav-height) + 18px + env(safe-area-inset-bottom));width:auto}
+.nc-guide-dock.nc-guide-closed .nc-guide-launch{
+  width:60px;height:60px;min-height:60px;justify-content:center;padding:5px;
+  border:1px solid rgba(71,115,78,.3);border-radius:50%;
+  background:rgba(255,253,249,.94);
+  box-shadow:0 10px 30px rgba(36,62,42,.17),inset 0 1px rgba(255,255,255,.9);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;
+}
+.nc-guide-dock.nc-guide-closed .nc-guide-launch:hover{transform:translateY(-3px) scale(1.035);box-shadow:0 16px 34px rgba(36,62,42,.2)}
+.nc-guide-orb{flex:0 0 auto;background:transparent;box-shadow:none}
+.nc-guide-orb svg{display:block;width:100%;height:100%}
+.nc-guide-dock.nc-guide-closed .nc-guide-orb{width:48px;height:48px}
+.nc-guide-dock.nc-guide-closed .nc-guide-launch-copy,
+.nc-guide-dock.nc-guide-closed .nc-guide-launch-arrow,
+.nc-guide-dock.nc-guide-closed .nc-guide-launch-label{display:none}
+.nc-guide-head .nc-guide-orb{width:40px;height:40px}
+@media(max-width:520px){
+  .nc-guide-dock.nc-guide-closed{right:12px;bottom:calc(var(--lh-nav-height) + 13px + env(safe-area-inset-bottom))}
+  .nc-guide-dock.nc-guide-closed .nc-guide-launch{width:54px;height:54px;min-height:54px}
+  .nc-guide-dock.nc-guide-closed .nc-guide-orb{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.nc-guide-dock.nc-guide-closed .nc-guide-launch{transition:none}}
+
+
+/* The active navigation pill tracks the selected page, not only the first tab. */
+.lh-bottom-nav[data-active-index="0"]{--nav-index:0}
+.lh-bottom-nav[data-active-index="1"]{--nav-index:1}
+.lh-bottom-nav[data-active-index="2"]{--nav-index:2}
+.lh-bottom-nav[data-active-index="3"]{--nav-index:3}
+.lh-bottom-nav[data-active-index="4"]{--nav-index:4}
+
+/* Fine-grain page feedback: a moving highlight, measured reveals and scroll progress. */
+.lh-app-shell::before{
+  content:"";
+  position:fixed;
+  z-index:130;
+  top:0;left:0;
+  width:100%;height:2px;
+  background:linear-gradient(90deg,var(--lh-teal),var(--lh-red));
+  transform:scaleX(var(--lh-scroll-progress,0));
+  transform-origin:left center;
+  pointer-events:none;
+}
+.lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{
+  position:relative;
+  isolation:isolate;
+}
+.lh-lesson-card::after,.nc-phase-three-card::after,.lh-age-card::after,.world-card::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(250px circle at var(--surface-x,50%) var(--surface-y,50%),rgba(255,255,255,.38),transparent 72%);
+  mix-blend-mode:screen;
+  transition:opacity .25s ease;
+}
+.lh-lesson-card:hover::after,.nc-phase-three-card:hover::after,.lh-age-card:hover::after,.world-card:hover::after{opacity:.8}
+.lh-lesson-card,.nc-phase-three-card{animation:lh-card-arrive .58s cubic-bezier(.2,.75,.22,1) both}
+.lh-lesson-card:nth-child(2),.nc-phase-three-card:nth-child(2){animation-delay:45ms}
+.lh-lesson-card:nth-child(3),.nc-phase-three-card:nth-child(3){animation-delay:90ms}
+.lh-lesson-card:nth-child(4),.nc-phase-three-card:nth-child(4){animation-delay:135ms}
+.lh-lesson-card:nth-child(5),.nc-phase-three-card:nth-child(5){animation-delay:180ms}
+.lh-lesson-card:nth-child(6),.nc-phase-three-card:nth-child(6){animation-delay:225ms}
+@keyframes lh-card-arrive{
+  from{opacity:0;transform:translateY(16px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.nc-lesson{animation:lh-page-arrive .55s cubic-bezier(.2,.75,.22,1) both}
+.nc-lesson .nc-step-editorial{animation:lh-card-arrive .55s cubic-bezier(.2,.75,.22,1) both}
+.nc-lesson .nc-step-editorial:nth-of-type(2){animation-delay:35ms}
+.nc-lesson .nc-step-editorial:nth-of-type(3){animation-delay:70ms}
+.nc-lesson .nc-step-editorial:nth-of-type(4){animation-delay:105ms}
+@media(prefers-reduced-motion:reduce){
+  .lh-app-shell::before{display:none}
+  .lh-lesson-card,.nc-phase-three-card,.nc-lesson,.nc-lesson .nc-step-editorial{animation:none!important}
+  .lh-lesson-card::after,.nc-phase-three-card::after,.lh-age-card::after,.world-card::after{display:none}
+  .lh-bottom-nav::before{transition:none!important}
+}
+
+
+/* Saved discoveries live in the library, not as a second navigation system on Home. */
+.lh-library-saved{margin:30px 0 34px;padding:20px 0 6px;border-top:1px solid var(--lh-line)}
+ .lh-saved-card{
+  --slide-parallax:0px;--slide-velocity:0;
+  flex:0 0 clamp(220px,25vw,290px);
+  min-height:142px;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:9px;
+  padding:19px;border:1px solid var(--lh-line);border-radius:16px;
+  background:var(--lh-surface);color:var(--lh-ink);text-align:left;
+  box-shadow:0 8px 24px rgba(58,30,23,.055);
+  transform:translate3d(var(--slide-parallax),calc(var(--slide-velocity)*-2px),0);
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+}
+.lh-saved-card:hover{transform:translate3d(var(--slide-parallax),calc(var(--slide-velocity)*-2px - 4px),0);border-color:var(--lh-copper);box-shadow:var(--lh-shadow)}
+.lh-saved-card>span{color:var(--lh-red);font-size:8px;font-weight:900;letter-spacing:.14em}
+.lh-saved-card>b{max-width:20ch;font-size:20px;letter-spacing:-.04em;line-height:1.1}
+.lh-saved-card>small{color:var(--lh-muted);font-size:10px;font-weight:750}
+@media(prefers-reduced-motion:reduce){.lh-saved-card{transition:none}.lh-saved-card:hover{transform:none}}
+
+
+/* The Ask page has its own clear entry point; avoid showing a second Guide launcher there. */
+.lh-app-shell[data-page="ask"] .nc-guide-dock.nc-guide-closed{display:none}
+
+
+/* Library cards: the visual reference leads, with the title and action in a clear reading order. */
+.nc-sr{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+.lh-discover .nc-filters{align-items:center}
+.lh-discover .nc-filters input{flex:1 1 auto;min-width:0;padding:0 15px;font:inherit;font-size:13px}
+.lh-discover .nc-filters select{flex:0 0 220px;padding:0 13px;font:inherit;font-size:13px}
+.lh-result-count{margin:0 0 14px;color:var(--lh-muted);font-size:10px;font-weight:750;letter-spacing:.04em}
+.lh-lesson-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:16px}
+.lh-lesson-card{position:relative;display:flex;flex-direction:column;min-width:0}
+.nc-card-open{
+  width:100%;height:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;
+  padding:0;border:0;background:transparent;color:var(--lh-ink);text-align:left;cursor:pointer;
+}
+.nc-card-open img{display:block;width:100%;height:190px;flex:0 0 190px;margin:0;object-fit:cover;transition:transform .65s cubic-bezier(.2,.75,.22,1),filter .35s}
+.lh-lesson-card:hover .nc-card-open img{transform:scale(1.025);filter:saturate(1.06)}
+.nc-card-open>span{margin:17px 18px 0;font-size:8px;font-weight:900;letter-spacing:.14em}
+.nc-card-open>strong{margin:9px 18px 0;font-size:clamp(18px,1.8vw,24px);font-weight:750;letter-spacing:-.045em;line-height:1.1}
+.nc-card-open>small{margin:9px 18px 0;font-size:12px;line-height:1.6}
+.nc-card-open>b{margin:16px 18px 19px;font-size:10px;font-weight:850;letter-spacing:.04em}
+.nc-card-open:focus-visible{outline:3px solid var(--lh-teal);outline-offset:-4px;border-radius:15px}
+.nc-save-button{
+  position:absolute;z-index:3;top:12px;right:12px;min-height:34px;padding:0 13px;
+  border:1px solid rgba(255,255,255,.82);border-radius:999px;
+  background:rgba(255,253,249,.92);color:var(--lh-ink);
+  box-shadow:0 5px 16px rgba(35,25,20,.12);backdrop-filter:blur(12px);
+  font-size:10px;font-weight:850;cursor:pointer;transition:transform .2s,background .2s,color .2s;
+}
+.nc-save-button:hover{transform:translateY(-2px)}
+.nc-save-button.is-saved{background:var(--lh-red);border-color:var(--lh-red);color:#fff8f1}
+@media(max-width:1000px){.lh-lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .lh-discover .nc-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+  .lh-discover .nc-filters input,.lh-discover .nc-filters select{width:100%;min-width:0;min-height:48px}
+  .lh-lesson-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+  .nc-card-open img{height:185px;flex-basis:185px}
+  .nc-card-open>strong{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nc-card-open img,.nc-save-button{transition:none!important}
+  .lh-lesson-card:hover .nc-card-open img{transform:none;filter:none}
+  .nc-save-button:hover{transform:none}
+}
