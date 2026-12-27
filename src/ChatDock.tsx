@@ -226,17 +226,14 @@ export default function ChatDock({ ageBand, context }: Props) {
   }
   function stopVoice() { if (voiceTimer.current !== null) { window.clearTimeout(voiceTimer.current); voiceTimer.current = null; } if (recorder.current?.state === "recording") recorder.current.stop(); setRecording(false); }
 
-  if (!open) return <aside className={"nc-guide-dock nc-guide-closed" + (hasUsedGuide ? " is-tucked" : "")} aria-label="Learning guide">
+  if (!open) return <aside className="nc-guide-dock nc-guide-closed" aria-label="Learning guide">
     <button className="nc-guide-launch" type="button" onClick={openGuide} aria-label="Open your learning guide" title="Open your learning guide">
-      <span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span>
-      {!hasUsedGuide && <span className="nc-guide-launch-copy"><b>Ask the Guide</b><small>Here when you need a hint</small></span>}
-      {!hasUsedGuide && <span className="nc-guide-launch-arrow" aria-hidden="true">↗</span>}
-      {hasUsedGuide && <span className="nc-guide-launch-label">Guide</span>}
+      <span className="nc-guide-orb" aria-hidden="true"><GuideMascot/></span>
     </button>
   </aside>;
   return <aside className="nc-guide-dock is-open" aria-label="Club House learning guide">
       <Glass className="nc-guide-panel-glass" optics={GUIDE_GLASS} style={{borderRadius:24,background:"rgba(255,248,241,.48)",boxShadow:"0 22px 70px rgba(72,27,25,.2)"}}><section className="nc-guide-panel" aria-label="Chat with the Club House Guide">
-        <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><i/><i/><i/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide" title="Close guide">×</button></header>
+        <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><GuideMascot/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide" title="Close guide">×</button></header>
         <div className="nc-guide-messages" aria-live="polite" data-lenis-prevent>
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
           {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceAnswer(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
