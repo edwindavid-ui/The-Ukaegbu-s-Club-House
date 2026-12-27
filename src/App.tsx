@@ -1,5 +1,22 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lessons, funFacts } from "./content";
+const libraryLessons = lessons.filter((lesson, index, all) => all.findIndex(item => item.id === lesson.id) === index);
+const librarySubjects = ["Science", "Mathematics", "English", "Computing", "History & citizenship", "Geography", "Design & technology", "Financial literacy", "Creative arts", "Languages", "Health & PE"];
+function subjectFor(tag: string) {
+  const value = tag.toLowerCase();
+  if (/financial|money|enterprise/.test(value)) return "Financial literacy";
+  if (/math|data/.test(value)) return "Mathematics";
+  if (/english|literacy/.test(value)) return "English";
+  if (/comput|digital/.test(value)) return "Computing";
+  if (/history|citizenship|civic/.test(value)) return "History & citizenship";
+  if (/geograph|nigeria/.test(value)) return "Geography";
+  if (/engineering|design|technology|pre-vocational/.test(value)) return "Design & technology";
+  if (/music|art|creative/.test(value)) return "Creative arts";
+  if (/language|french/.test(value)) return "Languages";
+  if (/health|wellbeing|physical education/.test(value)) return "Health & PE";
+  return "Science";
+}
+
 import { ageGuides, videos } from "./age-content";
 import { topicVocabulary } from "./vocabulary";
 import { playChime } from "./sounds";
@@ -495,7 +512,7 @@ export default function App() {
     return()=>window.clearTimeout(timer);
   },[authenticated,progressReady,ageBand,completed,savedLessons,completedProjects]);
 
-  const subjects=useMemo(()=>["All",...Array.from(new Set(lessons.map(l=>l.tag)))],[]);
+  const subjects=useMemo(()=>["All",...librarySubjects],[]);
   const normalizedSearch=search.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").replace(/\s+/g," ").trim();
   const visible=useMemo(()=>lessons.filter(l=>{
     if(subject!=="All"&&l.tag!==subject)return false;
@@ -549,7 +566,7 @@ export default function App() {
 
   if(!ageBand&&page==="parent")return <main className="lh-onboarding">
     <header className="lh-onboarding-brand"><span className="lh-brand-symbol">U.</span><span><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span><FeedbackControls/><button type="button" onClick={()=>setAccountOpen(true)}>Account settings ↗</button></header>
-    <div className="lh-main"><Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense></div>
+    <div className="lh-main"><Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={libraryLessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense></div>
     <footer className="lh-onboarding-footer"><button type="button" onClick={()=>setPage("home")}>Back to learning group selection</button><span>FAMILY SPACE</span></footer>
     {accountOpen&&<Suspense fallback={<Loading/>}><AuthPanel onClose={()=>setAccountOpen(false)} onSignedOut={signOut}/></Suspense>}
   </main>;
@@ -589,7 +606,7 @@ export default function App() {
         <section className="lh-portals"><div className="lh-section-heading"><div><span>03 — CHOOSE YOUR NEXT MOVE</span><h2>Where will curiosity take you?</h2></div><span className="lh-section-index">03</span></div>
           <SmooothyTrack><button data-feedback="tap" type="button" className="lh-portal is-library" onClick={()=>navigate("learn")}><span>01 / LIBRARY</span><h3>Discover<br/>something new.</h3><p>Lessons, ideas, vocabulary and explanations.</p><b>Open library ↗</b></button><button data-feedback="tap" type="button" className="lh-portal is-games" onClick={()=>navigate("play")}><span>02 / PLAY ROOM</span><h3>Think. Play.<br/>Try again.</h3><p>Strategy, patterns and playful challenges.</p><b>Enter the games ↗</b></button><button data-feedback="tap" type="button" className="lh-portal is-guide" onClick={()=>navigate("ask")}><span>03 / THE GUIDE</span><h3>Ask a better<br/>question.</h3><p>Talk through a tricky idea, one step at a time.</p><b>Ask the Guide ↗</b></button></SmooothyTrack>
         </section>
-        {savedLessons.length>0&&<section className="lh-saved-shelf"><div className="lh-section-heading"><div><span>04 — YOUR LIBRARY</span><h2>Saved for another day.</h2></div></div><div className="lh-saved-list">{lessons.filter(item=>savedLessons.includes(item.id)).map(item=><article key={item.id}><button type="button" onClick={()=>setSelected(item)}><span>{item.tag}</span><b>{item.title}</b></button><button type="button" aria-label={"Remove "+item.title+" from saved lessons"} onClick={()=>toggleSavedLesson(item.id)}>×</button></article>)}</div></section>}
+        {savedLessons.length>0&&<section className="lh-saved-shelf"><div className="lh-section-heading"><div><span>04 — YOUR LIBRARY</span><h2>Saved for another day.</h2></div></div><div className="lh-saved-list">{libraryLessons.filter(item=>savedLessons.includes(item.id)).map(item=><article key={item.id}><button type="button" onClick={()=>setSelected(item)}><span>{item.tag}</span><b>{item.title}</b></button><button type="button" aria-label={"Remove "+item.title+" from saved lessons"} onClick={()=>toggleSavedLesson(item.id)}>×</button></article>)}</div></section>}
       </section>:page==="learn"?<section className="lh-page lh-discover"><div className="lh-kicker"><span>THE LIBRARY</span><i/> {currentLabel}</div><h1>{ageBand==="explorers"?"What shall we explore?":"Choose a question worth investigating."}</h1><p className="lh-page-intro">{ageBand==="explorers"?"Pick a topic, discover something surprising and practise explaining it in your own words.":"Move beyond the first explanation: compare evidence, connect subjects and test your understanding with practical challenges."}</p><div className="nc-filters"><label className="nc-sr" htmlFor="nc-search">Search lessons by topic, subject or keyword</label><input id="nc-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search topics, ideas or keywords…" autoComplete="off"/><label className="nc-sr" htmlFor="nc-subject">Filter by subject</label><select id="nc-subject" value={subject} onChange={e=>setSubject(e.target.value)}>{subjects.map(s=><option key={s}>{s}</option>)}</select></div><p className="lh-result-count" aria-live="polite">{visible.length} {visible.length===1?"discovery":"discoveries"} available</p><div className="nc-lesson-grid">{visible.map((lesson,index)=><article className="nc-card lh-lesson-card" key={lesson.id}><button type="button" className="nc-card-open" onClick={()=>setSelected(lesson)}>{lesson.img&&<img src={lesson.img} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true}}/>}<span>{String(index+1).padStart(2,"0")} / {lesson.tag}</span><strong>{lesson.title}</strong><small>{lesson.intro}</small><b>{completed.includes(lesson.id)?"Completed":"Open discovery ↗"}</b></button><button type="button" className={"nc-save-button "+(savedLessons.includes(lesson.id)?"is-saved":"")} aria-label={savedLessons.includes(lesson.id)?"Remove saved lesson":"Save lesson"} aria-pressed={savedLessons.includes(lesson.id)} onClick={()=>toggleSavedLesson(lesson.id)}>{savedLessons.includes(lesson.id)?"Saved":"Save"}</button></article>)}</div>{visible.length===0&&<section className="lh-empty-state"><h2>No matches this time.</h2><p>Try another subject or a shorter search.</p><button type="button" onClick={()=>{setSearch("");setSubject("All")}}>Reset the library ↗</button></section>}</section>
       :page==="play"?<section className="lh-page lh-games"><div className="lh-kicker"><span>THE PLAY ROOM</span><i/> {currentLabel}</div><h1>{ageBand==="explorers"?"Play, notice and learn.":"Think ahead. Make a move. Learn from it."}</h1><p className="lh-page-intro">{ageBand==="explorers"?"Try a friendly challenge, practise taking turns and spot patterns as you play.":"Build strategic thinking through chess, word construction and a city-building money challenge. Every move is a chance to explain your reasoning."}</p><Suspense fallback={<GameLoading/>}><GameWorlds ageBand={ageBand==="explorers"?"5–7":"9–12"} onGuide={question=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:question}))}/></Suspense></section>
       :<section className="lh-page lh-ask"><div className="lh-kicker"><span>THE LEARNING COMPANION</span><i/> {currentLabel}</div><h1>{ageBand==="explorers"?"What would you like to find out?":"What are you curious enough to investigate?"}</h1><p className="lh-page-intro">{ageBand==="explorers"?"Ask the Guide to explain a new word, tell you why something happens or help you understand a lesson step by step.":"Ask for a deeper explanation, a worked example, a counter-argument or a project idea."}</p><button type="button" className="lh-primary-action" onClick={()=>window.dispatchEvent(new Event("clubhouse-open-guide"))}>Start a conversation ↗</button></section>}
