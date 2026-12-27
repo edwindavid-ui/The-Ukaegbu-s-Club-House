@@ -1,10 +1,30 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Component, Suspense, useEffect, useRef, useState } from "react";
+import type { ErrorInfo, ReactNode } from "react";
 import type { Group } from "three";
 
 type AgeBand = "explorers" | "innovators";
 type Variant = "home" | "landing" | "login";
+
+class EntrySceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: Error, _info: ErrorInfo) {
+    // Keep a graphics failure local to this decorative scene; the learning UI must remain usable.
+    console.warn("Club House decorative 3D scene unavailable; using its static fallback.", error.message);
+  }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+function StaticBookFallback({ variant }: { variant: Variant }) {
+  return <div className="nc-entry-static-fallback" role="img" aria-label="An illustrated open book">
+    <div className="nc-entry-static-orbit nc-entry-static-orbit-one" />
+    <div className="nc-entry-static-orbit nc-entry-static-orbit-two" />
+    <div className="nc-entry-static-book"><span /><span /></div>
+    <span className="nc-entry-3d-caption" aria-hidden="true">{variant === "login" ? "A SPACE FOR QUESTIONS" : variant === "landing" ? "CHOOSE YOUR WAY TO WONDER" : "LEARN / MAKE / DISCOVER"}</span>
+  </div>;
+}
 
 function LearningObject({ variant, ageBand, reducedMotion }: { variant: Variant; ageBand: AgeBand; reducedMotion: boolean }) {
   const root = useRef<Group>(null);
@@ -63,14 +83,17 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
     return () => media.removeEventListener?.("change", update);
   }, []);
   const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4);
-  return <div className={"nc-entry-3d nc-entry-3d-" + variant} role="img" aria-label="A softly floating three-dimensional open book with sculptural orbital rings, lit by an image-based studio environment.">
-    <Canvas camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? [1,1.15] : [1,1.4]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
-      <ambientLight intensity={.48}/>
-      <directionalLight position={[3,4,4]} intensity={1.15}/>
-      <pointLight position={[-3,1,2]} intensity={.35} color="#ffffff"/>
-      <Suspense fallback={null}><Environment preset="studio" background={false}/></Suspense>
-      <LearningObject variant={variant} ageBand={ageBand} reducedMotion={reducedMotion}/>
-    </Canvas>
+  const fallback = <StaticBookFallback variant={variant} />;
+  return <div className={"nc-entry-3d nc-entry-3d-" + variant} role="img" aria-label="A softly floating open book with sculptural orbital rings.">
+    <EntrySceneBoundary fallback={fallback}>
+      <Canvas fallback={fallback} camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? [1,1.15] : [1,1.4]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
+        <ambientLight intensity={.48}/>
+        <directionalLight position={[3,4,4]} intensity={1.15}/>
+        <pointLight position={[-3,1,2]} intensity={.35} color="#ffffff"/>
+        <Suspense fallback={null}><Environment preset="studio" background={false}/></Suspense>
+        <LearningObject variant={variant} ageBand={ageBand} reducedMotion={reducedMotion}/>
+      </Canvas>
+    </EntrySceneBoundary>
     <span className="nc-entry-3d-caption" aria-hidden="true">{variant === "login" ? "A SPACE FOR QUESTIONS" : variant === "landing" ? "CHOOSE YOUR WAY TO WONDER" : "LEARN / MAKE / DISCOVER"}</span>
   </div>;
 }
