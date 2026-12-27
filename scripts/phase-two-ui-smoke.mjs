@@ -111,7 +111,7 @@ for (const viewport of [
   // Word Workshop tracks only the current turn's letters; hold-to-undo must restore the rack and disable checking.
   await page.getByRole("button", { name: /The Word Workshop/ }).click();
   const youngDictionaryText = await page.locator(".world-help").filter({ hasText: "Learning dictionary contains" }).innerText();
-  const youngDictionaryCount = Number(youngDictionaryText.match(/contains (\\d+) words/)?.[1] || 0);
+  const youngDictionaryCount = Number(youngDictionaryText.match(/contains (\d+) words/)?.[1] || 0);
   if (youngDictionaryCount < 80) failures.push(`${viewport.name}: Explorer vocabulary dictionary is unexpectedly small (${youngDictionaryCount})`);
   const accessibleWords = page.locator(".world-accessible").filter({ hasText: "Accessible board and letter tiles" });
   await accessibleWords.locator("summary").click();
