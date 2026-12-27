@@ -10,6 +10,8 @@ The responsive browser test captures screenshots for the main parts explained be
 
 | Guide section | Screenshot filename |
 | --- | --- |
+| Parent login | `login-desktop.png` |
+| Age-group landing | `*-age-landing.png` |
 | Explorer home | `*-explorer-home.png` |
 | Explorer learning guide | `*-explorer-guide.png` |
 | Lesson library | `*-library.png` |
@@ -21,7 +23,7 @@ The responsive browser test captures screenshots for the main parts explained be
 | Innovator learning guide | `*-innovator-guide.png` |
 | Parent overview | `*-parent-overview.png` |
 
-The `lenis-mobile` screenshots use a 414px touch viewport; `lenis-desktop` uses a 1440px viewport. These are automated browser captures, not photographs of a physical iPhone, Android device or iPad. Screenshots show the interface at the tested commit and can change as the branch evolves. For later builds, use the newest passing responsive run artifact; the guide and its screenshot map should be updated in the same feature change whenever a user-facing flow, control or screen changes.
+The `lenis-mobile` screenshots use a 414px touch viewport; `lenis-desktop` uses a 1440px viewport. These are automated browser captures, not photographs of a physical iPhone, Android device or iPad. Screenshots show the interface at the tested commit and can change as the branch evolves. The login, age landing and home scenes now use a lazy-loaded Three.js open-book sculpture with a studio HDR environment; the scene responds subtly to pointer and scroll position. On low-power screens the canvas uses a reduced pixel ratio and antialiasing setting. For later builds, use the newest passing responsive run artifact; the guide and its screenshot map should be updated in the same feature change whenever a user-facing flow, control or screen changes.
 
 ## 1. Start at the home screen
 
@@ -30,7 +32,7 @@ The `lenis-mobile` screenshots use a 414px touch viewport; `lenis-desktop` uses 
 3. Choose **Little Explorers (ages 5–7)** for the younger learning journey, or **Young Innovators (ages 9–12)** for the older journey.
 4. A parent can use the account control to open account actions. The learning experience does not ask children to enter personal details.
 
-The age choice changes the learning content, instructions and game missions. It is not a restriction on a child's curiosity or ability.
+The age choice changes the learning content, instructions and game missions. It is not a restriction on a child's curiosity or ability. The landing page uses a deliberately asymmetric layout, generous spacing and a monochrome visual system. Its 3D book scene is decorative and does not contain a lesson or collect personal information.
 
 ## 2. Move around the learning space
 
@@ -82,7 +84,7 @@ The guide is a context-aware learning companion. It can answer typed questions a
 4. Read the answer. The small response-time note, when present, reports how long the request took.
 5. Ask a follow-up if you need a simpler explanation, another example or a next step.
 
-The guide receives the selected age band and relevant current-page or lesson context. Ask one question at a time when possible. If the question is unclear, the guide may ask for clarification instead of guessing.
+The guide receives the selected age band and relevant current-page or lesson context. Ask one question at a time when possible. If the question is unclear, the guide may ask for clarification instead of guessing. The home, login and age-landing screens use a consistent type scale, grayscale palette, generous negative space and restrained press/hover feedback. Scroll and pointer movement shift the hero scene slightly; these effects respect reduced-motion settings.
 
 ### Voice questions and read-aloud
 
