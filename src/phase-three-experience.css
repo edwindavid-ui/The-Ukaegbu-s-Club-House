@@ -86,3 +86,12 @@
 .nc-phase-three-step-copy{display:block;min-width:0;overflow-wrap:anywhere;word-break:normal;white-space:normal}
 .nc-phase-three-detail ol{min-width:0;margin-inline:0;padding-inline:0}
 .nc-phase-three-outcome span{min-width:0;overflow-wrap:anywhere}
+
+/* Expanded project copy must stay inside its card/bubble at every text scale. */
+.nc-phase-three-card,.nc-phase-three-detail,.nc-phase-three-detail li,
+.nc-phase-three-step-copy,.nc-phase-three-outcome{min-width:0;max-width:100%;box-sizing:border-box}
+.nc-phase-three-detail{overflow-wrap:anywhere;word-break:normal}
+.nc-phase-three-detail li{grid-template-columns:24px minmax(0,1fr);align-items:start}
+.nc-phase-three-step-copy{display:block;min-width:0;overflow-wrap:anywhere;word-break:normal;white-space:normal}
+.nc-phase-three-detail ol{min-width:0;margin-inline:0;padding-inline:0}
+.nc-phase-three-outcome span{min-width:0;overflow-wrap:anywhere}
