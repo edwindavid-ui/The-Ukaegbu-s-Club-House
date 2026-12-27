@@ -146,8 +146,7 @@ export default function ChatDock({ ageBand, context }: Props) {
           question: q, ageBand: age, history: messages.slice(-8),
           context: {
             ...context, page: context.pageLabel || "Club House",
-            lesson: context.lessonTitle || "", lessonSummary: context.lessonIntro || "",
-            instruction: "Use the current page and lesson context when relevant. Ask a short follow-up when the learner's meaning is unclear. Give one manageable next action, explain unfamiliar words, and never assume the learner has completed an activity."
+            lesson: context.lessonTitle || "", lessonSummary: context.lessonIntro || ""
           }
         })
       });
