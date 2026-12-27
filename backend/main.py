@@ -21,11 +21,11 @@ ENV_API_KEY = os.getenv("GEMINI_API_KEY", "")
 # Pin production to the stable Gemini 3.8 Flash generation endpoint that has
 # passed the live Worker smoke test. Keep Gemini 4 as a last-resort fallback
 # until its generateContent behavior is verified against this Worker runtime.
-TEXT_MODEL = "gemini-3.8-flash"
-VOICE_MODEL = "gemini-3.8-flash"
+TEXT_MODEL = "gemini-3.5-flash-lite"
+VOICE_MODEL = "gemini-3.5-flash-lite"
 TTS_MODEL = "gemini-3.8-flash-tts"
-TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.5-flash-lite"]))
-VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.5-flash-lite"]))
+TEXT_FALLBACK_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-3.8-flash"]))
+VOICE_FALLBACK_MODELS = list(dict.fromkeys([VOICE_MODEL, "gemini-3.8-flash"]))
 TTS_FALLBACK_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"]))
 VOICE_STYLE = os.getenv(
     "GEMINI_VOICE_STYLE",
