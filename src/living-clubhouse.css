@@ -620,3 +620,55 @@ html.lenis,html.lenis body{height:auto}
  .nc-dictionary-search{flex-direction:column}
  .nc-dictionary-search button{min-height:44px}
 }
+
+/* Parent sign-in: clean segmented tabs, readable fields and one clear action. */
+.nc-entry-orbits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.nc-entry-orbit{position:relative;min-height:118px;overflow:hidden;padding:13px;border:1px solid rgba(255,248,241,.25);border-radius:14px;background:linear-gradient(135deg,#7a251e,#481b19);color:#fff8f1}
+.nc-entry-orbit-innovator{background:linear-gradient(135deg,#205d5b,#153f3e)}
+.nc-orbit-index{position:relative;z-index:2;color:#f2c7a5;font-size:7px;font-weight:900;letter-spacing:.12em}
+.nc-entry-orbit strong{position:relative;z-index:2;display:block;margin-top:12px;color:#fff8f1;font-size:17px;line-height:1.05}
+.nc-orbit-object{position:absolute;width:42px;height:42px;right:8px;bottom:8px;border:1px solid rgba(255,248,241,.45);border-radius:50%;background:radial-gradient(circle at 30% 28%,#f3c6a1,#9a4631 70%)}
+.nc-orbit-object-b,.nc-orbit-object-d{width:22px;height:22px;right:42px;bottom:23px;background:linear-gradient(135deg,#f3d8c3,#b66a43)}
+.nc-auth-feedback-row{display:flex;justify-content:flex-end;margin-bottom:10px}
+.nc-auth-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:22px 0 16px;padding:4px;border:1px solid var(--lh-line);border-radius:13px;background:var(--lh-paper)}
+.nc-auth-tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--lh-muted);font-size:11px;font-weight:800}
+.nc-auth-tabs button.active{background:var(--lh-red);color:white;box-shadow:0 4px 12px rgba(122,37,30,.18)}
+.nc-auth-form{display:grid;gap:9px}
+.nc-auth-form label{margin-top:7px;color:var(--lh-ink);font-size:10px;font-weight:850}
+.nc-auth-form input{width:100%;min-height:48px;padding:0 13px;border:1px solid var(--lh-line-strong);border-radius:11px;background:white;color:var(--lh-ink)}
+.nc-auth-password{position:relative;display:flex;align-items:center}
+.nc-auth-password input{padding-right:52px}
+.nc-auth-password button{position:absolute;right:5px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--lh-paper);color:var(--lh-red)}
+.nc-auth-password svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8}
+.nc-auth-hint,.nc-auth-privacy{color:var(--lh-muted);font-size:10px;line-height:1.65}
+.nc-auth-error{padding:10px 12px;border-radius:10px;background:#f6e4da;color:var(--lh-red);font-size:11px}
+.nc-auth-success,.nc-auth-status{padding:10px 12px;border-radius:10px;background:#e7efeb;color:var(--lh-teal);font-size:11px}
+.nc-auth-profile{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px;border:1px solid var(--lh-line);border-radius:13px;background:var(--lh-paper)}
+.nc-auth-profile>div{display:grid;gap:4px;min-width:0}
+.nc-auth-profile strong{overflow-wrap:anywhere;color:var(--lh-ink);font-size:12px}
+.nc-auth-profile small{color:var(--lh-muted);font-size:9px}
+.nc-auth-profile button{margin-left:auto}
+.nc-auth-privacy{margin-top:16px}
+.nc-auth-close:hover,.nc-auth-tabs button:hover,.nc-auth-password button:hover{filter:brightness(.97)}
+
+/* Game controls and financial-literacy panels use clear hierarchy and large targets. */
+.world-mode-switch{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border:1px solid var(--lh-line);border-radius:12px;background:var(--lh-paper)}
+.world-mode-switch button{min-height:40px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--lh-muted);font-size:10px;font-weight:800}
+.world-mode-switch button.active{background:var(--lh-red);color:white}
+.world-city-goals{display:grid;gap:8px;padding:12px;border:1px solid var(--lh-line);border-radius:12px;background:var(--lh-paper)}
+.world-city-goal{display:grid;gap:6px}
+.world-city-goal strong{color:var(--lh-ink);font-size:11px}
+.world-city-goal-track{height:7px;overflow:hidden;border-radius:99px;background:#ead9ca}
+.world-city-goal-track span{display:block;height:100%;border-radius:inherit;background:var(--lh-teal)}
+.world-property-list{display:grid;gap:7px;max-height:250px;overflow:auto;padding-right:3px}
+.world-property-list button{min-height:42px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--lh-line);border-radius:10px;background:var(--lh-surface);color:var(--lh-ink);font-size:10px;text-align:left}
+.world-property-list button[aria-pressed="true"]{border-color:var(--lh-teal);background:#e7efeb}
+.world-guide{padding:12px;border:1px solid var(--lh-line);border-radius:12px;background:var(--lh-paper);color:var(--lh-muted);font-size:11px;line-height:1.65}
+.world-accessible{margin-top:8px;border-top:1px solid var(--lh-line);padding-top:9px}
+.world-accessible summary{min-height:40px;display:flex;align-items:center;color:var(--lh-red);font-size:10px;font-weight:850;cursor:pointer}
+.world-mini-chess,.world-mini-words,.world-city-forecast{padding:11px;border:1px solid var(--lh-line);border-radius:11px;background:var(--lh-paper);color:var(--lh-muted);font-size:10px;line-height:1.6}
+.world-scene-loading{display:grid;place-items:center;min-height:240px;color:var(--lh-muted);font-size:11px}
+.world-scene-loading:before{content:"";width:32px;height:32px;margin-bottom:10px;border:3px solid var(--lh-line);border-top-color:var(--lh-red);border-radius:50%;animation:lh-scene-spin .9s linear infinite}
+@keyframes lh-scene-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.world-scene-loading:before{animation:none}}
+@media(max-width:680px){.nc-entry-orbits{grid-template-columns:1fr 1fr}.nc-entry-orbit{min-height:102px;padding:10px}.nc-entry-orbit strong{font-size:14px}.nc-auth-profile button{margin-left:0}.world-property-list{max-height:190px}}
