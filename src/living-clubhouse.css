@@ -288,7 +288,7 @@ html.lenis,html.lenis body{height:auto}
 .lu-floating-card small{color:var(--lh-red);font-size:8px;font-weight:900;letter-spacing:.12em}
 .lu-floating-card b{font-size:15px;letter-spacing:-.03em}
 .lu-floating-card span{color:var(--lh-muted);font-size:9px}
-.lu-card-science{left:2%;top:15%;transform:translate3d(calc(var(--lh-pointer-x)*-.25),var(--lh-pointer-y,0px),75px) rotate(-5deg)}
+.lu-card-science{left:2%;top:15%;transform:translate3d(var(--lh-pointer-x,0px),var(--lh-pointer-y,0px),75px) rotate(-5deg)}
 .lu-card-words{right:1%;top:24%;animation-delay:-2s;transform:translate3d(var(--lh-pointer-x,0px),var(--lh-pointer-y,0px),80px) rotate(5deg)}
 .lu-card-making{right:13%;bottom:8%;animation-delay:-3.6s;transform:translate3d(var(--lh-pointer-x,0px),var(--lh-pointer-y,0px),60px) rotate(-3deg)}
 .lu-orbit-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#f4c49e;box-shadow:0 0 0 6px rgba(244,196,158,.13),0 0 22px rgba(244,196,158,.45);animation:lu-pulse 3.5s ease-in-out infinite}
