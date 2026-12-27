@@ -339,3 +339,41 @@ def test_text_tutor_prefers_the_model_verified_available_in_production():
     assert main.TEXT_FALLBACK_MODELS[0] == "gemini-3.5-flash-lite"
     assert main.TEXT_FALLBACK_MODELS[1] == "gemini-3.8-flash"
     assert main.VOICE_FALLBACK_MODELS[0] == "gemini-3.5-flash-lite"
+
+
+def test_child_guide_prompt_matches_exact_task_and_avoids_context_drift():
+    prompt = main.child_prompt("9–12", {"lesson": "Solar system", "page": "science"})
+    assert "put the direct answer in the first sentence" in prompt
+    assert "define the exact word before giving an example" in prompt
+    assert "compare only the named items" in prompt
+    assert "ask one focused clarification instead of guessing" in prompt
+    assert "return exactly that number" in prompt
+    assert "Do not answer a different, broader question" in prompt
+
+
+def test_tutor_returns_server_side_latency_measurement(monkeypatch):
+    async def fake_interaction(api_key, body, models, timeout=20, retry_same_model_enabled=True):
+        assert "direct answer in the first sentence" in body["system_instruction"]
+        return {
+            "candidates": [{
+                "content": {"parts": [{"text": "Evaporation is when liquid water changes into water vapour."}]}
+            }]
+        }, "test-text-model"
+
+    monkeypatch.setattr(main, "gemini_interaction_with_fallback", fake_interaction)
+    response = client.post(
+        "/api/v1/tutor",
+        headers=INTERNAL,
+        json={
+            "question": "What does evaporation mean?",
+            "ageBand": "5–7",
+            "history": [],
+            "context": {"lessonTitle": "The great water journey"},
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["answer"].startswith("Evaporation")
+    assert isinstance(body["latencyMs"], int)
+    assert body["latencyMs"] >= 0
+    assert body["model"] == "test-text-model"
