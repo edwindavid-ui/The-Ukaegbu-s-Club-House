@@ -1,13 +1,9 @@
 /* Native horizontal-scroll fallback keeps swipe reliable on iOS Safari while Smooothy adds momentum. */
 .lh-featured-topics .lh-smooothy-viewport,
 .lh-saved-shelf .lh-smooothy-viewport {
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  -webkit-overflow-scrolling:touch;
-  scroll-behavior:smooth;
-  scroll-snap-type:x proximity;
+  overflow:hidden!important;
   overscroll-behavior-x:contain;
-  touch-action:pan-x pan-y pinch-zoom!important;
+  touch-action:pan-y;
   scrollbar-width:none;
 }
 .lh-featured-topics .lh-smooothy-viewport::-webkit-scrollbar,
@@ -21,6 +17,19 @@
 }
 .lh-featured-topics .lh-smooothy-track>*,
 .lh-saved-shelf .lh-smooothy-track>* { scroll-snap-align:start; }
+/* Touch browsers use native scroll; desktop keeps Smooothy's momentum-driven drag. */
+@media (hover:none),(pointer:coarse) {
+  .lh-featured-topics .lh-smooothy-viewport,
+  .lh-saved-shelf .lh-smooothy-viewport {
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch;
+    scroll-behavior:smooth;
+    scroll-snap-type:x proximity;
+    overscroll-behavior-x:contain;
+    touch-action:pan-x pan-y pinch-zoom!important;
+  }
+}
 @media(prefers-reduced-motion:reduce) {
   .lh-featured-topics .lh-smooothy-viewport,
   .lh-saved-shelf .lh-smooothy-viewport { scroll-behavior:auto; }
