@@ -445,6 +445,39 @@ export default function App() {
     return ()=>{cancelAnimationFrame(frame);hero.removeEventListener("pointerdown",down);hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerup",up);hero.removeEventListener("pointercancel",up)};
   },[ageBand,page,selected]);
 
+  // Fine-pointer surfaces respond to the user's hand without making touch scrolling feel sticky.
+  useEffect(()=>{
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches)return;
+    const cards=Array.from(document.querySelectorAll<HTMLElement>(".lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card"));
+    const cleanups:(()=>void)[]=[];
+    cards.forEach(card=>{
+      let frame=0;
+      const move=(event:PointerEvent)=>{
+        cancelAnimationFrame(frame);
+        frame=requestAnimationFrame(()=>{
+          const rect=card.getBoundingClientRect();
+          const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/Math.max(1,rect.width)));
+          const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/Math.max(1,rect.height)));
+          card.style.setProperty("--surface-tilt-x",((.5-y)*4.2).toFixed(2)+"deg");
+          card.style.setProperty("--surface-tilt-y",((x-.5)*5.2).toFixed(2)+"deg");
+          card.style.setProperty("--surface-x",(x*100).toFixed(1)+"%");
+          card.style.setProperty("--surface-y",(y*100).toFixed(1)+"%");
+        });
+      };
+      const reset=()=>{
+        cancelAnimationFrame(frame);
+        card.style.setProperty("--surface-tilt-x","0deg");
+        card.style.setProperty("--surface-tilt-y","0deg");
+        card.style.setProperty("--surface-x","50%");
+        card.style.setProperty("--surface-y","50%");
+      };
+      card.addEventListener("pointermove",move,{passive:true});
+      card.addEventListener("pointerleave",reset,{passive:true});
+      cleanups.push(()=>{cancelAnimationFrame(frame);card.removeEventListener("pointermove",move);card.removeEventListener("pointerleave",reset);});
+    });
+    return()=>cleanups.forEach(cleanup=>cleanup());
+  },[ageBand,page,selected,visible.length]);
+
   useEffect(()=>{
     if(!authenticated)return;
     let active=true;
