@@ -18,12 +18,13 @@ function subjectFor(tag: string) {
   if (/math|data/.test(value)) return "Mathematics";
   if (/english|literacy/.test(value)) return "English";
   if (/comput|digital/.test(value)) return "Computing";
-  if (/history|citizenship|civic/.test(value)) return "History & citizenship";
   if (/geograph|nigeria/.test(value)) return "Geography";
+  if (/history|citizenship|civic/.test(value)) return "History & citizenship";
   if (/engineering|design|technology|pre-vocational/.test(value)) return "Design & technology";
-  if (/music|art|creative/.test(value)) return "Creative arts";
+  if (/music|(^|[^a-z])art([^a-z]|$)|creative/.test(value)) return "Creative arts";
   if (/language|french/.test(value)) return "Languages";
   if (/health|wellbeing|physical education/.test(value)) return "Health & PE";
+  if (/science|earth|ecology|living world|materials|space|weather/.test(value)) return "Science";
   return "Science";
 }
 
