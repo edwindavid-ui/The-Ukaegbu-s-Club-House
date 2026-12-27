@@ -21,7 +21,18 @@ const mappedIds = new Set(
 );
 const missing = [...ids].filter(id => !mappedIds.has(id));
 const accuracyNotes = modelSource.slice(modelSource.indexOf("function modelAccuracyNote"), modelSource.indexOf("export default function TopicScene3D"));
-const requiredAccuracyTopics = ["water-cycle", "plant-growth", "planet", "feeding pathway", "friction", "switch state", "flood-resilience"];
+const requiredAccuracyTopics = [
+  "water-cycle", "plant-growth", "planet", "feeding pathway", "friction", "switch state",
+  "flood-resilience", "groundwater flow", "sublimation", "germination", "co₂",
+  "one-way valves", "ecological zones cross state borders",
+];
+const requiredNigeriaMapFeatures = [
+  "function NigeriaStateBoundaries",
+  "/data/nigeria-states.geojson",
+  "LOKOJA · CONFLUENCE",
+  "SOKOTO–RIMA",
+];
+const missingNigeriaMapFeatures = requiredNigeriaMapFeatures.filter(feature => !modelSource.includes(feature));
 const missingAccuracyNotes = requiredAccuracyTopics.filter(topic => !accuracyNotes.toLowerCase().includes(topic.toLowerCase()));
 const dedicatedModels = new Map([
   ["climate-resilience", "ClimateModel"],
@@ -33,7 +44,7 @@ const incorrectDedicatedModels = [...dedicatedModels].filter(([id, component]) =
   return !new RegExp(pattern).test(modelSource);
 });
 
-if (missing.length || incorrectDedicatedModels.length || missingAccuracyNotes.length) {
+if (missing.length || incorrectDedicatedModels.length || missingAccuracyNotes.length || missingNigeriaMapFeatures.length) {
   if (missing.length) console.error("Lessons without a 3D model mapping:", missing.join(", "));
   if (incorrectDedicatedModels.length) {
     console.error("Dedicated lesson model mapping mismatch:", incorrectDedicatedModels.map(([id, component]) => `${id} → ${component}`).join(", "));
