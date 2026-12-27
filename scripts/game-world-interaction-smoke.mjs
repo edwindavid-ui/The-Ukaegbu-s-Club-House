@@ -71,7 +71,10 @@ for (const profile of profiles) {
   await rollButton.click();
   // Wait for the state transition before opening the accessible board. The
   // random dice result is intentionally not asserted; only the committed move is.
-  await rollButton.waitFor({ state: "disabled" });
+  await page.waitForFunction(() => {
+    const button = Array.from(document.querySelectorAll("button")).find(item => item.textContent?.trim() === "Roll the dice");
+    return button instanceof HTMLButtonElement && button.disabled;
+  }, null, { timeout: 6000 });
   await page.locator(".world-accessible summary").filter({ hasText: "Accessible property board" }).click();
   await page.locator(".world-property-list").waitFor({ state: "visible" });
   const occupiedSpace = page.locator('.world-property-list li[aria-label*="a player is here"]');
