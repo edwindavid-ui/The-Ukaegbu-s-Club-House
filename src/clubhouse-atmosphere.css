@@ -289,3 +289,9 @@ html[data-clubhouse-theme="dark"] .lh-primary-action{background:#f4f5f7!importan
 html[data-clubhouse-theme="dark"] a{color:#b8d5ff}
 html[data-clubhouse-theme="dark"] :focus-visible{outline-color:#a8caff}
 @media(prefers-color-scheme:dark){html[data-clubhouse-theme="system"] body{background:#101216;color:#f4f5f7;color-scheme:dark}}
+
+
+/* Keep the appearance menu above the decorative WebGL canvas on narrow screens. */
+.lh-onboarding-brand,.lh-topbar{position:relative;z-index:40}
+.lh-feedback-controls,.lh-appearance-control{position:relative;z-index:45}
+.lh-appearance-popover{z-index:46}
