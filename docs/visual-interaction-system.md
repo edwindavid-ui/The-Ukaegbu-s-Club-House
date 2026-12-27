@@ -13,7 +13,7 @@ The supplied 18.4-second vertical Reel is a design-reference montage. It shows a
 
 ## Motion and interaction responsibilities
 
-- **Lenis** owns page scrolling and remains on native scroll, preserving browser navigation and sticky layout behaviour.
+- **Lenis** owns page scrolling and remains on native scroll, preserving browser navigation and sticky layout behaviour. Touch syncing stays off intentionally: Lenis documents possible unexpected touch behaviour on older iOS, so mobile keeps native finger-following scroll while the UI adds lightweight reveal and press feedback.
 - **Smooothy** owns the horizontal learning-card track, including drag, momentum, and snap behaviour. It is not used as a replacement for vertical page scrolling.
 - **Animata** is a copy-and-paste collection of React/Tailwind interaction patterns, not a monolithic component library. Use selected patterns as implementation references; do not add an unnecessary runtime dependency.
 - **IntersectionObserver** reveals major page sections as they enter view.
@@ -34,6 +34,8 @@ The supplied 18.4-second vertical Reel is a design-reference montage. It shows a
 - MaxiBestOf public palette gallery: https://maxibestof.one/colors/palettes
 - MaxiBestOf teal palette guidance: https://maxibestof.one/colors/palettes/teal
 - Lenis + GSAP scroll-animation tutorial: https://www.youtube.com/watch?v=wV8ue2wiB4U
+- Smooothy velocity-based slider walkthrough: https://www.youtube.com/watch?v=aF6PzsqRGN4
+- Animata component setup and copy-paste workflow: https://www.animata.design/docs/setup
 - Motion's Lenis integration guidance: https://motion.dev/docs/lenis
 
 The fork `edwindavid-ui/annnimate-old` is an Open SaaS/Wasp starter, not the Animata interaction collection. The MaxiBestOf MCP fork requires a MaxiBestOf Pro account and OAuth; the public palette gallery is used without relying on that paid MCP connection.
