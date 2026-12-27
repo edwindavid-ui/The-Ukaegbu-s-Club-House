@@ -546,8 +546,10 @@ async def tutor(data: TutorRequest, request: Request):
             },
         },
         TEXT_FALLBACK_MODELS,
-        timeout=9,
-        retry_same_model_enabled=False,
+        # Keep the full learner request bounded while allowing one short retry
+        # for transient Workers outbound-fetch aborts before switching models.
+        timeout=8,
+        retry_same_model_enabled=True,
     )
     answer = response_text(payload)
     if not answer:
