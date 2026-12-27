@@ -383,6 +383,9 @@ export default function App() {
   const [accountOpen,setAccountOpen]=useState(false);
   const [navMinimized,setNavMinimized]=useState(false);
   const [navQuiet,setNavQuiet]=useState(false);
+  const [theme,setTheme]=useState<"system"|"light"|"dark">(()=>{try{const value=localStorage.getItem("ukaegbu-theme");return value==="light"||value==="dark"?value:"system";}catch{return "system";}});
+  useEffect(()=>{const root=document.documentElement;root.dataset.clubhouseTheme=theme;try{localStorage.setItem("ukaegbu-theme",theme);}catch{}},[theme]);
+  const themeControl=<label className="lh-theme-control"><span>Theme</span><select aria-label="Colour theme" value={theme} onChange={event=>setTheme(event.target.value as "system"|"light"|"dark")}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>;
 
   useEffect(()=>{
     let idleTimer=0;
@@ -697,7 +700,7 @@ export default function App() {
     {accountOpen&&<Suspense fallback={<Loading/>}><AuthPanel onClose={()=>setAccountOpen(false)} onSignedOut={signOut}/></Suspense>}
   </main>;
   if(!ageBand)return <main className="lh-onboarding">
-    <header className="lh-onboarding-brand"><span className="lh-brand-symbol">U.</span><span><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span><FeedbackControls/><button type="button" onClick={()=>setPage("parent")}>Parent progress ↗</button></header>
+    <header className="lh-onboarding-brand"><span className="lh-brand-symbol">U.</span><span><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span>{themeControl}<FeedbackControls/><button type="button" onClick={()=>setPage("parent")}>Parent progress ↗</button></header>
     <section className="lh-onboarding-intro"><div className="lh-onboarding-intro-copy"><div className="lh-kicker"><span>THE LEARNING WORLD</span><i/> TWO DISTINCT PATHS</div><h1>Every curious mind<br/><em>starts somewhere.</em></h1><p>Choose a learning space. Each one has its own pace, language and level of challenge.</p></div><Suspense fallback={<div className="nc-entry-3d nc-entry-3d-loading" aria-hidden="true"/>}><Entry3DScene variant="landing" ageBand="explorers"/></Suspense></section>
     <div className="lh-age-grid">
       <button data-feedback="success" type="button" className="lh-age-card is-explorer" onClick={()=>chooseAge("explorers")}><span className="lh-age-number">01 / 05—07</span><div className="lh-age-art lh-age-art-explorer"><img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1200&q=85&auto=format&fit=crop" alt="" loading="eager" decoding="async"/><span className="lh-age-art-label">WONDER STARTS HERE</span><span className="lh-age-art-orbit" aria-hidden="true"/></div><div className="lh-age-card-copy"><h2>Little Explorer</h2><p>Stories, first principles, playful science and small discoveries that build confidence.</p><b>Enter learning space <span>↗</span></b></div></button>
@@ -714,7 +717,7 @@ export default function App() {
     <header className="lh-topbar">
       <button data-feedback="tap" type="button" className="lh-brand" onClick={()=>navigate("home")} aria-label="The Ukaegbu's Club House home"><span className="lh-brand-symbol">U.</span><span className="lh-brand-type"><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span></button>
       <div className="lh-topbar-center"><span className="lh-status-dot"/><span>AN OPEN WORLD OF LEARNING</span></div>
-      <div className="lh-topbar-actions"><FeedbackControls/><button data-feedback="tap" type="button" className="lh-age-pill" aria-label={`Switch learning group. Current group: ${currentLabel}`} onClick={()=>{setAgeBand(null);setSelected(null);setPage("home");}}>{ageBand==="explorers"?"Explorer":"Innovator"}<span>⌄</span></button><button data-feedback="tap" type="button" className={"lh-account-button"+(authenticated?" is-authenticated":"")} onClick={()=>setAccountOpen(true)} aria-label={authenticated?"Open parent account":"Sign in to parent account"} aria-haspopup="dialog" aria-expanded={accountOpen}><span className="lh-account-avatar" aria-hidden="true">P</span><span className="lh-account-label">Account</span><span className="lh-account-arrow" aria-hidden="true">↗</span></button></div>
+      <div className="lh-topbar-actions">{themeControl}<FeedbackControls/><button data-feedback="tap" type="button" className="lh-age-pill" aria-label={`Switch learning group. Current group: ${currentLabel}`} onClick={()=>{setAgeBand(null);setSelected(null);setPage("home");}}>{ageBand==="explorers"?"Explorer":"Innovator"}<span>⌄</span></button><button data-feedback="tap" type="button" className={"lh-account-button"+(authenticated?" is-authenticated":"")} onClick={()=>setAccountOpen(true)} aria-label={authenticated?"Open parent account":"Sign in to parent account"} aria-haspopup="dialog" aria-expanded={accountOpen}><span className="lh-account-avatar" aria-hidden="true">P</span><span className="lh-account-label">Account</span><span className="lh-account-arrow" aria-hidden="true">↗</span></button></div>
     </header>
     <main className="lh-main" id="lh-main" key={selected?.id || page}>
       {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="parent"?
