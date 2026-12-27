@@ -15,7 +15,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "ukaegbu-club-house-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "b7e9412b-116f-4f0b-9282-c1fc2f0c4d03",
       "migrations_dir": "migrations"
     }
   ],
