@@ -84,6 +84,7 @@ for (const viewport of [
   const touchTogglePulse = await feedbackControls.locator("button").nth(1).evaluate(element => element.classList.contains("lh-feedback-pulse"));
   if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
   await settleFullPage(page);
+  if (!viewport.mobile) await page.mouse.move(12, 120);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
 
   const nav = page.locator(".lh-bottom-nav");
