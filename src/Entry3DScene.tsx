@@ -87,7 +87,12 @@ function makeCoverTexture(variant: Variant) {
     context.fillRect(392, 665, 240, 3);
     context.fillStyle = "rgba(239,226,206,.8)";
     context.font = "500 25px Arial, sans-serif";
-    context.fillText(variant === "login" ? "A SPACE FOR QUESTIONS" : "READ · QUESTION · CREATE", 512, 735);
+    context.fillText("READ · QUESTION · CREATE", 512, 735);
+    if (variant === "login") {
+      context.fillStyle = "rgba(239,226,206,.58)";
+      context.font = "20px Arial, sans-serif";
+      context.fillText("FIELD NOTES / 001", 512, 805);
+    }
     context.fillStyle = "rgba(239,226,206,.48)";
     context.font = "22px Arial, sans-serif";
     context.fillText("LEARN / MAKE / DISCOVER", 512, 1260);
