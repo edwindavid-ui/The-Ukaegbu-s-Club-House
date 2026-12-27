@@ -71,12 +71,14 @@ export default function FeedbackControls() {
     };
   }, [preferences]);
 
-  function toggle(key: keyof FeedbackPreferences) {
+  function toggle(key: keyof FeedbackPreferences, target?: HTMLElement) {
     setPreferences(current => {
       const next = { ...current, [key]: !current[key] };
       if (key === "sound" && next.sound) playChime("success");
-      if (key === "haptics" && next.haptics && "vibrate" in navigator) {
-        try { navigator.vibrate(12); } catch {}
+      if (key === "haptics" && next.haptics) {
+        let vibrated = false;
+        try { if ("vibrate" in navigator) vibrated = navigator.vibrate(12); } catch {}
+        if (!vibrated && target) tactileFallback(target);
       }
       return next;
     });
@@ -86,7 +88,7 @@ export default function FeedbackControls() {
     <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.sound} aria-label={preferences.sound ? "Sound on" : "Sound off"} onClick={() => toggle("sound")} title={preferences.sound ? "Turn sounds off" : "Turn sounds on"}>
       <span aria-hidden="true" className="lh-feedback-glyph">{preferences.sound ? "♪" : "∅"}</span><span>Sound {preferences.sound ? "on" : "off"}</span>
     </button>
-    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.haptics} onClick={() => toggle("haptics")} title={preferences.haptics ? "Turn touch feedback off" : "Turn touch feedback on"} aria-label={preferences.haptics ? "Touch feedback on; vibration where supported" : "Touch feedback off"}>
+    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.haptics} onClick={event => toggle("haptics", event.currentTarget)} title={preferences.haptics ? "Turn touch feedback off" : "Turn touch feedback on"} aria-label={preferences.haptics ? "Touch feedback on; vibration where supported" : "Touch feedback off"}>
       <span aria-hidden="true" className="lh-feedback-glyph">{preferences.haptics ? "⌁" : "—"}</span><span>Touch {preferences.haptics ? "on" : "off"}</span>
     </button>
   </div>;
