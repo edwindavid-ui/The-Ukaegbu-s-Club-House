@@ -123,3 +123,13 @@
   line-height: 1.55;
   text-wrap: pretty;
 }
+
+.lh-model-view-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:9px 0 2px}
+.lh-model-view-controls button{min-height:36px;padding:0 13px;border:1px solid var(--lh-line);border-radius:999px;background:rgba(255,255,255,.76);color:var(--lh-ink);font:750 10px/1 system-ui,sans-serif;cursor:pointer;transition:transform .18s ease,background .18s ease}
+.lh-model-view-controls button:hover:not(:disabled){transform:translateY(-1px);background:#fff}
+.lh-model-view-controls button[aria-pressed="true"]{background:var(--lh-ink);color:white;border-color:var(--lh-ink)}
+.lh-model-view-controls button:disabled{opacity:.5;cursor:not-allowed}
+.lh-topic-model.is-advanced .lh-model-view-controls button{background:#1e3151;color:#f5f7ff;border-color:#53668a}
+.lh-topic-model.is-advanced .lh-model-view-controls button[aria-pressed="true"]{background:#d8f36a;color:#142039;border-color:#d8f36a}
+@media(max-width:480px){.lh-model-view-controls{display:grid;grid-template-columns:1fr 1fr}.lh-model-view-controls button{width:100%}}
+@media(prefers-reduced-motion:reduce){.lh-model-view-controls button{transition:none}}
