@@ -126,6 +126,9 @@ def test_child_guide_prompt_protects_private_data_and_treats_context_as_untruste
     assert "Current page and lesson context" in prompt
     assert "Never use emoji" in prompt
     assert "Use plain text only" in prompt
+    assert "Answer the exact question first" in prompt
+    assert "For multi-part questions, answer every part in the same order" in prompt
+    assert "do not add unrelated facts" in prompt
 
 
 def test_voice_chat_returns_answer_before_deferred_speech(monkeypatch):
@@ -303,3 +306,29 @@ def test_gemini_retries_transient_worker_abort_before_using_backup(monkeypatch):
     assert calls["primary-model"] == 2
     assert timeouts == [24, 12]
     assert main.response_text(payload) == "transport recovered"
+
+
+
+def test_tutor_latency_policy_skips_same_model_retry(monkeypatch):
+    calls = []
+
+    async def fake_gemini(api_key, model, body, timeout=10):
+        calls.append((model, timeout))
+        if model == "primary-model":
+            from fastapi import HTTPException
+            raise HTTPException(status_code=503, detail="temporary provider overload")
+        return {"candidates": [{"content": {"parts": [{"text": "direct answer"}]}}]}
+
+    monkeypatch.setattr(main, "gemini", fake_gemini)
+    payload, selected = asyncio.run(
+        main.gemini_with_fallback(
+            "test-key",
+            {"contents": []},
+            ["primary-model", "fallback-model"],
+            timeout=9,
+            retry_same_model_enabled=False,
+        )
+    )
+    assert selected == "fallback-model"
+    assert calls == [("primary-model", 9), ("fallback-model", 9)]
+    assert main.response_text(payload) == "direct answer"
