@@ -32,18 +32,34 @@ function PlantModel({ watered, sunlight }: { watered:boolean; sunlight:boolean }
     <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">{watered && sunlight ? "WATER + LIGHT · HEALTHY GROWTH" : watered ? "WATER AVAILABLE · LIGHT NEEDED" : sunlight ? "LIGHT AVAILABLE · WATER NEEDED" : "LIMITED WATER + LIGHT · SLOW GROWTH"}</span></Html>
   </group>;
 }
-function SolarModel({ active }: { active:number }) {
+function OrbitingPlanet({radius,size,color,speed,name,selected,ring=false}:{radius:number;size:number;color:string;speed:number;name:string;selected:boolean;ring?:boolean}) {
   const orbit=useRef<Group>(null);
-  useFrame(({clock})=>{if(orbit.current)orbit.current.rotation.y=clock.elapsedTime*.16});
+  useFrame(({clock})=>{if(orbit.current)orbit.current.rotation.y=clock.elapsedTime*speed});
+  return <group ref={orbit}>
+    <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[radius,.009,8,96]}/><meshBasicMaterial color="#91a6d9" transparent opacity={selected?.72:.24}/></mesh>
+    <mesh position={[radius,0,0]}>
+      <sphereGeometry args={[size,32,24]}/>
+      <meshStandardMaterial color={color} roughness={.78} metalness={.04} emissive={selected?color:"#000000"} emissiveIntensity={selected?.18:0}/>
+    </mesh>
+    {ring && <mesh position={[radius,0,0]} rotation={[Math.PI/2,.18,0]}><torusGeometry args={[size*1.48,size*.22,8,48]}/><meshStandardMaterial color="#d6c39c" roughness={.88} metalness:.02/></mesh>}
+    {selected && <Html position={[radius,size+.22,0]} center distanceFactor={9}><span className="lh-scene-label">{name}</span></Html>}
+  </group>;
+}
+function SolarModel({ active }: { active:number }) {
+  const planets=[
+    {name:"MERCURY",radius:.72,size:.075,color:"#a7a39b",speed:.34},
+    {name:"VENUS",radius:1.02,size:.12,color:"#d6b27b",speed:.25},
+    {name:"EARTH",radius:1.34,size:.13,color:"#4c9ed8",speed:.2},
+    {name:"MARS",radius:1.66,size:.1,color:"#d66e55",speed:.16},
+    {name:"JUPITER",radius:2.12,size:.29,color:"#c69b75",speed:.09},
+    {name:"SATURN",radius:2.58,size:.25,color:"#d9c49a",speed:.067,ring:true},
+    {name:"URANUS",radius:3.02,size:.18,color:"#8ac6cf",speed:.048},
+    {name:"NEPTUNE",radius:3.42,size:.18,color:"#4b70c9",speed:.039}
+  ];
   return <group>
-    <mesh><sphereGeometry args={[.48,40,32]}/><meshStandardMaterial color="#ffc54d" emissive="#ff9f22" emissiveIntensity={1.1}/></mesh>
-    <group ref={orbit}>
-      {[.85,1.25,1.72,2.25].map((r,i)=><group key={r}>
-        <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[r,.008,8,100]}/><meshBasicMaterial color="#91a6d9" transparent opacity={.38}/></mesh>
-        <mesh position={[r,0,0]}><sphereGeometry args={[i===2?.17:.1+i*.025,24,18]}/><meshStandardMaterial color={["#b7a08c","#d6a76b","#4c9ed8","#d66e55"][i]} emissive={active===1&&i===2?"#2d82cf":"#000"} emissiveIntensity={.35}/></mesh>
-      </group>)}
-    </group>
-    <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">THE SUN HOLDS THE PLANETS IN ORBIT</span></Html>
+    <mesh><sphereGeometry args={[.43,48,36]}/><meshStandardMaterial color="#ffc54d" emissive="#ff9f22" emissiveIntensity={1.1}/></mesh>
+    {planets.map((planet,index)=><OrbitingPlanet key={planet.name} {...planet} selected={active%planets.length===index}/>)}
+    <Html position={[0,1.9,0]} center distanceFactor={8}><span className="lh-scene-label">8 PLANETS · SUN-CENTRED ORBITS</span></Html>
   </group>;
 }
 function CircuitModel({ active }: { active:number }) {
