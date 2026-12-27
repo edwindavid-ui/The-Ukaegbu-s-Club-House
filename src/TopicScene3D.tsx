@@ -446,7 +446,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
     <div className="lh-topic-model-heading"><div><span>INTERACTIVE MODEL / 3D</span><h3>{ageBand==="explorers"?"Turn the model and discover":"Inspect the system in three dimensions"}</h3></div><span>DRAG · ROTATE · ZOOM</span></div>
     <div className="lh-topic-canvas">
-      <Canvas frameloop={reducedMotion ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={[1,1.5]} gl={{antialias:true,alpha:true,powerPreference:"high-performance"}}>
+      <Canvas shadows frameloop={reducedMotion ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={[1,1.5]} gl={{antialias:true,alpha:true,powerPreference:"high-performance"}}>
         <ambientLight intensity={.78}/>
         <hemisphereLight skyColor="#fff7eb" groundColor="#53645b" intensity={.82}/>
         <directionalLight position={[4.5,6,4]} intensity={2.35} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
