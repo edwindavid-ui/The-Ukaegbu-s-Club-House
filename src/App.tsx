@@ -398,15 +398,30 @@ export default function App() {
       if(["rounded","editorial","system"].includes(saved.fontStyle||""))setFontStyle(saved.fontStyle as "rounded"|"editorial"|"system");
       if(["classic","soft","minimal"].includes(saved.iconStyle||""))setIconStyle(saved.iconStyle as "classic"|"soft"|"minimal");
     } catch {}
+    setAppearanceReady(true);
   },[]);
   useEffect(()=>{
+    if(!appearanceReady)return;
     const root=document.documentElement;
     if(theme==="classic")root.removeAttribute("data-clubhouse-theme");else root.dataset.clubhouseTheme=theme;
     root.dataset.clubhouseFontScale=fontScale;
     root.dataset.clubhouseFontStyle=fontStyle;
     root.dataset.clubhouseIconStyle=iconStyle;
     try{localStorage.setItem("ukaegbu-appearance",JSON.stringify({theme,fontScale,fontStyle,iconStyle}));}catch{}
-  },[theme,fontScale,fontStyle,iconStyle]);
+  },[appearanceReady,theme,fontScale,fontStyle,iconStyle]);
+
+  useEffect(()=>{
+    let idleTimer=0;
+    const onScroll=()=>{setNavQuiet(false);window.clearTimeout(idleTimer);idleTimer=window.setTimeout(()=>setNavQuiet(true),1800);};
+    window.addEventListener("scroll",onScroll,{passive:true});
+    return()=>{window.clearTimeout(idleTimer);window.removeEventListener("scroll",onScroll);};
+  },[]);
+
+  useEffect(()=>{
+    const root=document.documentElement;
+    if(appearanceOpen)root.dataset.appearanceOpen="true";else root.removeAttribute("data-appearance-open");
+    return()=>root.removeAttribute("data-appearance-open");
+  },[appearanceOpen]);
 
   useEffect(()=>{
     const lenis = new Lenis({
