@@ -275,12 +275,24 @@ function HistoryModel({active}:{active:number}) {
 }
 function HeartModel({active}:{active:number}) {
  const pulse=useRef<Group>(null);
- useFrame(({clock})=>{if(pulse.current){const beat=1+Math.max(0,Math.sin(clock.elapsedTime*5))*.055;pulse.current.scale.setScalar(beat)}});
+ useFrame(({clock})=>{if(pulse.current){const beat=1+Math.max(0,Math.sin(clock.elapsedTime*5))*.025;pulse.current.scale.setScalar(beat)}});
+ const chambers=[
+  {name:"RIGHT ATRIUM",position:[-.38,.42,.12] as [number,number,number],color:"#4d91c8"},
+  {name:"LEFT ATRIUM",position:[.38,.42,.12] as [number,number,number],color:"#d86a68"},
+  {name:"RIGHT VENTRICLE",position:[-.38,-.38,.12] as [number,number,number],color:"#397eb7"},
+  {name:"LEFT VENTRICLE",position:[.38,-.38,.12] as [number,number,number],color:"#bd4f55"},
+ ];
  return <group ref={pulse}>
-  <mesh position={[-.24,.12,0]} rotation={[0,0,-.4]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#d65d68" roughness={.4}/></mesh>
-  <mesh position={[.24,.12,0]} rotation={[0,0,.4]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#d65d68" roughness={.4}/></mesh>
-  <mesh position={[0,-.38,0]} rotation={[0,0,Math.PI]}><coneGeometry args={[.55,.95,32]}/><meshStandardMaterial color="#c84e5e" roughness={.4}/></mesh>
-  <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">HEART · BLOOD · BODY</span></Html>
+  {chambers.map((chamber,i)=><group key={chamber.name} position={chamber.position}>
+    <mesh scale={[.82,1.05,.58]}><sphereGeometry args={[.39,28,20]}/><meshStandardMaterial color={chamber.color} roughness={.42} emissive={active===i?chamber.color:"#000000"} emissiveIntensity={active===i?.18:0}/></mesh>
+    <Html position={[0,0,.48]} center distanceFactor={7}><span className="lh-scene-label">{chamber.name}</span></Html>
+  </group>)}
+  <mesh position={[0,0,.1]}><boxGeometry args={[.075,1.35,.12]}/><meshStandardMaterial color="#f0d7c7"/></mesh>
+  <mesh position={[-.38,1.02,0]}><cylinderGeometry args={[.12,.15,.72,20]}/><meshStandardMaterial color="#4d91c8"/></mesh>
+  <mesh position={[.38,1.02,0]}><cylinderGeometry args={[.12,.15,.72,20]}/><meshStandardMaterial color="#d86a68"/></mesh>
+  <mesh position={[-.38,-.96,0]} rotation={[0,0,Math.PI]}><cylinderGeometry args={[.11,.14,.52,20]}/><meshStandardMaterial color="#397eb7"/></mesh>
+  <mesh position={[.38,-.96,0]} rotation={[0,0,Math.PI]}><cylinderGeometry args={[.11,.14,.52,20]}/><meshStandardMaterial color="#bd4f55"/></mesh>
+  <Html position={[0,1.62,0]} center distanceFactor={8}><span className="lh-scene-label">FOUR-CHAMBER HEART · SCHEMATIC</span></Html>
  </group>;
 }
 function WaveModel({active}:{active:number}) {
