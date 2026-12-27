@@ -65,11 +65,14 @@ export default function FeedbackControls() {
       const target = detail?.target ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       if (!vibrated && target) tactileFallback(target);
     };
-    document.addEventListener("click", handleFeedback);
+    const handleKeyboardClick = (event: MouseEvent) => { if (event.detail === 0) handleFeedback(event); };
+    document.addEventListener("pointerdown", handleFeedback, { capture: true });
+    document.addEventListener("click", handleKeyboardClick);
     window.addEventListener("clubhouse-set-feedback-preference", handleGamePreference);
     window.addEventListener("clubhouse-feedback-action", handleActionFeedback);
     return () => {
-      document.removeEventListener("click", handleFeedback);
+      document.removeEventListener("pointerdown", handleFeedback, { capture: true });
+      document.removeEventListener("click", handleKeyboardClick);
       window.removeEventListener("clubhouse-set-feedback-preference", handleGamePreference);
       window.removeEventListener("clubhouse-feedback-action", handleActionFeedback);
     };
