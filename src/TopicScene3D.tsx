@@ -75,13 +75,71 @@ function ForcesModel({active,highFriction}:{active:number;highFriction:boolean})
   </group>;
 }
 
-function FoodWebModel({active}:{active:number}) {
- const nodes=[[-1.35,.45,0],[0,1.15,0],[1.35,.45,0],[-.7,-.65,0],[.7,-.65,0]];
- const links=[[0,1],[1,2],[0,3],[3,4],[4,2],[1,4]];
+function EnergyArrow({from,to,active}:{from:[number,number,number];to:[number,number,number];active:boolean}) {
+ const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
+ const length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+ const rotation:[number,number,number]=[0,0,-Math.atan2(dx,dy)];
  return <group>
-  {links.map(([a,b],i)=>{const A=nodes[a],B=nodes[b];return <mesh key={i} position={[(A[0]+B[0])/2,(A[1]+B[1])/2,0]} rotation={[0,0,Math.atan2(B[1]-A[1],B[0]-A[0])]}><cylinderGeometry args={[.018,.018,Math.hypot(B[0]-A[0],B[1]-A[1]),8]}/><meshStandardMaterial color="#a9c5a1"/></mesh>})}
-  {nodes.map(([x,y,z],i)=><group key={i} position={[x,y,z]}><mesh><sphereGeometry args={[.27,28,20]}/><meshStandardMaterial color={["#65a85e","#e8bd52","#dc805b","#70a6c8","#8d83bd"][i]} emissive={active===i?"#ffffff":"#000"} emissiveIntensity={active===i?.28:0}/></mesh><mesh position={[0,-.43,0]}><boxGeometry args={[.72,.18,.12]}/><meshBasicMaterial color="#17231d"/></mesh></group>)}
-  <Html position={[0,1.8,0]} center distanceFactor={8}><span className="lh-scene-label">PRODUCERS → CONSUMERS → DECOMPOSERS</span></Html>
+  <mesh position={[(from[0]+to[0])/2,(from[1]+to[1])/2,(from[2]+to[2])/2]} rotation={rotation}>
+   <cylinderGeometry args={[.025,.025,Math.max(.1,length-.18),8]}/>
+   <meshStandardMaterial color={active?"#e7bd63":"#91a99a"} emissive={active?"#a77b35":"#000"} emissiveIntensity={active?.35:0}/>
+  </mesh>
+  <mesh position={[to[0],to[1],to[2]]} rotation={rotation}>
+   <coneGeometry args={[.085,.2,12]}/>
+   <meshStandardMaterial color={active?"#e7bd63":"#91a99a"}/>
+  </mesh>
+ </group>;
+}
+function FoodWebModel({active}:{active:number}) {
+ const grass:[number,number,number]=[-2.05,-.65,0];
+ const insect:[number,number,number]=[-1.05,.48,0];
+ const frog:[number,number,number]=[0,-.55,0];
+ const snake:[number,number,number]=[1.05,.48,0];
+ const hawk:[number,number,number]=[2.05,-.55,0];
+ const fungi:[number,number,number]=[0,1.45,0];
+ const flows=[
+  {from:grass,to:insect,fromStage:0,toStage:1},
+  {from:insect,to:frog,fromStage:1,toStage:2},
+  {from:frog,to:snake,fromStage:2,toStage:3},
+  {from:snake,to:hawk,fromStage:3,toStage:4},
+  {from:grass,to:fungi,fromStage:0,toStage:5}
+ ];
+ const labels=["GRASS · PRODUCER","GRASSHOPPER · HERBIVORE","FROG · CONSUMER","SNAKE · CONSUMER","HAWK · PREDATOR","FUNGI · DECOMPOSER"];
+ return <group>
+  {flows.map((flow,i)=><EnergyArrow key={i} from={flow.from} to={flow.to} active={active===flow.toStage||active===flow.fromStage}/>)}
+  <group position={grass}>
+   <mesh position={[0,.16,0]}><cylinderGeometry args={[.055,.09,.62,10]}/><meshStandardMaterial color="#6e9b55"/></mesh>
+   {[-.25,-.1,.08,.23].map((x,i)=><mesh key={i} position={[x,.2+(i%2)*.08,0]} rotation={[0,0,(i-1.5)*.32]}><boxGeometry args={[.1,.55,.055]}/><meshStandardMaterial color={i%2?"#79b85d":"#4f9655"}/></mesh>)}
+  </group>
+  <group position={insect}>
+   <mesh><sphereGeometry args={[.22,20,16]}/><meshStandardMaterial color="#d6a64b"/></mesh>
+   <mesh position={[.22,0,0]} scale={[.72,.55,.65]}><sphereGeometry args={[.18,18,14]}/><meshStandardMaterial color="#557d43"/></mesh>
+   <mesh position={[-.1,.2,.12]} rotation={[0,0,.25]}><sphereGeometry args={[.16,18,14]}/><meshStandardMaterial color="#e8dcae" transparent opacity={.7}/></mesh>
+   {[-.12,.02,.15].map((x,i)=><mesh key={i} position={[x,-.2,.05]} rotation={[0,0,(i-1)*.45]}><cylinderGeometry args={[.018,.018,.3,8]}/><meshStandardMaterial color="#66543b"/></mesh>)}
+  </group>
+  <group position={frog}>
+   <mesh scale={[1.15,.72,.8]}><sphereGeometry args={[.3,24,18]}/><meshStandardMaterial color="#65a76a" roughness={.55}/></mesh>
+   {[-.17,.17].map((x,i)=><group key={i} position={[x,.22,.13]}><mesh><sphereGeometry args={[.105,16,12]}/><meshStandardMaterial color="#79b978"/></mesh><mesh position={[0,0,.08]}><sphereGeometry args={[.045,12,10]}/><meshStandardMaterial color="#202b25"/></mesh></group>)}
+   {[-.22,.22].map((x,i)=><mesh key={i} position={[x,-.2,.08]} rotation={[0,0,x*.6]}><sphereGeometry args={[.13,16,12]}/><meshStandardMaterial color="#4c8f5c"/></mesh>)}
+  </group>
+  <group position={snake}>
+   {Array.from({length:6},(_,i)=><mesh key={i} position={[(i-2.5)*.12,Math.sin(i*.72)*.13,0]}><sphereGeometry args={[.105,16,12]}/><meshStandardMaterial color={i%2?"#73934d":"#b2a45e"}/></mesh>)}
+   <mesh position={[.39,-.02,.02]}><sphereGeometry args={[.12,16,12]}/><meshStandardMaterial color="#829b51"/></mesh>
+   <mesh position={[.44,.015,.12]}><sphereGeometry args={[.022,10,8]}/><meshStandardMaterial color="#252c21"/></mesh>
+  </group>
+  <group position={hawk}>
+   <mesh><sphereGeometry args={[.23,20,16]}/><meshStandardMaterial color="#a8754c"/></mesh>
+   <mesh position={[0,.02,0]} scale={[2.1,.28,.45]} rotation={[0,0,.12]}><sphereGeometry args={[.3,20,14]}/><meshStandardMaterial color="#765b49"/></mesh>
+   <mesh position={[.22,-.08,.05]} rotation={[0,0,-.35]}><coneGeometry args={[.085,.22,12]}/><meshStandardMaterial color="#e3b65e"/></mesh>
+   <mesh position={[0,.24,.02]}><sphereGeometry args={[.12,16,12]}/><meshStandardMaterial color="#e7dfc8"/></mesh>
+  </group>
+  <group position={fungi}>
+   <mesh position={[0,-.06,0]}><cylinderGeometry args={[.09,.14,.42,16]}/><meshStandardMaterial color="#eee1c8"/></mesh>
+   <mesh position={[0,.2,0]}><sphereGeometry args={[.28,24,16,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#c66e57"/></mesh>
+   {[-.12,.05,.15].map((x,i)=><mesh key={i} position={[x,.31,.13]}><sphereGeometry args={[.035,10,8]}/><meshStandardMaterial color="#f3e6c9"/></mesh>)}
+  </group>
+  {[[grass,"GRASS · PRODUCER"],[insect,"GRASSHOPPER · HERBIVORE"],[frog,"FROG · CONSUMER"],[snake,"SNAKE · CONSUMER"],[hawk,"HAWK · PREDATOR"],[fungi,"FUNGI · DECOMPOSER"]].map(([point,label],i)=><Html key={i} position={[point[0],point[1]-.55,.2]} center distanceFactor={7}><span className="lh-scene-label">{label}</span></Html>)}
+  <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">ARROWS SHOW ENERGY FLOW · FOOD WEB</span></Html>
  </group>;
 }
 function MaterialParticle({state,index,active}:{state:number;index:number;active:number}) {
