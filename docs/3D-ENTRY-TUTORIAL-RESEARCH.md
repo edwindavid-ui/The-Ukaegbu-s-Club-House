@@ -25,7 +25,7 @@ The following 20 video references were identified from the creators' tutorial pa
 17. [Coastal World — 3D Web Aesthetics](https://www.youtube.com/watch?v=fkxzkcPTDpo) — scene atmosphere and visual storytelling.
 18. [Simple 3D Scrolling Website with Animations](https://www.youtube.com/watch?v=1GGe3j59aKQ) — scroll-driven website transitions.
 19. [React Three Fiber Fundamentals](https://www.youtube.com/watch?v=vTfMjI4rVSI) — React scene composition and hooks.
-20. [Build a 3D Portfolio with React Three Fiber](https://wawasensei.dev/videos) — creator tutorial index and additional responsive/animation lessons.
+20. [Build a JavaScript Minecraft World with React and Three.js](https://www.youtube.com/watch?v=FGG0EeMNUl0) — pointer-driven object interaction, scene state and camera movement.
 
 ## Applied engineering decisions
 
