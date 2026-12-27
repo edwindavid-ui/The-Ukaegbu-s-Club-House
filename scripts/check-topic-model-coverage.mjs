@@ -20,6 +20,9 @@ const mappedIds = new Set(
   [...modelSource.matchAll(/lessonId\s*===\s*['"]([^'"]+)['"]/g)].map(match => match[1])
 );
 const missing = [...ids].filter(id => !mappedIds.has(id));
+const accuracyNotes = modelSource.slice(modelSource.indexOf("function modelAccuracyNote"), modelSource.indexOf("export default function TopicScene3D"));
+const requiredAccuracyTopics = ["water-cycle", "plant-growth", "planet", "Food-web arrows", "friction", "closed-loop circuit", "flood-resilience"];
+const missingAccuracyNotes = requiredAccuracyTopics.filter(topic => !accuracyNotes.toLowerCase().includes(topic.toLowerCase()));
 const dedicatedModels = new Map([
   ["climate-resilience", "ClimateModel"],
   ["evidence-lab", "EvidenceModel"],
@@ -30,7 +33,7 @@ const incorrectDedicatedModels = [...dedicatedModels].filter(([id, component]) =
   return !new RegExp(pattern).test(modelSource);
 });
 
-if (missing.length || incorrectDedicatedModels.length) {
+if (missing.length || incorrectDedicatedModels.length || missingAccuracyNotes.length) {
   if (missing.length) console.error("Lessons without a 3D model mapping:", missing.join(", "));
   if (incorrectDedicatedModels.length) {
     console.error("Dedicated lesson model mapping mismatch:", incorrectDedicatedModels.map(([id, component]) => `${id} → ${component}`).join(", "));
@@ -38,4 +41,4 @@ if (missing.length || incorrectDedicatedModels.length) {
   process.exit(1);
 }
 
-console.log(`3D curriculum coverage passed: ${ids.size} lesson IDs have model mappings; dedicated climate, evidence and digital-safety models are present.`);
+console.log(`3D mapping audit passed: ${ids.size} current curriculum lesson IDs have explicit model mappings; accuracy caveats cover the major science and interactive-model categories. This automated check does not certify scientific accuracy or bespoke geometry.`);
