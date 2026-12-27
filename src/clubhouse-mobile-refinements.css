@@ -618,3 +618,26 @@ body,.lh-app-shell,.lh-main,.nc-auth-panel,.nc-guide-panel-glass {
 @media(prefers-reduced-motion:reduce) {
   .lh-appearance-popover,.lh-appearance-trigger { transition:none !important; }
 }
+
+:root[data-appearance-open="true"] body::after {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:990;
+  pointer-events:none;
+  background:radial-gradient(ellipse at top right,rgba(48,32,25,.10),rgba(48,32,25,.24));
+  backdrop-filter:saturate(.82);
+}
+:root[data-appearance-open="true"] .lh-appearance-popover { z-index:1001; }
+.lh-bottom-nav.is-quiet:not(:focus-within):not(:hover) {
+  opacity:.78;
+  filter:saturate(.86);
+}
+.lh-bottom-nav.is-quiet:not(:focus-within):not(:hover):not(.is-minimized) {
+  translate:0 3px;
+}
+.lh-bottom-nav { transition:opacity .35s ease,translate .35s ease,transform .28s cubic-bezier(.2,.8,.2,1),width .42s cubic-bezier(.2,.8,.2,1),height .42s cubic-bezier(.2,.8,.2,1); }
+@media(prefers-reduced-motion:reduce) {
+  .lh-bottom-nav { transition:none !important; }
+  :root[data-appearance-open="true"] body::after { backdrop-filter:none; }
+}
