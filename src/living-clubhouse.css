@@ -443,8 +443,8 @@ html.lenis,html.lenis body{height:auto}
  .nc-auth-story li{padding:9px}
  .nc-auth-panel,.nc-auth-fullpage .nc-auth-panel{width:calc(100% - 24px);margin:16px auto;padding:25px 20px}
  .nc-guide-dock.nc-guide-closed{display:none}
- .nc-guide-dock.is-open{left:12px;right:12px;bottom:calc(75px + env(safe-area-inset-bottom));width:auto}
- .nc-guide-panel-glass{height:min(66dvh,540px);max-height:calc(100dvh - 150px)}
+ .nc-guide-dock.is-open{left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));width:auto}
+ .nc-guide-panel-glass{height:min(62dvh,520px);max-height:calc(100dvh - 180px)}
  .nc-guide-panel{max-height:100%}
  .nc-guide-head{min-height:58px}
  .nc-guide-messages{padding:10px}
