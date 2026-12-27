@@ -212,11 +212,8 @@ export default function ChatDock({ ageBand, context }: Props) {
             playbackUrl.current = URL.createObjectURL(audioBlob);
             setVoiceReady(true);
           } else if (data.answer) {
-            // Playback must start from a fresh user gesture. The recording gesture
-            // expires while the AI is processing, so expose a clear Play control.
-            setVoiceReady(true);
-          } else if (data.answer) {
-            // Render the answer first; synthesize speech separately to reduce perceived wait.
+            // The transcript and answer are already visible. Start TTS independently so
+            // speech synthesis cannot delay the learner-facing text response.
             void speak(data.answer);
           }
         } catch (err) { setError(err instanceof Error ? err.message : "Voice connection problem."); }
