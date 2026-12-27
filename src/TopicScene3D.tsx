@@ -80,19 +80,37 @@ function CircuitModel({ active }: { active:number }) {
     <Html position={[0,1.92,0]} center distanceFactor={8}><span className="lh-scene-label">{open?"OPEN SWITCH · VISIBLE CONTACT GAP":"CLOSED SWITCH · COMPLETE PATH"}</span></Html>
   </group>;
 }
+function ForceVector({end,color}:{end:[number,number,number];color:string}) {
+ const dx=end[0],dy=end[1],length=Math.hypot(dx,dy);
+ const rotation:[number,number,number]=[0,0,-Math.atan2(dx,dy)];
+ return <group>
+  <mesh position={[dx/2,dy/2,.24]} rotation={rotation}><cylinderGeometry args={[.025,.025,Math.max(.08,length-.12),8]}/><meshStandardMaterial color={color}/></mesh>
+  <mesh position={[dx,dy,.24]} rotation={rotation}><coneGeometry args={[.075,.16,10]}/><meshStandardMaterial color={color}/></mesh>
+ </group>;
+}
 function ForcesModel({active,highFriction}:{active:number;highFriction:boolean}) {
   const ball=useRef<Mesh>(null);
+  const vectors=useRef<Group>(null);
   useFrame(({clock})=>{
     if(ball.current){
       const speed = highFriction ? 0.14 : 0.42;
       ball.current.position.x=-1.25+((clock.elapsedTime*speed)%(2.5));
+      if(vectors.current)vectors.current.position.x=ball.current.position.x;
     }
   });
   return <group>
     <mesh position={[0,-.72,0]} rotation={[0,0,-.18]}><boxGeometry args={[3.7,.18,1.5]}/><meshStandardMaterial color={highFriction?"#987b65":"#d3a36e"}/></mesh>
     <mesh ref={ball} position={[-1.25,-.1,0]}><sphereGeometry args={[.32,32,24]}/><meshStandardMaterial color={highFriction?"#e5a34a":active===2?"#f28a42":"#4b9ed8"} metalness={.35} roughness={.28}/></mesh>
+    <group ref={vectors} position={[-1.25,-.1,0]}>
+      <ForceVector end={[0,-.82,0]} color="#d66a68"/>
+      <ForceVector end={[-.46,.66,0]} color="#4b9ed8"/>
+      <ForceVector end={[-.72,.13,0]} color="#e2b45b"/>
+      <Html position={[.22,-.7,.3]} center distanceFactor={8}><span className="lh-scene-label">WEIGHT</span></Html>
+      <Html position={[-.62,.76,.3]} center distanceFactor={8}><span className="lh-scene-label">NORMAL</span></Html>
+      <Html position={[-.9,.28,.3]} center distanceFactor={8}><span className="lh-scene-label">FRICTION</span></Html>
+    </group>
     <mesh position={[1.45,-.42,0]}><boxGeometry args={[.45,.55,1.5]}/><meshStandardMaterial color="#7d9a77"/></mesh>
-    <Html position={[0,1.05,0]} center distanceFactor={8}><span className="lh-scene-label">{highFriction?"MORE FRICTION · SLOWER MOTION":"LESS FRICTION · FASTER MOTION"}</span></Html>
+    <Html position={[0,1.45,0]} center distanceFactor={8}><span className="lh-scene-label">{highFriction?"HIGHER FRICTION · QUALITATIVE":"LOWER FRICTION · QUALITATIVE"}</span></Html>
   </group>;
 }
 
