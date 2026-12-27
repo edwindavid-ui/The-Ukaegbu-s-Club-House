@@ -253,7 +253,7 @@ html.lenis,html.lenis body{height:auto}
 /* Animata-style conic border trail: restrained, nonessential motion around the hero. */
 .lh-home-hero .lh-home-copy:after{content:"";position:absolute;left:clamp(32px,5vw,76px);bottom:12px;width:54px;height:2px;background:linear-gradient(90deg,#f2c7a5,transparent);transform:scaleX(calc(1 + var(--lh-scroll-velocity,0)*.12));transform-origin:left}
 .lu-atelier{width:100%;max-width:680px;justify-self:center;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
-.lu-stage{--lh-pointer-x:0px;--lh-pointer-y:0px;position:relative;width:100%;aspect-ratio:1.02;min-height:350px;max-height:570px;perspective:1100px;transform-style:preserve-3d}
+.lu-stage{position:relative;width:100%;aspect-ratio:1.02;min-height:350px;max-height:570px;perspective:1100px;transform-style:preserve-3d}
 .lu-stage-glow{position:absolute;inset:12% 8%;border-radius:50%;background:radial-gradient(ellipse,rgba(242,199,165,.28),rgba(242,199,165,.06) 48%,transparent 72%);filter:blur(9px)}
 .lu-arc{position:absolute;left:50%;top:50%;width:77%;aspect-ratio:1;border:1px solid rgba(246,215,191,.26);border-radius:50%;transform:translate(-50%,-50%) rotateX(67deg)}
 .lu-arc-two{width:92%;transform:translate(-50%,-50%) rotateX(67deg) rotateZ(36deg);border-color:rgba(246,215,191,.13)}
@@ -263,13 +263,13 @@ html.lenis,html.lenis body{height:auto}
 .lu-frame-column-right{right:0}
 .lu-frame-cap{position:absolute;left:-4%;right:-4%;top:0;height:12%;border-radius:8px;background:linear-gradient(180deg,#f0c49e,#9c4d34);box-shadow:0 8px 18px rgba(28,12,11,.22)}
 .lu-frame-shelf{position:absolute;left:7%;right:7%;bottom:0;height:13%;background:linear-gradient(180deg,#d79b70,#713426);box-shadow:0 12px 20px rgba(20,9,9,.28)}
-.lu-book-stack{position:absolute;left:29%;right:29%;bottom:19%;height:35%;transform:translate3d(calc(var(--lh-pointer-x)*-.35),calc(var(--lh-pointer-y)*-.35),22px) rotateY(12deg);transform-style:preserve-3d}
+.lu-book-stack{position:absolute;left:29%;right:29%;bottom:19%;height:35%;transform:translate3d(var(--lh-pointer-x,0px),var(--lh-pointer-y,0px),22px) rotateY(12deg);transform-style:preserve-3d}
 .lu-book{position:absolute;left:4%;right:4%;height:24%;border-radius:5px 9px 9px 5px;box-shadow:0 7px 12px rgba(22,9,9,.25);transform-style:preserve-3d}
 .lu-book span{position:absolute;left:8px;top:0;bottom:0;width:5px;background:rgba(255,255,255,.18)}
 .lu-book-back{bottom:2%;background:linear-gradient(90deg,#6e3027,#bb6c48 15%,#853c2d 100%);transform:rotate(-5deg)}
 .lu-book-middle{bottom:26%;background:linear-gradient(90deg,#e5b78f,#f5d9b9 12%,#b66a43 100%);transform:rotate(3deg)}
 .lu-book-front{bottom:50%;background:linear-gradient(90deg,#2b2925,#595047 12%,#2f2a26 100%);transform:rotate(-2deg)}
-.lu-open-book{position:absolute;left:25%;right:25%;bottom:27%;height:24%;display:flex;align-items:stretch;transform:translate3d(calc(var(--lh-pointer-x)*.42),calc(var(--lh-pointer-y)*.4),55px) rotateX(57deg) rotateZ(-3deg);transform-origin:bottom center;filter:drop-shadow(0 14px 12px rgba(20,8,8,.3))}
+.lu-open-book{position:absolute;left:25%;right:25%;bottom:27%;height:24%;display:flex;align-items:stretch;transform:translate3d(var(--lh-pointer-x,0px),var(--lh-pointer-y,0px),55px) rotateX(57deg) rotateZ(-3deg);transform-origin:bottom center;filter:drop-shadow(0 14px 12px rgba(20,8,8,.3))}
 .lu-book-page{position:relative;flex:1;background:linear-gradient(135deg,#fff9ed,#e8d5bd);border:1px solid #c7a78e}
 .lu-page-left{border-radius:10px 2px 2px 5px;transform:skewY(5deg)}
 .lu-page-right{border-radius:2px 10px 5px 2px;transform:skewY(-5deg)}
@@ -282,15 +282,15 @@ html.lenis,html.lenis body{height:auto}
 .lu-leaf i{position:absolute;width:54%;height:28%;border-radius:100% 0 100% 0;background:linear-gradient(135deg,#dba276,#8b3a2b);border:1px solid rgba(255,231,207,.35);transform:rotate(-28deg)}
 .lu-leaf i:nth-child(2){top:30%;left:35%;transform:rotate(25deg) scaleX(-1)}
 .lu-leaf i:nth-child(3){top:55%;left:4%;transform:rotate(-35deg)}
-.lu-leaf-one{left:10%;top:22%;transform:translate3d(calc(var(--lh-pointer-x)*-.6),calc(var(--lh-pointer-y)*-.5),32px) rotate(-15deg)}
-.lu-leaf-two{right:9%;top:26%;transform:translate3d(calc(var(--lh-pointer-x)*.6),calc(var(--lh-pointer-y)*-.5),40px) rotate(18deg) scale(.8)}
+.lu-leaf-one{left:10%;top:22%;transform:translate3d(var(--lh-pointer-x,0px),var(--lh-pointer-y,0px),32px) rotate(-15deg)}
+.lu-leaf-two{right:9%;top:26%;transform:translate3d(var(--lh-pointer-x,0px),var(--lh-pointer-y,0px),40px) rotate(18deg) scale(.8)}
 .lu-floating-card{position:absolute;z-index:5;display:grid;gap:5px;min-width:138px;padding:12px 14px;border:1px solid rgba(255,244,232,.68);border-radius:13px;background:rgba(255,248,241,.95);color:var(--lh-ink);box-shadow:0 13px 28px rgba(25,9,9,.23);transform-style:preserve-3d;animation:lu-float 6s ease-in-out infinite}
 .lu-floating-card small{color:var(--lh-red);font-size:8px;font-weight:900;letter-spacing:.12em}
 .lu-floating-card b{font-size:15px;letter-spacing:-.03em}
 .lu-floating-card span{color:var(--lh-muted);font-size:9px}
-.lu-card-science{left:2%;top:15%;transform:translate3d(calc(var(--lh-pointer-x)*-.25),calc(var(--lh-pointer-y)*-.3),75px) rotate(-5deg)}
-.lu-card-words{right:1%;top:24%;animation-delay:-2s;transform:translate3d(calc(var(--lh-pointer-x)*.25),calc(var(--lh-pointer-y)*-.25),80px) rotate(5deg)}
-.lu-card-making{right:13%;bottom:8%;animation-delay:-3.6s;transform:translate3d(calc(var(--lh-pointer-x)*.3),calc(var(--lh-pointer-y)*.25),60px) rotate(-3deg)}
+.lu-card-science{left:2%;top:15%;transform:translate3d(calc(var(--lh-pointer-x)*-.25),var(--lh-pointer-y,0px),75px) rotate(-5deg)}
+.lu-card-words{right:1%;top:24%;animation-delay:-2s;transform:translate3d(var(--lh-pointer-x,0px),var(--lh-pointer-y,0px),80px) rotate(5deg)}
+.lu-card-making{right:13%;bottom:8%;animation-delay:-3.6s;transform:translate3d(var(--lh-pointer-x,0px),var(--lh-pointer-y,0px),60px) rotate(-3deg)}
 .lu-orbit-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#f4c49e;box-shadow:0 0 0 6px rgba(244,196,158,.13),0 0 22px rgba(244,196,158,.45);animation:lu-pulse 3.5s ease-in-out infinite}
 .lu-dot-one{left:17%;bottom:22%}
 .lu-dot-two{right:19%;top:13%;animation-delay:-1.3s}
