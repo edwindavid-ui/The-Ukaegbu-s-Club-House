@@ -364,3 +364,23 @@
 @media(prefers-reduced-motion:reduce) {
   .nc-phase-three-card,.nc-phase-three-visual img {transform:none!important;transition:none!important;will-change:auto;}
 }
+
+/* Quiet page handoff: content arrives as a single composed surface, not a stack of pop-ups. */
+@keyframes clubhouse-page-arrive {
+  from {opacity:0;transform:translate3d(0,12px,0);filter:blur(2px)}
+  to {opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+.lh-app-shell .lh-home,
+.lh-app-shell .lh-page {
+  animation:clubhouse-page-arrive .46s cubic-bezier(.2,.8,.2,1) both;
+  transform-origin:50% 0;
+}
+.lh-app-shell .lh-home > .lh-progress-strip {animation:clubhouse-page-arrive .55s .06s both;}
+.lh-app-shell .lh-home > .lh-featured-topics {animation:clubhouse-page-arrive .58s .1s both;}
+.lh-app-shell .lh-home > .lh-section-block {animation:clubhouse-page-arrive .62s .14s both;}
+@media(prefers-reduced-motion:reduce) {
+  .lh-app-shell .lh-home,.lh-app-shell .lh-page,
+  .lh-app-shell .lh-home > .lh-progress-strip,
+  .lh-app-shell .lh-home > .lh-featured-topics,
+  .lh-app-shell .lh-home > .lh-section-block {animation:none!important;filter:none!important;}
+}
