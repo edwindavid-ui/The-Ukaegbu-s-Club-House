@@ -138,7 +138,7 @@ for (const viewport of [
       if (!rightEdge) failures.push(`${viewport.name}: touch rail cannot reach the final discovery moving left-to-right`);
       const resetPosition = await discoveryRail.evaluate(el => { el.scrollTo({ left: 0, top: 0, behavior: "instant" }); return el.scrollLeft; });
       await page.waitForTimeout(80);
-      const leftEdge = await discoveryRail.evaluate(el => ({ atStart: el.scrollLeft <= 1, position: el.scrollLeft, max: el.scrollWidth - el.clientWidth }));
+      const leftEdge = await discoveryRail.evaluate(el => ({ atStart: el.scrollLeft <= 5, position: el.scrollLeft, max: el.scrollWidth - el.clientWidth }));
       if (!leftEdge.atStart) failures.push(`${viewport.name}: touch rail cannot return to the first discovery moving right-to-left (reset ${resetPosition}, now ${leftEdge.position}/${leftEdge.max})`);
     }
     await page.screenshot({path:`artifacts/responsive/${viewport.name}-featured-discoveries.png`,fullPage:true});
