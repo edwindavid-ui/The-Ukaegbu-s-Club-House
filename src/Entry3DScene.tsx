@@ -10,6 +10,19 @@ function LearningObject({ variant, ageBand, reducedMotion }: { variant: Variant;
   const root = useRef<Group>(null);
   const book = useRef<Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const host = document.querySelector<HTMLElement>(".nc-entry-3d-" + variant);
+    if (!host) return;
+    const move = (event: PointerEvent) => {
+      const rect = host.getBoundingClientRect();
+      pointer.current.x = Math.max(-1.5, Math.min(1.5, ((event.clientX - rect.left) / Math.max(1, rect.width) - .5) * 2));
+      pointer.current.y = Math.max(-1.5, Math.min(1.5, ((event.clientY - rect.top) / Math.max(1, rect.height) - .5) * 2));
+    };
+    const reset = () => { pointer.current.x = 0; pointer.current.y = 0; };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("blur", reset);
+    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("blur", reset); };
+  }, [variant]);
   useFrame(({ clock }) => {
     if (!root.current) return;
     const t = clock.elapsedTime;
@@ -25,7 +38,7 @@ function LearningObject({ variant, ageBand, reducedMotion }: { variant: Variant;
   });
   const metal = variant === "home" ? "#dedbd4" : "#c9c9c9";
   const accent = variant === "home" ? (ageBand === "explorers" ? "#d7d0c3" : "#b9c1c8") : "#f0f0f0";
-  return <group ref={root} scale={1.34} onPointerMove={event => { pointer.current.x = event.point.x / 2.6; pointer.current.y = event.point.y / 2.1; }} onPointerOut={() => { pointer.current.x = 0; pointer.current.y = 0; }}>
+  return <group ref={root} scale={1.34}>
     <group ref={book} rotation={[-.16, -.2, -.12]}>
       <mesh position={[-.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,1.45,.12]}/><meshStandardMaterial color={metal} metalness={.68} roughness={.28}/></mesh>
       <mesh position={[.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,1.45,.12]}/><meshStandardMaterial color={accent} metalness={.52} roughness={.34}/></mesh>
