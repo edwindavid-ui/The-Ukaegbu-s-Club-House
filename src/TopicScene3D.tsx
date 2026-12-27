@@ -454,7 +454,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const [plantWatered, setPlantWatered] = useState(true);
   const [plantSunlight, setPlantSunlight] = useState(true);
   const [rainEnabled, setRainEnabled] = useState(true);
-  const [highFriction, setHighFriction] = useState(false);
+  const [highFriction, setHighFriction] = useState(false);\n  const [autoRotate, setAutoRotate] = useState(false);\n  const controlsRef = useRef<any>(null);
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [lowPower, setLowPower] = useState(() => typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4));
   useEffect(() => {
@@ -468,7 +468,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
     setPlantWatered(true);
     setPlantSunlight(true);
     setRainEnabled(true);
-    setHighFriction(false);
+    setHighFriction(false);\n    setAutoRotate(false);\n    controlsRef.current?.reset();
   }, [lessonId]);
   const modelStage = isCircuit ? (switchOpen ? 1 : 0) : active;
   useEffect(() => {
@@ -487,7 +487,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
         <directionalLight position={[-4,2.5,-3]} intensity={.72} color="#a9d4e8"/>
         <pointLight position={[-3,2,2]} intensity={.82} color="#8fc8ff"/>
         {animatedModel ? <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/></Float> : <Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/>} 
-        <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.16} rotateSpeed={.66} zoomSpeed={.72}/>
+        <OrbitControls ref={controlsRef} autoRotate={autoRotate && !reducedMotion} autoRotateSpeed={.7} enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.16} rotateSpeed={.66} zoomSpeed={.72}/>
       </Canvas>
     </div>
     {(lessonId === "forces" || lessonId === "machines") && <div className="lh-experiment-controls" aria-label="Friction investigation">
