@@ -33,6 +33,12 @@ export default function FeedbackControls() {
   }, [preferences]);
 
   useEffect(() => {
+    if (appearanceOpen) document.documentElement.dataset.appearanceOpen = "true";
+    else document.documentElement.removeAttribute("data-appearance-open");
+    return () => document.documentElement.removeAttribute("data-appearance-open");
+  }, [appearanceOpen]);
+
+  useEffect(() => {
     const handleFeedback = (event: MouseEvent) => {
       const origin = event.target;
       if (!(origin instanceof Element)) return;
