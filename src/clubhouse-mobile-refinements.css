@@ -142,3 +142,21 @@
   .nc-phase-three-outcome { grid-template-columns:minmax(0,1fr); row-gap:2px; }
   .nc-phase-three-outcome b { white-space:normal; }
 }
+
+/* A restrained, interactive scrim keeps the selected Guide in focus without trapping the learner. */
+.nc-guide-dock.is-open .nc-guide-scrim {position:fixed;inset:0;z-index:-1;width:100vw;height:100dvh;padding:0;border:0;border-radius:0;background:rgba(35,24,21,.24);backdrop-filter:blur(3px) saturate(.86);-webkit-backdrop-filter:blur(3px) saturate(.86);pointer-events:auto;cursor:default}
+.nc-guide-dock.is-open .nc-guide-panel-glass {position:relative;z-index:1}
+.nc-guide-dock.is-open .nc-guide-head {position:relative;z-index:2}
+/* Kinetic type is reserved for direct interaction and route entry, not continuous motion. */
+.lh-main h1,.lh-main h2,.lh-main h3 {text-wrap:balance;overflow-wrap:break-word}
+.lh-main button,.lh-topbar button,.nc-guide-panel button {transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background-color .22s ease}
+.lh-main button:active:not(:disabled),.lh-topbar button:active:not(:disabled),.nc-guide-panel button:active:not(:disabled) {transform:translateY(1px) scale(.975)}
+.lh-age-card:focus-visible h2,.lh-phase-three-card:focus-within h3,.nc-phase-three-card:focus-within h3 {animation:clubhouse-type-pop .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes clubhouse-type-pop {0%{transform:translateY(4px) scale(.985)}55%{transform:translateY(-2px) scale(1.012)}100%{transform:none}}
+.nc-option-label,.nc-phase-three-card h3 {transition:letter-spacing .25s ease,transform .25s cubic-bezier(.2,.8,.2,1)}
+.nc-option[aria-pressed="true"] .nc-option-label {letter-spacing:.005em;transform:translateX(2px)}
+@media(prefers-reduced-motion:reduce) {
+ .lh-main button,.lh-topbar button,.nc-guide-panel button,.nc-option-label,.nc-phase-three-card h3 {transition:none!important}
+ .lh-age-card:focus-visible h2,.nc-phase-three-card:focus-within h3 {animation:none!important}
+ .nc-guide-dock.is-open .nc-guide-scrim {backdrop-filter:none;-webkit-backdrop-filter:none}
+}

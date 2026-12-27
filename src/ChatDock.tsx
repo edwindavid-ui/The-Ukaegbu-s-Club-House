@@ -235,6 +235,7 @@ export default function ChatDock({ ageBand, context }: Props) {
   </aside>;
   if (minimized) return <aside className="nc-guide-dock nc-guide-minimized" aria-label="Learning guide"><button type="button" onClick={() => setMinimized(false)}><span className="nc-guide-orb" aria-hidden="true"><GuideMascot/></span><span>Return to your learning guide</span></button><button type="button" aria-label="Close learning guide" onClick={closeGuide}>×</button></aside>;
   return <aside className="nc-guide-dock is-open" aria-label="Club House learning guide">
+      <button type="button" className="nc-guide-scrim" onClick={closeGuide} aria-label="Close learning guide"/>
       <Glass className="nc-guide-panel-glass" optics={GUIDE_GLASS} style={{borderRadius:24,background:"rgba(255,248,241,.48)",boxShadow:"0 22px 70px rgba(72,27,25,.2)"}}><section className="nc-guide-panel" aria-label="Chat with the Club House Guide">
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><GuideMascot/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={() => setMinimized(true)} aria-label="Minimize learning guide" title="Minimize guide">−</button><button type="button" onClick={closeGuide} aria-label="Close learning guide" title="Close guide">×</button></header>
         <div className="nc-guide-messages" aria-live="polite" data-lenis-prevent>
