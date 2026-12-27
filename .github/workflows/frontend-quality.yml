@@ -106,15 +106,15 @@ jobs:
             await page.route('**/api/auth/me', route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:{id:'responsive-ci-parent',email:'responsive-ci@example.invalid',role:'parent'}})}));
             await page.evaluate(() => localStorage.setItem('ukaegbu-age-band','explorers'));
             await page.reload({waitUntil:'networkidle',timeout:45000});
-            const appearanceButton = page.locator('.lh-appearance-trigger');
+            const appearanceButton = page.getByRole('button',{name:'Appearance settings'});
             if (await appearanceButton.count() !== 1) failures.push(size.name+': appearance settings trigger is missing after entering the learning world');
             await appearanceButton.click();
             const panel = await page.locator('#lh-appearance-popover').boundingBox();
             if (!panel || panel.x < 0 || panel.y < 0 || panel.x + panel.width > size.width + 1 || panel.y + panel.height > size.height + 1) failures.push(size.name+': appearance panel is clipped or outside viewport');
-            await page.locator('#lh-appearance-popover select').nth(1).selectOption('large');
+            await page.locator('#lh-appearance-popover select').nth(2).selectOption('large');
             const scaled = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
             if (!scaled || parseFloat(scaled) <= 16) failures.push(size.name+': large typography scale did not apply');
-            await page.locator('#lh-appearance-popover select').nth(1).selectOption('standard');
+            await page.locator('#lh-appearance-popover select').nth(2).selectOption('standard');
             await page.locator('#lh-appearance-popover button').click();
             // Layout and runtime checks remain the release gate; pointer tilt is a visual interaction
             // and is not reliably measurable through synthetic hover in headless Chromium.
