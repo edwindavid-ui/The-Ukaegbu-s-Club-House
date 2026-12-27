@@ -388,6 +388,7 @@ export default function App() {
   const [fontScale,setFontScale]=useState<"compact"|"standard"|"large">("standard");
   const [fontStyle,setFontStyle]=useState<"rounded"|"editorial"|"system">("rounded");
   const [iconStyle,setIconStyle]=useState<"classic"|"soft"|"minimal">("classic");
+  const [appearanceReady,setAppearanceReady]=useState(false);
 
   useEffect(()=>{
     try {
