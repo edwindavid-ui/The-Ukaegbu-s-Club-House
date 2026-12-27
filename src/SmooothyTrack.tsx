@@ -15,6 +15,10 @@ export default function SmooothyTrack({ children, label = "Explore learning dest
     const element = trackRef.current;
     if (!element || element.children.length < 2) return;
 
+    // Native horizontal scrolling is more reliable for touch browsers (especially iOS Safari).
+    // Keep Smooothy momentum and keyboard handling for fine-pointer desktop devices only.
+    if (window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
+
     let easedSpeed = 0;
     const slider = new Core(element, {
       infinite: false,
