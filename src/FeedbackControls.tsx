@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { playChime, playUiTick } from "./sounds";
 
-type FeedbackPreferences = { sound: boolean; haptics: boolean };
+type FeedbackPreferences = { sound: boolean; haptics: boolean; theme: "warm" | "meadow" | "lavender"; iconStyle: "classic" | "soft" | "minimal" };
 const STORAGE_KEY = "ukaegbu-feedback-preferences";
-const DEFAULTS: FeedbackPreferences = { sound: true, haptics: true };
+const DEFAULTS: FeedbackPreferences = { sound: true, haptics: true, theme: "warm", iconStyle: "classic" };
 
 function readPreferences(): FeedbackPreferences {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Partial<FeedbackPreferences> | null;
-    return { sound: saved?.sound ?? DEFAULTS.sound, haptics: saved?.haptics ?? DEFAULTS.haptics };
+    return { sound: saved?.sound ?? DEFAULTS.sound, haptics: saved?.haptics ?? DEFAULTS.haptics, theme: saved?.theme ?? DEFAULTS.theme, iconStyle: saved?.iconStyle ?? DEFAULTS.iconStyle };
   } catch { return DEFAULTS; }
 }
 
@@ -20,11 +20,11 @@ function tactileFallback(target: HTMLElement) {
 }
 
 export default function FeedbackControls() {
-  const [preferences, setPreferences] = useState<FeedbackPreferences>(readPreferences);
+  const [preferences, setPreferences] = useState<FeedbackPreferences>(readPreferences);\n  const [appearanceOpen, setAppearanceOpen] = useState(false);
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); } catch {}
-    window.dispatchEvent(new CustomEvent("clubhouse-feedback-preferences-change", { detail: preferences }));
+    window.dispatchEvent(new CustomEvent("clubhouse-feedback-preferences-change", { detail: preferences }));\n    document.documentElement.dataset.clubhouseTheme = preferences.theme;\n    document.documentElement.dataset.clubhouseIconStyle = preferences.iconStyle;
   }, [preferences]);
 
   useEffect(() => {
@@ -85,12 +85,26 @@ export default function FeedbackControls() {
     });
   }
 
-  return <div className="lh-feedback-controls" role="group" aria-label="Sound and touch feedback">
-    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.sound} aria-label={preferences.sound ? "Sound on" : "Sound off"} title="" onClick={() => toggle("sound")}>
+  return <div className="lh-feedback-controls" role="group" aria-label="Sound, touch and appearance settings">
+    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.sound} aria-label={preferences.sound ? "Sound on" : "Sound off"} title="Toggle sound" onClick={() => toggle("sound")}>
       <span aria-hidden="true" className="lh-feedback-glyph">{preferences.sound ? "♪" : "∅"}</span>
     </button>
-    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.haptics} onClick={event => toggle("haptics", event.currentTarget)} aria-label={preferences.haptics ? "Touch feedback on; vibration where supported" : "Touch feedback off"} title="">
+    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.haptics} onClick={event => toggle("haptics", event.currentTarget)} aria-label={preferences.haptics ? "Touch feedback on; vibration where supported" : "Touch feedback off"} title="Toggle touch feedback">
       <span aria-hidden="true" className="lh-feedback-glyph">{preferences.haptics ? "⌁" : "—"}</span>
     </button>
+    <div className="lh-appearance-control">
+      <button type="button" className="lh-feedback-toggle lh-appearance-trigger" aria-expanded={appearanceOpen} aria-label="Appearance settings" title="Change theme and icon style" onClick={() => setAppearanceOpen(value => !value)}>
+        <span aria-hidden="true" className="lh-feedback-glyph">◐</span>
+      </button>
+      {appearanceOpen && <div className="lh-appearance-popover" role="group" aria-label="Appearance preferences">
+        <label>Colour theme<select value={preferences.theme} onChange={event => setPreferences(current => ({...current,theme:event.target.value as FeedbackPreferences["theme"]}))}>
+          <option value="warm">Warm paper</option><option value="meadow">Meadow</option><option value="lavender">Lavender</option>
+        </select></label>
+        <label>Icon style<select value={preferences.iconStyle} onChange={event => setPreferences(current => ({...current,iconStyle:event.target.value as FeedbackPreferences["iconStyle"]}))}>
+          <option value="classic">Classic</option><option value="soft">Soft rounded</option><option value="minimal">Minimal</option>
+        </select></label>
+        <button type="button" className="lh-appearance-close" onClick={() => setAppearanceOpen(false)}>Close</button>
+      </div>}
+    </div>
   </div>;
 }
