@@ -458,3 +458,31 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .lh-onboarding-brand .lh-feedback-controls { margin-left:auto; }
   .nc-auth-feedback-row { margin-bottom:10px; }
 }
+
+
+/* Navigation clarity and dependable keyboard/touch focus. */
+.lh-bottom-nav button {
+  position: relative;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.lh-bottom-nav button:focus-visible {
+  outline: 2px solid var(--lh-lime-dark, var(--rebuild-explorer-a));
+  outline-offset: 3px;
+  z-index: 2;
+}
+.lh-bottom-nav button.active::after {
+  content: "";
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: -5px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: .72;
+}
+@media (max-width: 600px) {
+  .lh-bottom-nav { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .lh-bottom-nav button { min-width: 0; }
+}
