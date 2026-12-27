@@ -68,6 +68,9 @@ Audit source: `src/TopicScene3D.tsx`, lesson sources `src/content.ts`, `src/curr
 - Motion accessibility: `prefers-reduced-motion` disables continuous scene animation.
 - Navigation: orbit controls support drag rotation and bounded zoom.
 - Experiments: water, plant, circuit and friction scenes expose learner-operated controls.
+- The solar-system scene now shows all eight planets in the correct order, with Saturn rings and decreasing illustrative orbital speeds; it explicitly states that scale and periods are not accurate.
+- Device-budgeted contact shadows add grounding to the 3D objects; the mobile/low-power profile uses lower shadow resolution and opacity.
+- Learners can reset the camera or enable optional auto-rotation; reduced-motion settings disable automatic rotation.
 - This branch adds explicit **Reset view** and optional **Auto-rotate** controls. Auto-rotate is unavailable when reduced motion is requested.
 - Accuracy caveats distinguish schematic models from scale drawings, measured data or numerical simulations.
 
