@@ -85,12 +85,20 @@ for (const viewport of [
   await page.getByRole("button", { name: /The Chess Kingdom/ }).click();
   const accessibleChess = page.locator(".world-accessible").filter({ hasText: "Accessible chess board" });
   await accessibleChess.locator("summary").click();
+  // Verify SAN history in deterministic two-player mode before testing the asynchronous opponent.
+  await page.getByRole("button", { name: "Two players" }).click();
   await accessibleChess.getByRole("button", { name: "e2 p" }).click();
   await accessibleChess.getByRole("button", { name: "e4 empty" }).click();
   await page.locator(".world-turn").filter({ hasText: "Black to move" }).waitFor({ timeout: 5000 });
+  await page.locator(".world-chess-history").getByText("e4", { exact: true }).waitFor({ timeout: 5000 });
+
+  // Separately verify the guide responds to a legal opening move in solo mode.
+  await page.getByRole("button", { name: "New game" }).click();
+  await page.getByRole("button", { name: "Play the Guide" }).click();
+  await accessibleChess.getByRole("button", { name: "e2 p" }).click();
+  await accessibleChess.getByRole("button", { name: "e4 empty" }).click();
   await page.getByText(/The Guide (played|moved)|Checkmate/).waitFor({ timeout: 20000 });
   await page.locator(".world-turn").filter({ hasText: "White to move" }).waitFor({ timeout: 20000 });
-  if (!(await page.locator(".world-chess-history").innerText()).includes("e4")) failures.push(`${viewport.name}: chess move history did not record the opening move`);
   await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).click();
   await feedbackControls.getByRole("button", { name: "Sound off" }).waitFor();
   await feedbackControls.getByRole("button", { name: "Sound off" }).click();
