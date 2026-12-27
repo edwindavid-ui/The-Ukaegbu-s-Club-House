@@ -309,14 +309,14 @@ def test_gemini_retries_transient_worker_abort_before_using_backup(monkeypatch):
 
 
 
-def test_tutor_latency_policy_skips_same_model_retry(monkeypatch):
+def test_tutor_retries_one_transient_abort_with_bounded_timeout(monkeypatch):
     calls = []
 
     async def fake_gemini(api_key, model, body, timeout=10):
         calls.append((model, timeout))
-        if model == "primary-model":
+        if model == "primary-model" and calls.count(("primary-model", timeout)) == 1:
             from fastapi import HTTPException
-            raise HTTPException(status_code=503, detail="temporary provider overload")
+            raise HTTPException(status_code=503, detail="Gemini backend transport error (AbortError).")
         return {"candidates": [{"content": {"parts": [{"text": "direct answer"}]}}]}
 
     monkeypatch.setattr(main, "gemini", fake_gemini)
@@ -325,12 +325,12 @@ def test_tutor_latency_policy_skips_same_model_retry(monkeypatch):
             "test-key",
             {"contents": []},
             ["primary-model", "fallback-model"],
-            timeout=9,
-            retry_same_model_enabled=False,
+            timeout=8,
+            retry_same_model_enabled=True,
         )
     )
-    assert selected == "fallback-model"
-    assert calls == [("primary-model", 9), ("fallback-model", 9)]
+    assert selected == "primary-model"
+    assert calls == [("primary-model", 8), ("primary-model", 8)]
     assert main.response_text(payload) == "direct answer"
 
 
