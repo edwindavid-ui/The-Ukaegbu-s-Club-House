@@ -7,33 +7,85 @@ function evaluateChess(position:Chess):number{
   const values:Record<string,number>={p:100,n:325,b:340,r:510,q:930,k:20000};
   if(position.isCheckmate())return position.turn()==='w'?-100000:100000;
   if(position.isDraw())return 0;
-  let score=0;
   const board=position.board();
   const pawnFiles={w:Array(8).fill(0) as number[],b:Array(8).fill(0) as number[]};
-  let bishops={w:0,b:0};
+  const pawnSquares:{w:{r:number;c:number}[];b:{r:number;c:number}[]}={w:[],b:[]};
+  const bishops={w:0,b:0};
+  const kings:{w:{r:number;c:number}|null;b:{r:number;c:number}|null}={w:null,b:null};
+  const rooks:{color:'w'|'b';r:number;c:number}[]=[];
+  let totalNonKingMaterial=0;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const piece=board[r][c];if(!piece)continue;
+    if(piece.type!=='k')totalNonKingMaterial+=values[piece.type];
+    if(piece.type==='p'){pawnFiles[piece.color][c]++;pawnSquares[piece.color].push({r,c});}
+    if(piece.type==='b')bishops[piece.color]++;
+    if(piece.type==='k')kings[piece.color]={r,c};
+    if(piece.type==='r')rooks.push({color:piece.color,r,c});
+  }
+  const opening=totalNonKingMaterial>4200;
+  let score=0;
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const piece=board[r][c];if(!piece)continue;
     const sign=piece.color==='w'?1:-1;
-    const centre=(3.5-Math.abs(3.5-c))+(3.5-Math.abs(3.5-r));
+    const centre=7-(Math.abs(3.5-c)+Math.abs(3.5-r));
     const advance=piece.color==='w'?6-r:r-1;
     let positional=0;
-    if(piece.type==='p'){positional=advance*8+centre*2;pawnFiles[piece.color][c]++;}
-    if(piece.type==='n')positional=centre*10;
-    if(piece.type==='b'){positional=centre*6;bishops[piece.color]++;}
+    if(piece.type==='p')positional=advance*7+centre*2;
+    if(piece.type==='n')positional=centre*11;
+    if(piece.type==='b')positional=centre*7;
     if(piece.type==='r')positional=advance*2;
     if(piece.type==='q')positional=centre*2;
-    if(piece.type==='k')positional=position.isCheck()?-55:(advance<2?-12:centre*-5);
+    if(piece.type==='k'){
+      if(opening){
+        const homeRow=piece.color==='w'?7:0;
+        positional=(r===homeRow&&(c===2||c===6)?24:0)+(r===homeRow&&c===4?-22:0);
+      }else positional=centre*11;
+    }
     score+=sign*(values[piece.type]+positional);
   }
   for(const color of ['w','b'] as const){
     const sign=color==='w'?1:-1;
-    if(bishops[color]>=2)score+=sign*28;
-    for(let file=0;file<8;file++)if(pawnFiles[color][file]>1)score-=sign*13*(pawnFiles[color][file]-1);
+    if(bishops[color]>=2)score+=sign*32;
+    for(let file=0;file<8;file++){
+      if(pawnFiles[color][file]>1)score-=sign*14*(pawnFiles[color][file]-1);
+    }
+    for(const pawn of pawnSquares[color]){
+      const isolated=!pawnSquares[color].some(other=>Math.abs(other.c-pawn.c)===1);
+      if(isolated)score-=sign*12;
+      const enemy=color==='w'?'b':'w';
+      const passed=!pawnSquares[enemy].some(other=>
+        Math.abs(other.c-pawn.c)<=1&&(color==='w'?other.r<pawn.r:other.r>pawn.r)
+      );
+      if(passed){
+        const advance=color==='w'?6-pawn.r:pawn.r-1;
+        score+=sign*(10+advance*7);
+      }
+    }
+  }
+  for(const rook of rooks){
+    const ownPawns=pawnFiles[rook.color][rook.c];
+    const enemy=colorOpposite(rook.color);
+    const enemyPawns=pawnFiles[enemy][rook.c];
+    const sign=rook.color==='w'?1:-1;
+    if(ownPawns===0)score+=sign*(enemyPawns===0?16:9);
+  }
+  for(const color of ['w','b'] as const){
+    const king=kings[color];if(!king)continue;
+    const sign=color==='w'?1:-1;
+    if(opening){
+      const homeRow=color==='w'?7:0;
+      if(king.r===homeRow&&king.c===4)score-=sign*16;
+      const shieldRow=color==='w'?king.r-1:king.r+1;
+      const shield=pawnSquares[color].filter(p=>Math.abs(p.c-king.c)<=1&&p.r===shieldRow).length;
+      score+=sign*shield*7;
+    }
   }
   const mobility=position.moves().length;
-  score+=(position.turn()==='w'?1:-1)*mobility*1.2;
+  score+=(position.turn()==='w'?1:-1)*mobility*1.1;
+  if(position.isCheck())score+=position.turn()==='w'?-34:34;
   return score;
 }
+function colorOpposite(color:'w'|'b'):'w'|'b'{return color==='w'?'b':'w';}
 function quiescenceChess(position:Chess,alpha:number,beta:number,ply=0):number{
   chessNodes++;
   const checked=position.isCheck();

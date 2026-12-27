@@ -48,6 +48,12 @@ for (const viewport of [
   await page.locator(".lh-age-card").nth(0).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
+  const accountButton = page.locator(".lh-account-button");
+  if (await accountButton.locator(".lh-account-label").innerText() !== "Parent account") failures.push(`${viewport.name}: authenticated account control label is unclear`);
+  await accountButton.click();
+  await page.getByRole("heading", { name: "Your account" }).waitFor({ timeout: 12000 });
+  await page.waitForFunction(() => document.querySelector(".lh-account-label")?.textContent?.trim() === "Parent account");
+  await page.locator(".nc-auth-close").click();
 
   // Sound and touch preferences must be visible, independently switchable and persistent.
   const feedbackControls = page.locator(".lh-feedback-controls");
@@ -69,6 +75,14 @@ for (const viewport of [
   await guideLauncher.waitFor({ state: "visible" });
   await guideLauncher.click();
   await page.locator(".nc-guide-panel").waitFor();
+  const guideNavGeometry = await page.evaluate(() => {
+    const guide = document.querySelector(".nc-guide-dock")?.getBoundingClientRect();
+    const nav = document.querySelector(".lh-bottom-nav")?.getBoundingClientRect();
+    const guideZ = Number.parseInt(getComputedStyle(document.querySelector(".nc-guide-dock")).zIndex || "0", 10);
+    const navZ = Number.parseInt(getComputedStyle(document.querySelector(".lh-bottom-nav")).zIndex || "0", 10);
+    return { guideBottom: guide?.bottom ?? 0, guideLeft: guide?.left ?? 0, guideRight: guide?.right ?? 0, guideTop: guide?.top ?? 0, navTop: nav?.top ?? 0, navLeft: nav?.left ?? 0, navRight: nav?.right ?? 0, guideZ, navZ };
+  });
+  if (guideNavGeometry.guideBottom > guideNavGeometry.navTop + 1 || guideNavGeometry.navZ <= guideNavGeometry.guideZ) failures.push(`${viewport.name}: open Guide overlaps or sits above the bottom navigation`);
   await page.locator("#nc-guide-question").fill("Why do plants need sunlight?");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
@@ -131,6 +145,9 @@ for (const viewport of [
   await page.getByRole("button", { name: /The Property City/ }).click();
   const cityGoals = page.locator(".world-city-goals");
   await cityGoals.waitFor({ state: "visible" });
+  const youngForecast = page.locator(".world-city-forecast");
+  await youngForecast.waitFor({ state: "visible" });
+  if (await youngForecast.locator(":scope > div").count() !== 3) failures.push(`${viewport.name}: Property City next-turn forecast should show savings, loan cost and rent potential`);
   if (!(await cityGoals.getByText("Build savings of ₦300").count())) failures.push(`${viewport.name}: Explorer Property City savings mission was not shown`);
   if (await cityGoals.locator('[role="progressbar"]').count() !== 2) failures.push(`${viewport.name}: Property City did not show both players' mission progress`);
   await page.locator(".world-toolbar .world-back").click();
@@ -153,6 +170,15 @@ for (const viewport of [
   await nav.getByRole("button", { name: /Library/ }).click();
   await page.getByRole("heading", { name: "Choose a question worth investigating." }).waitFor();
   await nav.getByRole("button", { name: /Play/ }).click();
+  await page.getByRole("heading", { name: "Think ahead. Make a move. Learn from it." }).waitFor();
+  await page.getByRole("button", { name: /The Property City/ }).click();
+  const olderCityGoals = page.locator(".world-city-goals");
+  const olderPlayerGoals = olderCityGoals.locator(".world-city-goal");
+  await olderPlayerGoals.first().waitFor({ state: "visible" });
+  const olderMissionCount = await olderPlayerGoals.locator("b").filter({ hasText: "Grow net worth to ₦2,000" }).count();
+  if (olderMissionCount !== 2) failures.push(`${viewport.name}: both players should have the Innovator net-worth mission (found ${olderMissionCount})`);
+  if (await page.locator(".world-city-forecast > div").count() !== 3) failures.push(`${viewport.name}: Innovator Property City forecast is incomplete`);
+  await page.locator(".world-toolbar .world-back").click();
   await page.getByRole("heading", { name: "Think ahead. Make a move. Learn from it." }).waitFor();
   await nav.getByRole("button", { name: /Ask/ }).click();
   await page.getByRole("heading", { name: "What are you curious enough to investigate?" }).waitFor();
