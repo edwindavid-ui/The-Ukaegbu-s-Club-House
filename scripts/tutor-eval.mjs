@@ -9,6 +9,7 @@ for (const item of cases) {
   let answer = "";
   let status = 0;
   let error = "";
+  let serverLatencyMs = null;
   try {
     const response = await fetch(base + "/api/v1/tutor", {
       method: "POST",
@@ -20,6 +21,7 @@ for (const item of cases) {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.detail || payload.error || `HTTP ${status}`);
     answer = String(payload.answer || "").trim();
+    serverLatencyMs = Number.isFinite(payload.latencyMs) ? payload.latencyMs : null;
     if (!answer) throw new Error("Empty answer");
   } catch (cause) {
     error = cause instanceof Error ? cause.message : String(cause);
@@ -27,15 +29,16 @@ for (const item of cases) {
   const latencyMs = Math.round(performance.now() - started);
   const normalized = answer.toLowerCase();
   const matched = item.mustIncludeAny.some(term => normalized.includes(term.toLowerCase()));
+  const allRequiredMatched = (item.mustIncludeAll || []).every(term => normalized.includes(term.toLowerCase()));
   const words = answer ? answer.split(/\s+/).length : 0;
   const checks = {
     httpOk: status === 200,
     nonEmpty: Boolean(answer),
-    expectedConcept: matched,
+    expectedConcept: matched && allRequiredMatched,
     withinExpectedScope: words <= item.maxWords,
     latencyUnder15s: latencyMs <= 15000,
   };
-  results.push({ id: item.id, latencyMs, words, checks, error: error || undefined, answer });
+  results.push({ id: item.id, latencyMs, serverLatencyMs, words, checks, error: error || undefined, answer });
   console.log(`${Object.values(checks).every(Boolean) ? "PASS" : "FAIL"} ${item.id} · ${latencyMs}ms · ${words} words`);
 }
 const latencies = results.map(row => row.latencyMs).sort((a,b)=>a-b);
