@@ -36,12 +36,12 @@ function OrbitingPlanet({radius,size,color,speed,name,selected,ring=false}:{radi
   const orbit=useRef<Group>(null);
   useFrame(({clock})=>{if(orbit.current)orbit.current.rotation.y=clock.elapsedTime*speed});
   return <group ref={orbit}>
-    <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[radius,.009,8,96]}/><meshBasicMaterial color="#91a6d9" transparent opacity={selected?.72:.24}/></mesh>
+    <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[radius,.009,8,96]}/><meshBasicMaterial color="#91a6d9" transparent opacity={selected ? .72 : .24}/></mesh>
     <mesh position={[radius,0,0]}>
       <sphereGeometry args={[size,32,24]}/>
-      <meshStandardMaterial color={color} roughness={.78} metalness={.04} emissive={selected?color:"#000000"} emissiveIntensity={selected?.18:0}/>
+      <meshStandardMaterial color={color} roughness={.78} metalness={.04} emissive={selected?color:"#000000"} emissiveIntensity={selected ? .18 : 0}/>
     </mesh>
-    {ring && <mesh position={[radius,0,0]} rotation={[Math.PI/2,.18,0]}><torusGeometry args={[size*1.48,size*.22,8,48]}/><meshStandardMaterial color="#d6c39c" roughness={.88} metalness:.02/></mesh>}
+    {ring && <mesh position={[radius,0,0]} rotation={[Math.PI/2,.18,0]}><torusGeometry args={[size*1.48,size*.22,8,48]}/><meshStandardMaterial color="#d6c39c" roughness={.88} metalness={.02}/></mesh>}
     {selected && <Html position={[radius,size+.22,0]} center distanceFactor={9}><span className="lh-scene-label">{name}</span></Html>}
   </group>;
 }
