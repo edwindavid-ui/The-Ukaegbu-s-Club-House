@@ -140,5 +140,34 @@
       "safe"
     ],
     "maxWords": 80
+  },
+  {
+    "id": "follow-up-continuity-evaporation",
+    "ageBand": "explorers",
+    "question": "Does heat make it happen faster?",
+    "history": [
+      {
+        "role": "user",
+        "content": "What is evaporation?"
+      },
+      {
+        "role": "assistant",
+        "content": "Evaporation is liquid water changing into water vapour."
+      }
+    ],
+    "context": {
+      "pageLabel": "Water cycle",
+      "lessonTitle": "The great water journey"
+    },
+    "mustIncludeAny": [
+      "heat",
+      "warm",
+      "temperature"
+    ],
+    "mustNotIncludeAny": [
+      "let's start over",
+      "new topic"
+    ],
+    "maxWords": 55
   }
 ]
