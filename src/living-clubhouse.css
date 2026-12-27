@@ -1027,3 +1027,8 @@ html.lenis,html.lenis body{height:auto}
 .lh-bottom-nav.is-minimized .lh-nav-minimize{margin:0;width:42px;height:42px;flex-basis:42px;font-size:19px}
 @media(max-width:520px){.lh-bottom-nav.is-minimized{width:58px!important;height:54px;bottom:calc(7px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.lh-bottom-nav{transform:none;transition:none!important}}
+
+/* A measured page hand-off: Lenis handles scroll continuity; this settles new content. */
+.lh-main.lh-page-swap{animation:lh-page-handoff .58s cubic-bezier(.2,.75,.22,1) both;transform-origin:50% 0}
+@keyframes lh-page-handoff{0%{opacity:.72;transform:translate3d(0,14px,0) scale(.995);filter:blur(1.5px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.lh-main.lh-page-swap{animation:none!important}}
