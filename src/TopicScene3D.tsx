@@ -186,8 +186,18 @@ function Model({lessonId,active,watered,sunlight,raining}:{lessonId:string;activ
 }
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const isCircuit = lessonId === "electricity" || lessonId === "circuit";
+  const isPlant = lessonId === "plants";
+  const isWaterCycle = lessonId === "water" || lessonId === "weather";
   const [switchOpen, setSwitchOpen] = useState(false);
-  useEffect(() => setSwitchOpen(false), [lessonId]);
+  const [plantWatered, setPlantWatered] = useState(true);
+  const [plantSunlight, setPlantSunlight] = useState(true);
+  const [rainEnabled, setRainEnabled] = useState(true);
+  useEffect(() => {
+    setSwitchOpen(false);
+    setPlantWatered(true);
+    setPlantSunlight(true);
+    setRainEnabled(true);
+  }, [lessonId]);
   const modelStage = isCircuit ? (switchOpen ? 1 : 0) : active;
   return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
     <div className="lh-topic-model-heading"><div><span>INTERACTIVE MODEL / 3D</span><h3>{ageBand==="explorers"?"Turn the model and discover":"Inspect the system in three dimensions"}</h3></div><span>DRAG · ROTATE · ZOOM</span></div>
