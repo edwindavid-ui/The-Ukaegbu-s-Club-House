@@ -449,8 +449,9 @@ function HeartModel({active}:{active:number}) {
     <mesh position={[x,0,.52]}><torusGeometry args={[.14,.035,10,24]}/><meshStandardMaterial color="#f5e8d4" metalness={.15}/></mesh>
     <mesh position={[x,-.08,.48]}><sphereGeometry args={[.045,12,10]}/><meshStandardMaterial color="#f6dfbd"/></mesh>
   </group>)}
+  {[-.38,.38].map((x,i)=><mesh key={"semilunar-"+x} position={[x,.88,.5]}><torusGeometry args={[.105,.026,8,20]}/><meshStandardMaterial color="#f5e8d4" metalness={.15}/></mesh>)}
   <Html position={[0,2.02,.1]} center distanceFactor={8}><span className="lh-scene-label">AORTA · VENA CAVAE · PULMONARY VESSELS</span></Html>
-  <Html position={[0,-1.82,.1]} center distanceFactor={8}><span className="lh-scene-label">VALVES PREVENT BACKFLOW</span></Html>
+  <Html position={[0,-1.82,.1]} center distanceFactor={8}><span className="lh-scene-label">FOUR ONE-WAY VALVES PREVENT BACKFLOW</span></Html>
  </group>;
 }
 
