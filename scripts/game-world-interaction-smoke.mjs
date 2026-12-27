@@ -50,7 +50,7 @@ for (const profile of profiles) {
   await page.getByText("Black", { exact: true }).first().waitFor({ state: "visible" });
   await page.screenshot({ path: "artifacts/game-worlds/" + profile.name + "-chess.png", fullPage: true });
   await page.getByRole("button", { name: "New game", exact: true }).click();
-  await page.getByRole("button", { name: "Game menu", exact: true }).click();
+  await page.getByRole("button", { name: "Return to game selection", exact: true }).click();
 
   // Word Workshop: select a real rack tile and place it on the centre square.
   await page.locator(".world-card.workshop").click();
@@ -62,7 +62,7 @@ for (const profile of profiles) {
   await page.getByRole("button", { name: /^Row 8, column 8, [A-Z]$/ }).waitFor({ state: "visible" });
   await page.screenshot({ path: "artifacts/game-worlds/" + profile.name + "-word-workshop.png", fullPage: true });
   await page.getByRole("button", { name: "New game", exact: true }).click();
-  await page.getByRole("button", { name: "Game menu", exact: true }).click();
+  await page.getByRole("button", { name: "Return to game selection", exact: true }).click();
 
   // Property City: roll, confirm a token occupies a board space, then inspect the 3D city.
   await page.locator(".world-card.property").click();
