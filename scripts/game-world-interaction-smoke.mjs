@@ -67,11 +67,19 @@ for (const profile of profiles) {
   // Property City: roll, confirm a token occupies a board space, then inspect the 3D city.
   await page.locator(".world-card.property").click();
   await page.locator(".world-canvas-wrap canvas").waitFor({ state: "visible" });
-  await page.getByRole("button", { name: "Roll the dice", exact: true }).click();
+  const rollButton = page.getByRole("button", { name: "Roll the dice", exact: true });
+  await rollButton.click();
+  // Wait for the state transition before opening the accessible board. The
+  // random dice result is intentionally not asserted; only the committed move is.
+  await page.waitForFunction(() => {
+    const button = Array.from(document.querySelectorAll("button")).find(item => item.textContent?.trim() === "Roll the dice");
+    return button instanceof HTMLButtonElement && button.disabled;
+  }, null, { timeout: 6000 });
   await page.locator(".world-accessible summary").filter({ hasText: "Accessible property board" }).click();
-  const occupied = await page.locator(".world-property-list li").evaluateAll(items =>
-    items.some(item => (item.getAttribute("aria-label") || "").includes("a player is here"))
-  );
+  await page.locator(".world-property-list").waitFor({ state: "visible" });
+  const occupiedSpace = page.locator('.world-property-list li[aria-label*="a player is here"]');
+  await occupiedSpace.first().waitFor({ state: "visible", timeout: 6000 });
+  const occupied = await occupiedSpace.count() > 0;
   if (!occupied) failures.push(profile.name + ": Property City did not mark a player on the property board after rolling.");
   await page.screenshot({ path: "artifacts/game-worlds/" + profile.name + "-property-city.png", fullPage: true });
 
