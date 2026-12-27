@@ -78,3 +78,25 @@
 .lh-experiment-actions{display:flex;flex-wrap:wrap;gap:8px}
 .lh-experiment-actions button[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(216,243,106,.28)}
 @media(max-width:480px){.lh-experiment-actions{display:grid;grid-template-columns:1fr 1fr}.lh-experiment-actions button{width:100%}}
+
+
+/* Copper observation markers connect the reference photograph to the active lesson stage. */
+.lh-visual-hotspots{position:absolute;z-index:4;inset:0;pointer-events:none}
+.lh-visual-hotspot{pointer-events:auto;border-color:rgba(255,248,241,.88);background:rgba(72,27,25,.58);color:#fff8f1;box-shadow:0 5px 18px rgba(24,12,10,.22)}
+.lh-visual-hotspot::before{border-color:rgba(242,199,165,.82)}
+.lh-visual-hotspot:hover,.lh-visual-hotspot.is-active{border-color:#fff8f1;background:#7a251e;color:#fff8f1;box-shadow:0 8px 24px rgba(72,27,25,.32)}
+.lh-visual-hotspot:focus-visible{outline:3px solid #f2c7a5!important;outline-offset:5px!important}
+.lh-visual-caption b{max-width:20ch;text-wrap:balance}
+.lh-visual-image-wrap img{will-change:transform}
+.lh-topic-model{background:linear-gradient(145deg,#fffdf9,#f3e6d8)}
+.lh-topic-model.is-advanced{background:radial-gradient(ellipse at 80% 0%,#5b2a26,#241a17 72%);border-color:rgba(242,199,165,.28)}
+.lh-topic-model.is-advanced .lh-topic-canvas{background:radial-gradient(ellipse at 50% 42%,#62413a,#30221f 62%,#1c1514)}
+.lh-topic-model.is-advanced .lh-topic-model-heading>div>span{color:#f2c7a5}
+.lh-topic-model.is-advanced .lh-topic-model-heading>span{color:#e7b58e}
+.lh-topic-model.is-advanced .lh-experiment-controls{border-color:rgba(242,199,165,.25);background:rgba(255,248,241,.07)}
+.lh-topic-model.is-advanced .lh-experiment-controls button{border-color:#f2c7a5;background:#f2c7a5;color:#481b19}
+.lh-experiment-controls>div>span{color:#7a251e}
+.lh-experiment-controls button{border-color:#7a251e;background:#7a251e}
+.lh-experiment-controls button:hover{background:#481b19}
+@media(hover:hover) and (pointer:fine){.lh-visual-hotspot:hover{transform:translate(-50%,-50%) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.lh-visual-image-wrap img{will-change:auto}.lh-visual-hotspot,.lh-visual-image-wrap{transition:none!important}}
