@@ -12,7 +12,7 @@ import "lenis/dist/lenis.css";
 
 const libraryLessons = lessons.filter((lesson, index, all) => all.findIndex(item => item.id === lesson.id) === index);
 const featuredTopicIds = ["space", "animals", "plants", "engineering", "shapes"];
-const featuredTopics = featuredTopicIds.map(id => libraryLessons.find(lesson => lesson.id === id)).filter((lesson): lesson is (typeof libraryLessons)[number] => Boolean(lesson));
+const featuredTopics = libraryLessons.filter(lesson => featuredTopicIds.includes(lesson.id));
 function topicFallbackImage(tag: string) {
   const value = tag.toLowerCase();
   if (/space|astronomy|planet/.test(value)) return "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1000&q=85&auto=format&fit=crop";
