@@ -77,7 +77,7 @@ for (const viewport of [
   await guideLauncher.waitFor({ state: "visible" });
 
   const nav = page.locator(".lh-bottom-nav");
-  await nav.getByRole("button", { name: /Discover/ }).click();
+  await nav.getByRole("button", { name: /Library/ }).click();
   await page.getByRole("heading", { name: "What shall we explore?" }).waitFor();
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
   await nav.getByRole("button", { name: /Play/ }).click();
@@ -138,7 +138,7 @@ for (const viewport of [
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
   if (tutorRequests.at(-1)?.ageBand !== "9–12") failures.push(`${viewport.name}: Guide did not send the Young Innovator age band`);
   await page.getByRole("button", { name: "Close learning guide" }).click();
-  await nav.getByRole("button", { name: /Discover/ }).click();
+  await nav.getByRole("button", { name: /Library/ }).click();
   await page.getByRole("heading", { name: "Choose a question worth investigating." }).waitFor();
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Think ahead. Make a move. Learn from it." }).waitFor();
