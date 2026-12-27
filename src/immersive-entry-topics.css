@@ -173,3 +173,10 @@
  .lh-age-card:hover .lh-age-art>img,.lh-topic-preview-card:hover img,.lh-lesson-card:hover .nc-card-open img,.nc-auth-story-image:hover img,.nc-auth-story-gallery figure:hover img{transform:none!important}
 }
 @media(hover:none),(pointer:coarse){.lh-topic-preview-card:active img,.lh-lesson-card:active .nc-card-open img,.lh-age-card:active .lh-age-art>img{transform:scale(1.06)}}
+
+/* Keep the full-page parent sign-in panel inside the mobile viewport. */
+.nc-auth-fullpage,.nc-auth-fullpage *,.nc-auth-fullpage *::before,.nc-auth-fullpage *::after{box-sizing:border-box}
+.nc-auth-fullpage .nc-auth-panel{min-width:0;width:100%;max-width:500px}
+.nc-auth-fullpage .nc-auth-form,.nc-auth-fullpage .nc-auth-tabs,.nc-auth-fullpage .nc-auth-password{min-width:0;width:100%}
+.nc-auth-fullpage .nc-auth-form input{min-width:0;max-width:100%;box-sizing:border-box}
+.nc-auth-fullpage .nc-auth-tabs button.active{color:#415d47}
