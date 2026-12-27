@@ -82,9 +82,24 @@ function WaterModel({ active, raining }: { active: number; raining:boolean }) {
     </group>
     {raining && Array.from({length:5},(_,i)=><mesh key={i} position={[-.65+i*.32,.55-(active===2?.12:0),.15]} rotation={[0,0,-.25]}><capsuleGeometry args={[.045,.2,5,10]}/><meshStandardMaterial color="#83d8f1" transparent opacity={active===2?.95:.45}/></mesh>)}
     <mesh position={[1.55,-.18,.1]}><coneGeometry args={[.36,.9,5]}/><meshStandardMaterial color="#78a66a"/></mesh>
-    <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">EVAPORATION → CONDENSATION → RAIN</span></Html>
+    <mesh position={[1.55,.2,.12]}><sphereGeometry args={[.34,20,16]}/><meshStandardMaterial color="#6aab68"/></mesh>
+    <mesh position={[1.55,-.58,.22]}><cylinderGeometry args={[.045,.055,.72,12]}/><meshStandardMaterial color="#79543b"/></mesh>
+    <mesh position={[1.65,-.78,.2]}><boxGeometry args={[2.0,.42,1.2]}/><meshStandardMaterial color="#9a714d" roughness={1}/></mesh>
+    <mesh position={[1.65,-1.03,.2]}><boxGeometry args={[2.0,.12,1.2]}/><meshStandardMaterial color="#287da7" roughness={.4}/></mesh>
+    <mesh position={[.82,-.54,.27]} rotation={[0,0,-.12]}><boxGeometry args={[1.18,.045,.08]}/><meshStandardMaterial color="#70c9e5" emissive="#2d88a9" emissiveIntensity={.25}/></mesh>
+    {[-.18,.02,.22].map((x,i)=><mesh key={i} position={[1.18+x,-.45-i*.08,.3]} rotation={[0,0,Math.PI]}><coneGeometry args={[.055,.16,8]}/><meshStandardMaterial color="#79cde8"/></mesh>)}
+    <mesh position={[-2.15,-.25,.15]}><coneGeometry args={[.48,.78,6]}/><meshStandardMaterial color="#8e9d88"/></mesh>
+    <mesh position={[-2.15,.12,.16]}><coneGeometry args={[.29,.24,6]}/><meshStandardMaterial color="#e7eee9"/></mesh>
+    {[[-1.95,.65,.2],[-1.65,.9,.2],[-1.3,.7,.2],[1.8,.92,.2],[2.05,1.08,.2]].map(([x,y,z],i)=><mesh key={i} position={[x,y,z]}><sphereGeometry args={[.07,12,10]}/><meshStandardMaterial color="#b7e9f2" transparent opacity={.72}/></mesh>)}
+    <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">EVAPORATION → CONDENSATION → PRECIPITATION</span></Html>
+    <Html position={[1.8,.85,.3]} center distanceFactor={8}><span className="lh-scene-label">TRANSPIRATION</span></Html>
+    <Html position={[1.55,-.42,.35]} center distanceFactor={8}><span className="lh-scene-label">INFILTRATION</span></Html>
+    <Html position={[1.65,-.96,.35]} center distanceFactor={8}><span className="lh-scene-label">GROUNDWATER</span></Html>
+    <Html position={[.55,-.66,.35]} center distanceFactor={8}><span className="lh-scene-label">RUNOFF</span></Html>
+    <Html position={[-2.1,.52,.3]} center distanceFactor={8}><span className="lh-scene-label">SUBLIMATION</span></Html>
   </group>;
 }
+
 function PlantModel({ watered, sunlight }: { watered:boolean; sunlight:boolean }) {
   const growth = watered && sunlight ? 1 : watered || sunlight ? .78 : .55;
   const leafColor = watered && sunlight ? "#58b96c" : watered || sunlight ? "#a2ad59" : "#9a8050";
@@ -94,9 +109,17 @@ function PlantModel({ watered, sunlight }: { watered:boolean; sunlight:boolean }
     <mesh position={[0,-.03,0]} scale={[1,growth,1]}><cylinderGeometry args={[.075,.11,1.7,16]}/><meshStandardMaterial color={leafColor}/></mesh>
     {[[-.45,.35,0,.7], [.48,.68,0,-.7],[-.4,1.05,0,.8],[.38,1.25,0,-.75]].map(([x,y,z,r],i)=><mesh key={i} position={[x,y*growth,z]} rotation={[0,0,r]} scale={[1,growth,1]}><sphereGeometry args={[.42,20,14,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={leafColor} side={2}/></mesh>)}
     <mesh position={[0,1.15,.05]}><sphereGeometry args={[.2,24,18]}/><meshStandardMaterial color="#f0c64b" emissive={sunlight ? "#d9a52c" : "#000000"} emissiveIntensity={sunlight ? 0.65 : 0}/></mesh>
-    <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">{watered && sunlight ? "WATER + LIGHT · HEALTHY GROWTH" : watered ? "WATER AVAILABLE · LIGHT NEEDED" : sunlight ? "LIGHT AVAILABLE · WATER NEEDED" : "LIMITED WATER + LIGHT · SLOW GROWTH"}</span></Html>
+    <mesh position={[-.12,-1.22,.02]} rotation={[0,0,.18]}><cylinderGeometry args={[.035,.018,.72,12]}/><meshStandardMaterial color="#d7b47a"/></mesh>
+    <mesh position={[.13,-1.23,.02]} rotation={[0,0,-.22]}><cylinderGeometry args={[.032,.016,.7,12]}/><meshStandardMaterial color="#d7b47a"/></mesh>
+    <mesh position={[-.38,-1.2,.03]} rotation={[0,0,.52]}><cylinderGeometry args={[.022,.01,.48,10]}/><meshStandardMaterial color="#d7b47a"/></mesh>
+    <mesh position={[.38,-1.2,.03]} rotation={[0,0,-.5]}><cylinderGeometry args={[.022,.01,.48,10]}/><meshStandardMaterial color="#d7b47a"/></mesh>
+    {[[-.58,1.5,.06],[.62,1.62,.06],[-.2,1.82,.06],[.45,1.92,.06]].map(([x,y,z],i)=><mesh key={i} position={[x,y,z]}><sphereGeometry args={[.065,12,10]}/><meshStandardMaterial color={i%2?"#d9e5e4":"#c9d1d5"} transparent opacity={.86}/></mesh>)}
+    <Html position={[0,2.18,.1]} center distanceFactor={8}><span className="lh-scene-label">LIGHT + WATER + CO₂ → SUGARS + O₂</span></Html>
+    <Html position={[0,-1.55,.12]} center distanceFactor={8}><span className="lh-scene-label">ROOTS TAKE UP WATER + MINERALS</span></Html>
+    <Html position={[0,-1.82,.12]} center distanceFactor={8}><span className="lh-scene-label">GERMINATION NEEDS WATER + OXYGEN + SUITABLE WARMTH</span></Html>
   </group>;
 }
+
 function OrbitingPlanet({radius,size,color,speed,name,selected,ring=false}:{radius:number;size:number;color:string;speed:number;name:string;selected:boolean;ring?:boolean}) {
   const orbit=useRef<Group>(null);
   useFrame(({clock})=>{if(orbit.current)orbit.current.rotation.y=clock.elapsedTime*speed});
@@ -416,9 +439,21 @@ function HeartModel({active}:{active:number}) {
   <mesh position={[.38,1.02,0]}><cylinderGeometry args={[.12,.15,.72,20]}/><meshStandardMaterial color="#d86a68"/></mesh>
   <mesh position={[-.38,-.96,0]} rotation={[0,0,Math.PI]}><cylinderGeometry args={[.11,.14,.52,20]}/><meshStandardMaterial color="#397eb7"/></mesh>
   <mesh position={[.38,-.96,0]} rotation={[0,0,Math.PI]}><cylinderGeometry args={[.11,.14,.52,20]}/><meshStandardMaterial color="#bd4f55"/></mesh>
-  <Html position={[0,1.62,0]} center distanceFactor={8}><span className="lh-scene-label">FOUR-CHAMBER HEART · SCHEMATIC</span></Html>
+  <mesh position={[-.38,1.45,.02]}><cylinderGeometry args={[.13,.16,.5,20]}/><meshStandardMaterial color="#397eb7"/></mesh>
+  <mesh position={[-.38,-1.35,.02]} rotation={[0,0,Math.PI]}><cylinderGeometry args={[.12,.15,.45,20]}/><meshStandardMaterial color="#397eb7"/></mesh>
+  <mesh position={[-.82,.12,.02]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.1,.12,.75,20]}/><meshStandardMaterial color="#4d91c8"/></mesh>
+  <mesh position={[.82,.42,.02]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.09,.12,.75,20]}/><meshStandardMaterial color="#d86a68"/></mesh>
+  <mesh position={[.38,1.43,.02]}><cylinderGeometry args={[.14,.18,.5,20]}/><meshStandardMaterial color="#bd4f55"/></mesh>
+  <mesh position={[.63,1.68,.02]} rotation={[0,0,Math.PI/2]}><torusGeometry args={[.27,.1,12,32,Math.PI]}/><meshStandardMaterial color="#bd4f55"/></mesh>
+  {[-.38,.38].map((x,i)=><group key={x}>
+    <mesh position={[x,0,.52]}><torusGeometry args={[.14,.035,10,24]}/><meshStandardMaterial color="#f5e8d4" metalness={.15}/></mesh>
+    <mesh position={[x,-.08,.48]}><sphereGeometry args={[.045,12,10]}/><meshStandardMaterial color="#f6dfbd"/></mesh>
+  </group>)}
+  <Html position={[0,2.02,.1]} center distanceFactor={8}><span className="lh-scene-label">AORTA · VENA CAVAE · PULMONARY VESSELS</span></Html>
+  <Html position={[0,-1.82,.1]} center distanceFactor={8}><span className="lh-scene-label">VALVES PREVENT BACKFLOW</span></Html>
  </group>;
 }
+
 function WaveModel({active}:{active:number}) {
  return <group>{Array.from({length:36},(_,i)=>{const x=(i-17.5)*.13;const y=Math.sin(i*.42+active*.55)*(.45+active*.08);return <mesh key={i} position={[x,y,0]}><sphereGeometry args={[.045,12,10]}/><meshStandardMaterial color={active===0?"#e8bd63":"#5b9fa4"}/></mesh>})}
  <Html position={[0,1.1,0]} center distanceFactor={8}><span className="lh-scene-label">PATTERN · PITCH · RHYTHM</span></Html></group>;
@@ -574,8 +609,8 @@ function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId
   return null;
 }
 function modelAccuracyNote(lessonId: string): string {
-  if (lessonId === "water" || lessonId === "weather") return "Simplified water-cycle model: evaporation changes liquid water to vapour; condensation forms droplets or ice; precipitation returns water to the surface. The model is not to scale.";
-  if (lessonId === "plants") return "Simplified plant-growth model: germination also needs oxygen and a suitable temperature. Photosynthesis uses light, water and carbon dioxide to make sugars; roots also take up mineral nutrients.";
+  if (lessonId === "water" || lessonId === "weather") return "The water cycle includes evaporation, transpiration, condensation, precipitation, sublimation, infiltration, groundwater flow and surface runoff/streamflow. Water is stored in oceans, lakes, rivers, soil, aquifers and ice. This is a conceptual diagram, not a measured hydrological simulation or scale drawing.";
+  if (lessonId === "plants") return "Plant dry biomass comes mainly from carbon fixed from carbon dioxide in the air; soil supplies water and mineral nutrients. Photosynthesis uses light, water and CO₂ to make sugars and releases oxygen. Germination needs water, oxygen and a suitable temperature; light is not required by every seed to begin germinating.";
   if (lessonId === "space") return "The scene includes all eight planets, but their sizes, spacing and animation speeds are compressed and not to scale or to orbital-period ratios. Real planetary orbits are elliptical; the Sun’s gravity governs their motion. Reference: NASA Solar System Facts and NASA Planetary Fact Sheet.";
   if (["foodweb", "animals", "farming", "ecosystems-nigeria", "nigerian-ecosystems"].includes(lessonId)) return "This is a simplified, branching food-web with multiple feeding pathway examples, not a complete local ecosystem inventory. Arrows point from food to consumer; dead organisms and waste form detritus that decomposers break down, returning nutrients. The scene does not model population sizes or nutrient cycling rates.";
   if (["forces", "machines"].includes(lessonId)) return "The arrows identify weight, normal reaction and friction for a simplified sliding object. Arrow lengths are illustrative: this scene does not calculate force, mass, acceleration or a force balance. The speed change is qualitative, and friction depends on the surfaces and normal force.";
@@ -587,7 +622,7 @@ function modelAccuracyNote(lessonId: string): string {
   if (["climate-resilience"].includes(lessonId)) return "This is a conceptual flood-resilience scene. Actual flood risk depends on local elevation, drainage, rainfall, soil, river levels and infrastructure.";
   if (["evidence-lab"].includes(lessonId)) return "The equipment is illustrative. A reliable investigation also needs a clear method, suitable controls, repeated observations and recorded measurements.";
   if (["geography", "earth", "nigeria", "city-planners"].includes(lessonId)) return "The map shows 36 states plus the Federal Capital Territory using generalized ADM1 boundaries; it is a learning map, not a legal boundary product. River Niger and Benue are schematic, with their confluence near Lokoja; Kaduna, Gongola, Cross, Sokoto–Rima and Hadejia–Yobe are also indicated schematically. Nigeria has multiple ecological zones: Sahel, Sudan, Northern and Southern Guinea Savanna, Derived Savanna, Jos Plateau/Mid Altitude, Lowland Rainforest, Freshwater Swamp Forest, Montane Forest, and Mangrove/Coastal Vegetation. Ecological zones cross state borders and can vary within a state, so no state is assigned a single zone. Boundary data: OpenStreetMap-derived Nigeria ADM1 layer, ODbL 1.0; see the map data source note.";
-  if (["health", "health-body"].includes(lessonId)) return "This is a simplified four-chamber heart schematic: two atria and two ventricles are shown, with the right side in blue and left side in red. It is not to scale and omits valves, detailed vessel connections and the full pulmonary/systemic circulation; use it to recognise the chamber layout, not as a clinical anatomy model.";
+  if (["health", "health-body"].includes(lessonId)) return "This schematic shows four chambers, one-way valves, the aorta, venae cavae, pulmonary arteries and pulmonary veins. Blue/red are teaching conventions for lower/higher oxygen blood, not the actual colour of blood in the body. The drawing is not to scale or a clinical anatomy reference; it simplifies vessel branches and circulation timing.";
   if (["reading", "stories", "languages", "french", "word-builders"].includes(lessonId)) return "The book is a symbolic visual, not a model of how the brain reads or how language is processed. Pronunciation and spelling can vary by word and language.";
   if (["coding", "engineering", "engineering-design"].includes(lessonId)) return "The components represent a simplified input-process-output system. They are not a running program, circuit schematic or engineering specification.";
   if (["history", "nigerian-history", "citizenship"].includes(lessonId)) return "This is a conceptual scene, not a reconstruction of a specific historical site, event or cultural artefact. Check dates and primary sources for historical claims.";
