@@ -49,3 +49,5 @@ The mobile age-group switcher uses the short labels “Explorer” and “Innova
 On mobile, the lower learning-universe nodes are lifted clear of the fixed navigation's hit area.
 
 Mobile polish: keep the Guide launcher icon-only while closed, use concise age-band labels, and lift the lower universe nodes clear of the fixed bottom navigation.
+
+On mobile, the floating closed Guide launcher is hidden. The persistent Ask destination and its Start a conversation action open the Guide, keeping the artwork and all five navigation destinations unobstructed.

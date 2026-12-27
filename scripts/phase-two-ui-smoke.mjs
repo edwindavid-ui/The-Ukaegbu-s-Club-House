@@ -71,9 +71,17 @@ for (const viewport of [
   if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
 
-  const guideLauncher = page.getByRole("button", { name: "Open your learning guide" });
-  await guideLauncher.waitFor({ state: "visible" });
-  await guideLauncher.click();
+  const nav = page.locator(".lh-bottom-nav");
+  let guideLauncher;
+  if (viewport.mobile) {
+    // On phones the Ask destination is the single entry point; no floating launcher sits over learning content.
+    await nav.getByRole("button", { name: /Ask/ }).click();
+    await page.getByRole("button", { name: /Start a conversation/ }).click();
+  } else {
+    guideLauncher = page.getByRole("button", { name: "Open your learning guide" });
+    await guideLauncher.waitFor({ state: "visible" });
+    await guideLauncher.click();
+  }
   await page.locator(".nc-guide-panel").waitFor();
   const guideNavGeometry = await page.evaluate(() => {
     const guide = document.querySelector(".nc-guide-dock")?.getBoundingClientRect();
@@ -88,9 +96,9 @@ for (const viewport of [
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
   if (tutorRequests.at(-1)?.ageBand !== "5–7") failures.push(`${viewport.name}: Guide did not send the Little Explorer age band`);
   await page.getByRole("button", { name: "Close learning guide" }).click();
-  await guideLauncher.waitFor({ state: "visible" });
+  if (guideLauncher) await guideLauncher.waitFor({ state: "visible" });
 
-  const nav = page.locator(".lh-bottom-nav");
+
   await nav.getByRole("button", { name: /Library/ }).click();
   await page.getByRole("heading", { name: "What shall we explore?" }).waitFor();
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
