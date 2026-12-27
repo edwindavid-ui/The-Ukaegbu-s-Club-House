@@ -24,6 +24,7 @@ import "./lenis-clubhouse.css";
 import "./clubhouse-rebuild.css";
 import "./entry-editorial.css";
 import "./phase-seven-live-motion.css";
+import "./learning-universe-live.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask" | "parent";
