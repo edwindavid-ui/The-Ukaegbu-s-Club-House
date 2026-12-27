@@ -20,7 +20,7 @@ function WaterModel({ active }: { active: number }) {
     <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">EVAPORATION → CONDENSATION → RAIN</span></Html>
   </group>;
 }
-function PlantModel({ active, watered, sunlight }: { active:number; watered:boolean; sunlight:boolean }) {
+function PlantModel({ watered, sunlight }: { watered:boolean; sunlight:boolean }) {
   const growth = watered && sunlight ? 1 : watered || sunlight ? .78 : .55;
   const leafColor = watered && sunlight ? "#58b96c" : watered || sunlight ? "#a2ad59" : "#9a8050";
   return <group>
@@ -28,7 +28,7 @@ function PlantModel({ active, watered, sunlight }: { active:number; watered:bool
     <mesh position={[0,-.77,0]}><cylinderGeometry args={[.22,.3,.3,24]}/><meshStandardMaterial color="#9d7548"/></mesh>
     <mesh position={[0,-.03,0]} scale={[1,growth,1]}><cylinderGeometry args={[.075,.11,1.7,16]}/><meshStandardMaterial color={leafColor}/></mesh>
     {[[-.45,.35,0,.7], [.48,.68,0,-.7],[-.4,1.05,0,.8],[.38,1.25,0,-.75]].map(([x,y,z,r],i)=><mesh key={i} position={[x,y*growth,z]} rotation={[0,0,r]} scale={[1,growth,1]}><sphereGeometry args={[.42,20,14,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={leafColor} side={2}/></mesh>)}
-    <mesh position={[0,1.15,.05]}><sphereGeometry args={[.2,24,18]}/><meshStandardMaterial color="#f0c64b" emissive={sunlight ? "#d9a52c" : "#000000"} emissiveIntensity={sunlight?.65:0}/></mesh>
+    <mesh position={[0,1.15,.05]}><sphereGeometry args={[.2,24,18]}/><meshStandardMaterial color="#f0c64b" emissive={sunlight ? "#d9a52c" : "#000000"} emissiveIntensity={sunlight ? 0.65 : 0}/></mesh>
     <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">{watered && sunlight ? "WATER + LIGHT · HEALTHY GROWTH" : watered ? "WATER AVAILABLE · LIGHT NEEDED" : sunlight ? "LIGHT AVAILABLE · WATER NEEDED" : "LIMITED WATER + LIGHT · SLOW GROWTH"}</span></Html>
   </group>;
 }
@@ -165,7 +165,7 @@ function MultiplicationModel({active}:{active:number}) {
 }
 function Model({lessonId,active,watered,sunlight}:{lessonId:string;active:number;watered:boolean;sunlight:boolean}) {
   if(lessonId==="water"||lessonId==="weather") return <WaterModel active={active}/>;
-  if(lessonId==="plants") return <PlantModel active={active} watered={watered} sunlight={sunlight}/>;
+  if(lessonId==="plants") return <PlantModel watered={watered} sunlight={sunlight}/>;
   if(lessonId==="reading"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <ReadingModel active={active}/>;
   if(lessonId==="multiplication"||lessonId==="times-tables") return <MultiplicationModel active={active}/>;
   if(lessonId==="space") return <SolarModel active={active}/>;
