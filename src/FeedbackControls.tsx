@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { playChime } from "./sounds";
+import { playChime, playUiTick } from "./sounds";
 
 type FeedbackPreferences = { sound: boolean; haptics: boolean };
 const STORAGE_KEY = "ukaegbu-feedback-preferences";
@@ -35,7 +35,7 @@ export default function FeedbackControls() {
       const feedback = control.dataset.feedback ?? control.closest<HTMLElement>("[data-feedback]")?.dataset.feedback;
       if (feedback === "none") return;
       const kind = feedback === "success" ? "success" : "tap";
-      if (preferences.sound) playChime(kind);
+      if (preferences.sound) kind === "success" ? playChime("success") : playUiTick();
       if (preferences.haptics) {
         let vibrated = false;
         try {
@@ -63,7 +63,7 @@ export default function FeedbackControls() {
     <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.sound} onClick={() => toggle("sound")} title={preferences.sound ? "Turn sounds off" : "Turn sounds on"}>
       <span aria-hidden="true" className="lh-feedback-glyph">{preferences.sound ? "♪" : "∅"}</span><span>Sound {preferences.sound ? "on" : "off"}</span>
     </button>
-    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.haptics} onClick={() => toggle("haptics")} title={preferences.haptics ? "Turn touch feedback off" : "Turn touch feedback on"}>
+    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.haptics} onClick={() => toggle("haptics")} title={preferences.haptics ? "Turn touch feedback off" : "Turn touch feedback on"} aria-label={preferences.haptics ? "Touch feedback on; vibration where supported" : "Touch feedback off"}>
       <span aria-hidden="true" className="lh-feedback-glyph">{preferences.haptics ? "⌁" : "—"}</span><span>Touch {preferences.haptics ? "on" : "off"}</span>
     </button>
   </div>;
