@@ -43,6 +43,7 @@ for (const profile of profiles) {
   // Chess: verify the actual Three.js board, legal move targets and turn transition.
   await page.locator(".world-card.kingdom").click();
   await page.locator(".world-canvas-wrap canvas").waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "Two players", exact: true }).click();
   await page.locator(".world-accessible summary").filter({ hasText: "Accessible chess board" }).click();
   await page.getByRole("button", { name: "e2 p", exact: true }).click();
   await page.getByRole("button", { name: "e4 empty", exact: true }).click();
