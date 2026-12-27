@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { speakWithNaturalVoice, stopNaturalVoice } from "./naturalSpeech";
+import "./read-aloud.css";
 
 type Props = { text: string; ageBand: "5–7" | "9–12" };
 
@@ -98,8 +99,8 @@ export default function TopicReadAloud({ text, ageBand }: Props) {
 
   return <div className="nc-read-aloud">
     <button type="button" className="nc-read-aloud-button" onClick={() => void play()} aria-pressed={playing || loading} disabled={loading}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
-      {loading ? "Preparing your lesson audio…" : playing ? "Stop reading" : "Read this lesson aloud"}
+      <svg className="nc-read-aloud-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
+      <span className="nc-read-aloud-label">{loading ? "Preparing your lesson audio…" : playing ? "Stop reading" : "Read this lesson aloud"}</span>
     </button>
     <span className="nc-read-aloud-note" aria-live="polite">{error || (playing ? "The Club House Guide is reading this lesson." : "Gemini studio voice · You can stop at any time.")}</span>
   </div>;
