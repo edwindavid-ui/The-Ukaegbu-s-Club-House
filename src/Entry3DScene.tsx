@@ -7,10 +7,10 @@ import {
   SRGBColorSpace,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { Component, useEffect, useMemo, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ErrorInfo, MutableRefObject, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import type { Group } from "three";
-import LandingEntry3DScene from "./LandingEntry3DScene";
+const LandingEntry3DScene = lazy(() => import("./LandingEntry3DScene"));
 
 function StudioEnvironment() {
   const { gl, scene } = useThree();
@@ -235,7 +235,7 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
   }, []);
   const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4);
   const fallback = <StaticBookFallback variant={variant}/>;
-  if (variant === "landing") return <LandingEntry3DScene variant="landing" ageBand={ageBand}/>;
+  if (variant === "landing") return <Suspense fallback={<div className="nc-loading" role="status">Preparing your learning world…</div>}><LandingEntry3DScene variant="landing" ageBand={ageBand}/></Suspense>;
   const labels = ["READ", "QUESTION", "CREATE", "LEARN", "MAKE", "DISCOVER"];
   return <div className={"nc-entry-3d nc-entry-3d-" + variant} data-entry-scene="book" role="img" aria-label="A dimensional hardcover learning book slowly rotating in a softly lit studio, with words that move gently as you explore." onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave}>
     <EntrySceneBoundary fallback={fallback}>
