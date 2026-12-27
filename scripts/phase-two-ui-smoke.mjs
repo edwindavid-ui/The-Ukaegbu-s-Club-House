@@ -168,8 +168,11 @@ for (const viewport of [
   await page.getByText(/The Guide (played|moved)|Checkmate/).waitFor({ timeout: 20000 });
   await page.locator(".world-turn").filter({ hasText: "White to move" }).waitFor({ timeout: 20000 });
   await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).click();
-  await feedbackControls.getByRole("button", { name: "Sound off" }).waitFor();
-  await feedbackControls.getByRole("button", { name: "Sound off" }).click();
+  await feedbackControls.getByRole("button", { name: "Appearance settings" }).click();
+  const gamePrefsPanel = page.locator("#lh-appearance-popover");
+  await gamePrefsPanel.getByRole("button", { name: "Sound Off" }).waitFor();
+  await gamePrefsPanel.getByRole("button", { name: "Sound Off" }).click();
+  await gamePrefsPanel.locator(".lh-appearance-close").click();
   await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).waitFor();
   const worldToolbar = page.locator(".world-toolbar");
   await worldToolbar.waitFor({ state: "visible" });
