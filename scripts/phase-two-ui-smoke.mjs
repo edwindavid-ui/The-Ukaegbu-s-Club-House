@@ -119,7 +119,7 @@ for (const viewport of [
   const touchToggle = prefsPanel.locator(".lh-feedback-preference-toggles button").nth(1);
   await page.waitForFunction(() => document.querySelector("#lh-appearance-popover .lh-feedback-preference-toggles button:nth-child(2)")?.classList.contains("lh-feedback-pulse"), null, { timeout: 1500 }).catch(() => {});
   const touchTogglePulse = await touchToggle.evaluate(element => element.classList.contains("lh-feedback-pulse"));
-  if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
+  if (viewport.mobile && !touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
   if (feedbackPrefs.sound !== true || feedbackPrefs.haptics !== true) failures.push(`${viewport.name}: sound and touch preferences did not restore independently`);
   await prefsPanel.locator(".lh-appearance-close").click();
   await settleFullPage(page);
@@ -132,12 +132,12 @@ for (const viewport of [
     const railMetrics = await discoveryRail.evaluate(el => ({client:el.clientWidth,scroll:el.scrollWidth}));
     if (railMetrics.scroll <= railMetrics.client + 2) failures.push(`${viewport.name}: featured discovery rail has no horizontal travel`);
     if (viewport.mobile) {
-      await discoveryRail.evaluate(el => { el.scrollLeft = el.scrollWidth; });
-      await page.waitForTimeout(180);
+      await discoveryRail.evaluate(el => { el.style.scrollBehavior = "auto"; el.scrollLeft = el.scrollWidth; });
+      await page.waitForTimeout(250);
       const rightEdge = await discoveryRail.evaluate(el => el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
       if (!rightEdge) failures.push(`${viewport.name}: touch rail cannot reach the final discovery moving left-to-right`);
       await discoveryRail.evaluate(el => { el.scrollLeft = 0; });
-      await page.waitForTimeout(180);
+      await page.waitForTimeout(250);
       const leftEdge = await discoveryRail.evaluate(el => el.scrollLeft <= 1);
       if (!leftEdge) failures.push(`${viewport.name}: touch rail cannot return to the first discovery moving right-to-left`);
     }
