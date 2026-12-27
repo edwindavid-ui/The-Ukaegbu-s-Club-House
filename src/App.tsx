@@ -445,37 +445,52 @@ export default function App() {
     return ()=>{cancelAnimationFrame(frame);hero.removeEventListener("pointerdown",down);hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerup",up);hero.removeEventListener("pointercancel",up)};
   },[ageBand,page,selected]);
 
-  // Fine-pointer surfaces respond to the user's hand without making touch scrolling feel sticky.
+  // Event delegation keeps movement-responsive surfaces working after filters and game menus re-render.
   useEffect(()=>{
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches)return;
-    const cards=Array.from(document.querySelectorAll<HTMLElement>(".lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card"));
-    const cleanups:(()=>void)[]=[];
-    cards.forEach(card=>{
-      let frame=0;
-      const move=(event:PointerEvent)=>{
-        cancelAnimationFrame(frame);
-        frame=requestAnimationFrame(()=>{
-          const rect=card.getBoundingClientRect();
-          const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/Math.max(1,rect.width)));
-          const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/Math.max(1,rect.height)));
-          card.style.setProperty("--surface-tilt-x",((.5-y)*4.2).toFixed(2)+"deg");
-          card.style.setProperty("--surface-tilt-y",((x-.5)*5.2).toFixed(2)+"deg");
-          card.style.setProperty("--surface-x",(x*100).toFixed(1)+"%");
-          card.style.setProperty("--surface-y",(y*100).toFixed(1)+"%");
-        });
-      };
-      const reset=()=>{
-        cancelAnimationFrame(frame);
-        card.style.setProperty("--surface-tilt-x","0deg");
-        card.style.setProperty("--surface-tilt-y","0deg");
-        card.style.setProperty("--surface-x","50%");
-        card.style.setProperty("--surface-y","50%");
-      };
-      card.addEventListener("pointermove",move,{passive:true});
-      card.addEventListener("pointerleave",reset,{passive:true});
-      cleanups.push(()=>{cancelAnimationFrame(frame);card.removeEventListener("pointermove",move);card.removeEventListener("pointerleave",reset);});
-    });
-    return()=>cleanups.forEach(cleanup=>cleanup());
+    const root=document.querySelector<HTMLElement>(".lh-app-shell")||document;
+    const selector=".lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card";
+    let activeCard:HTMLElement|null=null;
+    let frame=0;
+    const reset=(card:HTMLElement)=>{
+      card.style.setProperty("--surface-tilt-x","0deg");
+      card.style.setProperty("--surface-tilt-y","0deg");
+      card.style.setProperty("--surface-x","50%");
+      card.style.setProperty("--surface-y","50%");
+    };
+    const move=(event:PointerEvent)=>{
+      const target=event.target instanceof HTMLElement?event.target:null;
+      const card=target?.closest<HTMLElement>(selector)||null;
+      if(activeCard&&activeCard!==card)reset(activeCard);
+      activeCard=card;
+      if(!card)return;
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>{
+        const rect=card.getBoundingClientRect();
+        const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/Math.max(1,rect.width)));
+        const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/Math.max(1,rect.height)));
+        card.style.setProperty("--surface-tilt-x",((.5-y)*4.2).toFixed(2)+"deg");
+        card.style.setProperty("--surface-tilt-y",((x-.5)*5.2).toFixed(2)+"deg");
+        card.style.setProperty("--surface-x",(x*100).toFixed(1)+"%");
+        card.style.setProperty("--surface-y",(y*100).toFixed(1)+"%");
+      });
+    };
+    const leave=(event:PointerEvent)=>{
+      if(!activeCard)return;
+      const next=event.relatedTarget;
+      if(next instanceof Node&&activeCard.contains(next))return;
+      cancelAnimationFrame(frame);
+      reset(activeCard);
+      activeCard=null;
+    };
+    root.addEventListener("pointermove",move,{passive:true});
+    root.addEventListener("pointerout",leave,{passive:true});
+    return()=>{
+      cancelAnimationFrame(frame);
+      root.removeEventListener("pointermove",move);
+      root.removeEventListener("pointerout",leave);
+      if(activeCard)reset(activeCard);
+    };
   },[ageBand,page,selected,search,subject]);
 
   useEffect(()=>{
