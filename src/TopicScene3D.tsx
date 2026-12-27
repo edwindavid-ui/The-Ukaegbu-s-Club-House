@@ -91,6 +91,36 @@ function MaterialsModel({active}:{active:number}) {
   <Html position={[0,-1,0]} center distanceFactor={8}><span className="lh-scene-label">{["SOLID","LIQUID","GAS"][state]}</span></Html>
  </group>})}</group>;
 }
+function GeometryModel({active}:{active:number}) {
+  const solids=[
+    {name:"CUBE",color:"#e7bd63",shape:"cube"},
+    {name:"SPHERE",color:"#5b9fa4",shape:"sphere"},
+    {name:"CONE",color:"#d98b69",shape:"cone"},
+    {name:"CYLINDER",color:"#8e86b8",shape:"cylinder"}
+  ] as const;
+  return <group>{solids.map((solid,i)=>{
+    const x=(i-1.5)*1.12;
+    const selected=active%solids.length===i;
+    return <group key={solid.name} position={[x,0,0]} scale={selected?1.12:.88}>
+      {solid.shape==="cube"&&<mesh><boxGeometry args={[.62,.62,.62]}/><meshStandardMaterial color={solid.color} roughness={.35}/></mesh>}
+      {solid.shape==="sphere"&&<mesh><sphereGeometry args={[.36,32,24]}/><meshStandardMaterial color={solid.color} roughness={.35}/></mesh>}
+      {solid.shape==="cone"&&<mesh><coneGeometry args={[.38,.76,32]}/><meshStandardMaterial color={solid.color} roughness={.35}/></mesh>}
+      {solid.shape==="cylinder"&&<mesh><cylinderGeometry args={[.32,.32,.72,32]}/><meshStandardMaterial color={solid.color} roughness={.35}/></mesh>}
+      <Html position={[0,-.72,0]} center distanceFactor={8}><span className="lh-scene-label">{solid.name}</span></Html>
+    </group>;
+  })}<Html position={[0,1.25,0]} center distanceFactor={8}><span className="lh-scene-label">3D SOLIDS · FACES · EDGES · VERTICES</span></Html></group>;
+}
+function MeasurementModel({active}:{active:number}) {
+  const centimetres=active===0?4:active===1?6:8;
+  return <group>
+    <mesh position={[0,-.22,0]}><boxGeometry args={[4.5,.18,.42]}/><meshStandardMaterial color="#d9bd78" roughness={.6}/></mesh>
+    {Array.from({length:19},(_,i)=><mesh key={i} position={[-2.12+i*.235,-.105,.22]}><boxGeometry args={[.025,i%2===0?.2:.11,.025]}/><meshStandardMaterial color="#354b46"/></mesh>)}
+    <mesh position={[-2.12+(centimetres/10)*4.23,.03,.03]}><boxGeometry args={[(centimetres/10)*4.23,.07,.12]}/><meshStandardMaterial color="#5b9fa4" transparent opacity={.72}/></mesh>
+    <Html position={[0,1,0]} center distanceFactor={8}><span className="lh-scene-label">MEASURE THE LENGTH · CENTIMETRES</span></Html>
+    <Html position={[-1.2,-.72,.1]} center distanceFactor={8}><span className="lh-scene-label">0</span></Html>
+    <Html position={[.8,-.72,.1]} center distanceFactor={8}><span className="lh-scene-label">{centimetres} cm</span></Html>
+  </group>;
+}
 function FractionModel({active}:{active:number}) {
  const pieces=active===0?2:active===1?4:8;
  return <group>
@@ -178,7 +208,7 @@ function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId
   if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active} highFriction={highFriction}/>;
   if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming"||lessonId==="ecosystems-nigeria") return <FoodWebModel active={active}/>;
   if(lessonId==="materials") return <MaterialsModel active={active}/>;
-  if(lessonId==="fractions"||lessonId==="shapes"||lessonId==="measurement") return <FractionModel active={active}/>;
+  if(lessonId==="fractions") return <FractionModel active={active}/>;\n  if(lessonId==="shapes") return <GeometryModel active={active}/>;\n  if(lessonId==="measurement") return <MeasurementModel active={active}/>;
   if(lessonId==="money") return <MoneyModel active={active}/>;
   if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;
   if(lessonId==="nigeria"||lessonId==="earth"||lessonId==="geography") return <GeographyModel active={active}/>;
