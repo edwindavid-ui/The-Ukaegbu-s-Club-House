@@ -18,10 +18,10 @@ class EntrySceneBoundary extends Component<{ children: ReactNode; fallback: Reac
 }
 
 function StaticBookFallback({ variant }: { variant: Variant }) {
-  return <div className="nc-entry-static-fallback" role="img" aria-label="An illustrated open book">
-    <div className="nc-entry-static-orbit nc-entry-static-orbit-one" />
-    <div className="nc-entry-static-orbit nc-entry-static-orbit-two" />
-    <div className="nc-entry-static-book"><span /><span /></div>
+  return <div className="nc-entry-static-fallback" role="img" aria-label="An illustrated open book" style={{position:"absolute",inset:0,minHeight:220,display:"grid",placeItems:"center",overflow:"hidden",background:"radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.2),transparent 68%)"}}>
+    <div className="nc-entry-static-orbit nc-entry-static-orbit-one" style={{position:"absolute",width:"76%",height:"48%",border:"1px solid rgba(170,170,170,.55)",borderRadius:"50%",transform:"rotate(-18deg)"}} />
+    <div className="nc-entry-static-orbit nc-entry-static-orbit-two" style={{position:"absolute",width:"68%",height:"65%",border:"1px solid rgba(170,170,170,.38)",borderRadius:"50%",transform:"rotate(54deg)"}} />
+    <div className="nc-entry-static-book" style={{position:"relative",display:"flex",width:"min(54%,280px)",height:"min(42%,190px)",minHeight:110,transform:"perspective(500px) rotateX(8deg) rotateZ(-7deg)",filter:"drop-shadow(0 18px 20px rgba(0,0,0,.18))"}}><span style={{flex:1,background:"linear-gradient(135deg,#e7e2d8,#bdb8ae)",borderRadius:"8px 2px 2px 8px",border:"1px solid rgba(80,80,80,.3)",boxShadow:"inset -7px 0 10px rgba(0,0,0,.12)"}}/><span style={{flex:1,background:"linear-gradient(225deg,#f4f1eb,#c9c5bc)",borderRadius:"2px 8px 8px 2px",border:"1px solid rgba(80,80,80,.3)",boxShadow:"inset 7px 0 10px rgba(0,0,0,.1)"}}/></div>
     <span className="nc-entry-3d-caption" aria-hidden="true">{variant === "login" ? "A SPACE FOR QUESTIONS" : variant === "landing" ? "CHOOSE YOUR WAY TO WONDER" : "LEARN / MAKE / DISCOVER"}</span>
   </div>;
 }
