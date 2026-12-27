@@ -916,3 +916,49 @@ html.lenis,html.lenis body{height:auto}
 
 /* The Ask page has its own clear entry point; avoid showing a second Guide launcher there. */
 .lh-app-shell[data-page="ask"] .nc-guide-dock.nc-guide-closed{display:none}
+
+
+/* Library cards: the visual reference leads, with the title and action in a clear reading order. */
+.nc-sr{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+.lh-discover .nc-filters{align-items:center}
+.lh-discover .nc-filters input{flex:1 1 auto;min-width:0;padding:0 15px;font:inherit;font-size:13px}
+.lh-discover .nc-filters select{flex:0 0 220px;padding:0 13px;font:inherit;font-size:13px}
+.lh-result-count{margin:0 0 14px;color:var(--lh-muted);font-size:10px;font-weight:750;letter-spacing:.04em}
+.lh-lesson-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:16px}
+.lh-lesson-card{position:relative;display:flex;flex-direction:column;min-width:0}
+.nc-card-open{
+  width:100%;height:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;
+  padding:0;border:0;background:transparent;color:var(--lh-ink);text-align:left;cursor:pointer;
+}
+.nc-card-open img{display:block;width:100%;height:190px;flex:0 0 190px;margin:0;object-fit:cover;transition:transform .65s cubic-bezier(.2,.75,.22,1),filter .35s}
+.lh-lesson-card:hover .nc-card-open img{transform:scale(1.025);filter:saturate(1.06)}
+.nc-card-open>span{margin:17px 18px 0;font-size:8px;font-weight:900;letter-spacing:.14em}
+.nc-card-open>strong{margin:9px 18px 0;font-size:clamp(18px,1.8vw,24px);font-weight:750;letter-spacing:-.045em;line-height:1.1}
+.nc-card-open>small{margin:9px 18px 0;font-size:12px;line-height:1.6}
+.nc-card-open>b{margin:16px 18px 19px;font-size:10px;font-weight:850;letter-spacing:.04em}
+.nc-card-open:focus-visible{outline:3px solid var(--lh-teal);outline-offset:-4px;border-radius:15px}
+.nc-save-button{
+  position:absolute;z-index:3;top:12px;right:12px;min-height:34px;padding:0 13px;
+  border:1px solid rgba(255,255,255,.82);border-radius:999px;
+  background:rgba(255,253,249,.92);color:var(--lh-ink);
+  box-shadow:0 5px 16px rgba(35,25,20,.12);backdrop-filter:blur(12px);
+  font-size:10px;font-weight:850;cursor:pointer;transition:transform .2s,background .2s,color .2s;
+}
+.nc-save-button:hover{transform:translateY(-2px)}
+.nc-save-button.is-saved{background:var(--lh-red);border-color:var(--lh-red);color:#fff8f1}
+@media(max-width:1000px){.lh-lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .lh-discover .nc-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+  .lh-discover .nc-filters input,.lh-discover .nc-filters select{width:100%;min-width:0;min-height:48px}
+  .lh-lesson-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+  .nc-card-open img{height:185px;flex-basis:185px}
+  .nc-card-open>strong{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nc-card-open img,.nc-save-button{transition:none!important}
+  .lh-lesson-card:hover .nc-card-open img{transform:none;filter:none}
+  .nc-save-button:hover{transform:none}
+}
