@@ -158,7 +158,10 @@ def test_voice_chat_returns_answer_before_deferred_speech(monkeypatch):
             "audioBase64": "ZmFrZSBhdWRpbw==",
             "mimeType": "audio/wav",
             "ageBand": "9–12",
-            "history": [],
+            "history": [
+                {"role": "user", "content": "What is a star?"},
+                {"role": "assistant", "content": "A star is a huge ball of hot glowing gas."},
+            ],
         },
     )
 
@@ -170,7 +173,10 @@ def test_voice_chat_returns_answer_before_deferred_speech(monkeypatch):
     assert body["speechModel"] == "deferred"
     assert body["mimeType"] == "audio/wav"
     assert len(calls) == 1
-    assert calls[0]["input"][1]["type"] == "audio"
+    assert [turn["role"] for turn in calls[0]["contents"]] == ["user", "model", "user"]
+    audio_part = calls[0]["contents"][-1]["parts"][0]["inlineData"]
+    assert audio_part["mimeType"] == "audio/wav"
+    assert audio_part["data"] == "ZmFrZSBhdWRpbw=="
     assert calls[0]["store"] is False
 
 def test_voice_uses_supported_gemini_tts_generate_content_api(monkeypatch):
@@ -406,3 +412,15 @@ def test_tutor_route_sends_recent_turns_as_gemini_conversation(monkeypatch):
     assert response.status_code == 200
     assert [turn["role"] for turn in captured["contents"]] == ["user", "model", "user"]
     assert captured["contents"][-1]["parts"][0]["text"] == "Does heat help?"
+
+
+def test_gemini_content_conversion_preserves_inline_audio_after_chat_history():
+    converted = main.interaction_to_generate_content({
+        "contents": [
+            {"role": "user", "parts": [{"text": "What is evaporation?"}]},
+            {"role": "model", "parts": [{"text": "Liquid water changing into vapour."}]},
+            {"role": "user", "parts": [{"inlineData": {"mimeType": "audio/wav", "data": "YXVkaW8="}}]},
+        ],
+    })
+    assert [turn["role"] for turn in converted["contents"]] == ["user", "model", "user"]
+    assert converted["contents"][-1]["parts"][0]["inlineData"] == {"mimeType": "audio/wav", "data": "YXVkaW8="}
