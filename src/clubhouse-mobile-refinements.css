@@ -269,7 +269,7 @@
 
 
 /* Screenshot QA correction: hide the legacy decorative face/dots behind the real SVG owl. */
-.nc-guide-orb:has(svg)::after {
+.nc-guide-orb::after {
   content:none !important;
   display:none !important;
 }
