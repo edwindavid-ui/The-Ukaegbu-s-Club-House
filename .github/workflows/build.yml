@@ -47,6 +47,9 @@ jobs:
       - name: Verify every curriculum lesson has a 3D model
         run: npm run check:topic-models
 
+      - name: Validate tutor evaluation harness syntax
+        run: npm run check:tutor-eval
+
       - name: Type-check and production build
         run: npm run build
 
