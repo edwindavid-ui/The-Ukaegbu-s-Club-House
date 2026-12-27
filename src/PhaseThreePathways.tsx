@@ -72,8 +72,8 @@ export default function PhaseThreePathways({ ageBand, completedProjects, onToggl
         <div className="nc-phase-three-skills">{item.skills.map(skill=><span key={skill}>{skill}</span>)}</div>
         <button className="nc-phase-three-expand" type="button" aria-expanded={expanded===item.id} aria-controls={"phase-three-detail-"+item.id} onClick={()=>setExpanded(expanded===item.id?null:item.id)}>{expanded===item.id?"Close project":"Open project"} <span aria-hidden="true">{expanded===item.id?"−":"＋"}</span></button>
         {expanded===item.id&&<div className="nc-phase-three-detail" id={"phase-three-detail-"+item.id}>
-          <p className="nc-phase-three-outcome"><b>What you will make</b>{item.outcome}</p>
-          <ol>{item.steps.map((step,i)=><li key={i}><span>{String(i+1).padStart(2,"0")}</span>{step}</li>)}</ol>
+          <p className="nc-phase-three-outcome"><b>What you will make</b><span>{item.outcome}</span></p>
+          <ol>{item.steps.map((step,i)=><li key={i}><span className="nc-phase-three-step-number" aria-hidden="true">{String(i+1).padStart(2,"0")}</span><span className="nc-phase-three-step-copy">{step}</span></li>)}</ol>
           <button type="button" className="nc-phase-three-guide" onClick={()=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:item.prompt}))}>Work through this with the Guide</button>
           <button type="button" className="nc-phase-three-done" onClick={()=>toggleDone(item.id)}>{done.includes(item.id)?"Mark as in progress":"Mark project complete"}</button>
         </div>}

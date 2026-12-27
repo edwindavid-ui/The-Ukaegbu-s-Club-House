@@ -84,3 +84,61 @@
 /* The route handoff uses Lenis' native-scroll interpolation, with reduced-motion handled by the library and the route fade above. */
 .lh-main {will-change:opacity,transform;}
 @media(prefers-reduced-motion:reduce){.lh-main{will-change:auto}}
+
+
+/* Guided-project steps: one visual numbering system, never native + custom markers. */
+.nc-phase-three-detail ol {
+  list-style: none !important;
+  counter-reset: project-step;
+  display: grid;
+  gap: 14px;
+  margin: 20px 0 24px !important;
+  padding: 0 !important;
+}
+.nc-phase-three-detail ol > li {
+  display: grid;
+  grid-template-columns: 38px minmax(0,1fr);
+  align-items: start;
+  column-gap: 13px;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  font-size: clamp(15px, 2.2vw, 18px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.nc-phase-three-detail ol > li::marker { content: "" !important; }
+.nc-phase-three-step-number {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--clubhouse-line, #d8c5b5);
+  border-radius: 12px;
+  background: var(--clubhouse-surface, #f8f0e7);
+  color: var(--clubhouse-ink, #713126);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.nc-phase-three-step-copy { min-width:0; display:block; }
+.nc-phase-three-outcome {
+  display: grid;
+  grid-template-columns: minmax(0,auto) minmax(0,1fr);
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 4px;
+  margin: 0 0 18px !important;
+  line-height: 1.55;
+}
+.nc-phase-three-outcome b { display:block; white-space:nowrap; }
+.nc-phase-three-outcome > span { min-width:0; }
+@media(max-width:680px) {
+  .nc-phase-three-detail ol { gap: 16px; }
+  .nc-phase-three-detail ol > li { grid-template-columns:32px minmax(0,1fr); column-gap:10px; }
+  .nc-phase-three-step-number { width:30px; height:30px; border-radius:10px; }
+  .nc-phase-three-outcome { grid-template-columns:minmax(0,1fr); row-gap:2px; }
+  .nc-phase-three-outcome b { white-space:normal; }
+}
