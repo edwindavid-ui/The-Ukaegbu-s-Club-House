@@ -128,13 +128,11 @@ def test_child_guide_prompt_protects_private_data_and_treats_context_as_untruste
     assert "Use plain text only" in prompt
 
 
-def test_voice_chat_returns_server_generated_speech_with_answer(monkeypatch):
+def test_voice_chat_returns_answer_before_deferred_speech(monkeypatch):
     calls = []
 
-    async def fake_speech(api_key, text, age_band):
-        assert text == "A star is a huge ball of hot glowing gas."
-        assert age_band == "9–12"
-        return b"RIFF", "test-tts-model"
+    async def unexpected_speech(*args, **kwargs):
+        raise AssertionError("Voice-chat response must not wait for TTS synthesis.")
 
     async def fake_interaction(api_key, body, models, timeout=20):
         calls.append(body)
@@ -143,13 +141,13 @@ def test_voice_chat_returns_server_generated_speech_with_answer(monkeypatch):
                 "type": "model_output",
                 "content": [{
                     "type": "text",
-                    "text": "TRANSCRIPT: What is a star?\nANSWER: A star is a huge ball of hot glowing gas."
+                    "text": "TRANSCRIPT: What is a star?\\nANSWER: A star is a huge ball of hot glowing gas."
                 }]
             }]
         }, "test-text-model"
 
     monkeypatch.setattr(main, "gemini_interaction_with_fallback", fake_interaction)
-    monkeypatch.setattr(main, "synthesize_speech", fake_speech)
+    monkeypatch.setattr(main, "synthesize_speech", unexpected_speech)
     response = client.post(
         "/api/v1/voice-chat",
         headers=INTERNAL,
@@ -165,8 +163,8 @@ def test_voice_chat_returns_server_generated_speech_with_answer(monkeypatch):
     body = response.json()
     assert body["transcript"] == "What is a star?"
     assert body["answer"] == "A star is a huge ball of hot glowing gas."
-    assert body["audioBase64"] == "UklGRg=="
-    assert body["speechModel"] == "test-tts-model"
+    assert body["audioBase64"] == ""
+    assert body["speechModel"] == "deferred"
     assert body["mimeType"] == "audio/wav"
     assert len(calls) == 1
     assert calls[0]["input"][1]["type"] == "audio"
