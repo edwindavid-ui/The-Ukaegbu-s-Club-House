@@ -106,3 +106,16 @@ html,body,.lh-app-shell{background:var(--lh-paper);color:var(--lh-ink)}
 
 .nc-auth-story-image{transition:transform .5s var(--lh-ease),box-shadow .5s var(--lh-ease);transform-origin:center}.nc-auth-story-image:hover{transform:translateY(-5px) scale(1.008);box-shadow:0 30px 70px rgba(8,30,32,.3)}
 .nc-entry-orbit{transition:transform .35s var(--lh-ease),border-color .35s ease}.nc-entry-orbit:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.48)}.nc-entry-orbit:active,.nc-auth-story-image:active{transform:scale(.99)}
+
+/* Apply the accessible palette consistently to age selection and learning portals. */
+.lh-age-card{border-radius:22px!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 22px 56px rgba(19,47,48,.16)!important;transition:transform .38s var(--lh-ease),box-shadow .38s var(--lh-ease)!important}
+.lh-age-card.is-explorer{background:linear-gradient(145deg,#236b63 0%,#174b48 62%,#123c3b 100%)!important;color:#fff!important}
+.lh-age-card.is-innovator{background:linear-gradient(145deg,#426b9b 0%,#2d4f78 62%,#1d3858 100%)!important;color:#fff!important}
+.lh-age-number{color:rgba(255,255,255,.82)!important}.lh-age-card:hover{transform:translateY(-6px)!important;box-shadow:0 30px 68px rgba(19,47,48,.22)!important}
+.lh-age-art{background:radial-gradient(ellipse at 50% 90%,rgba(220,239,231,.24),transparent 58%),linear-gradient(145deg,rgba(255,255,255,.08),transparent 64%)!important}
+.lh-age-art::before{border:1px solid rgba(223,242,234,.44)!important;border-radius:16px!important;background:repeating-linear-gradient(0deg,rgba(223,242,234,.18) 0 1px,transparent 1px 18px),linear-gradient(135deg,rgba(255,255,255,.14),rgba(11,37,39,.28))!important;box-shadow:12px 14px 0 -8px rgba(7,31,33,.25),23px 24px 0 -15px rgba(220,239,231,.2)!important}
+.lh-age-art::after{border-radius:14px!important;background:linear-gradient(145deg,#e3f0e9,#a6cfc0)!important;box-shadow:0 18px 30px rgba(8,33,35,.18)!important}
+.lh-app-shell[data-age-band] .lh-portal.is-library{background:linear-gradient(145deg,#e5f0eb,#d3e6dd)!important;color:#173b3a!important}
+.lh-app-shell[data-age-band] .lh-portal.is-games{background:linear-gradient(145deg,#e6edf7,#d4e2f0)!important;color:#203d5b!important}
+.lh-app-shell[data-age-band] .lh-portal.is-guide{background:linear-gradient(145deg,#edf2ef,#dfe9e4)!important;color:#243e40!important}
+.lh-portal h3,.lh-portal strong{color:inherit!important}.lh-portal p,.lh-portal small{color:inherit!important;opacity:.82}
