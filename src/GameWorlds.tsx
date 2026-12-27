@@ -60,11 +60,14 @@ function applyOpponentMove(positionFen:string,move:string){
 }
 function askOpponent(position:Chess){
   const depth=ageBand==='9–12'?4:2;
+  // If the worker stalls, use a deliberately shallower main-thread fallback so
+  // recovery never freezes the learner's board while preserving the full worker search.
+  const fallbackDepth=ageBand==='9–12'?2:1;
   const requestId=++opponentRequestRef.current;
   const positionFen=position.fen();
   const fallback=()=>window.setTimeout(()=>{
     if(requestId!==opponentRequestRef.current)return;
-    try{applyOpponentMove(positionFen,chooseLocalMove(new Chess(positionFen),depth))}
+    try{applyOpponentMove(positionFen,chooseLocalMove(new Chess(positionFen),fallbackDepth))}
     catch{setOpponentThinking(false);setMessage('The chess opponent is temporarily unavailable. Your game is safe.')}
   },0);
   try{
