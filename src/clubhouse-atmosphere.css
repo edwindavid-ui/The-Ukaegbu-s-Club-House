@@ -295,3 +295,12 @@ html[data-clubhouse-theme="dark"] :focus-visible{outline-color:#a8caff}
 .lh-onboarding-brand,.lh-topbar{position:relative;z-index:40}
 .lh-feedback-controls,.lh-appearance-control{position:relative;z-index:45}
 .lh-appearance-popover{z-index:46}
+
+
+/* The 3D age-selection scene is decorative: it must never cover the settings popover or age cards.
+   Parallax is driven from the window pointer stream, so the canvas itself can stay hit-test transparent. */
+.lh-onboarding-brand{position:relative;z-index:30}
+.lh-onboarding-brand .lh-feedback-controls{position:relative;z-index:40}
+.lh-onboarding-brand .lh-appearance-control{position:relative;z-index:41}
+.lh-onboarding-brand .lh-appearance-popover{z-index:200}
+.nc-entry-3d-landing{pointer-events:none}
