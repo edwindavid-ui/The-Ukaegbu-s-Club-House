@@ -9,7 +9,8 @@
     "dev": "vite --host 0.0.0.0",
     "preview": "vite preview --host 0.0.0.0",
     "eval:tutor": "node scripts/tutor-eval.mjs",
-    "check:tutor-eval": "node --check scripts/tutor-eval.mjs"
+    "check:tutor-eval": "node --check scripts/tutor-eval.mjs",
+    "check:nigeria-map": "node scripts/check-nigeria-map-data.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",
