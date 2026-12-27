@@ -153,7 +153,7 @@ export default function ChatDock({ ageBand, context }: Props) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "The guide is having trouble connecting. Please try again.");
-      setMessages([...next, { role: "assistant", content: data.answer || "I couldn't make an answer just yet. Try asking another way." }]);
+      setMessages([...next, { role: "assistant", content: data.answer || "I could not make an answer just yet. Try asking another way.", latencyMs: Number.isFinite(data.latencyMs) ? data.latencyMs : Math.round(performance.now() - requestStartedAt) }]);
       setJustSent(true); window.setTimeout(() => setJustSent(false), 1300);
     } catch (err) {
       setMessages(next); setError(err instanceof Error ? err.message : "Connection problem. Please try again.");
