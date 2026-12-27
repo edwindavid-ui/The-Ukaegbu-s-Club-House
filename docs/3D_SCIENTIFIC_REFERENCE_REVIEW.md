@@ -55,10 +55,10 @@ References:
 - OpenStax, [Concepts of Biology: Circulatory and Respiratory Systems](https://openstax.org/books/concepts-biology/pages/16-3-circulatory-and-respiratory-systems)
 
 Findings:
-- The current `HeartModel` is a stylised two-lobed heart icon, not an anatomical cross-section. It does not show the four chambers, septum, valves, major vessels or the pulmonary/systemic routes.
+- The heart icon has now been replaced with a labelled four-chamber schematic: right/left atria above right/left ventricles, a central septum cue and colour-coded sides. The diagram is intentionally schematic and does not depict detailed valves, vessel connections or pulmonary/systemic circulation.
 - The current label “HEART · BLOOD · BODY” is too broad for what is actually drawn and could imply that the icon teaches circulation.
 - Correct teaching facts: the human heart has two atria and two ventricles; the right side sends oxygen-poor blood to the lungs; the left side sends oxygen-rich blood to the body; valves support one-way flow.
-- **Disposition: visual is not approved as an anatomy diagram.** It may only be used as a decorative heart icon until replaced by a four-chamber, labelled schematic with directional pulmonary and systemic flow. Do not use it to assess chamber identification or blood-flow order.
+- **Disposition: limited chamber-recognition aid only.** The new schematic may support identifying the four chambers, but it is not an anatomically complete cross-section and must not be used to assess blood-flow order or clinical anatomy.
 
 ### Ecosystems — food-web model
 
@@ -112,3 +112,8 @@ Findings:
 ## Release-gate consequence
 
 These five reviews are now documented with authoritative source alignment and explicit limitations. They are **not all scientifically validated models**: anatomy and Nigerian geography require replacement geometry; ecosystems needs a true branching web and a correctly represented decomposer pathway; circuits needs a visible switch/path; forces must remain explicitly qualitative until force vectors and assumptions are represented. The UI and lesson copy must not describe any of these scenes as accurate simulation or certified anatomy/map content.
+
+
+### Follow-up implementation note — 2026-12-27
+- Anatomy geometry has been upgraded from a decorative heart silhouette to a labelled four-chamber schematic with right/left colour coding and a central septum cue. The labels are chamber names, not a claim of anatomical scale or full circulation modelling.
+- The remaining priority model geometry work is still open: true branched food web with detritus pathway; sourced Nigerian map geometry; visible circuit switch contacts and open gap; and force-vector teaching with stated assumptions. The model notes continue to disclose these limitations.
