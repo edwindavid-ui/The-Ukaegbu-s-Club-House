@@ -249,6 +249,7 @@ async def gemini_with_fallback(
     body: dict[str, Any],
     models: list[str],
     timeout: float = 10,
+    retry_same_model_enabled: bool = True,
 ) -> tuple[dict[str, Any], str]:
     last_error: HTTPException | None = None
     for model_index, model in enumerate(dict.fromkeys(models)):
@@ -270,7 +271,7 @@ async def gemini_with_fallback(
             retry_same_model = exc.status_code in (502, 503, 504) and (
                 "transport error" not in detail or transport_abort
             )
-            if retry_same_model:
+            if retry_same_model and retry_same_model_enabled:
                 delay = 1.2 if exc.status_code == 429 else (0.35 if transport_abort else 0.55)
                 await asyncio.sleep(delay)
                 retry_timeout = min(model_timeout, 12) if transport_abort else model_timeout
@@ -537,7 +538,8 @@ async def tutor(data: TutorRequest, request: Request):
             },
         },
         TEXT_FALLBACK_MODELS,
-        timeout=22,
+        timeout=9,
+        retry_same_model_enabled=False,
     )
     answer = response_text(payload)
     if not answer:
