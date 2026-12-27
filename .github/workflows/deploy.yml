@@ -188,6 +188,16 @@ jobs:
           test "$tutor_status" = "200"
           node -e 'const t=require("/tmp/tutor.json"); if (!t.answer || t.provider !== "Google Gemini") { console.error(t); process.exit(1); } console.log("Gemini tutor request passed:", t.model);'
 
+          tutor_followup_status=$(curl -sS --max-time 60 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/tutor" \
+            -H "Content-Type: application/json" \
+            -H "X-Clubhouse-Session: ci-${GITHUB_RUN_ID}" \
+            -d '{"question":"Does heat make it happen faster?","ageBand":"explorers","history":[{"role":"user","content":"What is evaporation?"},{"role":"assistant","content":"Evaporation is liquid water changing into water vapour."}],"context":{"pageLabel":"Water cycle","lessonTitle":"The great water journey"}}' \
+            -o /tmp/tutor-followup.json)
+          echo "Tutor follow-up HTTP status: $tutor_followup_status"
+          cat /tmp/tutor-followup.json
+          test "$tutor_followup_status" = "200"
+          node -e 'const t=require("/tmp/tutor-followup.json"); const a=String(t.answer||"").toLowerCase(); if (!a || !/(heat|hot|temperature|warm)/.test(a)) { console.error("Tutor follow-up lost the evaporation/heat context:",t); process.exit(1); } console.log("Gemini multi-turn follow-up passed:",t.model);'
+
           voice_status=$(curl -sS --max-time 85 -D /tmp/voice-headers -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/voice" \
             -H "Content-Type: application/json" \
             -H "X-Clubhouse-Session: ci-${GITHUB_RUN_ID}" \
