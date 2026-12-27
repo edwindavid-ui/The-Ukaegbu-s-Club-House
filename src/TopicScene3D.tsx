@@ -428,7 +428,8 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const [plantSunlight, setPlantSunlight] = useState(true);
   const [rainEnabled, setRainEnabled] = useState(true);
   const [highFriction, setHighFriction] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);\n  const [lowPower, setLowPower] = useState(() => typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4));
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [lowPower, setLowPower] = useState(() => typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4));
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
@@ -443,7 +444,13 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
     setHighFriction(false);
   }, [lessonId]);
   const modelStage = isCircuit ? (switchOpen ? 1 : 0) : active;
-  useEffect(() => {\n    const media = window.matchMedia("(max-width: 760px)");\n    const update = () => setLowPower(media.matches || (navigator.hardwareConcurrency || 4) <= 4);\n    media.addEventListener?.("change", update);\n    return () => media.removeEventListener?.("change", update);\n  }, []);\n  return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 760px)");
+    const update = () => setLowPower(media.matches || (navigator.hardwareConcurrency || 4) <= 4);
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, []);
+  return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
     <div className="lh-topic-model-heading"><div><span>INTERACTIVE MODEL / 3D</span><h3>{ageBand==="explorers"?"Turn the model and discover":"Inspect the system in three dimensions"}</h3></div><span>DRAG · ROTATE · ZOOM</span></div>
     <div className="lh-topic-canvas">
       <Canvas shadows={!lowPower} frameloop={reducedMotion ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={lowPower ? [1,1.12] : [1,1.5]} gl={{antialias:!lowPower,alpha:true,powerPreference:"high-performance"}}>
