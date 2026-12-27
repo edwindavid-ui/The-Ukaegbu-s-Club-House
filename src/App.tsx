@@ -23,6 +23,7 @@ import "./clubhouse-motion-overhaul.css";
 import "./lenis-clubhouse.css";
 import "./clubhouse-rebuild.css";
 import "./entry-editorial.css";
+import "./phase-seven-live-motion.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask" | "parent";
@@ -353,6 +354,53 @@ export default function App() {
   },[]);
 
   useEffect(()=>{
+    const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer=window.matchMedia("(pointer: fine)").matches;
+    const revealTargets=Array.from(document.querySelectorAll<HTMLElement>(".lh-home-hero,.lh-progress-strip,.lh-section-block,.lh-portal,.lh-page > *"));
+    if(!reduceMotion && "IntersectionObserver" in window){
+      const observer=new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          if(entry.isIntersecting){entry.target.classList.add("lh-motion-visible");observer.unobserve(entry.target);}
+        }
+      },{threshold:0.12,rootMargin:"0px 0px -6% 0px"});
+      revealTargets.forEach((element,index)=>{element.classList.add("lh-motion-reveal");element.style.setProperty("--lh-reveal-order",String(Math.min(index,8)));observer.observe(element);});
+      if(revealTargets.length) requestAnimationFrame(()=>{for(const element of revealTargets){if(element.getBoundingClientRect().top<window.innerHeight*.92)element.classList.add("lh-motion-visible");}});
+      if(!finePointer){
+        return ()=>observer.disconnect();
+      }
+      const heroes=Array.from(document.querySelectorAll<HTMLElement>(".lh-home-hero"));
+      const cleanups:(()=>void)[]=[];
+      heroes.forEach(hero=>{
+        let frame=0;
+        const move=(event:PointerEvent)=>{
+          cancelAnimationFrame(frame);
+          frame=requestAnimationFrame(()=>{
+            const rect=hero.getBoundingClientRect();
+            const x=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;
+            const y=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;
+            hero.style.setProperty("--lh-pointer-x",x.toFixed(3));
+            hero.style.setProperty("--lh-pointer-y",y.toFixed(3));
+          });
+        };
+        const reset=()=>{cancelAnimationFrame(frame);hero.style.setProperty("--lh-pointer-x","0");hero.style.setProperty("--lh-pointer-y","0");};
+        hero.addEventListener("pointermove",move,{passive:true});hero.addEventListener("pointerleave",reset,{passive:true});
+        cleanups.push(()=>{cancelAnimationFrame(frame);hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerleave",reset);});
+      });
+      return ()=>{observer.disconnect();cleanups.forEach(cleanup=>cleanup());};
+    }
+    if(!reduceMotion && finePointer){
+      const heroes=Array.from(document.querySelectorAll<HTMLElement>(".lh-home-hero"));
+      const cleanups:(()=>void)[]=[];
+      heroes.forEach(hero=>{
+        const move=(event:PointerEvent)=>{const rect=hero.getBoundingClientRect();hero.style.setProperty("--lh-pointer-x",(((event.clientX-rect.left)/Math.max(1,rect.width)-.5)).toFixed(3));hero.style.setProperty("--lh-pointer-y",(((event.clientY-rect.top)/Math.max(1,rect.height)-.5)).toFixed(3));};
+        const reset=()=>{hero.style.setProperty("--lh-pointer-x","0");hero.style.setProperty("--lh-pointer-y","0");};
+        hero.addEventListener("pointermove",move,{passive:true});hero.addEventListener("pointerleave",reset,{passive:true});cleanups.push(()=>{hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerleave",reset);});
+      });
+      return ()=>cleanups.forEach(cleanup=>cleanup());
+    }
+  },[ageBand,page,selected]);
+
+  useEffect(()=>{
     if(!authenticated)return;
     let active=true;
     setProgressLoading(true);
@@ -494,7 +542,7 @@ export default function App() {
     <header className="lh-topbar">
       <button data-feedback="tap" type="button" className="lh-brand" onClick={()=>navigate("home")} aria-label="The Ukaegbu's Club House home"><span className="lh-brand-symbol">U.</span><span className="lh-brand-type"><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span></button>
       <div className="lh-topbar-center"><span className="lh-status-dot"/><span>AN OPEN WORLD OF LEARNING</span></div>
-      <div className="lh-topbar-actions"><FeedbackControls/><button data-feedback="tap" type="button" className="lh-age-pill" onClick={()=>{setAgeBand(null);setSelected(null);setPage("home");}}>{currentLabel}<span>⌄</span></button><button data-feedback="tap" type="button" className="lh-account-button" onClick={()=>setAccountOpen(true)} aria-label="Open parent account">Parent account <span>↗</span></button></div>
+      <div className="lh-topbar-actions"><FeedbackControls/><button data-feedback="tap" type="button" className="lh-age-pill" onClick={()=>{setAgeBand(null);setSelected(null);setPage("home");}}>{currentLabel}<span>⌄</span></button><button data-feedback="tap" type="button" className={"lh-account-button"+(authenticated?" is-authenticated":"")} onClick={()=>setAccountOpen(true)} aria-label={authenticated?"Open parent account":"Sign in to parent account"}><span className="lh-account-avatar" aria-hidden="true">P</span><span className="lh-account-label">{authenticated?"Parent account":"Parent sign in"}</span><span className="lh-account-arrow" aria-hidden="true">↗</span></button></div>
     </header>
     <main className="lh-main" id="lh-main">
       {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="parent"?
