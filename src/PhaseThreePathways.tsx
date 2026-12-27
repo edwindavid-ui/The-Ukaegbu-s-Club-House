@@ -15,6 +15,24 @@ const pathways: Record<AgeBand, Pathway[]> = {
   ]
 };
 
+function moveProjectCard(event: React.PointerEvent<HTMLElement>) {
+  if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const card = event.currentTarget;
+  const rect = card.getBoundingClientRect();
+  const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+  const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+  card.style.setProperty("--project-tilt-x", ((0.5 - y) * 2.8).toFixed(2) + "deg");
+  card.style.setProperty("--project-tilt-y", ((x - 0.5) * 3.4).toFixed(2) + "deg");
+  card.style.setProperty("--project-image-x", ((x - 0.5) * -8).toFixed(2) + "px");
+  card.style.setProperty("--project-image-y", ((y - 0.5) * -6).toFixed(2) + "px");
+}
+function resetProjectCard(event: React.PointerEvent<HTMLElement>) {
+  const card = event.currentTarget;
+  card.style.setProperty("--project-tilt-x", "0deg");
+  card.style.setProperty("--project-tilt-y", "0deg");
+  card.style.setProperty("--project-image-x", "0px");
+  card.style.setProperty("--project-image-y", "0px");
+}
 export default function PhaseThreePathways({ ageBand, completedProjects, onToggleProject }: { ageBand: AgeBand; completedProjects?: string[]; onToggleProject?: (id: string) => void }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const storageKey = "ukaegbu-phase-three-pathways-" + ageBand;
@@ -36,7 +54,7 @@ export default function PhaseThreePathways({ ageBand, completedProjects, onToggl
       <span className="nc-phase-three-count">{done.length}/{items.length}<small>PROJECTS</small></span>
     </div>
     <div className="nc-phase-three-grid">
-      {items.map((item,index)=><article className={"nc-phase-three-card" + (expanded===item.id?" is-expanded":"") + (done.includes(item.id)?" is-complete":"")} key={item.id}>
+      {items.map((item,index)=><article className={"nc-phase-three-card" + (expanded===item.id?" is-expanded":"") + (done.includes(item.id)?" is-complete":"")} key={item.id} onPointerMove={moveProjectCard} onPointerLeave={resetProjectCard} onBlur={resetProjectCard}>
         <div className="nc-phase-three-visual"><img src={item.image} alt="" loading="lazy" decoding="async" onError={event=>{event.currentTarget.style.display="none";}}/><span>{item.title}</span></div>
         <div className="nc-phase-three-card-top"><span>{String(index+1).padStart(2,"0")} / {item.label}</span><span className="nc-phase-three-status">{done.includes(item.id)?"COMPLETED":"GUIDED PROJECT"}</span></div>
         <h3>{item.title}</h3><p>{item.summary}</p>
