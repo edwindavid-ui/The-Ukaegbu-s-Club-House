@@ -500,3 +500,6 @@
   .nc-entry-3d-login::after { opacity: .025; background-size: 5px 5px; }
   .nc-auth-story-gallery img { mask-image: none; }
 }
+
+.nc-auth-story-image.nc-auth-story-3d::after { z-index: 2; }
+.nc-auth-story-image.nc-auth-story-3d .nc-entry-3d { position: relative; z-index: 3; }
