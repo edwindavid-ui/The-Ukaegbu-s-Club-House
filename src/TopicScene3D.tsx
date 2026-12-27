@@ -334,6 +334,61 @@ function CityModel({active}:{active:number}) {
   </group>;
 }
 
+
+function ClimateModel({active}:{active:number}) {
+  const waterline = active===0 ? -.72 : active===1 ? -.38 : active===2 ? -.08 : -.48;
+  return <group>
+    <mesh position={[0,-.88,0]}><boxGeometry args={[5,.16,3.5]}/><meshStandardMaterial color="#789b83"/></mesh>
+    <mesh position={[0,waterline,-.15]}><boxGeometry args={[4.8,.08,3.25]}/><meshStandardMaterial color="#438fba" transparent opacity={.72}/></mesh>
+    {[-1.5,-.45,.65,1.55].map((x,i)=><group key={i} position={[x,-.8,-.65+(i%2)*1.1]}>
+      <mesh position={[0,.42,0]}><boxGeometry args={[.62,.84,.62]}/><meshStandardMaterial color={active===0&&i===1?"#d78362":"#8a9db5"}/></mesh>
+      <mesh position={[0,.9,0]}><boxGeometry args={[.68,.12,.68]}/><meshStandardMaterial color="#d7d5c8"/></mesh>
+    </group>)}
+    {[-1.65,1.6].map((x,i)=><group key={i} position={[x,-.25,.9]}>
+      <mesh position={[0,.35,0]}><cylinderGeometry args={[.07,.1,.72,12]}/><meshStandardMaterial color="#795b42"/></mesh>
+      <mesh position={[0,.82,0]}><sphereGeometry args={[.42,20,16]}/><meshStandardMaterial color="#4c986c"/></mesh>
+    </group>)}
+    <mesh position={[0,.95,-.7]}><boxGeometry args={[1.65,.16,.28]}/><meshStandardMaterial color="#d6bd81"/></mesh>
+    <Html position={[0,1.55,0]} center distanceFactor={8}><span className="lh-scene-label">{["HEAVY RAIN · FLOOD RISK","DRAINAGE · MOVE WATER SAFELY","GREEN SPACES · ABSORB RUNOFF","RAISED BUILDINGS · REDUCE DAMAGE"][active%4]}</span></Html>
+  </group>;
+}
+function EvidenceModel({active}:{active:number}) {
+  return <group>
+    <mesh position={[0,-.72,0]}><boxGeometry args={[4.4,.22,2.3]}/><meshStandardMaterial color="#9b795e"/></mesh>
+    <mesh position={[-1.15,-.12,-.15]}><cylinderGeometry args={[.08,.12,.95,16]}/><meshStandardMaterial color="#aab9c4" metalness={.5}/></mesh>
+    <mesh position={[-1.15,.4,-.15]} rotation={[0,0,-.45]}><cylinderGeometry args={[.13,.18,.75,20]}/><meshStandardMaterial color="#3d7893" metalness={.35}/></mesh>
+    <mesh position={[-.82,.68,-.15]} rotation={[0,0,.4]}><cylinderGeometry args={[.11,.11,.42,20]}/><meshStandardMaterial color="#c5d7e2" transparent opacity={.75}/></mesh>
+    <mesh position={[-1.15,-.18,.3]}><boxGeometry args={[.82,.06,.6]}/><meshStandardMaterial color="#dce4e6"/></mesh>
+    {[-.35,.15,.65].map((x,i)=><group key={i} position={[x,-.12,.45]}>
+      <mesh><cylinderGeometry args={[.12,.12,.55,20]}/><meshStandardMaterial color="#b9dce6" transparent opacity={.58}/></mesh>
+      <mesh position={[0,-.17,0]}><cylinderGeometry args={[.1,.1,.08,20]}/><meshStandardMaterial color={["#72a6b8","#d18a63","#8aa979"][i]}/></mesh>
+    </group>)}
+    <group position={[1.25,-.05,-.15]}>
+      <mesh><boxGeometry args={[.68,.45,.55]}/><meshStandardMaterial color="#d9e0df" metalness={.2}/></mesh>
+      <mesh position={[0,.29,0]}><boxGeometry args={[.5,.08,.4]}/><meshStandardMaterial color="#536c73"/></mesh>
+      <Html position={[0,.58,.1]} center distanceFactor={8}><span className="lh-scene-label">MEASURE</span></Html>
+    </group>
+    <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{["OBSERVE CAREFULLY","RECORD WHAT YOU SEE","MEASURE AND COMPARE","DRAW A CONCLUSION"][active%4]}</span></Html>
+  </group>;
+}
+function PrivacyModel({active}:{active:number}) {
+  const labels=["PRIVATE DATA","SAFE CONNECTION","CHECK PERMISSIONS","THINK BEFORE SHARING"];
+  return <group>
+    <mesh position={[0,.12,0]}><icosahedronGeometry args={[.72,1]}/><meshStandardMaterial color="#5b8fc2" metalness={.18} roughness={.28}/></mesh>
+    <mesh position={[0,.05,.68]}><torusGeometry args={[.23,.055,12,32]}/><meshStandardMaterial color="#f2d477" metalness={.4}/></mesh>
+    <mesh position={[0,-.2,.7]}><boxGeometry args={[.42,.32,.12]}/><meshStandardMaterial color="#f2d477" metalness={.3}/></mesh>
+    {Array.from({length:4},(_,i)=>{
+      const a=i*Math.PI/2;
+      const x=Math.cos(a)*1.55, y=Math.sin(a)*.85;
+      return <group key={i}>
+        <mesh position={[x/2,y/2,0]} rotation={[0,0,Math.atan2(y,x)]}><boxGeometry args={[Math.hypot(x,y),.035,.035]}/><meshStandardMaterial color={active===i?"#e7bd63":"#6b9caa"}/></mesh>
+        <mesh position={[x,y,0]}><sphereGeometry args={[.22,20,16]}/><meshStandardMaterial color={active===i?"#e7bd63":"#477f8c"}/></mesh>
+      </group>;
+    })}
+    <Html position={[0,1.65,0]} center distanceFactor={8}><span className="lh-scene-label">{labels[active%4]} · DIGITAL SAFETY</span></Html>
+  </group>;
+}
+
 function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId:string;active:number;watered:boolean;sunlight:boolean;raining:boolean;highFriction:boolean}) {
   if(lessonId==="water"||lessonId==="weather") return <WaterModel active={active} raining={raining}/>;
   if(lessonId==="plants") return <PlantModel watered={watered} sunlight={sunlight}/>;
@@ -349,9 +404,12 @@ function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId
   if(lessonId==="measurement") return <MeasurementModel active={active}/>;
   if(lessonId==="money"||lessonId==="money-maths"||lessonId==="money-decisions"||lessonId==="creative-economics") return <MoneyModel active={active}/>;
   if(lessonId==="data-detectives") return <DataModel active={active}/>;
+  if(lessonId==="climate-resilience") return <ClimateModel active={active}/>;
+  if(lessonId==="evidence-lab") return <EvidenceModel active={active}/>;
+  if(lessonId==="digital-citizenship") return <PrivacyModel active={active}/>;
   if(lessonId==="systems-thinking") return <SystemsModel active={active}/>;
   if(lessonId==="city-planners") return <CityModel active={active}/>;
-  if(lessonId==="digital-citizenship"||lessonId==="engineering-design") return <CodingModel active={active}/>;
+  if(lessonId==="engineering-design") return <CodingModel active={active}/>;
   if(lessonId==="word-builders") return <ReadingModel active={active}/>;
   if(lessonId==="nigerian-ecosystems") return <FoodWebModel active={active}/>;
   if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;
@@ -361,8 +419,6 @@ function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId
   if(lessonId==="music"||lessonId==="movement"||lessonId==="sound-music") return <WaveModel active={active}/>;
   if(lessonId==="art") return <ArtModel active={active}/>;
   if(lessonId==="citizenship") return <HistoryModel active={active}/>;
-  if(lessonId==="climate-resilience") return <WaterModel active={active} raining={true}/>;
-  if(lessonId==="evidence-lab") return <MaterialsModel active={active}/>;
   return null;
 }
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
