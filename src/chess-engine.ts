@@ -9,8 +9,7 @@ function evaluateChess(position:Chess):number{
   if(position.isDraw())return 0;
   const board=position.board();
   const pawnFiles={w:Array(8).fill(0) as number[],b:Array(8).fill(0) as number[]};
-  const pawns:{r:number;c:number}[][];
-  const pawnSquares:{w:{r:number;c:number}[];b:{r:number;c:number[]}}={w:[],b:[]};
+  const pawnSquares:{w:{r:number;c:number}[];b:{r:number;c:number}[]}={w:[],b:[]};
   const bishops={w:0,b:0};
   const kings:{w:{r:number;c:number}|null;b:{r:number;c:number}|null}={w:null,b:null};
   const rooks:{color:'w'|'b';r:number;c:number}[]=[];
