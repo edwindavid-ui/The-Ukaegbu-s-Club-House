@@ -2,6 +2,7 @@ import React,{Component,type ErrorInfo,type ReactNode} from "react";
 import{createRoot}from"react-dom/client";
 import{MotionConfig}from"motion/react";
 import App from "./App";
+import "./living-clubhouse.css";
 class AppErrorBoundary extends Component<{children:ReactNode},{failed:boolean}>{
  state={failed:false};
  static getDerivedStateFromError(){return{failed:true}}

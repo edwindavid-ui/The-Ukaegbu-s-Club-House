@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import Core from "smooothy";
+import Core, { damp } from "smooothy";
 
 /**
  * Smooothy-powered track for the home learning portals.
@@ -13,22 +13,31 @@ export default function SmooothyTrack({ children }: { children: ReactNode }) {
     const element = trackRef.current;
     if (!element || element.children.length < 2) return;
 
+    let easedSpeed = 0;
     const slider = new Core(element, {
       infinite: false,
       snap: true,
-      variableWidth: false,
-      lerpFactor: 0.18,
-      dragSensitivity: 0.0045,
-      snapStrength: 0.14,
-      speedDecay: 0.86,
-      bounceLimit: 0.35,
+      variableWidth: true,
+      lerpFactor: 0.16,
+      dragSensitivity: 0.0038,
+      snapStrength: 0.12,
+      speedDecay: 0.88,
+      bounceLimit: 0.28,
       scrollInput: false,
       virtualScroll: {
-        mouseMultiplier: 0.5,
-        touchMultiplier: 1.5,
+        mouseMultiplier: 0.45,
+        touchMultiplier: 1.25,
         firefoxMultiplier: 30,
         useKeyboard: true,
         passive: true,
+      },
+      onUpdate: core => {
+        easedSpeed = damp(easedSpeed, core.speed, 5, core.deltaTime);
+        core.items.forEach((item, index) => {
+          const parallax = core.parallaxValues?.[index] ?? 0;
+          item.style.setProperty("--slide-parallax", (Math.max(-1, Math.min(1, parallax)) * 11).toFixed(2) + "px");
+          item.style.setProperty("--slide-velocity", Math.min(1, Math.abs(easedSpeed)).toFixed(3));
+        });
       },
     });
 
@@ -49,7 +58,7 @@ export default function SmooothyTrack({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="lh-smooothy-viewport" aria-label="Explore learning destinations. Drag or swipe to move between cards.">
+    <div className="lh-smooothy-viewport" role="region" aria-roledescription="carousel" aria-label="Explore learning destinations. Drag, swipe or use the arrow keys to move between cards." tabIndex={0}>
       <div className="lh-portal-grid lh-smooothy-track" ref={trackRef}>
         {children}
       </div>
