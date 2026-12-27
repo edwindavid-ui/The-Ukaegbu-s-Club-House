@@ -303,3 +303,16 @@
   .lh-app-shell .nc-phase-three-skills{gap:6px;margin-top:10px}
   .lh-app-shell .nc-phase-three-skills>span{font-size:9px;padding:5px 8px}
 }
+
+
+/* Keep the primary navigation in document flow so it never covers lesson or hero content. */
+.lh-app-shell .lh-bottom-nav {
+  position:relative !important;
+  inset:auto !important;
+  transform:none !important;
+  margin:20px auto 14px;
+  width:min(720px,calc(100% - 36px));
+}
+@media(max-width:560px) {
+  .lh-app-shell .lh-bottom-nav { width:calc(100% - 18px); margin:16px auto 10px; }
+}
