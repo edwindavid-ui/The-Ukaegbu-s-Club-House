@@ -41,3 +41,5 @@ The supplied 18.4-second vertical Reel is a design-reference montage. It shows a
 The fork `edwindavid-ui/annnimate-old` is an Open SaaS/Wasp starter, not the Animata interaction collection. The MaxiBestOf MCP fork requires a MaxiBestOf Pro account and OAuth; the public palette gallery is used without relying on that paid MCP connection.
 
 The learning-universe SVG scene uses the actual `.lh-app-shell` root (not a stale `.nc-app` wrapper), so the orbit, node-card, label-contrast, and reduced-motion rules apply to the current app markup.
+
+On small screens the closed Guide launcher is an accessible 46px orb; the full label appears when opened, so it does not cover the learning artwork or bottom navigation.
