@@ -78,7 +78,7 @@ export default function GameWorlds({ageBand,onGuide}:{ageBand:'5–7'|'9–12';o
 useEffect(()=>{const sync=(event:Event)=>{const preferences=(event as CustomEvent<{sound?:boolean}>).detail;if(typeof preferences?.sound==='boolean')setSoundEnabled(preferences.sound)};window.addEventListener('clubhouse-feedback-preferences-change',sync);return()=>window.removeEventListener('clubhouse-feedback-preferences-change',sync)},[]);
 useEffect(()=>()=>{opponentRequestRef.current++;if(opponentTimeoutRef.current!==null)window.clearTimeout(opponentTimeoutRef.current);chessWorkerRef.current?.terminate();chessWorkerRef.current=null},[]);
 function toggleGameSound(){const next=!soundEnabled;setSoundEnabled(next);window.dispatchEvent(new CustomEvent('clubhouse-set-feedback-preference',{detail:{key:'sound',value:next}}))}
-function gameHaptic(kind:'tap'|'success'='tap'){if(kind==='success'&&soundEnabled)playGameChime('success');const target=document.querySelector<HTMLElement>('.world-canvas-wrap')??(document.activeElement instanceof HTMLElement?document.activeElement:null);window.dispatchEvent(new CustomEvent('clubhouse-feedback-action',{detail:{kind,target}}))}
+function gameHaptic(kind:'tap'|'success'='tap'){if(soundEnabled)playGameChime(kind==='success'?'success':'move');const target=document.querySelector<HTMLElement>('.world-canvas-wrap')??(document.activeElement instanceof HTMLElement?document.activeElement:null);window.dispatchEvent(new CustomEvent('clubhouse-feedback-action',{detail:{kind,target}}))}
 function selectRack(index:number){if(checkingWords)return;setActiveRack(index);gameHaptic('tap')}
 function enter(w:World){setAccessibleBoardOpen(false);setWorld(w);setMessage(w==='chess'?'White moves first. Select a piece, then a highlighted square.':w==='words'?'Choose one of your letter tiles, then place it on the board. Your first word crosses the centre.':'Roll the dice, travel through the city and decide which properties to buy.');}
 function stopOpponentWorker(){opponentRequestRef.current++;if(opponentTimeoutRef.current!==null){window.clearTimeout(opponentTimeoutRef.current);opponentTimeoutRef.current=null}chessWorkerRef.current?.terminate();chessWorkerRef.current=null;setOpponentThinking(false)}
@@ -92,7 +92,7 @@ function applyOpponentMove(positionFen:string,move:string){
     setMessage(reply.isCheckmate()?'Checkmate. The Club House Guide wins this round.':reply.isCheck()?'The Guide moved. Your king is in check.':'The Guide played '+move+'. Your turn.');
     setOpponentThinking(false);
     if(reply.isGameOver())gameHaptic('success');
-    else {if(soundEnabled)playGameChime('move');gameHaptic('tap')}
+    else {gameHaptic('tap')}
   }catch{
     setOpponentThinking(false);
     setMessage('The Guide returned an invalid move. Your board is unchanged; try again.');
@@ -139,7 +139,7 @@ function askOpponent(position:Chess){
     worker.postMessage({id:requestId,fen:positionFen,depth});
   }catch{chessWorkerRef.current?.terminate();chessWorkerRef.current=null;fallback()}
 }
-async function chessMove(s:Square){if(chess.isGameOver()||opponentThinking)return;if(!selected){if(chess.get(s)?.color===chess.turn()&&(chessMode==='local'||chess.turn()==='w'))setSelected(s);return}if(targets.includes(s)){const next=new Chess(fen);const played=next.move({from:selected,to:s,promotion:'q'});setMoveHistory(history=>[...history,played.san]);setFen(next.fen());setSelected(null);if(next.isGameOver()){gameHaptic('success');setMessage(next.isCheckmate()?'Checkmate. A brilliant game!':next.isDraw()?'The game is a draw.':'The game has ended.');return}if(soundEnabled)playGameChime('move');gameHaptic('tap');if(chessMode==='solo'&&next.turn()==='b'){setOpponentThinking(true);setMessage('The Club House Guide is choosing a legal move…');askOpponent(next)}else setMessage(next.isCheck()?'Check. The king is under attack.':`${next.turn()==='w'?'White':'Black'} to move.`)}else if(chess.get(s)?.color===chess.turn()&&(chessMode==='local'||chess.turn()==='w'))setSelected(s);else setSelected(null)}
+async function chessMove(s:Square){if(chess.isGameOver()||opponentThinking)return;if(!selected){if(chess.get(s)?.color===chess.turn()&&(chessMode==='local'||chess.turn()==='w'))setSelected(s);return}if(targets.includes(s)){const next=new Chess(fen);const played=next.move({from:selected,to:s,promotion:'q'});setMoveHistory(history=>[...history,played.san]);setFen(next.fen());setSelected(null);if(next.isGameOver()){gameHaptic('success');setMessage(next.isCheckmate()?'Checkmate. A brilliant game!':next.isDraw()?'The game is a draw.':'The game has ended.');return}gameHaptic('tap');if(chessMode==='solo'&&next.turn()==='b'){setOpponentThinking(true);setMessage('The Club House Guide is choosing a legal move…');askOpponent(next)}else setMessage(next.isCheck()?'Check. The king is under attack.':`${next.turn()==='w'?'White':'Black'} to move.`)}else if(chess.get(s)?.color===chess.turn()&&(chessMode==='local'||chess.turn()==='w'))setSelected(s);else setSelected(null)}
 function placeTile(r:number,c:number){
   if(checkingWords)return;
   if(activeRack===null){setMessage('Select a letter tile from your rack first.');return}
@@ -161,7 +161,7 @@ function placeTile(r:number,c:number){
   const placed={r,c,l:letter};
   const next=[...tiles,placed];
   setTiles(next);setTurnTiles(old=>[...old,placed]);setLastPlaced({r,c});setRack(old=>old.map((v,i)=>i===activeRack?'':v));
-  setPendingScore(s=>s+(VALUES[letter]||1));if(soundEnabled)playGameChime('move');gameHaptic('tap');setActiveRack(null);
+  setPendingScore(s=>s+(VALUES[letter]||1));gameHaptic('tap');setActiveRack(null);
   setMessage(letter+' placed. Build a connected word in a row or column, then check it.');
 }
 function undoLastTile(){
@@ -177,7 +177,7 @@ function undoLastTile(){
   setPendingScore(value=>Math.max(0,value-points));
   const previousNew=remainingTurn[remainingTurn.length-1];
   setLastPlaced(previousNew?{r:previousNew.r,c:previousNew.c}:null);
-  setMessage('The last letter was removed and returned to your rack.');if(soundEnabled)playGameChime('move');gameHaptic('tap')
+  setMessage('The last letter was removed and returned to your rack.');gameHaptic('tap')
 }
 async function checkWorkshopWord(){
   if(checkingWords)return;
@@ -245,7 +245,7 @@ function roll(){
     outcome+=' The bank covered the ₦'+shortfall.toLocaleString()+' shortfall as a loan.';
   }
   setPositions(next);setCash(money);setDice(d);
-  if(soundEnabled)playGameChime('roll');gameHaptic('tap');
+  gameHaptic('tap');
   setRollReady(false);setMessage(outcome.trim());
 }
 function saveMoney(){if(cash[turn]<100){setMessage('You need at least ₦100 available cash to save.');return}const next=[...cash];next[turn]-=100;const bank=[...savings];bank[turn]+=100;setCash(next);setSavings(bank);setMessage('₦100 moved into savings. Savings earn 2% interest at each turn.');gameHaptic('success')}

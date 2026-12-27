@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import Core, { damp } from "smooothy";
+import "./smooothy-mobile-fallback.css";
 
 /**
  * Smooothy-powered, touch-friendly carousel for related learning cards.
