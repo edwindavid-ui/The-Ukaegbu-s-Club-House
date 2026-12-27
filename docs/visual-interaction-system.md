@@ -2,7 +2,7 @@
 
 ## Source review
 
-The supplied 18.4-second vertical Reel is a design-reference montage. It shows a warm, image-led bookshelf hero ("Live beneath a crown of copper leaves"), an Urban Markers visual, and other showcase screens. It does not contain a continuous browser capture with a user scrolling or touching the pages, so exact gesture physics cannot be measured from the clip. The implementation translates the requested "alive" feeling into restrained pointer depth, scroll reveals, touch feedback, and layered imagery rather than pretending the Reel demonstrated a specific interaction.
+The supplied 18.4-second vertical Reel is a design-reference montage. It shows a warm, image-led bookshelf hero ("Live beneath a crown of copper leaves"), an Urban Markers visual, and other showcase screens. It does not contain a continuous browser capture with a user scrolling or touching the pages, so exact gesture physics cannot be measured from the clip. The implementation translates the requested "alive" feeling into restrained pointer depth, scroll reveals, touch feedback, layered imagery, and age-specific hero surfaces rather than pretending the Reel demonstrated a specific interaction.
 
 ## Visual direction
 
