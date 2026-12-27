@@ -5,6 +5,22 @@ const browser = await chromium.launch({ headless: true });
 const failures = [];
 await mkdir("artifacts/responsive", { recursive: true });
 
+// Capture the actual parent login surface separately from the authenticated learning journey.
+const loginPreview = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+const loginErrors = [];
+loginPreview.on("pageerror", error => loginErrors.push(error.stack || error.message));
+await loginPreview.route("**/api/auth/me", route => route.fulfill({
+  status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false }),
+}));
+await loginPreview.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 45000 });
+await loginPreview.locator(".nc-auth-fullpage").waitFor({ state: "visible", timeout: 15000 });
+await loginPreview.locator(".nc-entry-3d-login canvas").waitFor({ state: "attached", timeout: 15000 });
+await loginPreview.waitForTimeout(900);
+await loginPreview.screenshot({ path: "artifacts/responsive/login-desktop.png", fullPage: true });
+if (loginErrors.length) failures.push("login: browser errors: " + loginErrors.join("; "));
+await loginPreview.close();
+
+
 async function settleFullPage(page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const viewport = page.viewportSize()?.height || 900;
@@ -57,10 +73,14 @@ for (const viewport of [
 
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 45000 });
   await page.locator(".lh-age-card").first().waitFor({ state: "visible", timeout: 15000 });
+  await page.locator(".nc-entry-3d-landing canvas").waitFor({ state: "attached", timeout: 15000 });
+  await page.waitForTimeout(650);
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-age-landing.png`, fullPage: true });
   await page.locator(".lh-feedback-controls").getByRole("button", { name: "Appearance settings" }).waitFor({ state: "visible" });
   await page.locator(".lh-age-card").nth(0).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
+  await page.locator(".nc-entry-3d-home canvas").waitFor({ state: "attached", timeout: 15000 });
   const accountButton = page.locator(".lh-account-button");
   if (await accountButton.locator(".lh-account-label").innerText() !== "Account") failures.push(`${viewport.name}: authenticated account control label is unclear`);
   await accountButton.click();
