@@ -415,6 +415,18 @@ export default function App() {
 
   useEffect(()=>{
     const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const main=document.querySelector<HTMLElement>(".lh-main");
+    if(!main)return;
+    main.classList.remove("lh-page-swap");
+    if(reduceMotion)return;
+    void main.offsetWidth;
+    main.classList.add("lh-page-swap");
+    const timer=window.setTimeout(()=>main.classList.remove("lh-page-swap"),620);
+    return()=>window.clearTimeout(timer);
+  },[page,selected]);
+
+  useEffect(()=>{
+    const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer=window.matchMedia("(pointer: fine)").matches;
     const revealTargets=Array.from(document.querySelectorAll<HTMLElement>(".lh-home-hero,.lh-progress-strip,.lh-section-block,.lh-portal,.lh-age-card,.nc-auth-story-image,.nc-entry-orbit,.lh-page > *"));
     if(!reduceMotion && "IntersectionObserver" in window){
