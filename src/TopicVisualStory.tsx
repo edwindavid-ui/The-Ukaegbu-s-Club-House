@@ -141,14 +141,14 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
         </aside>
       </div>
 
-      <TopicScene3D lessonId={lessonId} active={active} ageBand={ageBand} />
-
       <div className="lh-visual-question">
         <span>{ageBand === "explorers" ? "NOTICE & WONDER" : "ANALYSE & EXPLAIN"}</span>
         <p>{ageBand === "explorers"
           ? "What detail stands out? Describe what you notice, then ask one question about it."
           : "What evidence in this scene supports the explanation? Predict what would change if one part of the process were different."}</p>
       </div>
+
+      <TopicScene3D lessonId={lessonId} active={active} ageBand={ageBand} />
     </section>
   );
 }
