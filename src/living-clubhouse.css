@@ -672,3 +672,149 @@ html.lenis,html.lenis body{height:auto}
 @keyframes lh-scene-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.world-scene-loading:before{animation:none}}
 @media(max-width:680px){.nc-entry-orbits{grid-template-columns:1fr 1fr}.nc-entry-orbit{min-height:102px;padding:10px}.nc-entry-orbit strong{font-size:14px}.nc-auth-profile button{margin-left:0}.world-property-list{max-height:190px}}
+
+
+/* Final visual-consistency pass: keep every destination inside one Club House palette. */
+:root{
+  --lh-white:var(--lh-surface);
+  --lh-game-ink:#241a17;
+  --lh-game-paper:#fff8f1;
+  --lh-game-line:#ddc8b8;
+  --lh-game-red:#7a251e;
+  --lh-game-copper:#b66a43;
+  --lh-game-teal:#205d5b;
+}
+.lh-app-shell :where(button,a,input,select,textarea){font-family:inherit}
+.lh-app-shell :where(button,a){-webkit-tap-highlight-color:transparent}
+.lh-app-shell :where(button:not(:disabled),a){touch-action:manipulation}
+.lh-app-shell :where(button:disabled){cursor:not-allowed}
+.lh-app-shell :where(.lh-page,.lh-home,.lh-parent-dashboard){min-width:0}
+.lh-app-shell :where(.lh-lesson-grid,.nc-phase-three-grid,.lh-parent-grid){align-items:stretch}
+.lh-app-shell :where(.lh-lesson-card,.nc-card,.nc-phase-three-card,.lh-parent-card){min-width:0}
+.lh-app-shell :where(.lh-lesson-card p,.nc-card p,.nc-phase-three-card p){overflow-wrap:anywhere}
+
+/* Bring the 3D game hub and every control into the warm red/copper/teal system. */
+.lh-app-shell .world-hub{color:var(--lh-ink)}
+.lh-app-shell .world-eyebrow{color:var(--lh-red)}
+.lh-app-shell .world-card{
+  border-color:var(--lh-line);
+  background:var(--lh-surface);
+  color:var(--lh-ink);
+  box-shadow:0 12px 35px rgba(58,30,23,.07);
+}
+.lh-app-shell .world-card:hover{
+  border-color:var(--lh-copper);
+  box-shadow:0 22px 48px rgba(58,30,23,.13);
+}
+.lh-app-shell .world-card-copy small{color:var(--lh-red)}
+.lh-app-shell .world-card-copy strong{color:var(--lh-ink)}
+.lh-app-shell .world-card-copy em{color:var(--lh-teal)}
+.lh-app-shell .world-toolbar :where(.world-back,.world-reset){
+  border-color:var(--lh-line-strong);
+  background:var(--lh-surface);
+  color:var(--lh-red);
+}
+.lh-app-shell .world-turn{color:var(--lh-muted)}
+.lh-app-shell .world-panel{
+  border-color:var(--lh-line);
+  background:var(--lh-surface);
+  color:var(--lh-ink);
+  box-shadow:0 14px 36px rgba(58,30,23,.07);
+}
+.lh-app-shell .world-message,.lh-app-shell .world-guide,
+.lh-app-shell .world-mini-chess,.lh-app-shell .world-mini-words,
+.lh-app-shell .world-city-forecast,.lh-app-shell .world-city-goals{
+  border-color:var(--lh-line);
+  background:var(--lh-surface-warm);
+  color:var(--lh-muted);
+}
+.lh-app-shell .world-message small,.lh-app-shell .world-section-label,
+.lh-app-shell .world-city-goal>small{color:var(--lh-red)}
+.lh-app-shell .world-message p,.lh-app-shell .world-city-goal>b{color:var(--lh-ink)}
+.lh-app-shell .world-stat-row{border-color:var(--lh-line);color:var(--lh-muted)}
+.lh-app-shell .world-stat-row b,.lh-app-shell .world-money b{color:var(--lh-red)}
+.lh-app-shell .world-action{
+  border:1px solid var(--lh-red);
+  background:var(--lh-red);
+  color:var(--lh-game-paper);
+}
+.lh-app-shell .world-action:hover{background:var(--lh-red-deep)}
+.lh-app-shell .world-action.secondary{
+  border-color:var(--lh-line-strong);
+  background:var(--lh-paper-deep);
+  color:var(--lh-red);
+}
+.lh-app-shell .world-mode-switch{border-color:var(--lh-line);background:var(--lh-paper-deep)}
+.lh-app-shell .world-mode-switch button{color:var(--lh-muted)}
+.lh-app-shell .world-mode-switch button.active{background:var(--lh-red);color:white}
+.lh-app-shell .world-rack button{
+  border-color:#b99b88;
+  background:linear-gradient(145deg,#fffdf9,#e7c9a8);
+  color:var(--lh-ink);
+  box-shadow:0 3px 0 #b99b88,0 7px 14px rgba(58,30,23,.12);
+}
+.lh-app-shell .world-rack button.active{outline:2px solid var(--lh-teal)}
+.lh-app-shell .world-property-list button{
+  border-color:var(--lh-line);
+  background:var(--lh-surface);
+  color:var(--lh-ink);
+}
+.lh-app-shell .world-property-list button[aria-pressed="true"]{
+  border-color:var(--lh-teal);
+  background:#e7efeb;
+}
+.lh-app-shell .world-city-goal-track span{background:linear-gradient(90deg,var(--lh-teal),#6f9b8b)}
+.lh-app-shell .world-canvas-wrap{
+  border-color:rgba(72,27,25,.28);
+  box-shadow:0 24px 65px rgba(58,30,23,.15);
+}
+.lh-app-shell .world-accessible summary{color:var(--lh-red)}
+.lh-app-shell .world-footnote{color:var(--lh-muted-2)}
+
+/* Visual investigations use copper highlights rather than the retired lime tokens. */
+.lh-app-shell :where(.lh-visual-index,.lh-topic-model-heading>div>span,.lh-experiment-controls>div>span){color:var(--lh-red)!important}
+.lh-app-shell :where(.lh-visual-caption span,.lh-visual-number,.lh-visual-step-list button:hover,.lh-visual-step-list button.is-active){color:#f2c7a5!important}
+.lh-app-shell .lh-visual-hotspot::before{border-color:rgba(242,199,165,.75)}
+.lh-app-shell .lh-visual-hotspot:hover,.lh-app-shell .lh-visual-hotspot.is-active{
+  border-color:#fff8f1;
+  background:var(--lh-red);
+  color:#fff8f1;
+}
+.lh-app-shell .lh-topic-model.is-advanced .lh-topic-model-heading>div>span{color:#f2c7a5!important}
+.lh-app-shell .lh-topic-model.is-advanced .lh-experiment-controls button{
+  border-color:#f2c7a5;
+  background:#f2c7a5;
+  color:#481b19;
+}
+.lh-app-shell .lh-experiment-controls button:hover{background:var(--lh-red);color:white}
+
+/* Keep motion meaningful, bounded and comfortable on touch devices. */
+@media(hover:hover) and (pointer:fine){
+  .lh-app-shell :where(.lh-portal,.lh-lesson-card,.nc-card,.nc-phase-three-card,.world-card){will-change:transform}
+}
+@media(max-width:760px){
+  .lh-app-shell .lh-main{width:min(100% - 32px,1360px)}
+  .lh-app-shell .lh-home-hero{grid-template-columns:1fr;min-height:0}
+  .lh-app-shell .lh-home-copy{padding:clamp(28px,8vw,48px)}
+  .lh-app-shell .lh-home-copy h1{font-size:clamp(48px,13vw,76px)}
+  .lh-app-shell .lh-home-art{min-height:300px;padding:20px}
+  .lh-app-shell .lh-progress-strip{grid-template-columns:1fr;gap:10px}
+  .lh-app-shell .lh-section-heading{align-items:flex-start}
+  .lh-app-shell .lh-lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lh-app-shell .world-play-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+  .lh-app-shell .lh-main{width:calc(100% - 28px);padding-top:22px}
+  .lh-app-shell .lh-topbar{grid-template-columns:1fr auto;gap:8px;padding-inline:14px}
+  .lh-app-shell .lh-topbar-center{display:none}
+  .lh-app-shell .lh-topbar-actions{gap:6px}
+  .lh-app-shell .lh-account-label,.lh-app-shell .lh-account-arrow{display:none}
+  .lh-app-shell .lh-age-pill{min-height:40px;padding-inline:10px}
+  .lh-app-shell .lh-lesson-grid{grid-template-columns:1fr}
+  .lh-app-shell .lh-bottom-nav{width:calc(100% - 22px);height:64px;bottom:calc(7px + env(safe-area-inset-bottom))}
+  .lh-app-shell .lh-footer{width:calc(100% - 28px);margin-bottom:104px}
+  .lh-app-shell .lh-home-hero{border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lh-app-shell :where(.lh-portal,.lh-lesson-card,.nc-card,.nc-phase-three-card,.world-card){will-change:auto!important;transition:none!important}
+}
