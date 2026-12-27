@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Float, Html } from "@react-three/drei";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Group, Mesh } from "three";
 
 type Props = { lessonId: string; active: number; ageBand: "explorers" | "innovators" };
@@ -183,15 +183,25 @@ function Model({lessonId,active}:{lessonId:string;active:number}) {
   return null;
 }
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
+  const isCircuit = lessonId === "electricity" || lessonId === "circuit";
+  const [switchOpen, setSwitchOpen] = useState(false);
+  useEffect(() => setSwitchOpen(false), [lessonId]);
+  const modelStage = isCircuit ? (switchOpen ? 1 : 0) : active;
   return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
     <div className="lh-topic-model-heading"><div><span>INTERACTIVE MODEL / 3D</span><h3>{ageBand==="explorers"?"Turn the model and discover":"Inspect the system in three dimensions"}</h3></div><span>DRAG · ROTATE · ZOOM</span></div>
     <div className="lh-topic-canvas">
       <Canvas camera={{position:[0,1.3,5.8],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}>
         <ambientLight intensity={1.15}/><directionalLight position={[4,5,4]} intensity={2.1}/><pointLight position={[-3,2,2]} intensity={1.1} color="#8fc8ff"/>
-        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={active}/></Float>
+        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage}/></Float>
         <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.08}/>
       </Canvas>
     </div>
+    {isCircuit && <div className="lh-experiment-controls" aria-label="Circuit experiment">
+      <div><span>TRY THE EXPERIMENT</span><b>{switchOpen ? "The switch is open. The bulb is off." : "The switch is closed. The bulb is glowing."}</b></div>
+      <button type="button" onClick={() => setSwitchOpen(value => !value)} aria-pressed={switchOpen}>
+        {switchOpen ? "Close the switch" : "Open the switch"}
+      </button>
+    </div>}
     <p className="lh-topic-model-note">{ageBand==="explorers"?"Use one finger to turn the model. What changes when you choose a different stage?":"Rotate the model to inspect its structure. Compare the components and explain how they interact."}</p>
   </section>;
 }
