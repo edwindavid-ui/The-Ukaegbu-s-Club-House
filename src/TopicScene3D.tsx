@@ -157,7 +157,18 @@ function Model({lessonId,active}:{lessonId:string;active:number}) {
   if(lessonId==="plants") return <PlantModel active={active}/>;
   if(lessonId==="space") return <SolarModel active={active}/>;
   if(lessonId==="electricity"||lessonId==="circuit") return <CircuitModel active={active}/>;
-  if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active}/>;\n  if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming") return <FoodWebModel active={active}/>;\n  if(lessonId==="materials") return <MaterialsModel active={active}/>;\n  if(lessonId==="fractions"||lessonId==="shapes"||lessonId==="measurement") return <FractionModel active={active}/>;\n  if(lessonId==="money") return <MoneyModel active={active}/>;\n  if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;\n  if(lessonId==="nigeria"||lessonId==="earth") return <GeographyModel active={active}/>;\n  if(lessonId==="history") return <HistoryModel active={active}/>;\n  if(lessonId==="health") return <HeartModel active={active}/>;\n  if(lessonId==="music"||lessonId==="movement") return <WaveModel active={active}/>;\n  if(lessonId==="art") return <ArtModel active={active}/>;\n  if(lessonId==="citizenship"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <HistoryModel active={active}/>;
+  if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active}/>;
+  if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming") return <FoodWebModel active={active}/>;
+  if(lessonId==="materials") return <MaterialsModel active={active}/>;
+  if(lessonId==="fractions"||lessonId==="shapes"||lessonId==="measurement") return <FractionModel active={active}/>;
+  if(lessonId==="money") return <MoneyModel active={active}/>;
+  if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;
+  if(lessonId==="nigeria"||lessonId==="earth") return <GeographyModel active={active}/>;
+  if(lessonId==="history") return <HistoryModel active={active}/>;
+  if(lessonId==="health") return <HeartModel active={active}/>;
+  if(lessonId==="music"||lessonId==="movement") return <WaveModel active={active}/>;
+  if(lessonId==="art") return <ArtModel active={active}/>;
+  if(lessonId==="citizenship"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <HistoryModel active={active}/>;
   return null;
 }
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
