@@ -60,3 +60,16 @@
 .lh-scene-label{display:block;width:max-content;max-width:260px;padding:7px 10px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:rgba(17,31,38,.76);color:white;font:800 8px/1.2 system-ui,sans-serif;letter-spacing:.09em;text-align:center;white-space:normal;backdrop-filter:blur(12px)}
 @media(max-width:560px){.lh-topic-model{padding:14px;border-radius:15px}.lh-topic-model-heading{align-items:flex-start;flex-direction:column;gap:7px}.lh-topic-canvas{height:290px}.lh-topic-model-heading>span{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.lh-topic-model *{animation:none!important;transition:none!important}}
+
+/* A real learner-controlled experiment, not a decorative animation. */
+.lh-experiment-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:15px 17px;border:1px solid var(--lh-line);border-radius:13px;background:rgba(255,255,255,.72)}
+.lh-experiment-controls>div{display:grid;gap:5px;min-width:0}
+.lh-experiment-controls>div>span{font-size:8px;font-weight:900;letter-spacing:.16em;color:var(--lh-lime-dark)}
+.lh-experiment-controls>div>b{font-size:12px;line-height:1.5;color:var(--lh-ink)}
+.lh-experiment-controls button{flex:0 0 auto;min-height:40px;padding:0 15px;border:1px solid var(--lh-ink);border-radius:999px;background:var(--lh-ink);color:white;font:750 10px/1 system-ui,sans-serif;cursor:pointer;transition:transform .2s,background .2s}
+.lh-experiment-controls button:hover{transform:translateY(-2px);background:#345b50}
+.lh-topic-model.is-advanced .lh-experiment-controls{border-color:rgba(216,243,106,.22);background:rgba(255,255,255,.06)}
+.lh-topic-model.is-advanced .lh-experiment-controls>div>b{color:#f5f7ff}
+.lh-topic-model.is-advanced .lh-experiment-controls button{border-color:#d8f36a;background:#d8f36a;color:#142039}
+@media(max-width:480px){.lh-experiment-controls{align-items:stretch;flex-direction:column}.lh-experiment-controls button{width:100%}}
+@media(prefers-reduced-motion:reduce){.lh-experiment-controls button{transition:none}}
