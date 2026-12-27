@@ -41,6 +41,14 @@ function LearningObject({ variant, ageBand, reducedMotion }: { variant: Variant;
 }
 
 export default function Entry3DScene({ variant, ageBand = "explorers" }: { variant: Variant; ageBand?: AgeBand }) {
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, []);
   const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4);
   return <div className={"nc-entry-3d nc-entry-3d-" + variant} role="img" aria-label="A softly floating three-dimensional open book with sculptural orbital rings, lit by an image-based studio environment.">
     <Canvas camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? [1,1.15] : [1,1.4]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
