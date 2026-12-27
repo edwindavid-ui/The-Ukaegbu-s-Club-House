@@ -266,3 +266,114 @@
 @media(prefers-reduced-motion:reduce) {
   .nc-dictionary-summary::after {transition:none}
 }
+
+
+/* Screenshot QA correction: hide the legacy decorative face/dots behind the real SVG owl. */
+.nc-guide-orb:has(svg)::after {
+  content:none !important;
+  display:none !important;
+}
+.nc-guide-head .nc-guide-orb {
+  position:relative;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border-radius:14px;
+  background:rgba(255,255,255,.72);
+}
+.nc-guide-head .nc-guide-orb svg {
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+/* Project instructions: use exactly one number, with a dedicated column and readable gap. */
+.nc-phase-three-detail > ol,
+.nc-phase-three-detail ol {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:16px !important;
+  margin:20px 0 26px !important;
+  padding:0 !important;
+  list-style:none !important;
+  list-style-type:none !important;
+  counter-reset:none !important;
+}
+.nc-phase-three-detail ol > li {
+  display:grid !important;
+  grid-template-columns:36px minmax(0,1fr) !important;
+  align-items:start !important;
+  column-gap:14px !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  list-style:none !important;
+  list-style-type:none !important;
+  line-height:1.58 !important;
+  overflow-wrap:anywhere;
+}
+.nc-phase-three-detail ol > li::marker {
+  content:"" !important;
+  font-size:0 !important;
+  display:none !important;
+}
+.nc-phase-three-step-number {
+  display:grid !important;
+  place-items:center !important;
+  width:34px !important;
+  height:34px !important;
+  margin:1px 0 0 !important;
+  flex:none;
+  font-variant-numeric:tabular-nums;
+}
+.nc-phase-three-step-copy {
+  display:block !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  line-height:1.58 !important;
+  overflow-wrap:anywhere;
+}
+.nc-phase-three-outcome {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  gap:5px !important;
+  margin:0 0 20px !important;
+  line-height:1.55 !important;
+}
+.nc-phase-three-outcome b {
+  display:block !important;
+  max-width:100%;
+  white-space:normal !important;
+  line-height:1.25 !important;
+}
+.nc-phase-three-outcome > span {
+  display:block !important;
+  min-width:0 !important;
+  max-width:68ch;
+  line-height:1.6 !important;
+}
+@media(max-width:560px) {
+  .nc-phase-three-detail ol { gap:18px !important; }
+  .nc-phase-three-detail ol > li {
+    grid-template-columns:32px minmax(0,1fr) !important;
+    column-gap:11px !important;
+    font-size:16px !important;
+  }
+  .nc-phase-three-step-number { width:30px !important;height:30px !important; }
+  .nc-phase-three-detail .nc-phase-three-guide,
+  .nc-phase-three-detail .nc-phase-three-done {
+    width:100%;
+    min-height:52px;
+    margin:6px 0 0 !important;
+    white-space:normal;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .nc-guide-head .nc-guide-orb,
+  .nc-phase-three-step-number { animation:none !important;transition:none !important; }
+}
