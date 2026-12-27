@@ -306,11 +306,11 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
   const lessonProgress=completed?100:step===steps.length&&choice===answer?100:Math.round(step/Math.max(1,steps.length+1)*100);
   return <article className="nc-lesson" data-age-band={ageBand}>
     <button className="nc-back" onClick={onBack}>← Back to discoveries</button>
-    <DictionaryLookup ageBand={ageBand}/>
     <p className="nc-eyebrow">{lesson.tag} · {ageBand==="explorers"?"AGES 5–7":"AGES 9–12"}</p><h1>{lesson.title}</h1><p className="nc-lead">{intro}</p>
     <div className="nc-lesson-progress" role="group" aria-label="Lesson progress"><div><span>{completed?"DISCOVERY COMPLETE":step===steps.length?"QUICK CHECK":"YOUR LEARNING JOURNEY"}</span><b>{lessonProgress}%</b></div><div className="nc-lesson-progress-track" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={lessonProgress}><span style={{width:lessonProgress+"%"}}/></div><small>{step<steps.length?`${step} of ${steps.length} chapters explored`:choice===answer?"Quick check passed":"Quick check"}</small></div>
-    <TopicReadAloud text={narration} ageBand={ageBand==="explorers"?"5–7":"9–12"}/>
     <Suspense fallback={<div className="nc-loading" role="status">Preparing the interactive 3D topic model…</div>}><TopicVisualStory lessonId={lesson.id} title={lesson.title} tag={lesson.tag} image={lesson.img} ageBand={ageBand} steps={steps}/></Suspense>
+    <TopicReadAloud text={narration} ageBand={ageBand==="explorers"?"5–7":"9–12"}/>
+    <DictionaryLookup ageBand={ageBand}/>
     <button className="nc-button nc-secondary nc-lesson-guide-cta" type="button" onClick={()=>window.dispatchEvent(new CustomEvent("clubhouse-prefill-question",{detail:`Help me understand ${lesson.title}. Give me one age-appropriate explanation and a fun fact.`}))}>Ask the Guide about this lesson</button>
     
     {funFacts[lesson.id]&&<aside className="nc-fun-fact"><span>ONE MORE THING</span><p>{funFacts[lesson.id]}</p></aside>}
