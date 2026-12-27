@@ -833,3 +833,62 @@ html.lenis,html.lenis body{height:auto}
   .nc-guide-dock.nc-guide-closed .nc-guide-orb{width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){.nc-guide-dock.nc-guide-closed .nc-guide-launch{transition:none}}
+
+
+/* The active navigation pill tracks the selected page, not only the first tab. */
+.lh-bottom-nav[data-active-index="0"]{--nav-index:0}
+.lh-bottom-nav[data-active-index="1"]{--nav-index:1}
+.lh-bottom-nav[data-active-index="2"]{--nav-index:2}
+.lh-bottom-nav[data-active-index="3"]{--nav-index:3}
+.lh-bottom-nav[data-active-index="4"]{--nav-index:4}
+
+/* Fine-grain page feedback: a moving highlight, measured reveals and scroll progress. */
+.lh-app-shell::before{
+  content:"";
+  position:fixed;
+  z-index:130;
+  top:0;left:0;
+  width:100%;height:2px;
+  background:linear-gradient(90deg,var(--lh-teal),var(--lh-red));
+  transform:scaleX(var(--lh-scroll-progress,0));
+  transform-origin:left center;
+  pointer-events:none;
+}
+.lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{
+  position:relative;
+  isolation:isolate;
+}
+.lh-lesson-card::after,.nc-phase-three-card::after,.lh-age-card::after,.world-card::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(250px circle at var(--surface-x,50%) var(--surface-y,50%),rgba(255,255,255,.38),transparent 72%);
+  mix-blend-mode:screen;
+  transition:opacity .25s ease;
+}
+.lh-lesson-card:hover::after,.nc-phase-three-card:hover::after,.lh-age-card:hover::after,.world-card:hover::after{opacity:.8}
+.lh-lesson-card,.nc-phase-three-card{animation:lh-card-arrive .58s cubic-bezier(.2,.75,.22,1) both}
+.lh-lesson-card:nth-child(2),.nc-phase-three-card:nth-child(2){animation-delay:45ms}
+.lh-lesson-card:nth-child(3),.nc-phase-three-card:nth-child(3){animation-delay:90ms}
+.lh-lesson-card:nth-child(4),.nc-phase-three-card:nth-child(4){animation-delay:135ms}
+.lh-lesson-card:nth-child(5),.nc-phase-three-card:nth-child(5){animation-delay:180ms}
+.lh-lesson-card:nth-child(6),.nc-phase-three-card:nth-child(6){animation-delay:225ms}
+@keyframes lh-card-arrive{
+  from{opacity:0;transform:translateY(16px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.nc-lesson{animation:lh-page-arrive .55s cubic-bezier(.2,.75,.22,1) both}
+.nc-lesson .nc-step-editorial{animation:lh-card-arrive .55s cubic-bezier(.2,.75,.22,1) both}
+.nc-lesson .nc-step-editorial:nth-of-type(2){animation-delay:35ms}
+.nc-lesson .nc-step-editorial:nth-of-type(3){animation-delay:70ms}
+.nc-lesson .nc-step-editorial:nth-of-type(4){animation-delay:105ms}
+@media(prefers-reduced-motion:reduce){
+  .lh-app-shell::before{display:none}
+  .lh-lesson-card,.nc-phase-three-card,.nc-lesson,.nc-lesson .nc-step-editorial{animation:none!important}
+  .lh-lesson-card::after,.nc-phase-three-card::after,.lh-age-card::after,.world-card::after{display:none}
+  .lh-bottom-nav::before{transition:none!important}
+}
