@@ -100,17 +100,16 @@ export default function FeedbackControls() {
   }
 
   return <div className="lh-feedback-controls" role="group" aria-label="Sound, touch and appearance settings">
-    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.sound} aria-label={preferences.sound ? "Sound on" : "Sound off"} title="Toggle sound" onClick={() => toggle("sound")}>
-      <span aria-hidden="true" className="lh-feedback-glyph">{preferences.sound ? "♪" : "∅"}</span>
-    </button>
-    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.haptics} onClick={event => toggle("haptics", event.currentTarget)} aria-label={preferences.haptics ? "Touch feedback on; vibration where supported" : "Touch feedback off"} title="Toggle touch feedback">
-      <span aria-hidden="true" className="lh-feedback-glyph">{preferences.haptics ? "⌁" : "—"}</span>
-    </button>
     <div className="lh-appearance-control">
       <button type="button" className="lh-feedback-toggle lh-appearance-trigger" aria-expanded={appearanceOpen} aria-controls="lh-appearance-popover" aria-label="Appearance settings" title="Change theme and icon style" onClick={() => setAppearanceOpen(value => !value)}>
         <span aria-hidden="true" className="lh-feedback-glyph">◐</span>
       </button>
       {appearanceOpen && <div className="lh-appearance-popover" id="lh-appearance-popover" role="group" aria-label="Appearance preferences">
+        <strong>Quick preferences</strong>
+        <div className="lh-feedback-preference-toggles">
+          <button type="button" className="lh-setting-toggle" data-feedback="none" aria-pressed={preferences.sound} onClick={() => toggle("sound")}><span>Sound</span><b>{preferences.sound ? "On" : "Off"}</b></button>
+          <button type="button" className="lh-setting-toggle" data-feedback="none" aria-pressed={preferences.haptics} onClick={event => toggle("haptics", event.currentTarget)}><span>Touch feedback</span><b>{preferences.haptics ? "On" : "Off"}</b></button>
+        </div>
         <label>Colour theme<select value={preferences.theme} onChange={event => setPreferences(current => ({...current,theme:event.target.value as FeedbackPreferences["theme"]}))}>
           <option value="warm">Warm paper</option><option value="meadow">Meadow</option><option value="lavender">Lavender</option>
         </select></label>
