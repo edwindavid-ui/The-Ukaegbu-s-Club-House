@@ -11,11 +11,6 @@ type Props = {
   steps?: ReadonlyArray<ReadonlyArray<string>>;
 };
 
-const HOTSPOTS = [
-  { x: 19, y: 34 }, { x: 43, y: 23 }, { x: 70, y: 39 },
-  { x: 35, y: 69 }, { x: 78, y: 72 }, { x: 55, y: 52 },
-];
-
 const FALLBACKS: Record<string, string> = {
   space: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1600&q=85",
   earth: "https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1600&q=85",
@@ -67,8 +62,8 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
   }
 
   const description = ageBand === "explorers"
-    ? "Look around the scene. Choose a marker to reveal what is happening."
-    : "Inspect the scene, compare the labelled stages and connect each process to the evidence.";
+    ? "Choose a stage to follow the idea, then turn the model below to explore it."
+    : "Move through the stages, inspect the model and connect each process to the evidence.";
 
   return (
     <section className="topic-visual-story lh-visual-story" aria-label={"Visual investigation for " + title}>
@@ -100,27 +95,11 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
           </div>
           <div className="lh-visual-image-shade" />
           <div className="lh-visual-grid" aria-hidden="true" />
-          {!imageFailed && visualSteps.map((step, index) => {
-            const point = HOTSPOTS[index % HOTSPOTS.length];
-            return (
-              <button
-                type="button"
-                key={step[0] + index}
-                className={"lh-visual-hotspot " + (active === index ? "is-active" : "")}
-                style={{ left: point.x + "%", top: point.y + "%" }}
-                onClick={() => setActive(index)}
-                aria-label={"Inspect " + step[0]}
-                aria-pressed={active === index}
-              >
-                <span>{String(index + 1).padStart(2, "0")}</span>
-              </button>
-            );
-          })}
           <div className="lh-visual-caption">
             <span>VISUAL FIELD NOTE</span>
             <b>{heading}</b>
           </div>
-          <span className="lh-visual-drag-note">MOVE TO EXPLORE <i>↗</i></span>
+          <span className="lh-visual-drag-note">REFERENCE IMAGE <i>↗</i></span>
         </div>
 
         <aside className="lh-visual-inspector" aria-live="polite">
