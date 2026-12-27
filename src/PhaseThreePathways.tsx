@@ -37,7 +37,8 @@ export default function PhaseThreePathways({ ageBand, completedProjects, onToggl
     </div>
     <div className="nc-phase-three-grid">
       {items.map((item,index)=><article className={"nc-phase-three-card" + (expanded===item.id?" is-expanded":"") + (done.includes(item.id)?" is-complete":"")} key={item.id}>
-        <div className="nc-phase-three-visual"><img src={item.image} alt="" loading="lazy" decoding="async"/><span>{item.title}</span></div>\n        <div className="nc-phase-three-card-top"><span>{String(index+1).padStart(2,"0")} / {item.label}</span><span className="nc-phase-three-status">{done.includes(item.id)?"COMPLETED":"GUIDED PROJECT"}</span></div>
+        <div className="nc-phase-three-visual"><img src={item.image} alt="" loading="lazy" decoding="async"/><span>{item.title}</span></div>
+        <div className="nc-phase-three-card-top"><span>{String(index+1).padStart(2,"0")} / {item.label}</span><span className="nc-phase-three-status">{done.includes(item.id)?"COMPLETED":"GUIDED PROJECT"}</span></div>
         <h3>{item.title}</h3><p>{item.summary}</p>
         <div className="nc-phase-three-skills">{item.skills.map(skill=><span key={skill}>{skill}</span>)}</div>
         <button className="nc-phase-three-expand" type="button" aria-expanded={expanded===item.id} onClick={()=>setExpanded(expanded===item.id?null:item.id)}>{expanded===item.id?"Close project":"Open project"} <span aria-hidden="true">{expanded===item.id?"−":"＋"}</span></button>
