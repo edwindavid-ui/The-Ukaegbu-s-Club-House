@@ -86,6 +86,6 @@ html,body,.lh-app-shell{background:var(--lh-paper);color:var(--lh-ink)}
  .nc-guide-dock.nc-guide-closed{right:12px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important}
  .nc-guide-panel-glass{max-height:calc(100svh - 158px - env(safe-area-inset-bottom))!important}
  .nc-guide-messages{max-height:min(29svh,230px)!important}
- .lh-motion-reveal{opacity:1;transform:none;transition:none}
 }
+.lh-home-hero:active .lh-home-art{transform:scale(.992)!important;transition:transform .18s ease-out}
 @media(prefers-reduced-motion:reduce){.lh-motion-reveal{opacity:1;transform:none;transition:none}.lh-home-art,.lh-home-hero::before,.lh-home-art canvas,.lh-home-art img,.lh-home-art video{transform:none!important;transition:none!important}}
