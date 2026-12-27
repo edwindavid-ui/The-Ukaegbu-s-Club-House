@@ -313,3 +313,5 @@
   .nc-entry-word { animation: none; transform: none; }
   .nc-entry-3d canvas { transition: none !important; }
 }
+
+.nc-entry-3d-login .nc-entry-3d-caption { left: 5%; top: 6%; bottom: auto; max-width: 40%; text-align: left; transform: none; }
