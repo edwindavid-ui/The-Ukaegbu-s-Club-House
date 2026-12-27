@@ -112,12 +112,12 @@ for (const viewport of [
   await prefsPanel.getByRole("button", { name: "Touch feedback On" }).click();
   feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
   if (feedbackPrefs.haptics !== false) failures.push(`${viewport.name}: touch-off preference was not persisted`);
+  await prefsPanel.getByRole("button", { name: "Touch feedback Off" }).click();
+  feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
   const touchToggle = prefsPanel.locator(".lh-feedback-preference-toggles button").nth(1);
   await page.waitForFunction(() => document.querySelector("#lh-appearance-popover .lh-feedback-preference-toggles button:nth-child(2)")?.classList.contains("lh-feedback-pulse"), null, { timeout: 1500 }).catch(() => {});
   const touchTogglePulse = await touchToggle.evaluate(element => element.classList.contains("lh-feedback-pulse"));
   if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
-  await prefsPanel.getByRole("button", { name: "Touch feedback Off" }).click();
-  feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
   if (feedbackPrefs.sound !== true || feedbackPrefs.haptics !== true) failures.push(`${viewport.name}: sound and touch preferences did not restore independently`);
   await prefsPanel.locator(".lh-appearance-close").click();
   await settleFullPage(page);
