@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type CSSProperties } from "react";
 import "./topic-visual-story.css";
 import "./living-clubhouse.css";
-import TopicScene3D from "./TopicScene3D";
+const TopicScene3D = lazy(() => import("./TopicScene3D"));
 
 type Props = {
   lessonId: string;
@@ -148,7 +148,7 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
           : "What evidence in this scene supports the explanation? Predict what would change if one part of the process were different."}</p>
       </div>
 
-      <TopicScene3D lessonId={lessonId} active={active} ageBand={ageBand} />
+      <Suspense fallback={<div className="lh-topic-model-loading" role="status">Preparing the interactive model…</div>}><TopicScene3D lessonId={lessonId} active={active} ageBand={ageBand} /></Suspense>
     </section>
   );
 }

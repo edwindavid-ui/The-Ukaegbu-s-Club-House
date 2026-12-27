@@ -429,6 +429,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const [rainEnabled, setRainEnabled] = useState(true);
   const [highFriction, setHighFriction] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [lowPower, setLowPower] = useState(() => typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4));
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
@@ -443,13 +444,19 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
     setHighFriction(false);
   }, [lessonId]);
   const modelStage = isCircuit ? (switchOpen ? 1 : 0) : active;
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 760px)");
+    const update = () => setLowPower(media.matches || (navigator.hardwareConcurrency || 4) <= 4);
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, []);
   return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
     <div className="lh-topic-model-heading"><div><span>INTERACTIVE MODEL / 3D</span><h3>{ageBand==="explorers"?"Turn the model and discover":"Inspect the system in three dimensions"}</h3></div><span>DRAG · ROTATE · ZOOM</span></div>
     <div className="lh-topic-canvas">
-      <Canvas shadows frameloop={reducedMotion ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={[1,1.5]} gl={{antialias:true,alpha:true,powerPreference:"high-performance"}}>
+      <Canvas shadows={!lowPower} frameloop={reducedMotion ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={lowPower ? [1,1.12] : [1,1.5]} gl={{antialias:!lowPower,alpha:true,powerPreference:"high-performance"}}>
         <ambientLight intensity={.78}/>
         <hemisphereLight color="#fff7eb" groundColor="#53645b" intensity={.82}/>
-        <directionalLight position={[4.5,6,4]} intensity={2.35} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
+        <directionalLight position={[4.5,6,4]} intensity={2.35} castShadow={!lowPower} shadow-mapSize-width={lowPower?512:1024} shadow-mapSize-height={lowPower?512:1024}/>
         <directionalLight position={[-4,2.5,-3]} intensity={.72} color="#a9d4e8"/>
         <pointLight position={[-3,2,2]} intensity={.82} color="#8fc8ff"/>
         <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/></Float>
