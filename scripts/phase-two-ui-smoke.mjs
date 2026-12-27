@@ -145,6 +145,9 @@ for (const viewport of [
   await page.getByRole("button", { name: /The Property City/ }).click();
   const cityGoals = page.locator(".world-city-goals");
   await cityGoals.waitFor({ state: "visible" });
+  const youngForecast = page.locator(".world-city-forecast");
+  await youngForecast.waitFor({ state: "visible" });
+  if (await youngForecast.locator(":scope > div").count() !== 3) failures.push(`${viewport.name}: Property City next-turn forecast should show savings, loan cost and rent potential`);
   if (!(await cityGoals.getByText("Build savings of ₦300").count())) failures.push(`${viewport.name}: Explorer Property City savings mission was not shown`);
   if (await cityGoals.locator('[role="progressbar"]').count() !== 2) failures.push(`${viewport.name}: Property City did not show both players' mission progress`);
   await page.locator(".world-toolbar .world-back").click();
@@ -167,6 +170,12 @@ for (const viewport of [
   await nav.getByRole("button", { name: /Library/ }).click();
   await page.getByRole("heading", { name: "Choose a question worth investigating." }).waitFor();
   await nav.getByRole("button", { name: /Play/ }).click();
+  await page.getByRole("heading", { name: "Think ahead. Make a move. Learn from it." }).waitFor();
+  await page.getByRole("button", { name: /The Property City/ }).click();
+  const olderCityGoals = page.locator(".world-city-goals");
+  await olderCityGoals.getByText("Grow net worth to ₦2,000").waitFor();
+  if (await page.locator(".world-city-forecast > div").count() !== 3) failures.push(`${viewport.name}: Innovator Property City forecast is incomplete`);
+  await page.locator(".world-toolbar .world-back").click();
   await page.getByRole("heading", { name: "Think ahead. Make a move. Learn from it." }).waitFor();
   await nav.getByRole("button", { name: /Ask/ }).click();
   await page.getByRole("heading", { name: "What are you curious enough to investigate?" }).waitFor();
