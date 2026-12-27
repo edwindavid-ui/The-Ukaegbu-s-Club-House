@@ -33,12 +33,12 @@ The Club House uses a Cloudflare Worker edge auth service backed by Neon Postgre
 
 ## Deployment
 
-The deployment workflow creates the `ukaegbu-club-house-auth` Neon PostgreSQL database if it does not exist, applies `migrations/`, and provisions a random 256-bit `AUTH_JWT_SECRET` only if that Worker secret is absent. The secret is retained in Cloudflare between deploys; it is never committed or printed. The Cloudflare API token used by GitHub Actions must have Workers Scripts: Edit and D1: Edit permissions.
+The deployment workflow applies `migrations/0001_auth.sql` to the Neon PostgreSQL database supplied through the `NEON_DATABASE_URL` GitHub Actions secret. It provisions random 256-bit `AUTH_JWT_SECRET` and `AUTH_PASSWORD_PEPPER` values only when those Worker secrets are absent, then configures `DATABASE_URL` on the public Worker. Existing secrets are retained between deploys; secret values are never committed or printed. The Cloudflare API token used by GitHub Actions must have permission to deploy Workers and manage Worker secrets.
 
 A production smoke test registers a disposable test account, checks `/me`, rotates the refresh token, logs out, and confirms the session is no longer authenticated. The smoke test uses a unique `example.invalid` address and removes its temporary local files.
 
 ## Performance notes
 
-- D1 is touched only when the account panel is opened or an auth route is called; static asset and lesson navigation do not query D1.
+- Neon PostgreSQL is queried only when the account panel is opened or an auth/progress route is called; static asset and lesson navigation do not query the database.
 - The account panel is a separate lazy-loaded chunk (about 2 KB gzip in the current local build).
 - The Worker performs JWT verification with WebCrypto and checks session state in Neon PostgreSQL for `/me`. Public lesson/game/Guide requests do not perform auth database lookups.
