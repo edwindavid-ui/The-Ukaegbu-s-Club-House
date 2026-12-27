@@ -381,8 +381,12 @@ export default function App() {
           if(entry.isIntersecting){entry.target.classList.add("lh-motion-visible");observer.unobserve(entry.target);}
         }
       },{threshold:0.12,rootMargin:"0px 0px -6% 0px"});
-      revealTargets.forEach((element,index)=>{element.classList.add("lh-motion-reveal");element.style.setProperty("--lh-reveal-order",String(Math.min(index,8)));observer.observe(element);});
-      if(revealTargets.length) requestAnimationFrame(()=>{for(const element of revealTargets){if(element.getBoundingClientRect().top<window.innerHeight*.92)element.classList.add("lh-motion-visible");}});
+      revealTargets.forEach((element,index)=>{
+        if(element.getBoundingClientRect().top<window.innerHeight*.92){element.classList.add("lh-motion-visible");return;}
+        element.classList.add("lh-motion-reveal");
+        element.style.setProperty("--lh-reveal-order",String(Math.min(index,8)));
+        observer.observe(element);
+      });
       if(!finePointer){
         return ()=>observer.disconnect();
       }
