@@ -103,6 +103,7 @@ jobs:
             if (result.storyItems.length !== 3 || result.storyItems.some(item => !item.label || !item.description || item.descriptionDisplay !== 'block')) failures.push(size.name+': parent-story labels and descriptions must be visibly separated');
             // Verify the appearance panel remains inside the viewport and that font-size
             // preferences apply without introducing horizontal overflow.
+            await page.route('**/api/auth/me', route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:{id:'responsive-ci-parent',email:'responsive-ci@example.invalid',role:'parent'}})}));
             await page.evaluate(() => localStorage.setItem('ukaegbu-age-band','explorers'));
             await page.reload({waitUntil:'networkidle',timeout:45000});
             const appearanceButton = page.locator('.lh-appearance-trigger');
