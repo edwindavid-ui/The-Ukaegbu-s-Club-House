@@ -1018,3 +1018,12 @@ html.lenis,html.lenis body{height:auto}
 @media(prefers-reduced-motion:reduce){
  .lh-app-shell:after,.nc-auth-backdrop:before,.lh-onboarding:before{animation:none!important}
 }
+
+/* Floating navigation follows the scroll current and can collapse to a compact handle. */
+.lh-bottom-nav{transform:translate3d(0,calc(var(--lh-scroll-velocity,0)*-2px),0);transition:width .42s cubic-bezier(.2,.75,.22,1),padding .42s cubic-bezier(.2,.75,.22,1),transform .3s ease}
+.lh-bottom-nav .lh-nav-minimize{display:grid;place-items:center;flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;margin-left:3px;padding:0;border:1px solid var(--lh-line);border-radius:50%;background:var(--lh-paper);color:var(--lh-red);font-size:20px;line-height:1}
+.lh-bottom-nav.is-minimized{width:58px!important;min-width:58px;justify-content:center;padding:6px;border-radius:999px}
+.lh-bottom-nav.is-minimized>button:not(.lh-nav-minimize){display:none}
+.lh-bottom-nav.is-minimized .lh-nav-minimize{margin:0;width:42px;height:42px;flex-basis:42px;font-size:19px}
+@media(max-width:520px){.lh-bottom-nav.is-minimized{width:58px!important;height:54px;bottom:calc(7px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.lh-bottom-nav{transform:none;transition:none!important}}
