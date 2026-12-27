@@ -254,3 +254,52 @@
 @media(max-width:560px) {
   .lh-app-shell .lh-bottom-nav.is-parent-page { width:calc(100% - 18px); margin:16px auto 10px; }
 }
+
+
+/* Guided projects: skill tags must read as separate, tactile chips rather than run-on text. */
+.lh-app-shell .nc-phase-three-skills{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+  margin:12px 18px 15px;
+}
+.lh-app-shell .nc-phase-three-skills>span{
+  display:inline-flex;
+  align-items:center;
+  min-height:27px;
+  padding:5px 9px;
+  border:1px solid rgba(117,91,72,.18);
+  border-radius:999px;
+  background:#f8f1e8;
+  color:#76513d;
+  font-size:10px;
+  font-weight:650;
+  line-height:1.25;
+  white-space:normal;
+}
+.lh-app-shell .nc-phase-three-card>h3{
+  margin:5px 18px 0;
+  line-height:1.14;
+  text-wrap:balance;
+}
+.lh-app-shell .nc-phase-three-card>p{
+  margin:8px 18px 0;
+  line-height:1.55;
+}
+.lh-app-shell .nc-phase-three-card-top{
+  flex-wrap:wrap;
+  align-items:flex-start;
+}
+.lh-app-shell .nc-phase-three-card-top>span:first-child{
+  min-width:0;
+  line-height:1.5;
+}
+.lh-app-shell .nc-phase-three-expand{
+  align-self:flex-start;
+  margin:0 18px 18px;
+}
+@media(max-width:560px){
+  .lh-app-shell .nc-phase-three-skills{gap:6px;margin-top:10px}
+  .lh-app-shell .nc-phase-three-skills>span{font-size:9px;padding:5px 8px}
+}
