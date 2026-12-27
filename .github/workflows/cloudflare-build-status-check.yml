@@ -14,40 +14,39 @@ jobs:
     env:
       ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       BUILDS_TOKEN: ${{ secrets.CLOUDFLARE_BUILDS_API_TOKEN }}
-      BUILD_UUID: 6dbf42d1-9bde-4458-a95c-f01b844938aa
+      WORKER_TAG: d3bad95624e2499dae96b1af827e2d03
     steps:
-      - name: Read the latest Cloudflare preview build and failure lines
+      - name: Read latest preview build records
         run: |
           set -euo pipefail
           [[ -n "$ACCOUNT_ID" && -n "$BUILDS_TOKEN" ]] || { echo "::error::Cloudflare read-only diagnostics secrets are missing."; exit 1; }
-          status=$(curl -sS -o /tmp/build.json -w '%{http_code}' \
-            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/builds/builds/$BUILD_UUID" \
+          status=$(curl -sS -o /tmp/builds.json -w '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/builds/workers/$WORKER_TAG/builds?per_page=50" \
             -H "Authorization: Bearer $BUILDS_TOKEN")
-          echo "Build detail API HTTP status: $status"
-          jq '{success, errors: [.errors[]? | {code, message}], result: (if .result then {
-            build_uuid: .result.build_uuid,
-            status: .result.status,
-            build_outcome: .result.build_outcome,
-            created_on: .result.created_on,
-            finished_on: .result.finished_on,
-            branch: .result.build_trigger_metadata.branch,
-            commit_hash: .result.build_trigger_metadata.commit_hash
-          } else null end)}' /tmp/build.json
-          if [[ "$status" != "200" ]] || [[ "$(jq -r '.success' /tmp/build.json)" != "true" ]]; then
-            echo "::error::Could not read this build record. No settings were changed."
+          echo "Cloudflare Builds API HTTP status: $status"
+          if [[ "$status" != "200" ]] || [[ "$(jq -r '.success' /tmp/builds.json)" != "true" ]]; then
+            jq '{success, errors: [.errors[]? | {code, message}]}' /tmp/builds.json
             exit 1
           fi
-          status=$(curl -sS -o /tmp/build-logs.json -w '%{http_code}' \
-            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/builds/builds/$BUILD_UUID/logs" \
-            -H "Authorization: Bearer $BUILDS_TOKEN")
-          echo "Build logs API HTTP status: $status"
-          if [[ "$status" == "200" ]] && [[ "$(jq -r '.success' /tmp/build-logs.json)" == "true" ]]; then
-            echo "Relevant diagnostic lines (sensitive key/value patterns redacted):"
-            jq -r '.result.lines[]? | map(tostring) | join(" ")' /tmp/build-logs.json \
-              | grep -Ei 'error|failed|failure|fatal|exception|warning|deploy' \
-              | sed -E 's/((token|secret|password|authorization|api[_-]?key)[^:= ]*[=:][[:space:]]*)[^[:space:]]+/\1[REDACTED]/Ig' \
-              | tail -n 30 || true
-          else
-            jq '{success, errors: [.errors[]? | {code, message}]}' /tmp/build-logs.json
-          fi
+          jq '{
+            success,
+            result_type: (.result | type),
+            result_keys: (if (.result | type) == "object" then (.result | keys) else [] end),
+            result_info,
+            builds: (
+              if (.result | type) == "array" then .result
+              elif (.result.builds | type) == "array" then .result.builds
+              else [] end
+              | map({
+                  build_uuid,
+                  status,
+                  build_outcome,
+                  created_on,
+                  finished_on,
+                  branch: .build_trigger_metadata.branch,
+                  commit_hash: .build_trigger_metadata.commit_hash
+                })
+              | sort_by(.created_on) | reverse | .[:15]
+            )
+          }' /tmp/builds.json
           echo "Read-only inspection complete. No build, retry, cancel, migration, or settings update was requested."
