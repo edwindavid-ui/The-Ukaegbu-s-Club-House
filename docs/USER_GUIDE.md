@@ -13,6 +13,8 @@ The responsive browser test captures screenshots for the main parts explained be
 | Parent login | `login-desktop.png` |
 | Parent account panel | `parent-account-panel-desktop.png` |
 | Age-group landing | `*-age-landing.png` |
+| Appearance and typography controls | `*-appearance-settings.png` |
+| Dark-theme landing/home | `*-age-landing-dark.png`, `*-explorer-home-dark.png` |
 | Explorer home | `*-explorer-home.png` |
 | Explorer learning guide | `*-explorer-guide.png` |
 | Lesson library | `*-library.png` |
@@ -140,10 +142,14 @@ Local browser storage is not the same as a synced family account or a guaranteed
 ## 8. Sound, touch feedback and appearance
 
 1. Open **Appearance settings** from the feedback/settings control.
-2. Toggle sound independently from touch feedback.
-3. Close the settings panel when finished.
+2. Toggle **Sound** independently from **Touch feedback**.
+3. Choose a **Colour theme** (Warm paper, Meadow, Lavender or Dark · high contrast).
+4. Choose an **Icon style** (Classic, Soft rounded or Minimal).
+5. Set **Text size** to Compact, Standard or Large.
+6. Set **Font style** to Rounded, Editorial or System.
+7. Close the settings panel when finished.
 
-The choices are stored in the browser for the current site. Haptic vibration depends on device and browser support. When vibration is unavailable, the interface can provide a visual feedback cue instead. Respect the learner's preference and keep sound off when it would disturb others.
+The appearance choices are stored in the browser for the current site. Text size and font style are applied through shared responsive typography settings; they are not a device-wide accessibility setting and do not automatically sync to another browser or device. Haptic vibration depends on device and browser support. When vibration is unavailable, the interface provides a visual feedback cue instead. Respect the learner's preference and keep sound off when it would disturb others.
 
 ## 9. Accessibility and device tips
 
