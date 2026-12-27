@@ -10,7 +10,6 @@ import SmooothyTrack from "./SmooothyTrack";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
-import "./new-clubhouse.css";
 
 type AgeBand = "explorers" | "innovators";
 type Page = "home" | "learn" | "play" | "ask" | "parent";
