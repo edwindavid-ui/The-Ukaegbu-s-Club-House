@@ -130,62 +130,62 @@ function EnergyArrow({from,to,active}:{from:[number,number,number];to:[number,nu
  </group>;
 }
 function FoodWebModel({active}:{active:number}) {
- const grass:[number,number,number]=[-2.05,-.65,0];
- const insect:[number,number,number]=[-1.05,.48,0];
- const frog:[number,number,number]=[0,-.55,0];
- const snake:[number,number,number]=[1.05,.48,0];
- const hawk:[number,number,number]=[2.05,-.55,0];
- const fungi:[number,number,number]=[0,1.45,0];
+ const grass:[number,number,number]=[-2.15,-.65,0];
+ const grasshopper:[number,number,number]=[-1.25,.65,0];
+ const rabbit:[number,number,number]=[-1.15,-.65,.25];
+ const mouse:[number,number,number]=[-.35,1.35,-.1];
+ const frog:[number,number,number]=[.05,.05,0];
+ const bird:[number,number,number]=[.95,1.05,.05];
+ const snake:[number,number,number]=[1.15,-.55,0];
+ const hawk:[number,number,number]=[2.05,.35,0];
+ const detritus:[number,number,number]=[-.2,-1.45,.2];
+ const fungi:[number,number,number]=[1.0,-1.4,.2];
  const flows=[
-  {from:grass,to:insect,fromStage:0,toStage:1},
-  {from:insect,to:frog,fromStage:1,toStage:2},
-  {from:frog,to:snake,fromStage:2,toStage:3},
-  {from:snake,to:hawk,fromStage:3,toStage:4},
-  {from:grass,to:fungi,fromStage:0,toStage:5}
+  {from:grass,to:grasshopper,stages:[0,1]},
+  {from:grass,to:rabbit,stages:[0,2]},
+  {from:grass,to:mouse,stages:[0,3]},
+  {from:grasshopper,to:frog,stages:[1,4]},
+  {from:grasshopper,to:bird,stages:[1,5]},
+  {from:mouse,to:snake,stages:[3,6]},
+  {from:frog,to:snake,stages:[4,6]},
+  {from:rabbit,to:hawk,stages:[2,7]},
+  {from:bird,to:hawk,stages:[5,7]},
+  {from:snake,to:hawk,stages:[6,7]},
+  {from:grass,to:detritus,stages:[0,8]},
+  {from:grasshopper,to:detritus,stages:[1,8]},
+  {from:rabbit,to:detritus,stages:[2,8]},
+  {from:mouse,to:detritus,stages:[3,8]},
+  {from:frog,to:detritus,stages:[4,8]},
+  {from:bird,to:detritus,stages:[5,8]},
+  {from:snake,to:detritus,stages:[6,8]},
+  {from:hawk,to:detritus,stages:[7,8]},
+  {from:detritus,to:fungi,stages:[8,9]}
  ];
- const labels=["GRASS · PRODUCER","GRASSHOPPER · HERBIVORE","FROG · CONSUMER","SNAKE · CONSUMER","HAWK · PREDATOR","FUNGI · DECOMPOSER"];
+ const nodes=[
+  {point:grass,label:"GRASS · PRODUCER",color:"#639b54"},
+  {point:grasshopper,label:"GRASSHOPPER · HERBIVORE",color:"#d6a64b"},
+  {point:rabbit,label:"RABBIT · HERBIVORE",color:"#c4aa8d"},
+  {point:mouse,label:"MOUSE · OMNIVORE",color:"#9b8d7c"},
+  {point:frog,label:"FROG · CONSUMER",color:"#65a76a"},
+  {point:bird,label:"SMALL BIRD · CONSUMER",color:"#7397a8"},
+  {point:snake,label:"SNAKE · PREDATOR",color:"#8a9b50"},
+  {point:hawk,label:"HAWK · PREDATOR",color:"#a8754c"},
+  {point:detritus,label:"DEAD MATTER + WASTE",color:"#9a7857"},
+  {point:fungi,label:"FUNGI · DECOMPOSER",color:"#c66e57"}
+ ];
  return <group>
-  {flows.map((flow,i)=><EnergyArrow key={i} from={flow.from} to={flow.to} active={active===flow.toStage||active===flow.fromStage}/>)}
-  <group position={grass}>
-   <mesh position={[0,.16,0]}><cylinderGeometry args={[.055,.09,.62,10]}/><meshStandardMaterial color="#6e9b55"/></mesh>
-   {[-.25,-.1,.08,.23].map((x,i)=><mesh key={i} position={[x,.2+(i%2)*.08,0]} rotation={[0,0,(i-1.5)*.32]}><boxGeometry args={[.1,.55,.055]}/><meshStandardMaterial color={i%2?"#79b85d":"#4f9655"}/></mesh>)}
-  </group>
-  <group position={insect}>
-   <mesh><sphereGeometry args={[.22,20,16]}/><meshStandardMaterial color="#d6a64b"/></mesh>
-   <mesh position={[.22,0,0]} scale={[.72,.55,.65]}><sphereGeometry args={[.18,18,14]}/><meshStandardMaterial color="#557d43"/></mesh>
-   <mesh position={[-.1,.2,.12]} rotation={[0,0,.25]}><sphereGeometry args={[.16,18,14]}/><meshStandardMaterial color="#e8dcae" transparent opacity={.7}/></mesh>
-   {[-.12,.02,.15].map((x,i)=><mesh key={i} position={[x,-.2,.05]} rotation={[0,0,(i-1)*.45]}><cylinderGeometry args={[.018,.018,.3,8]}/><meshStandardMaterial color="#66543b"/></mesh>)}
-  </group>
-  <group position={frog}>
-   <mesh scale={[1.15,.72,.8]}><sphereGeometry args={[.3,24,18]}/><meshStandardMaterial color="#65a76a" roughness={.55}/></mesh>
-   {[-.17,.17].map((x,i)=><group key={i} position={[x,.22,.13]}><mesh><sphereGeometry args={[.105,16,12]}/><meshStandardMaterial color="#79b978"/></mesh><mesh position={[0,0,.08]}><sphereGeometry args={[.045,12,10]}/><meshStandardMaterial color="#202b25"/></mesh></group>)}
-   {[-.22,.22].map((x,i)=><mesh key={i} position={[x,-.2,.08]} rotation={[0,0,x*.6]}><sphereGeometry args={[.13,16,12]}/><meshStandardMaterial color="#4c8f5c"/></mesh>)}
-  </group>
-  <group position={snake}>
-   {Array.from({length:6},(_,i)=><mesh key={i} position={[(i-2.5)*.12,Math.sin(i*.72)*.13,0]}><sphereGeometry args={[.105,16,12]}/><meshStandardMaterial color={i%2?"#73934d":"#b2a45e"}/></mesh>)}
-   <mesh position={[.39,-.02,.02]}><sphereGeometry args={[.12,16,12]}/><meshStandardMaterial color="#829b51"/></mesh>
-   <mesh position={[.44,.015,.12]}><sphereGeometry args={[.022,10,8]}/><meshStandardMaterial color="#252c21"/></mesh>
-  </group>
-  <group position={hawk}>
-   <mesh><sphereGeometry args={[.23,20,16]}/><meshStandardMaterial color="#a8754c"/></mesh>
-   <mesh position={[0,.02,0]} scale={[2.1,.28,.45]} rotation={[0,0,.12]}><sphereGeometry args={[.3,20,14]}/><meshStandardMaterial color="#765b49"/></mesh>
-   <mesh position={[.22,-.08,.05]} rotation={[0,0,-.35]}><coneGeometry args={[.085,.22,12]}/><meshStandardMaterial color="#e3b65e"/></mesh>
-   <mesh position={[0,.24,.02]}><sphereGeometry args={[.12,16,12]}/><meshStandardMaterial color="#e7dfc8"/></mesh>
-  </group>
-  <group position={fungi}>
-   <mesh position={[0,-.06,0]}><cylinderGeometry args={[.09,.14,.42,16]}/><meshStandardMaterial color="#eee1c8"/></mesh>
-   <mesh position={[0,.2,0]}><sphereGeometry args={[.28,24,16,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#c66e57"/></mesh>
-   {[-.12,.05,.15].map((x,i)=><mesh key={i} position={[x,.31,.13]}><sphereGeometry args={[.035,10,8]}/><meshStandardMaterial color="#f3e6c9"/></mesh>)}
-  </group>
-  {[
-   {point:grass,label:"GRASS · PRODUCER"},
-   {point:insect,label:"GRASSHOPPER · HERBIVORE"},
-   {point:frog,label:"FROG · CONSUMER"},
-   {point:snake,label:"SNAKE · CONSUMER"},
-   {point:hawk,label:"HAWK · PREDATOR"},
-   {point:fungi,label:"FUNGI · DECOMPOSER"}
-  ].map(({point,label},i)=><Html key={i} position={[point[0],point[1]-.55,.2]} center distanceFactor={7}><span className="lh-scene-label">{label}</span></Html>)}
-  <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">ARROWS SHOW ENERGY FLOW · FOOD WEB</span></Html>
+  {flows.map((flow,i)=><EnergyArrow key={i} from={flow.from} to={flow.to} active={flow.stages.includes(active)}/>)}
+  {nodes.map((node,i)=><group key={i} position={node.point}>
+   <mesh scale={i===0?[.85,1.15,.65]:i===8?[.85,.32,.65]:[.72,.72,.62]}>
+    <sphereGeometry args={[.25,20,16]}/>
+    <meshStandardMaterial color={node.color} roughness={.72}/>
+   </mesh>
+   {i===0&&[-.2,-.08,.08,.2].map((x,j)=><mesh key={j} position={[x,.28,.02]} rotation={[0,0,(j-1.5)*.28]}><boxGeometry args={[.07,.48,.04]}/><meshStandardMaterial color={j%2?"#79b85d":"#4f9655"}/></mesh>)}
+   {(i===1||i===2||i===3||i===4||i===5||i===6||i===7)&&<mesh position={[.16,.08,.19]}><sphereGeometry args={[.045,10,8]}/><meshStandardMaterial color="#202b25"/></mesh>}
+   <Html position={[0,-.48,.22]} center distanceFactor={7}><span className="lh-scene-label">{node.label}</span></Html>
+  </group>)}
+  <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">CONNECTED FOOD WEB · ARROWS POINT FROM FOOD TO CONSUMER</span></Html>
+  <Html position={[0,-2.05,.2]} center distanceFactor={8}><span className="lh-scene-label">DETRITUS → DECOMPOSERS · NUTRIENTS RETURN TO THE ECOSYSTEM</span></Html>
  </group>;
 }
 function MaterialParticle({state,index,active}:{state:number;index:number;active:number}) {
@@ -476,7 +476,7 @@ function modelAccuracyNote(lessonId: string): string {
   if (lessonId === "water" || lessonId === "weather") return "Simplified water-cycle model: evaporation changes liquid water to vapour; condensation forms droplets or ice; precipitation returns water to the surface. The model is not to scale.";
   if (lessonId === "plants") return "Simplified plant-growth model: germination also needs oxygen and a suitable temperature. Photosynthesis uses light, water and carbon dioxide to make sugars; roots also take up mineral nutrients.";
   if (lessonId === "space") return "The scene includes all eight planets, but their sizes, spacing and animation speeds are compressed and not to scale or to orbital-period ratios. Real planetary orbits are elliptical; the Sun’s gravity governs their motion. Reference: NASA Solar System Facts and NASA Planetary Fact Sheet.";
-  if (["foodweb", "animals", "farming", "ecosystems-nigeria", "nigerian-ecosystems"].includes(lessonId)) return "This is a small illustrative feeding pathway, not a complete food web. Arrows show energy transfer from food to consumer; decomposers act on dead organisms and waste from across an ecosystem, returning nutrients.";
+  if (["foodweb", "animals", "farming", "ecosystems-nigeria", "nigerian-ecosystems"].includes(lessonId)) return "This is a simplified, branching food-web example, not a complete local ecosystem inventory. Arrows point from food to consumer; dead organisms and waste form detritus that decomposers break down, returning nutrients. The scene does not model population sizes or nutrient cycling rates.";
   if (["forces", "machines"].includes(lessonId)) return "The arrows identify weight, normal reaction and friction for a simplified sliding object. Arrow lengths are illustrative: this scene does not calculate force, mass, acceleration or a force balance. The speed change is qualitative, and friction depends on the surfaces and normal force.";
   if (["electricity", "circuit"].includes(lessonId)) return "This is a simplified circuit illustration. The switch state demonstrates an open or closed path; the model does not calculate charge flow, voltage, resistance or power. Use low-voltage learning kits only.";
   if (["fractions", "multiplication", "times-tables"].includes(lessonId)) return "The blocks show equal groups or parts. They are a visual aid, not a scale drawing of physical quantities.";
