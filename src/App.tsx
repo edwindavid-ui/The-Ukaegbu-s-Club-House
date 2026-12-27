@@ -592,7 +592,7 @@ export default function App() {
     </header>
     <main className="lh-main" id="lh-main" key={selected?.id || page}>
       {selected?<LessonView lesson={selected} ageBand={ageBand} completed={completed.includes(selected.id)} onComplete={()=>completeLesson(selected.id)} onBack={()=>setSelected(null)}/>:page==="parent"?
-        <Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense>
+        <Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={libraryLessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense>
       :page==="home"?<section className="lh-home">
         <div className="lh-kicker"><span>THE LEARNING WORLD</span><i/> {currentLabel}</div>
         <div className="lh-home-hero">
