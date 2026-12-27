@@ -316,3 +316,28 @@
 @media(max-width:560px) {
   .lh-app-shell .lh-bottom-nav { width:calc(100% - 18px); margin:16px auto 10px; }
 }
+
+/* Pointer-led depth: the image follows the user's gaze while the card tilts gently. */
+.lh-featured-topics .lh-topic-preview-card {
+  transform: translate3d(var(--slide-parallax,0px),calc(var(--slide-velocity,0)*-2px),0) perspective(900px) rotateX(var(--topic-rotate-x,0deg)) rotateY(var(--topic-rotate-y,0deg));
+  transform-style:preserve-3d;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .4s;
+  will-change:transform;
+}
+.lh-featured-topics .lh-topic-preview-card img {
+  transform:translate3d(var(--topic-pointer-x,0px),var(--topic-pointer-y,0px),0) scale(1.01);
+  transition:transform .55s cubic-bezier(.18,.75,.22,1),filter .7s;
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .lh-featured-topics .lh-topic-preview-card:hover img {
+    transform:translate3d(var(--topic-pointer-x,0px),var(--topic-pointer-y,0px),0) scale(1.12);
+  }
+}
+.lh-featured-topics .lh-topic-preview-card:focus-visible {
+  outline:3px solid var(--lh-topic-blue);
+  outline-offset:5px;
+}
+@media(prefers-reduced-motion:reduce) {
+  .lh-featured-topics .lh-topic-preview-card {transform:none!important;will-change:auto;}
+  .lh-featured-topics .lh-topic-preview-card img {transform:none!important;}
+}
