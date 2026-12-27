@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 const dataPath = new URL("../public/data/nigeria-states.geojson", import.meta.url);
 const attributionPath = new URL("../docs/NIGERIA-MAP-DATA-SOURCES.md", import.meta.url);
+const ecologyPath = new URL("../src/data/nigeria-ecological-zones.json", import.meta.url);
 const licensePath = new URL("../public/data/nigeria-states-ODbL-1.0.txt", import.meta.url);
 const data = JSON.parse(readFileSync(dataPath, "utf8"));
 const attribution = readFileSync(attributionPath, "utf8");
+const ecology = JSON.parse(readFileSync(ecologyPath, "utf8"));
 const license = readFileSync(licensePath, "utf8");
 
 const expectedStates = [
@@ -44,5 +46,16 @@ const bytes = statSync(dataPath).size;
 assert.ok(bytes <= 220_000, `Map data should stay under 220 KB; got ${bytes}`);
 assert.ok((attribution.includes("ODbL") && attribution.includes("1.0")), "Map source attribution must name the database licence");
 assert.ok(license.includes("ODbL"), "Include the ODbL licence text");
+assert.equal(ecology.zones.length, 7, "Expected six predominant zones plus Mid Altitude/Jos Plateau");
+assert.ok(ecology.sourceUrl.includes("naerls.gov.ng"), "Ecological-zone classification must cite NAERLS");
+const zoneStates = ecology.zones.flatMap(zone => {
+  assert.match(zone.color, /^#[0-9a-fA-F]{6}$/, `Invalid zone color for ${zone.name}`);
+  return zone.states;
+});
+assert.equal(zoneStates.length, 37, "Each of the 36 states and FCT needs one predominant-zone outline color");
+assert.equal(new Set(zoneStates).size, 37, "Each state/territory must have exactly one predominant zone");
+for (const name of zoneStates) assert.ok(names.includes(name), `Zone classification references unknown state: ${name}`);
+assert.ok(attribution.includes("NAERLS") && attribution.includes("FAO"), "Ecological-zone sources must be documented");
+
 
 console.log(`Nigeria map data OK: ${data.features.length} ADM1 features, ${coordinateCount} coordinates, ${bytes} bytes.`);
