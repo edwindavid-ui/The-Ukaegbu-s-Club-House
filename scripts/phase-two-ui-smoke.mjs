@@ -129,8 +129,9 @@ for (const viewport of [
   const discoveryRail = page.locator(".lh-featured-topics .lh-smooothy-viewport");
   if (await discoveryRail.count()) {
     await discoveryRail.scrollIntoViewIfNeeded();
-    const railMetrics = await discoveryRail.evaluate(el => ({client:el.clientWidth,scroll:el.scrollWidth}));
+    const railMetrics = await discoveryRail.evaluate(el => ({client:el.clientWidth,scroll:el.scrollWidth,snap:getComputedStyle(el).scrollSnapType,overflowX:getComputedStyle(el).overflowX}));
     if (railMetrics.scroll <= railMetrics.client + 2) failures.push(`${viewport.name}: featured discovery rail has no horizontal travel`);
+    if (viewport.mobile && (!railMetrics.snap.includes("x") || railMetrics.overflowX !== "auto")) failures.push(`${viewport.name}: touch discovery rail is missing native horizontal snap scrolling: ${JSON.stringify(railMetrics)}`);
     if (viewport.mobile) {
       await discoveryRail.evaluate(el => { el.style.scrollBehavior = "auto"; el.scrollLeft = el.scrollWidth; });
       await page.waitForTimeout(250);
