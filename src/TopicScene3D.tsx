@@ -186,8 +186,6 @@ function Model({lessonId,active,watered,sunlight,raining}:{lessonId:string;activ
 }
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const isCircuit = lessonId === "electricity" || lessonId === "circuit";
-  const isPlant = lessonId === "plants";
-  const isWaterCycle = lessonId === "water" || lessonId === "weather";
   const [switchOpen, setSwitchOpen] = useState(false);
   const [plantWatered, setPlantWatered] = useState(true);
   const [plantSunlight, setPlantSunlight] = useState(true);
