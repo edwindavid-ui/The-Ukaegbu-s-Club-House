@@ -43,3 +43,5 @@ The fork `edwindavid-ui/annnimate-old` is an Open SaaS/Wasp starter, not the Ani
 The learning-universe SVG scene uses the actual `.lh-app-shell` root (not a stale `.nc-app` wrapper), so the orbit, node-card, label-contrast, and reduced-motion rules apply to the current app markup.
 
 On small screens the closed Guide launcher is an accessible 46px orb; the full label appears when opened, so it does not cover the learning artwork or bottom navigation.
+
+The mobile age-group switcher uses the short labels “Explorer” and “Innovator”; its accessible name and title retain the full age-band context.
