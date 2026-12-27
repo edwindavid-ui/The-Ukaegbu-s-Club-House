@@ -45,3 +45,5 @@ The learning-universe SVG scene uses the actual `.lh-app-shell` root (not a stal
 On small screens the closed Guide launcher is an accessible 46px orb; the full label appears when opened, so it does not cover the learning artwork or bottom navigation.
 
 The mobile age-group switcher uses the short labels “Explorer” and “Innovator”; its accessible name and title retain the full age-band context.
+
+On mobile, the lower learning-universe nodes are lifted clear of the fixed navigation's hit area.
