@@ -14,7 +14,7 @@ const suggestions = ["Explain this simply", "Give me a fun fact", "Quiz me on th
 export default function ChatDock({ ageBand, context }: Props) {
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
-  const openGuide = () => setOpen(true);
+  const openGuide = () => { setMinimized(false); setOpen(true); };
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);

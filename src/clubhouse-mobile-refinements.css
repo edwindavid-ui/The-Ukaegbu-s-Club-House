@@ -26,6 +26,8 @@
 .nc-guide-panel-glass {height:min(620px,calc(100dvh - 150px - env(safe-area-inset-bottom)))!important;max-height:calc(100dvh - 126px - env(safe-area-inset-bottom))}
 .nc-guide-panel {min-width:0}
 .nc-guide-head {flex:0 0 auto}
+.nc-guide-head button:first-of-type {margin-left:auto}
+.nc-guide-head button+button {margin-left:0}
 .nc-guide-head>span:nth-child(2) {flex:1}
 .nc-guide-messages {min-height:100px;overscroll-behavior:contain}
 .nc-guide-welcome,.nc-guide-message {min-width:0;overflow-wrap:anywhere}
@@ -45,9 +47,11 @@
 .lh-bottom-nav.is-minimized:before {display:none}
 .lh-bottom-nav.is-minimized .lh-nav-minimize {position:static;width:100%;height:34px;border:0;background:transparent;font-size:11px}
 /* Subtle moving atmospheric graphics on home, age landing and parent sign-in. */
-.lh-home,.lh-onboarding,.nc-auth-fullpage {position:relative;isolation:isolate}
-.lh-home:before,.lh-onboarding:before,.nc-auth-fullpage:before {content:"";position:fixed;z-index:-1;inset:-18vh -12vw;pointer-events:none;opacity:.42;background:radial-gradient(ellipse at 18% 24%,rgba(224,174,139,.16),transparent 28%),radial-gradient(ellipse at 82% 72%,rgba(122,37,30,.09),transparent 32%),radial-gradient(ellipse at 58% 12%,rgba(233,200,180,.22),transparent 26%);background-size:130% 130%;animation:clubhouse-atmosphere 34s ease-in-out infinite alternate}
-.lh-home:after,.lh-onboarding:after,.nc-auth-fullpage:after {content:"";position:fixed;z-index:-1;width:min(70vw,720px);aspect-ratio:1;right:-24vw;top:12vh;border:1px solid rgba(182,106,67,.1);border-radius:50%;box-shadow:0 0 0 36px rgba(182,106,67,.025),0 0 0 88px rgba(182,106,67,.018),0 0 0 150px rgba(182,106,67,.012);pointer-events:none;animation:clubhouse-orbit-drift 48s linear infinite}
+.lh-home,.lh-onboarding {position:relative;isolation:isolate}
+.lh-home>* {position:relative;z-index:1}
+.lh-onboarding>* {position:relative;z-index:1}
+.lh-home:before,.lh-onboarding:before {content:"";position:fixed;z-index:0;inset:-18vh -12vw;pointer-events:none;opacity:.42;background:radial-gradient(ellipse at 18% 24%,rgba(224,174,139,.16),transparent 28%),radial-gradient(ellipse at 82% 72%,rgba(122,37,30,.09),transparent 32%),radial-gradient(ellipse at 58% 12%,rgba(233,200,180,.22),transparent 26%);background-size:130% 130%;animation:clubhouse-atmosphere 34s ease-in-out infinite alternate}
+.lh-home:after,.lh-onboarding:after {content:"";position:fixed;z-index:0;width:min(70vw,720px);aspect-ratio:1;right:-24vw;top:12vh;border:1px solid rgba(182,106,67,.1);border-radius:50%;box-shadow:0 0 0 36px rgba(182,106,67,.025),0 0 0 88px rgba(182,106,67,.018),0 0 0 150px rgba(182,106,67,.012);pointer-events:none;animation:clubhouse-orbit-drift 48s linear infinite}
 @keyframes clubhouse-atmosphere {to{transform:translate3d(1.5%,1.2%,0) scale(1.035)}}
 @keyframes clubhouse-orbit-drift {to{transform:rotate(360deg)}}
 /* Consistent scene labels and narrow-screen model stacking. */
@@ -73,6 +77,6 @@
  .nc-dictionary-foot {gap:5px}
 }
 @media(prefers-reduced-motion:reduce) {
- .lh-main,.lh-home:before,.lh-home:after,.lh-onboarding:before,.lh-onboarding:after,.nc-auth-fullpage:before,.nc-auth-fullpage:after {animation:none!important}
+ .lh-main,.lh-home:before,.lh-home:after,.lh-onboarding:before,.lh-onboarding:after {animation:none!important}
  .lh-bottom-nav {transition:none!important}
 }
