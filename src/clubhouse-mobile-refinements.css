@@ -503,3 +503,31 @@
 @media(max-width:560px) {
   .lh-appearance-popover { right:-6px; }
 }
+
+
+/* A deliberate page handoff: progressive View Transitions, with Lenis easing the scroll reset. */
+.lh-main { view-transition-name:clubhouse-main; }
+::view-transition-group(clubhouse-main) {
+  animation-duration:520ms;
+  animation-timing-function:cubic-bezier(.22,.72,.18,1);
+}
+::view-transition-old(clubhouse-main) {
+  animation:clubhouse-route-out 220ms cubic-bezier(.4,0,1,1) both;
+}
+::view-transition-new(clubhouse-main) {
+  animation:clubhouse-route-in 420ms cubic-bezier(.18,.78,.22,1) both;
+}
+@keyframes clubhouse-route-out {
+  from { opacity:1; transform:translate3d(0,0,0); filter:blur(0); }
+  to { opacity:0; transform:translate3d(0,-7px,0); filter:blur(2px); }
+}
+@keyframes clubhouse-route-in {
+  from { opacity:0; transform:translate3d(0,12px,0); filter:blur(1.5px); }
+  to { opacity:1; transform:translate3d(0,0,0); filter:blur(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .lh-main { view-transition-name:none; }
+  ::view-transition-group(clubhouse-main),
+  ::view-transition-old(clubhouse-main),
+  ::view-transition-new(clubhouse-main) { animation:none !important; }
+}
