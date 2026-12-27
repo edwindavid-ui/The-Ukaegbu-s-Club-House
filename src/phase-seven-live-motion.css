@@ -33,6 +33,7 @@ html,body,.lh-app-shell{background:var(--lh-paper);color:var(--lh-ink)}
 .lh-topbar-actions{gap:8px}.lh-age-pill{min-height:40px;border-radius:12px;background:#eaf0ed;border-color:#d3dfda;color:#233a3d;font-size:11px;padding-inline:12px}.lh-age-pill span{color:#52656d}
 .lh-account-button{min-height:42px;display:inline-flex;align-items:center;gap:9px;padding:4px 13px 4px 5px;border:1px solid #1d5552;border-radius:13px;background:#1d5552;color:#fff;font-size:11px;font-weight:750;letter-spacing:0;box-shadow:0 5px 14px rgba(29,85,82,.13)}
 .lh-account-avatar{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#e0eee8;color:#174b48;font-size:12px;font-weight:850}
+.lh-account-button .lh-account-avatar,.lh-account-button .lh-account-label,.lh-account-button .lh-account-arrow{margin-left:0}.lh-account-button .lh-account-avatar{color:#174b48}.lh-account-button .lh-account-label{color:inherit}.lh-account-button .lh-account-arrow{color:#d2e8de}
 .lh-account-label{white-space:nowrap}.lh-account-arrow{color:#d2e8de;font-size:14px}.lh-account-button:hover{transform:translateY(-1px);background:#174744;border-color:#174744}
 .lh-account-button.is-authenticated .lh-account-avatar{background:#f4e7d8;color:#75442b}
 .lh-main{padding-top:clamp(24px,3.4vw,48px)}
