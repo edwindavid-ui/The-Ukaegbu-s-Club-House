@@ -454,7 +454,9 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const [plantWatered, setPlantWatered] = useState(true);
   const [plantSunlight, setPlantSunlight] = useState(true);
   const [rainEnabled, setRainEnabled] = useState(true);
-  const [highFriction, setHighFriction] = useState(false);\n  const [autoRotate, setAutoRotate] = useState(false);\n  const controlsRef = useRef<any>(null);
+  const [highFriction, setHighFriction] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const controlsRef = useRef<any>(null);
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [lowPower, setLowPower] = useState(() => typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4));
   useEffect(() => {
@@ -468,7 +470,9 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
     setPlantWatered(true);
     setPlantSunlight(true);
     setRainEnabled(true);
-    setHighFriction(false);\n    setAutoRotate(false);\n    controlsRef.current?.reset();
+    setHighFriction(false);
+    setAutoRotate(false);
+    controlsRef.current?.reset();
   }, [lessonId]);
   const modelStage = isCircuit ? (switchOpen ? 1 : 0) : active;
   useEffect(() => {
