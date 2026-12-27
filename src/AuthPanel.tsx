@@ -14,6 +14,7 @@ export default function AuthPanel({ onClose = () => {}, onAuthenticated, onSigne
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [user, setUser] = useState<ParentUser | null>(null);
+  const passwordStrength = password.length >= 16 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password) ? 3 : password.length >= 12 && /[A-Za-z]/.test(password) && /[0-9]/.test(password) ? 2 : password.length > 0 ? 1 : 0;
   const emailRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
@@ -112,7 +113,7 @@ export default function AuthPanel({ onClose = () => {}, onAuthenticated, onSigne
           <input ref={emailRef} id="nc-auth-email" type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" maxLength={254} required placeholder="you@example.com" />
           <label htmlFor="nc-auth-password">Password</label>
           <div className="nc-auth-password"><input id="nc-auth-password" type={showPassword ? "text" : "password"} value={password} onChange={event => setPassword(event.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={12} maxLength={128} required placeholder="At least 12 characters"/><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg></button></div>
-          <p className="nc-auth-hint">Use 12–128 characters. A longer passphrase is easier to remember and harder to guess.</p>
+          <p className="nc-auth-hint">Use 12–128 characters. A longer passphrase is easier to remember and harder to guess.</p>{mode === "register" && <div className="nc-auth-password-strength" aria-live="polite"><div className="nc-auth-strength-track" role="progressbar" aria-label="Password strength guidance" aria-valuemin={0} aria-valuemax={3} aria-valuenow={passwordStrength}><span style={{width:(passwordStrength/3*100)+"%"}}/></div><small>{passwordStrength===0?"Password strength appears here":passwordStrength===1?"Try a longer passphrase with mixed characters":passwordStrength===2?"Good start. A longer unique passphrase is stronger":"Strong password pattern. Avoid reusing it elsewhere."}</small></div> }
           {error && <p className="nc-auth-error" role="alert">{error}</p>}{message && <p className="nc-auth-success" role="status">{message}</p>}
           <button className="nc-button nc-primary nc-auth-submit" type="submit" disabled={busy || !email.trim() || password.length < 12}>{busy ? "Please wait…" : mode === "login" ? "Sign in securely" : "Create parent account"}</button>
         </form>
