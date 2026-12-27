@@ -10,7 +10,7 @@ on:
 # never pushed back from a synthetic pull-request merge checkout.
 concurrency:
   group: clubhouse-build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
