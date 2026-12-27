@@ -81,7 +81,11 @@
       "solar",
       "wind"
     ],
-    "maxWords": 100
+    "maxWords": 100,
+    "mustIncludeAll": [
+      "solar",
+      "wind"
+    ]
   },
   {
     "id": "innovator-calculation",
