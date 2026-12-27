@@ -377,3 +377,32 @@ def test_tutor_returns_server_side_latency_measurement(monkeypatch):
     assert isinstance(body["latencyMs"], int)
     assert body["latencyMs"] >= 0
     assert body["model"] == "test-text-model"
+
+
+def test_tutor_route_sends_recent_turns_as_gemini_conversation(monkeypatch):
+    captured = {}
+
+    async def fake_interaction(api_key, body, models, timeout=20, retry_same_model_enabled=True):
+        captured.update(body)
+        return {
+            "candidates": [{
+                "content": {"parts": [{"text": "Yes. Heat gives water molecules more energy, so evaporation can happen faster."}]}
+            }]
+        }, "test-text-model"
+
+    monkeypatch.setattr(main, "gemini_interaction_with_fallback", fake_interaction)
+    response = client.post(
+        "/api/v1/tutor",
+        headers=INTERNAL,
+        json={
+            "question": "Does heat help?",
+            "ageBand": "9–12",
+            "history": [
+                {"role": "user", "content": "What is evaporation?"},
+                {"role": "assistant", "content": "Evaporation is liquid water changing into vapour."},
+            ],
+        },
+    )
+    assert response.status_code == 200
+    assert [turn["role"] for turn in captured["contents"]] == ["user", "model", "user"]
+    assert captured["contents"][-1]["parts"][0]["text"] == "Does heat help?"
