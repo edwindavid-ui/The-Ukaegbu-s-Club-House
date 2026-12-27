@@ -106,6 +106,21 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
           </div>
           <div className="lh-visual-image-shade" />
           <div className="lh-visual-grid" aria-hidden="true" />
+          <div className="lh-visual-hotspots" aria-label="Explore details in the reference image">
+            {visualSteps.map((step, index) => {
+              const points = [[24, 34], [53, 25], [76, 43], [34, 68], [66, 73], [84, 78]];
+              const [left, top] = points[index % points.length];
+              return <button
+                key={step[0] + "-hotspot"}
+                type="button"
+                className={"lh-visual-hotspot" + (active === index ? " is-active" : "")}
+                style={{ left: left + "%", top: top + "%" }}
+                aria-label={"Observation " + (index + 1) + ": " + step[0]}
+                aria-pressed={active === index}
+                onClick={() => setActive(index)}
+              ><span>{String(index + 1).padStart(2, "0")}</span></button>;
+            })}
+          </div>
           <div className="lh-visual-caption">
             <span>VISUAL FIELD NOTE</span>
             <b>{heading}</b>
