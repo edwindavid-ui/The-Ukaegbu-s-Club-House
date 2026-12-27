@@ -515,8 +515,8 @@ async def tutor(data: TutorRequest, request: Request):
 
     history_lines = [
         ("Guide: " if item.get("role") == "assistant" else "Learner: ")
-        + str(item.get("content", ""))[:700]
-        for item in data.history[-8:]
+        + str(item.get("content", ""))[:360]
+        for item in data.history[-4:]
         if item.get("role") in ("user", "assistant") and item.get("content")
     ]
     learner_input = (
@@ -531,8 +531,8 @@ async def tutor(data: TutorRequest, request: Request):
             "input": learner_input,
             "store": False,
             "generation_config": {
-                "temperature": 0.55,
-                "max_output_tokens": 360,
+                "temperature": 0.4,
+                "max_output_tokens": 240,
                 "thinking_level": "low",
             },
         },
