@@ -391,11 +391,38 @@ export default function App() {
       const cleanups:(()=>void)[]=[];
       heroes.forEach(hero=>{
         const move=(event:PointerEvent)=>{const rect=hero.getBoundingClientRect();hero.style.setProperty("--lh-pointer-x",((((event.clientX-rect.left)/Math.max(1,rect.width)-.5)*22).toFixed(2))+"px");hero.style.setProperty("--lh-pointer-y",((((event.clientY-rect.top)/Math.max(1,rect.height)-.5)*18).toFixed(2))+"px");};
-        const reset=()=>{hero.style.setProperty("--lh-pointer-x","0");hero.style.setProperty("--lh-pointer-y","0");};
+        const reset=()=>{hero.style.setProperty("--lh-pointer-x","0px");hero.style.setProperty("--lh-pointer-y","0px");};
         hero.addEventListener("pointermove",move,{passive:true});hero.addEventListener("pointerleave",reset,{passive:true});cleanups.push(()=>{hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerleave",reset);});
       });
       return ()=>cleanups.forEach(cleanup=>cleanup());
     }
+  },[ageBand,page,selected]);
+
+  // On touch screens the same scene responds to a short, non-blocking finger drag.
+  useEffect(()=>{
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(pointer: fine)").matches)return;
+    const hero=document.querySelector<HTMLElement>(".lh-home-hero");
+    if(!hero)return;
+    let active=false;
+    let frame=0;
+    const move=(event:PointerEvent)=>{
+      if(!active || event.pointerType!=="touch")return;
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>{
+        const rect=hero.getBoundingClientRect();
+        const x=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;
+        const y=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;
+        hero.style.setProperty("--lh-pointer-x",(x*18).toFixed(2)+"px");
+        hero.style.setProperty("--lh-pointer-y",(y*14).toFixed(2)+"px");
+      });
+    };
+    const down=(event:PointerEvent)=>{if(event.pointerType==="touch"){active=true;move(event)}};
+    const up=()=>{active=false;cancelAnimationFrame(frame);hero.style.setProperty("--lh-pointer-x","0px");hero.style.setProperty("--lh-pointer-y","0px")};
+    hero.addEventListener("pointerdown",down,{passive:true});
+    hero.addEventListener("pointermove",move,{passive:true});
+    hero.addEventListener("pointerup",up,{passive:true});
+    hero.addEventListener("pointercancel",up,{passive:true});
+    return ()=>{cancelAnimationFrame(frame);hero.removeEventListener("pointerdown",down);hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerup",up);hero.removeEventListener("pointercancel",up)};
   },[ageBand,page,selected]);
 
   useEffect(()=>{
