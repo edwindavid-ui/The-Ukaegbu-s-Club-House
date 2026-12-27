@@ -141,3 +141,5 @@ html,body,.lh-app-shell{background:var(--lh-paper);color:var(--lh-ink)}
  .nc-guide-dock.nc-guide-closed .nc-guide-launch-copy,.nc-guide-dock.nc-guide-closed .nc-guide-launch-arrow,.nc-guide-dock.nc-guide-closed .nc-guide-launch-label{display:none!important}
  .nc-guide-dock.nc-guide-closed .nc-guide-orb{width:31px!important;height:31px!important;margin:0!important}
 }
+
+@media(max-width:600px){.nc-guide-dock.nc-guide-closed{display:none!important}}
