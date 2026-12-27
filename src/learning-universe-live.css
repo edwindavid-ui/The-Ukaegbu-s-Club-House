@@ -1,0 +1,40 @@
+/* A readable, animated learning map. The previous .nc-app selector missed the actual .lh-app-shell root. */
+@keyframes lu-orbit-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes lu-node-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes lu-core-breathe{0%,100%{transform:translateZ(0) scale(1)}50%{transform:translateZ(0) scale(1.025)}}
+@keyframes lu-star-pulse{0%,100%{opacity:.55;scale:.8}50%{opacity:1;scale:1.25}}
+.lh-app-shell .nc-learning-universe{position:relative;isolation:isolate;width:100%;max-width:620px;min-width:0;justify-self:center;padding:17px 18px 15px;overflow:hidden;border:1px solid rgba(35,107,99,.2);border-radius:26px;background:radial-gradient(ellipse at 50% 44%,#fff 0%,#f0f6f2 52%,#e2eee8 100%);box-shadow:0 24px 60px rgba(10,40,39,.16),inset 0 1px 0 #fff;color:#17252b;transform:perspective(1100px) rotateY(-3deg) rotateX(1.5deg) translateZ(0);transition:transform .55s cubic-bezier(.2,.75,.2,1),box-shadow .55s ease}
+.lh-app-shell .lh-home-art:hover .nc-learning-universe{transform:perspective(1100px) rotateY(-.5deg) rotateX(0) translateY(-4px);box-shadow:0 32px 76px rgba(10,40,39,.2)}
+.lh-app-shell .nc-universe-topline,.lh-app-shell .nc-universe-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#315d56;font:800 9px/1.2 system-ui,sans-serif;letter-spacing:.13em}
+.lh-app-shell .nc-universe-topline i{width:42px;height:2px;border-radius:9px;background:linear-gradient(90deg,#b85f35,transparent)}
+.lh-app-shell .nc-universe-stage{position:relative;width:100%;aspect-ratio:1.13;min-height:390px;margin:5px auto 2px;display:grid;place-items:center;isolation:isolate}
+.lh-app-shell .nc-universe-halo{position:absolute;width:68%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0 24%,rgba(177,218,201,.42) 52%,transparent 72%);filter:blur(2px)}
+.lh-app-shell .nc-universe-orbit{position:absolute;width:62%;aspect-ratio:1;border:1px solid rgba(35,107,99,.24);border-radius:50%;pointer-events:none}
+.lh-app-shell .nc-universe-orbit-one{width:65%;border-style:dashed;border-color:rgba(35,107,99,.4);animation:lu-orbit-spin 34s linear infinite}
+.lh-app-shell .nc-universe-orbit-two{width:52%;border-color:rgba(184,95,53,.34);transform:rotateX(67deg) rotateZ(-22deg)}
+.lh-app-shell .nc-universe-orbit-three{width:82%;border-style:dotted;border-color:rgba(35,107,99,.18)}
+.lh-app-shell .nc-universe-core{position:relative;z-index:2;width:32%;aspect-ratio:1;display:grid;place-items:center;border:1px solid rgba(255,255,255,.96);border-radius:50%;background:radial-gradient(circle at 31% 24%,#fff 0 5%,#eef7f2 25%,#c8e1d7 62%,#83b4a2 100%);box-shadow:0 20px 40px rgba(28,83,69,.18),inset -12px -14px 22px rgba(35,107,99,.13);animation:lu-core-breathe 7s ease-in-out infinite}
+.lh-app-shell .nc-universe-core:before{content:"";position:absolute;inset:9%;border:1px solid rgba(255,255,255,.72);border-radius:50%;pointer-events:none}
+.lh-app-shell .nc-universe-core-shine{position:absolute;inset:12% 22% auto;height:23%;border-radius:50%;background:rgba(255,255,255,.65);filter:blur(8px)}
+.lh-app-shell .nc-universe-core svg{position:relative;z-index:1;width:58%;filter:drop-shadow(0 5px 5px rgba(44,78,48,.12))}
+.lh-app-shell .nc-universe-core-label{position:absolute;bottom:-18px;color:#315d56;font:850 8px/1 system-ui,sans-serif;letter-spacing:.2em}
+.lh-app-shell .nc-universe-node{position:absolute;z-index:3;width:clamp(92px,17vw,122px);min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 8px;border:1px solid rgba(35,107,99,.2);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(231,243,237,.98));box-shadow:0 12px 28px rgba(35,76,46,.1),inset 0 1px #fff;text-align:center;animation:lu-node-float 5.4s ease-in-out infinite;transition:transform .25s ease,box-shadow .25s ease}
+.lh-app-shell .nc-universe-node:hover{transform:translateY(-4px) scale(1.035);box-shadow:0 18px 34px rgba(25,73,64,.16)}
+.lh-app-shell .nc-universe-node>span{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;color:#1d6c61;background:linear-gradient(145deg,#f5fbf7,#dceee5);box-shadow:inset 0 1px #fff,0 4px 10px rgba(47,83,53,.08)}
+.lh-app-shell .nc-universe-node svg{width:25px;height:25px}
+.lh-app-shell .nc-universe-node b{color:#244c47;font:850 9px/1 system-ui,sans-serif;letter-spacing:.13em}
+.lh-app-shell .nc-universe-node small{color:#526b66;font:600 10px/1.2 system-ui,sans-serif}
+.lh-app-shell .nc-universe-science{left:2%;top:5%;animation-delay:-1.1s}
+.lh-app-shell .nc-universe-words{right:2%;top:5%;animation-delay:-2.4s}
+.lh-app-shell .nc-universe-numbers{left:2%;bottom:5%;animation-delay:-3.7s}
+.lh-app-shell .nc-universe-making{right:2%;bottom:5%;animation-delay:-4.5s}
+.lh-app-shell .nc-universe-star{position:absolute;z-index:4;width:7px;height:7px;border-radius:50%;background:#b85f35;box-shadow:0 0 0 5px rgba(184,95,53,.12),0 0 17px rgba(184,95,53,.28);animation:lu-star-pulse 3.2s ease-in-out infinite;pointer-events:none}
+.lh-app-shell .nc-universe-star.star-one{top:16%;left:49%}
+.lh-app-shell .nc-universe-star.star-two{bottom:17%;left:24%;animation-delay:-1s}
+.lh-app-shell .nc-universe-star.star-three{bottom:18%;right:24%;animation-delay:-2s}
+.lh-app-shell .nc-universe-footer{padding:2px 2px 0;color:#526b66;font-size:10px;letter-spacing:.025em}
+.lh-app-shell .nc-universe-footer>span:last-child{display:flex;align-items:center;gap:8px}
+.lh-app-shell .nc-universe-footer i{width:22px;height:1px;background:#b6ccc2}
+@media(max-width:900px){.lh-app-shell .nc-learning-universe{max-width:650px;padding:14px 13px 13px;border-radius:22px}.lh-app-shell .nc-universe-stage{min-height:300px}}
+@media(max-width:600px){.lh-app-shell .nc-learning-universe{padding:12px 10px 11px;border-radius:18px;transform:none}.lh-app-shell .nc-universe-stage{min-height:250px;aspect-ratio:1.08}.lh-app-shell .nc-universe-node{width:clamp(76px,23vw,94px);min-height:80px;padding:7px 5px;border-radius:14px;gap:4px}.lh-app-shell .nc-universe-node>span{width:31px;height:31px;border-radius:10px}.lh-app-shell .nc-universe-node svg{width:21px;height:21px}.lh-app-shell .nc-universe-node b{font-size:8px}.lh-app-shell .nc-universe-node small{font-size:9px}.lh-app-shell .nc-universe-core{width:32%}}
+@media(prefers-reduced-motion:reduce){.lh-app-shell .nc-learning-universe,.lh-app-shell .nc-universe-node,.lh-app-shell .nc-universe-core,.lh-app-shell .nc-universe-orbit-one,.lh-app-shell .nc-universe-star{animation:none!important;transition:none!important;transform:none!important}}

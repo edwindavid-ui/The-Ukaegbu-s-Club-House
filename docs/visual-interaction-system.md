@@ -2,7 +2,7 @@
 
 ## Source review
 
-The supplied 18.4-second vertical Reel is a design-reference montage. It shows a warm, image-led bookshelf hero ("Live beneath a crown of copper leaves"), an Urban Markers visual, and other showcase screens. It does not contain a continuous browser capture with a user scrolling or touching the pages, so exact gesture physics cannot be measured from the clip. The implementation translates the requested "alive" feeling into restrained pointer depth, scroll reveals, touch feedback, and layered imagery rather than pretending the Reel demonstrated a specific interaction.
+The supplied 18.4-second vertical Reel is a design-reference montage. It shows a warm, image-led bookshelf hero ("Live beneath a crown of copper leaves"), an Urban Markers visual, and other showcase screens. It does not contain a continuous browser capture with a user scrolling or touching the pages, so exact gesture physics cannot be measured from the clip. The implementation translates the requested "alive" feeling into restrained pointer depth, scroll reveals, touch feedback, layered imagery, and age-specific hero surfaces rather than pretending the Reel demonstrated a specific interaction.
 
 ## Visual direction
 
@@ -39,3 +39,9 @@ The supplied 18.4-second vertical Reel is a design-reference montage. It shows a
 - Motion's Lenis integration guidance: https://motion.dev/docs/lenis
 
 The fork `edwindavid-ui/annnimate-old` is an Open SaaS/Wasp starter, not the Animata interaction collection. The MaxiBestOf MCP fork requires a MaxiBestOf Pro account and OAuth; the public palette gallery is used without relying on that paid MCP connection.
+
+The learning-universe SVG scene uses the actual `.lh-app-shell` root (not a stale `.nc-app` wrapper), so the orbit, node-card, label-contrast, and reduced-motion rules apply to the current app markup.
+
+On small screens the closed Guide launcher is an accessible 46px orb; the full label appears when opened, so it does not cover the learning artwork or bottom navigation.
+
+The mobile age-group switcher uses the short labels “Explorer” and “Innovator”; its accessible name and title retain the full age-band context.
