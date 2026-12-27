@@ -113,6 +113,7 @@ for (const viewport of [
   await page.locator("#nc-guide-question").fill("Why do plants need sunlight?");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-guide.png`, fullPage: true });
   if (tutorRequests.at(-1)?.ageBand !== "5–7") failures.push(`${viewport.name}: Guide did not send the Little Explorer age band`);
   await page.getByRole("button", { name: "Close learning guide" }).last().click();
   if (guideLauncher) await guideLauncher.waitFor({ state: "visible" });
@@ -153,17 +154,19 @@ for (const viewport of [
   await page.locator(".lh-lesson-card").filter({ hasText: "The great water journey" }).locator(".nc-card-open").click();
   await page.locator(".lh-topic-model").waitFor({ state: "visible", timeout: 15000 });
   await page.getByRole("button", { name: "Reset 3D model view" }).click();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-3d-water-cycle.png`, fullPage: true });
   const autoRotate = page.getByRole("button", { name: "Start automatic model rotation" });
   if (await autoRotate.isEnabled()) {
     await autoRotate.click();
     await page.getByRole("button", { name: "Stop automatic model rotation" }).click();
   }
   await page.locator(".nc-lesson .nc-back").click();
-  await page.getByRole("heading", { name: "Choose a question worth investigating." }).waitFor();
+  await page.getByRole("heading", { name: "What shall we explore?" }).waitFor();
 
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
   await page.getByRole("button", { name: /The Chess Kingdom/ }).click();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-chess-world.png`, fullPage: true });
   const accessibleChess = page.locator(".world-accessible").filter({ hasText: "Accessible chess board" });
   await accessibleChess.locator("summary").click();
   // Verify SAN history in deterministic two-player mode before testing the asynchronous opponent.
@@ -194,6 +197,7 @@ for (const viewport of [
 
   // Word Workshop tracks only the current turn's letters; hold-to-undo must restore the rack and disable checking.
   await page.getByRole("button", { name: /The Word Workshop/ }).click();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-word-workshop.png`, fullPage: true });
   const youngDictionaryText = await page.locator(".world-help").filter({ hasText: "Learning dictionary contains" }).innerText();
   const youngDictionaryCount = Number(youngDictionaryText.match(/contains (\d+) words/)?.[1] || 0);
   if (youngDictionaryCount < 80) failures.push(`${viewport.name}: Explorer vocabulary dictionary is unexpectedly small (${youngDictionaryCount})`);
@@ -213,6 +217,7 @@ for (const viewport of [
 
   // Property City must expose a visible, age-appropriate financial learning mission.
   await page.getByRole("button", { name: /The Property City/ }).click();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-property-city.png`, fullPage: true });
   const cityGoals = page.locator(".world-city-goals");
   await cityGoals.waitFor({ state: "visible" });
   const youngForecast = page.locator(".world-city-forecast");
@@ -241,6 +246,7 @@ for (const viewport of [
   await page.locator("#nc-guide-question").fill("How could I design a solar-powered model?");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-innovator-guide.png`, fullPage: true });
   if (tutorRequests.at(-1)?.ageBand !== "9–12") failures.push(`${viewport.name}: Guide did not send the Young Innovator age band`);
   await page.getByRole("button", { name: "Close learning guide" }).click();
   await nav.getByRole("button", { name: /Library/ }).click();
