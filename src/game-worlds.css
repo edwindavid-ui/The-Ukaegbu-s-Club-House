@@ -88,33 +88,3 @@
 .world-city-goal-track span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#9a5739,#d59b63); transition:width .45s cubic-bezier(.2,.75,.2,1); }
 .world-city-goal p { margin:8px 0 0; color:#755f50; font-size:11px; line-height:1.55; }
 
-
-/* Club House game-world finish: one visual language across the three worlds. */
-.world-hub{color:#241a17}
-.world-intro h2{color:#481b19}
-.world-eyebrow,.world-card-copy small{color:#9b5537}
-.world-card{border-color:#e4cdbb;background:#fffaf4;color:#241a17;border-radius:18px;box-shadow:0 8px 28px rgba(72,27,25,.07)}
-.world-card:hover{border-color:#b66a43;box-shadow:0 18px 38px rgba(72,27,25,.13)}
-.kingdom .world-art{background:radial-gradient(ellipse at 50% 110%,#b66a43,#6c3029 62%,#241a17)}
-.workshop .world-art{background:radial-gradient(ellipse at 50% 100%,#d6a06d,#7a3c2e 70%,#30201c)}
-.property .world-art{background:linear-gradient(160deg,#c58c6a,#75463b 60%,#30201c)}
-.world-card-copy em{color:#7a251e}
-.world-canvas-wrap{border-color:rgba(242,199,165,.28);box-shadow:0 18px 42px rgba(36,26,23,.2)}
-.world-panel{border-color:#e8d8ca;background:#fffaf4;color:#241a17}
-.world-message{background:#f5e9df}
-.world-message small,.world-section-label{color:#985538}
-.world-message p,.world-help{color:#66544a}
-.world-stat-row{border-color:#eee1d7}
-.world-stat-row b{color:#7a251e}
-.world-rack button{border-color:#c99b78;background:linear-gradient(145deg,#fff8ec,#e7c8a6);color:#481b19;box-shadow:0 3px 0 #b17b57}
-.world-rack button.active{outline-color:#b66a43}
-.world-action{background:#7a251e;color:#fff8f1}
-.world-action:hover{background:#481b19}
-.world-action.secondary{background:#f5e9df;color:#481b19;border-color:#e4cdbb}
-.world-money div{background:#f5e9df}
-.world-money b{color:#7a251e}
-.world-back,.world-reset{border-color:#e4cdbb;background:#fffaf4;color:#7a251e}
-.world-guide{color:#8a3c2d}
-.world-accessible{border-color:#eadbd0}
-.world-accessible summary{color:#7a4a39}
-@media(prefers-reduced-motion:reduce){.world-card,.world-action{transition:none!important}.world-card:hover{transform:none}}
