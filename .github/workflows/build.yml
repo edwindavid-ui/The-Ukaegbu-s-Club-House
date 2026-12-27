@@ -44,6 +44,9 @@ jobs:
       - name: Audit npm dependencies (including development tooling)
         run: npm audit --audit-level=high
 
+      - name: Verify every curriculum lesson has a 3D model
+        run: npm run check:topic-models
+
       - name: Type-check and production build
         run: npm run build
 
@@ -62,7 +65,19 @@ jobs:
 
       - name: Audit Python dependencies
         working-directory: backend
-        run: uv run --with pip-audit pip-audit --strict
+        run: |
+          # PyPI occasionally times out; retry transient network failures without suppressing audit findings.
+          for attempt in 1 2 3; do
+            if uv run --with pip-audit pip-audit --strict; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Python dependency audit did not complete (attempt $attempt/3); retrying in 15 seconds."
+              sleep 15
+            fi
+          done
+          echo "::error::Python dependency audit failed after three attempts."
+          exit 1
 
       - name: Validate FastAPI source
         working-directory: backend

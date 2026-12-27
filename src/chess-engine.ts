@@ -38,8 +38,23 @@ function quiescenceChess(position:Chess,alpha:number,beta:number,ply=0):number{
   chessNodes++;
   const checked=position.isCheck();
   const standPat=evaluateChess(position);
-  if(position.isGameOver()||ply>=3||chessNodes>=CHESS_NODE_LIMIT)return standPat;
+  if(position.isGameOver()||chessNodes>=CHESS_NODE_LIMIT)return standPat;
   const maximizing=position.turn()==='w';
+  // At the quiescence horizon, never score a position with the side to move
+  // still in check. Resolve one final layer of legal evasions before evaluating.
+  if(ply>=3){
+    if(!checked)return standPat;
+    const evasions=position.moves({verbose:true});
+    if(!evasions.length)return standPat;
+    let best= maximizing ? -Infinity : Infinity;
+    for(const move of evasions){
+      if(chessNodes>=CHESS_NODE_LIMIT)break;
+      const next=new Chess(position.fen());next.move(move);
+      const score=evaluateChess(next);
+      best=maximizing?Math.max(best,score):Math.min(best,score);
+    }
+    return Number.isFinite(best)?best:standPat;
+  }
   if(!checked){
     if(maximizing){if(standPat>=beta)return standPat;alpha=Math.max(alpha,standPat);}
     else{if(standPat<=alpha)return standPat;beta=Math.min(beta,standPat);}

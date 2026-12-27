@@ -110,9 +110,12 @@ for (const viewport of [
 
   // Word Workshop tracks only the current turn's letters; hold-to-undo must restore the rack and disable checking.
   await page.getByRole("button", { name: /The Word Workshop/ }).click();
-  const accessibleWords = page.locator(".world-accessible").filter({ hasText: "Accessible word board" });
+  const youngDictionaryText = await page.locator(".world-help").filter({ hasText: "Learning dictionary contains" }).innerText();
+  const youngDictionaryCount = Number(youngDictionaryText.match(/contains (\d+) words/)?.[1] || 0);
+  if (youngDictionaryCount < 80) failures.push(`${viewport.name}: Explorer vocabulary dictionary is unexpectedly small (${youngDictionaryCount})`);
+  const accessibleWords = page.locator(".world-accessible").filter({ hasText: "Accessible board and letter tiles" });
   await accessibleWords.locator("summary").click();
-  await page.locator(".world-rack button:not([disabled])").first().click();
+  await accessibleWords.locator(".world-rack button:not([disabled])").first().click();
   await accessibleWords.getByRole("button", { name: "Row 8, column 8, empty" }).click();
   const checkAllWords = page.getByRole("button", { name: "Check all words" });
   if (!(await checkAllWords.isEnabled())) failures.push(`${viewport.name}: Word Workshop did not enable checking after a new tile was placed`);
@@ -121,6 +124,15 @@ for (const viewport of [
   await page.waitForTimeout(700);
   await undoWordTile.dispatchEvent("pointerup");
   if (await checkAllWords.isEnabled()) failures.push(`${viewport.name}: undo did not clear current-turn word validation state`);
+  await page.locator(".world-toolbar .world-back").click();
+  await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
+
+  // Property City must expose a visible, age-appropriate financial learning mission.
+  await page.getByRole("button", { name: /The Property City/ }).click();
+  const cityGoals = page.locator(".world-city-goals");
+  await cityGoals.waitFor({ state: "visible" });
+  if (!(await cityGoals.getByText("Build savings of ₦300").count())) failures.push(`${viewport.name}: Explorer Property City savings mission was not shown`);
+  if (await cityGoals.locator('[role="progressbar"]').count() !== 2) failures.push(`${viewport.name}: Property City did not show both players' mission progress`);
   await page.locator(".world-toolbar .world-back").click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
   await nav.getByRole("button", { name: /Ask/ }).click();
