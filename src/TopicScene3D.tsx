@@ -67,6 +67,55 @@ function ForcesModel({active}:{active:number}) {
     <Html position={[0,1.05,0]} center distanceFactor={8}><span className="lh-scene-label">GRAVITY PULLS · FRICTION RESISTS MOTION</span></Html>
   </group>;
 }
+
+function FoodWebModel({active}:{active:number}) {
+ const nodes=[[-1.35,.45,0],[0,1.15,0],[1.35,.45,0],[-.7,-.65,0],[.7,-.65,0]];
+ const links=[[0,1],[1,2],[0,3],[3,4],[4,2],[1,4]];
+ return <group>
+  {links.map(([a,b],i)=>{const A=nodes[a],B=nodes[b];return <mesh key={i} position={[(A[0]+B[0])/2,(A[1]+B[1])/2,0]} rotation={[0,0,Math.atan2(B[1]-A[1],B[0]-A[0])]}><cylinderGeometry args={[.018,.018,Math.hypot(B[0]-A[0],B[1]-A[1]),8]}/><meshStandardMaterial color="#a9c5a1"/></mesh>})}
+  {nodes.map(([x,y,z],i)=><group key={i} position={[x,y,z]}><mesh><sphereGeometry args={[.27,28,20]}/><meshStandardMaterial color={["#65a85e","#e8bd52","#dc805b","#70a6c8","#8d83bd"][i]} emissive={active===i?"#ffffff":"#000"} emissiveIntensity={active===i?.28:0}/></mesh><mesh position={[0,-.43,0]}><boxGeometry args={[.72,.18,.12]}/><meshBasicMaterial color="#17231d"/></mesh></group>)}
+  <Html position={[0,1.8,0]} center distanceFactor={8}><span className="lh-scene-label">PRODUCERS → CONSUMERS → DECOMPOSERS</span></Html>
+ </group>;
+}
+function MaterialsModel({active}:{active:number}) {
+ const states=[0,1,2];
+ return <group>{states.map((state)=>{const x=(state-1)*1.55;return <group key={state} position={[x,0,0]}>
+  {Array.from({length:state===0?4:state===1?9:13},(_,i)=>{const cols=state===0?2:state===1?3:4;const rows=Math.ceil((state===0?4:state===1?9:13)/cols);return <mesh key={i} position={[(i%cols-(cols-1)/2)*.27,(Math.floor(i/cols)-(rows-1)/2)*.27,0]}><sphereGeometry args={[.09,16,12]}/><meshStandardMaterial color={active===state?"#f1bd55":"#5b9fa4"} roughness={.35}/></mesh>})}
+  <Html position={[0,-1,0]} center distanceFactor={8}><span className="lh-scene-label">{["SOLID","LIQUID","GAS"][state]}</span></Html>
+ </group>})}</group>;
+}
+function FractionModel({active}:{active:number}) {
+ const pieces=active===0?2:active===1?4:8;
+ return <group>
+  {Array.from({length:pieces},(_,i)=><mesh key={i} rotation={[0,0,0]} position={[0,.02,0]}><cylinderGeometry args={[1.05,1.05,.22,32,1,false,(i/pieces)*Math.PI*2,Math.PI*2/pieces]}/><meshStandardMaterial color={i<pieces/2?"#4c9e91":"#d9e3dd"} roughness={.45} metalness={.05}/></mesh>)}
+  <mesh position={[0,-.16,0]}><cylinderGeometry args={[.12,.12,.08,24]}/><meshStandardMaterial color="#273d3a"/></mesh>
+  <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{pieces/2}/{pieces} = 1/2 · EQUAL PARTS</span></Html>
+ </group>;
+}
+function MoneyModel({active}:{active:number}) {
+ return <group>
+  {Array.from({length:5},(_,i)=><group key={i} position={[(i-2)*.62,-.2+(i%2)*.1,0]} rotation={[0,0,(i-2)*.07]}><mesh><cylinderGeometry args={[.27,.27,.075,48]}/><meshStandardMaterial color={i===active?"#f5cf6b":"#b6a16b"} metalness={.8} roughness={.25}/></mesh><mesh position={[0,.045,0]}><torusGeometry args={[.19,.012,8,48]}/><meshStandardMaterial color="#f8e5a4" metalness={.75}/></mesh></group>)}
+  <Html position={[0,1.1,0]} center distanceFactor={8}><span className="lh-scene-label">PLAN · SPEND · SAVE</span></Html>
+ </group>;
+}
+function CodingModel({active}:{active:number}) {
+ const labels=["START","INPUT","PROCESS","OUTPUT"];
+ return <group>{labels.map((label,i)=><group key={label} position={[(i-1.5)*1.15,Math.sin(i*.8)*.22,0]}>
+  <mesh><boxGeometry args={[.86,.48,.18]}/><meshStandardMaterial color={active===i?"#e6bd63":"#528f91"} emissive={active===i?"#b58a37":"#000"} emissiveIntensity={.35}/></mesh>
+  <Html position={[0,0,.15]} center distanceFactor={7}><span className="lh-scene-label">{label}</span></Html>
+ </group>)}
+ {labels.slice(0,3).map((_,i)=><mesh key={i} position={[(i-1)*1.15+.57,Math.sin((i+.5)*.8)*.22,0]} rotation={[0,0,-Math.PI/2]}><coneGeometry args={[.08,.18,12]}/><meshStandardMaterial color="#e6bd63"/></mesh>)}
+ </group>;
+}
+function GeographyModel({active}:{active:number}) {
+ return <group>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.65,0]}><planeGeometry args={[4.6,3.4]}/><meshStandardMaterial color="#d4c6a0"/></mesh>
+  <mesh position={[0,-.45,0]}><sphereGeometry args={[1.25,48,32,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#5d9a78" roughness={.95}/></mesh>
+  {[[0,.5,0],[-.6,.2,.5],[.55,.12,-.4]].map(([x,y,z],i)=><mesh key={i} position={[x,y,z]}><sphereGeometry args={[.14,20,16]}/><meshStandardMaterial color={i===active?"#e5a64f":"#397da0"} emissive={i===active?"#e5a64f":"#000"} emissiveIntensity={.4}/></mesh>)}
+  <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">LAND · WATER · PEOPLE · ECOSYSTEMS</span></Html>
+ </group>;
+}
+
 function GenericModel({lessonId}:{lessonId:string}) {
   return <group>
     <mesh><sphereGeometry args={[.9,48,32]}/><meshStandardMaterial color="#69a9a0" roughness={.5}/></mesh>
@@ -79,7 +128,7 @@ function Model({lessonId,active}:{lessonId:string;active:number}) {
   if(lessonId==="plants") return <PlantModel active={active}/>;
   if(lessonId==="space") return <SolarModel active={active}/>;
   if(lessonId==="electricity"||lessonId==="circuit") return <CircuitModel active={active}/>;
-  if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active}/>;
+  if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active}/>;\n  if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming") return <FoodWebModel active={active}/>;\n  if(lessonId==="materials") return <MaterialsModel active={active}/>;\n  if(lessonId==="fractions"||lessonId==="shapes"||lessonId==="measurement") return <FractionModel active={active}/>;\n  if(lessonId==="money") return <MoneyModel active={active}/>;\n  if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;\n  if(lessonId==="nigeria"||lessonId==="earth") return <GeographyModel active={active}/>;
   return <GenericModel lessonId={lessonId}/>;
 }
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
