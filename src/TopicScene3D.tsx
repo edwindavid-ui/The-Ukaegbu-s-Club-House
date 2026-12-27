@@ -421,8 +421,35 @@ function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId
   if(lessonId==="citizenship") return <HistoryModel active={active}/>;
   return null;
 }
+function modelAccuracyNote(lessonId: string): string {
+  if (lessonId === "water" || lessonId === "weather") return "Simplified water-cycle model: evaporation changes liquid water to vapour; condensation forms droplets or ice; precipitation returns water to the surface. The model is not to scale.";
+  if (lessonId === "plants") return "Simplified plant-growth model: germination also needs oxygen and a suitable temperature. Photosynthesis uses light, water and carbon dioxide to make sugars; roots also take up mineral nutrients.";
+  if (lessonId === "space") return "The orbital paths and planet sizes are illustrative, not to scale. Real planetary orbits are elliptical, and gravity governs their motion.";
+  if (["foodweb", "animals", "farming", "ecosystems-nigeria", "nigerian-ecosystems"].includes(lessonId)) return "Food-web arrows represent the direction of energy transfer from food to consumer. Decomposers act on dead organisms and waste from many parts of the web, returning nutrients to ecosystems.";
+  if (["forces", "machines"].includes(lessonId)) return "This is a qualitative friction demonstration, not a numerical physics simulation. Real friction depends on the surfaces and the force pressing them together; the animated speed is illustrative.";
+  if (["electricity", "circuit"].includes(lessonId)) return "This is a simplified closed-loop circuit. A real circuit also depends on voltage, resistance and component ratings; the model does not calculate current or power.";
+  if (["fractions", "multiplication", "times-tables"].includes(lessonId)) return "The blocks show equal groups or parts. They are a visual aid, not a scale drawing of physical quantities.";
+  if (["money", "money-maths", "money-decisions", "creative-economics"].includes(lessonId)) return "The values and objects are illustrative. Real prices, budgets and exchange rates change and should be checked for the relevant place and date.";
+  if (["measurement", "data-detectives"].includes(lessonId)) return "The displayed values are illustrative data for comparing quantities. They are not measurements collected from a real experiment.";
+  if (["digital-citizenship"].includes(lessonId)) return "This model illustrates privacy and permission concepts; it is not a live network-security test or a guarantee that a website is safe.";
+  if (["climate-resilience"].includes(lessonId)) return "This is a conceptual flood-resilience scene. Actual flood risk depends on local elevation, drainage, rainfall, soil, river levels and infrastructure.";
+  if (["evidence-lab"].includes(lessonId)) return "The equipment is illustrative. A reliable investigation also needs a clear method, suitable controls, repeated observations and recorded measurements.";
+  if (["geography", "earth", "nigeria", "city-planners"].includes(lessonId)) return "This is a schematic landscape, not a geographic map. Locations, distances and building proportions are not to scale.";
+  if (["health", "health-body"].includes(lessonId)) return "This is a simplified anatomy illustration. It does not show every structure or represent an individual person's body.";
+  if (["reading", "stories", "languages", "french", "word-builders"].includes(lessonId)) return "The book is a symbolic visual, not a model of how the brain reads or how language is processed. Pronunciation and spelling can vary by word and language.";
+  if (["coding", "engineering", "engineering-design"].includes(lessonId)) return "The components represent a simplified input-process-output system. They are not a running program, circuit schematic or engineering specification.";
+  if (["history", "nigerian-history", "citizenship"].includes(lessonId)) return "This is a conceptual scene, not a reconstruction of a specific historical site, event or cultural artefact. Check dates and primary sources for historical claims.";
+  if (["music", "movement", "sound-music"].includes(lessonId)) return "The wave is an abstract representation of a repeating pattern. It is not a measured audio waveform and does not encode a particular pitch or loudness.";
+  if (["art"].includes(lessonId)) return "This abstract composition illustrates colour, shape and arrangement; it does not represent a specific cultural style or artwork.";
+  if (["materials"].includes(lessonId)) return "This is a simplified visual comparison of material properties. Real materials vary with composition, temperature, processing and test conditions.";
+  if (["systems-thinking"].includes(lessonId)) return "The nodes and links are a schematic system map. Real systems may include delays, feedback loops, dependencies and relationships not shown here.";
+  if (["shapes"].includes(lessonId)) return "The geometric forms are idealised mathematical shapes. Real objects may have manufacturing tolerances, surface texture and measurement uncertainty.";
+  return "Interactive learning model: selected shapes and motions illustrate the lesson idea. They are simplified and are not to scale.";
+}
+
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const isCircuit = lessonId === "electricity" || lessonId === "circuit";
+  const animatedModel = ["water", "weather", "space", "electricity", "circuit", "forces", "machines"].includes(lessonId);
   const [switchOpen, setSwitchOpen] = useState(false);
   const [plantWatered, setPlantWatered] = useState(true);
   const [plantSunlight, setPlantSunlight] = useState(true);
@@ -453,13 +480,13 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
     <div className="lh-topic-model-heading"><div><span>INTERACTIVE MODEL / 3D</span><h3>{ageBand==="explorers"?"Turn the model and discover":"Inspect the system in three dimensions"}</h3></div><span>DRAG · ROTATE · ZOOM</span></div>
     <div className="lh-topic-canvas">
-      <Canvas shadows={!lowPower} frameloop={reducedMotion ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={lowPower ? [1,1.12] : [1,1.5]} gl={{antialias:!lowPower,alpha:true,powerPreference:"high-performance"}}>
+      <Canvas shadows={!lowPower} frameloop={reducedMotion || !animatedModel ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={lowPower ? [1,1.12] : [1,1.5]} gl={{antialias:!lowPower,alpha:true,powerPreference:"high-performance"}}>
         <ambientLight intensity={.78}/>
         <hemisphereLight color="#fff7eb" groundColor="#53645b" intensity={.82}/>
         <directionalLight position={[4.5,6,4]} intensity={2.35} castShadow={!lowPower} shadow-mapSize-width={lowPower?512:1024} shadow-mapSize-height={lowPower?512:1024}/>
         <directionalLight position={[-4,2.5,-3]} intensity={.72} color="#a9d4e8"/>
         <pointLight position={[-3,2,2]} intensity={.82} color="#8fc8ff"/>
-        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/></Float>
+        {animatedModel ? <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/></Float> : <Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/>} 
         <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.16} rotateSpeed={.66} zoomSpeed={.72}/>
       </Canvas>
     </div>
@@ -472,7 +499,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
       <button type="button" onClick={() => setRainEnabled(value => !value)} aria-pressed={rainEnabled}>{rainEnabled ? "Pause rainfall" : "Start rainfall"}</button>
     </div>}
     {lessonId === "plants" && <div className="lh-experiment-controls" aria-label="Plant growth experiment">
-      <div><span>GROWTH INVESTIGATION</span><b>{plantWatered && plantSunlight ? "The plant has water and light. Growth conditions are favourable." : plantWatered ? "Water is available, but the plant also needs light." : plantSunlight ? "Light is available, but the plant also needs water." : "The plant has limited water and light, so growth is restricted."}</b></div>
+      <div><span>GROWTH INVESTIGATION</span><b>{plantWatered && plantSunlight ? "Water and light are available. Healthy growth also needs oxygen, suitable temperature and mineral nutrients." : plantWatered ? "Water is available, but the plant also needs light, oxygen, suitable temperature and mineral nutrients." : plantSunlight ? "Light is available, but the plant also needs water, oxygen, suitable temperature and mineral nutrients." : "The plant has limited water and light, so growth is restricted."}</b></div>
       <div className="lh-experiment-actions">
         <button type="button" onClick={() => setPlantWatered(value => !value)} aria-pressed={plantWatered}>{plantWatered ? "Remove water" : "Add water"}</button>
         <button type="button" onClick={() => setPlantSunlight(value => !value)} aria-pressed={plantSunlight}>{plantSunlight ? "Block sunlight" : "Add sunlight"}</button>
@@ -484,6 +511,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
         {switchOpen ? "Close the switch" : "Open the switch"}
       </button>
     </div>}
+    <p className="lh-topic-model-accuracy" aria-label="Model accuracy note">{modelAccuracyNote(lessonId)}</p>
     <p className="lh-topic-model-note">{ageBand==="explorers"?"Use one finger to turn the model. What changes when you choose a different stage?":"Rotate the model to inspect its structure. Compare the components and explain how they interact."}</p>
   </section>;
 }
