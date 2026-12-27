@@ -107,10 +107,10 @@ export default function FeedbackControls() {
       <span aria-hidden="true" className="lh-feedback-glyph">{preferences.haptics ? "⌁" : "—"}</span>
     </button>
     <div className="lh-appearance-control">
-      <button type="button" className="lh-feedback-toggle lh-appearance-trigger" aria-expanded={appearanceOpen} aria-label="Appearance settings" title="Change theme and icon style" onClick={() => setAppearanceOpen(value => !value)}>
+      <button type="button" className="lh-feedback-toggle lh-appearance-trigger" aria-expanded={appearanceOpen} aria-controls="lh-appearance-popover" aria-label="Appearance settings" title="Change theme and icon style" onClick={() => setAppearanceOpen(value => !value)}>
         <span aria-hidden="true" className="lh-feedback-glyph">◐</span>
       </button>
-      {appearanceOpen && <div className="lh-appearance-popover" role="group" aria-label="Appearance preferences">
+      {appearanceOpen && <div className="lh-appearance-popover" id="lh-appearance-popover" role="group" aria-label="Appearance preferences">
         <label>Colour theme<select value={preferences.theme} onChange={event => setPreferences(current => ({...current,theme:event.target.value as FeedbackPreferences["theme"]}))}>
           <option value="warm">Warm paper</option><option value="meadow">Meadow</option><option value="lavender">Lavender</option>
         </select></label>
