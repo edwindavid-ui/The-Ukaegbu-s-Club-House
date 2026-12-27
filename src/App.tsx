@@ -4,11 +4,8 @@ import { ageGuides, videos } from "./age-content";
 import { topicVocabulary } from "./vocabulary";
 import { playChime } from "./sounds";
 import FeedbackControls from "./FeedbackControls";
-import ChatDock from "./ChatDock";
 import TopicReadAloud from "./TopicReadAloud";
-import LearningUniverse from "./LearningUniverse";
-import PhaseThreePathways from "./PhaseThreePathways";
-import ParentDashboard, { type ParentProgressRecord } from "./ParentDashboard";
+import type { ParentProgressRecord } from "./ParentDashboard";
 import SmooothyTrack from "./SmooothyTrack";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
@@ -32,6 +29,10 @@ type Lesson = (typeof lessons)[number];
 const GameWorlds = lazy(() => import("./GameWorlds"));
 const TopicVisualStory = lazy(() => import("./TopicVisualStory"));
 const AuthPanel = lazy(() => import("./AuthPanel"));
+const ChatDock = lazy(() => import("./ChatDock"));
+const LearningUniverse = lazy(() => import("./LearningUniverse"));
+const PhaseThreePathways = lazy(() => import("./PhaseThreePathways"));
+const ParentDashboard = lazy(() => import("./ParentDashboard"));
 const NAV_GLASS: Partial<GlassOptics> = { mapSize: 256, depth: 0.22, curvature: 0.34, strength: 0.16, dispersion: 0.18, bend: 0.28, bendWidth: 0.08, frost: 2.2, brightness: 0.12, specular: 1.15, sheen: 0.85, sheenWidth: 2, glow: 0.18, clipToShape: true, softEdge: true };
 
 function playLessonFeedback(kind: "tap" | "success") {
@@ -471,7 +472,7 @@ export default function App() {
 
   if(!ageBand&&page==="parent")return <main className="lh-onboarding">
     <header className="lh-onboarding-brand"><span className="lh-brand-symbol">U.</span><span><b>THE UKAEGBU’S</b><small>CLUB HOUSE</small></span><FeedbackControls/><button type="button" onClick={()=>setAccountOpen(true)}>Account settings ↗</button></header>
-    <div className="lh-main"><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></div>
+    <div className="lh-main"><Suspense fallback={<Loading/>}><Suspense fallback={<Loading/>}><ParentDashboard records={progressRecords} loading={progressLoading} error={progressError} lessonCount={lessons.length} onRefresh={()=>void refreshProgress()} onChooseAge={chooseAge} onAccount={()=>setAccountOpen(true)}/></Suspense></Suspense></div>
     <footer className="lh-onboarding-footer"><button type="button" onClick={()=>setPage("home")}>Back to learning group selection</button><span>FAMILY SPACE</span></footer>
     {accountOpen&&<Suspense fallback={<Loading/>}><AuthPanel onClose={()=>setAccountOpen(false)} onSignedOut={signOut}/></Suspense>}
   </main>;
@@ -501,11 +502,11 @@ export default function App() {
         <div className="lh-kicker"><span>THE LEARNING WORLD</span><i/> {currentLabel}</div>
         <div className="lh-home-hero">
           <div className="lh-home-copy"><span className="lh-index">01 — A WORLD OF POSSIBILITY</span><h1>Curiosity has<br/><em>no edges.</em></h1><p>{ageBand==="explorers"?"Follow the questions that make you wonder. Explore clear explanations, stories, nature and playful experiments at your own pace.":"Follow a question further. Connect science, mathematics, technology and enterprise through deeper explanations and practical challenges."}</p><div className="lh-hero-actions"><button data-feedback="tap" type="button" className="lh-primary-action" onClick={()=>navigate("learn")}>Explore the library <span>↗</span></button><button data-feedback="tap" type="button" className="lh-text-action" onClick={()=>navigate("play")}>Enter the play room <span>→</span></button></div><div className="lh-hero-footnote"><span>01 / 04</span><span>READ · QUESTION · CREATE</span></div></div>
-          <div className="lh-home-art"><div className="lh-art-caption"><span>YOUR WORLD</span><span>EST. CURIOSITY</span></div><LearningUniverse ageBand={ageBand}/><div className="lh-art-side-note">THE MORE YOU EXPLORE,<br/>THE MORE YOU NOTICE.</div></div>
+          <div className="lh-home-art"><div className="lh-art-caption"><span>YOUR WORLD</span><span>EST. CURIOSITY</span></div><Suspense fallback={<div className="nc-loading" role="status">Preparing your learning world…</div>}><LearningUniverse ageBand={ageBand}/></Suspense><div className="lh-art-side-note">THE MORE YOU EXPLORE,<br/>THE MORE YOU NOTICE.</div></div>
         </div>
         <div className="lh-progress-strip"><div><span>YOUR DISCOVERIES</span><b>{completed.length.toString().padStart(2,"0")} <small>/ {lessons.length.toString().padStart(2,"0")}</small></b></div><div className="lh-progress-line"><span style={{width:Math.min(100,completed.length/lessons.length*100)+"%"}}/></div><span>{Math.round(completed.length/Math.max(1,lessons.length)*100)}% COMPLETE</span></div>
         <section className="lh-section-block"><div className="lh-section-heading"><div><span>02 — LEARN BY MAKING</span><h2>{ageBand==="explorers"?"Small projects. Big discoveries.":"Turn knowledge into real work."}</h2><p>{ageBand==="explorers"?"Read, notice and make something you can explain.":"Investigate a question, build a prototype and communicate what the evidence tells you."}</p></div><span className="lh-section-index">02</span></div>
-          <PhaseThreePathways ageBand={ageBand} completedProjects={completedProjects} onToggleProject={toggleProject}/>
+          <Suspense fallback={<Loading/>}><PhaseThreePathways ageBand={ageBand} completedProjects={completedProjects} onToggleProject={toggleProject}/></Suspense>
         </section>
         <section className="lh-portals"><div className="lh-section-heading"><div><span>03 — CHOOSE YOUR NEXT MOVE</span><h2>Where will curiosity take you?</h2></div><span className="lh-section-index">03</span></div>
           <SmooothyTrack><button data-feedback="tap" type="button" className="lh-portal is-library" onClick={()=>navigate("learn")}><span>01 / LIBRARY</span><h3>Discover<br/>something new.</h3><p>Lessons, ideas, vocabulary and explanations.</p><b>Open library ↗</b></button><button data-feedback="tap" type="button" className="lh-portal is-games" onClick={()=>navigate("play")}><span>02 / PLAY ROOM</span><h3>Think. Play.<br/>Try again.</h3><p>Strategy, patterns and playful challenges.</p><b>Enter the games ↗</b></button><button data-feedback="tap" type="button" className="lh-portal is-guide" onClick={()=>navigate("ask")}><span>03 / THE GUIDE</span><h3>Ask a better<br/>question.</h3><p>Talk through a tricky idea, one step at a time.</p><b>Ask the Guide ↗</b></button></SmooothyTrack>
@@ -517,7 +518,7 @@ export default function App() {
     </main>
     <footer className="lh-footer"><span>THE UKAEGBU’S CLUB HOUSE</span><span>BUILT FOR CURIOUS MINDS</span><button type="button" onClick={()=>{try{localStorage.removeItem("ukaegbu-age-band")}catch{}setAgeBand(null);setPage("home")}}>Change learning group</button></footer>
     <nav data-feedback="tap" className="lh-bottom-nav" aria-label="Primary navigation"><button type="button" className={page==="home"&&!selected?"active":""} aria-current={page==="home"&&!selected?"page":undefined} onClick={()=>navigate("home")}><span>01</span>Home</button><button type="button" className={page==="learn"||!!selected?"active":""} aria-current={page==="learn"||!!selected?"page":undefined} onClick={()=>navigate("learn")}><span>02</span>Discover</button><button type="button" className={page==="play"?"active":""} aria-current={page==="play"?"page":undefined} onClick={()=>navigate("play")}><span>03</span>Play</button><button type="button" className={page==="ask"?"active":""} aria-current={page==="ask"?"page":undefined} onClick={()=>navigate("ask")}><span>04</span>Ask</button><button type="button" className={page==="parent"?"active":""} aria-current={page==="parent"?"page":undefined} onClick={()=>navigate("parent")}><span>05</span>Parent</button></nav>
-    {page!=="parent"&&<ChatDock ageBand={ageBand} context={{pageLabel:selected?"Lesson: "+selected.title:page==="learn"?"Discover lessons":page==="play"?"Game room":page==="ask"?"Ask the Guide":"Home",lessonTitle:selected?.title||"",lessonIntro:selected?.intro||"",ageBand:ageBand==="explorers"?"5–7":"9–12"}}/>}
+    {page!=="parent"&&<Suspense fallback={null}><ChatDock ageBand={ageBand} context={{pageLabel:selected?"Lesson: "+selected.title:page==="learn"?"Discover lessons":page==="play"?"Game room":page==="ask"?"Ask the Guide":"Home",lessonTitle:selected?.title||"",lessonIntro:selected?.intro||"",ageBand:ageBand==="explorers"?"5–7":"9–12"}}/></Suspense>}
     {accountOpen&&<Suspense fallback={<Loading/>}><AuthPanel onClose={()=>setAccountOpen(false)} onSignedOut={signOut}/></Suspense>}
   </div>;
 }
