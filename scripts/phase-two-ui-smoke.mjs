@@ -148,6 +148,19 @@ for (const viewport of [
   }
   await settleFullPage(page);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
+
+  // Verify the real lazy-loaded 3D lesson scene and its learner-facing view controls.
+  await page.locator(".lh-lesson-card").filter({ hasText: "The great water journey" }).locator(".nc-card-open").click();
+  await page.locator(".lh-topic-model").waitFor({ state: "visible", timeout: 15000 });
+  await page.getByRole("button", { name: "Reset 3D model view" }).click();
+  const autoRotate = page.getByRole("button", { name: "Start automatic model rotation" });
+  if (await autoRotate.isEnabled()) {
+    await autoRotate.click();
+    await page.getByRole("button", { name: "Stop automatic model rotation" }).click();
+  }
+  await page.locator(".nc-lesson .nc-back").click();
+  await page.getByRole("heading", { name: "Choose a question worth investigating." }).waitFor();
+
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
   await page.getByRole("button", { name: /The Chess Kingdom/ }).click();
