@@ -4,7 +4,7 @@ import { speakWithNaturalVoice, stopNaturalVoice } from "./naturalSpeech";
 
 const GUIDE_GLASS: Partial<GlassOptics> = { mapSize: 256, depth: 0.3, curvature: 0.42, strength: 0.18, dispersion: 0.2, bend: 0.38, bendWidth: 0.09, frost: 2.4, brightness: 0.16, specular: 1.2, sheen: 1, sheenWidth: 2.4, glow: 0.2, clipToShape: true, softEdge: true };
 
-function GuideMascot() { return <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19 7 7l11 7M40 19l1-12-11 7" fill="#f2c7a5" stroke="#7a251e" strokeWidth="2" strokeLinejoin="round"/><path d="M7 24c0-10 7-17 17-17s17 7 17 17-7 17-17 17S7 34 7 24Z" fill="#fff8f1" stroke="#b66a43" strokeWidth="2"/><ellipse cx="17" cy="23" rx="6" ry="7" fill="#fff" stroke="#b66a43"/><ellipse cx="31" cy="23" rx="6" ry="7" fill="#fff" stroke="#739779"/><circle cx="18" cy="24" r="2.5" fill="#241a17"/><circle cx="30" cy="24" r="2.5" fill="#294b32"/><path d="m21 31 3 3 3-3" fill="#b66a43" stroke="#7a251e" strokeWidth="1.5" strokeLinejoin="round"/></svg>; }
+function GuideMascot() { return <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19 7 7l11 7M40 19l1-12-11 7" fill="#8dbb91" stroke="#47734e" strokeWidth="2" strokeLinejoin="round"/><path d="M7 24c0-10 7-17 17-17s17 7 17 17-7 17-17 17S7 34 7 24Z" fill="#d9ebd7" stroke="#47734e" strokeWidth="2"/><ellipse cx="17" cy="23" rx="6" ry="7" fill="#fff" stroke="#739779"/><ellipse cx="31" cy="23" rx="6" ry="7" fill="#fff" stroke="#739779"/><circle cx="18" cy="24" r="2.5" fill="#294b32"/><circle cx="30" cy="24" r="2.5" fill="#294b32"/><path d="m21 31 3 3 3-3" fill="#d49a53" stroke="#9a6a36" strokeWidth="1.5" strokeLinejoin="round"/></svg>; }
 
 type AgeBand = "explorers" | "innovators";
 type Message = { role: "user" | "assistant"; content: string };
