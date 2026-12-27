@@ -75,9 +75,9 @@ html,body,.lh-app-shell{background:var(--lh-paper);color:var(--lh-ink)}
  .lh-app-shell{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
  .lh-topbar{min-height:64px;padding:8px 12px;grid-template-columns:minmax(0,1fr) auto;gap:7px}
  .lh-brand{gap:7px}.lh-brand-symbol{width:34px;height:34px;border-radius:11px}.lh-brand-type b{font-size:8px}.lh-brand-type small{font-size:7px}
- .lh-topbar-actions{gap:5px}.lh-topbar-actions> :first-child{display:none}
- .lh-age-pill{min-height:36px;max-width:112px;padding:0 8px;border-radius:10px;font-size:8px;white-space:nowrap}.lh-age-pill span{margin-left:4px}
- .lh-account-button{min-height:38px;padding:3px 8px 3px 4px;gap:6px;border-radius:11px;font-size:9px}.lh-account-avatar{width:28px;height:28px;border-radius:8px}.lh-account-arrow{font-size:12px}
+ .lh-topbar-actions{gap:4px}.lh-topbar-actions> :first-child{display:flex!important}.lh-feedback-controls{display:flex;gap:3px}.lh-feedback-toggle{width:31px;min-width:31px;height:34px;min-height:34px;padding:0!important;display:grid;place-items:center;border-radius:9px!important}.lh-feedback-toggle .lh-feedback-glyph{font-size:15px}.lh-feedback-toggle span:not(.lh-feedback-glyph){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+ .lh-age-pill{min-height:36px;max-width:96px;padding:0 8px;border-radius:10px;font-size:8px;white-space:nowrap}.lh-age-pill span{margin-left:4px}
+ .lh-account-button{min-height:38px;padding:3px 7px 3px 4px;gap:5px;border-radius:11px;font-size:8px}.lh-account-avatar{width:28px;height:28px;border-radius:8px}.lh-account-arrow{font-size:12px}
  .lh-main{width:calc(100% - 24px);padding-top:20px}.lh-home-hero{border-radius:20px}.lh-home-art{transform:none!important}.lh-home-art canvas,.lh-home-art img,.lh-home-art video{transform:none!important}
  .lh-bottom-nav{width:calc(100% - 18px)!important;min-height:64px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border-radius:17px!important;padding:5px!important;gap:2px!important}
  .lh-bottom-nav button{min-height:50px!important;padding:4px 2px!important;font-size:9px!important}.lh-bottom-nav button>span{font-size:6px!important}
