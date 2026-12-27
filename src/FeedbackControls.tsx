@@ -83,7 +83,7 @@ export default function FeedbackControls() {
   }
 
   return <div className="lh-feedback-controls" role="group" aria-label="Sound and touch feedback">
-    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.sound} onClick={() => toggle("sound")} title={preferences.sound ? "Turn sounds off" : "Turn sounds on"}>
+    <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.sound} aria-label={preferences.sound ? "Sound on" : "Sound off"} onClick={() => toggle("sound")} title={preferences.sound ? "Turn sounds off" : "Turn sounds on"}>
       <span aria-hidden="true" className="lh-feedback-glyph">{preferences.sound ? "♪" : "∅"}</span><span>Sound {preferences.sound ? "on" : "off"}</span>
     </button>
     <button type="button" className="lh-feedback-toggle" aria-pressed={preferences.haptics} onClick={() => toggle("haptics")} title={preferences.haptics ? "Turn touch feedback off" : "Turn touch feedback on"} aria-label={preferences.haptics ? "Touch feedback on; vibration where supported" : "Touch feedback off"}>
