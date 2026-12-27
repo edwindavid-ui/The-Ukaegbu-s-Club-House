@@ -31,8 +31,8 @@ The CI coverage check verifies lesson IDs are routed and that selected high-risk
 - It explicitly tells the model not to claim that a learner completed or selected an activity unless conversation context says so.
 - It asks for concise answers to simple questions and expansion only when warranted.
 - Tutor generation temperature is reduced from 0.4 to 0.25 for more consistent answers.
-- Tutor requests now skip the extra same-model retry and move to the configured fallback model after a retryable provider failure. This bounds avoidable retry delay; it cannot guarantee a fixed response time because Gemini provider and network latency remain external.
-- Added tests for the direct-answer instructions and the no-same-model-retry policy.
+- Tutor requests allow one bounded retry against the same Gemini model for transient aborts, then use the configured fallback model. The retry is capped and is not an unbounded loop; it can add one retry interval, and provider/network latency remains external.
+- Added tests for the direct-answer instructions, role-aware conversation history, and the bounded transient-retry policy.
 
 ## Remaining validation boundary
 
