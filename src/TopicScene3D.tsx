@@ -20,14 +20,16 @@ function WaterModel({ active }: { active: number }) {
     <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">EVAPORATION → CONDENSATION → RAIN</span></Html>
   </group>;
 }
-function PlantModel({ active }: { active:number }) {
+function PlantModel({ active, watered, sunlight }: { active:number; watered:boolean; sunlight:boolean }) {
+  const growth = watered && sunlight ? 1 : watered || sunlight ? .78 : .55;
+  const leafColor = watered && sunlight ? "#58b96c" : watered || sunlight ? "#a2ad59" : "#9a8050";
   return <group>
     <mesh position={[0,-1,0]}><cylinderGeometry args={[1.3,1.45,.35,48]}/><meshStandardMaterial color="#79563a"/></mesh>
     <mesh position={[0,-.77,0]}><cylinderGeometry args={[.22,.3,.3,24]}/><meshStandardMaterial color="#9d7548"/></mesh>
-    <mesh position={[0,.05,0]}><cylinderGeometry args={[.075,.11,1.7,16]}/><meshStandardMaterial color="#398c4c"/></mesh>
-    {[[-.45,.35,0,.7], [.48,.68,0,-.7],[-.4,1.05,0,.8],[.38,1.25,0,-.75]].map(([x,y,z,r],i)=><mesh key={i} position={[x,y,z]} rotation={[0,0,r]}><sphereGeometry args={[.42,20,14,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={i<2?"#4baf61":"#8acb69"} side={2}/></mesh>)}
-    <mesh position={[0,1.15,.05]}><sphereGeometry args={[.2,24,18]}/><meshStandardMaterial color="#f0c64b" emissive={active===1?"#d9a52c":"#000000"} emissiveIntensity={active===1?.45:0}/></mesh>
-    <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">SEED → ROOTS → SHOOT → LEAVES</span></Html>
+    <mesh position={[0,-.03,0]} scale={[1,growth,1]}><cylinderGeometry args={[.075,.11,1.7,16]}/><meshStandardMaterial color={leafColor}/></mesh>
+    {[[-.45,.35,0,.7], [.48,.68,0,-.7],[-.4,1.05,0,.8],[.38,1.25,0,-.75]].map(([x,y,z,r],i)=><mesh key={i} position={[x,y*growth,z]} rotation={[0,0,r]} scale={[1,growth,1]}><sphereGeometry args={[.42,20,14,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={leafColor} side={2}/></mesh>)}
+    <mesh position={[0,1.15,.05]}><sphereGeometry args={[.2,24,18]}/><meshStandardMaterial color="#f0c64b" emissive={sunlight ? "#d9a52c" : "#000000"} emissiveIntensity={sunlight?.65:0}/></mesh>
+    <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">{watered && sunlight ? "WATER + LIGHT · HEALTHY GROWTH" : watered ? "WATER AVAILABLE · LIGHT NEEDED" : sunlight ? "LIGHT AVAILABLE · WATER NEEDED" : "LIMITED WATER + LIGHT · SLOW GROWTH"}</span></Html>
   </group>;
 }
 function SolarModel({ active }: { active:number }) {
@@ -161,9 +163,9 @@ function MultiplicationModel({active}:{active:number}) {
     <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{rows} ROWS × {cols} COLUMNS = {rows*cols}</span></Html>
   </group>;
 }
-function Model({lessonId,active}:{lessonId:string;active:number}) {
+function Model({lessonId,active,watered,sunlight}:{lessonId:string;active:number;watered:boolean;sunlight:boolean}) {
   if(lessonId==="water"||lessonId==="weather") return <WaterModel active={active}/>;
-  if(lessonId==="plants") return <PlantModel active={active}/>;
+  if(lessonId==="plants") return <PlantModel active={active} watered={watered} sunlight={sunlight}/>;
   if(lessonId==="reading"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <ReadingModel active={active}/>;
   if(lessonId==="multiplication"||lessonId==="times-tables") return <MultiplicationModel active={active}/>;
   if(lessonId==="space") return <SolarModel active={active}/>;
@@ -192,10 +194,17 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
     <div className="lh-topic-canvas">
       <Canvas camera={{position:[0,1.3,5.8],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}>
         <ambientLight intensity={1.15}/><directionalLight position={[4,5,4]} intensity={2.1}/><pointLight position={[-3,2,2]} intensity={1.1} color="#8fc8ff"/>
-        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage}/></Float>
+        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight}/></Float>
         <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.08}/>
       </Canvas>
     </div>
+    {lessonId === "plants" && <div className="lh-experiment-controls" aria-label="Plant growth experiment">
+      <div><span>GROWTH INVESTIGATION</span><b>{plantWatered && plantSunlight ? "The plant has water and light. Growth conditions are favourable." : plantWatered ? "Water is available, but the plant also needs light." : plantSunlight ? "Light is available, but the plant also needs water." : "The plant has limited water and light, so growth is restricted."}</b></div>
+      <div className="lh-experiment-actions">
+        <button type="button" onClick={() => setPlantWatered(value => !value)} aria-pressed={plantWatered}>{plantWatered ? "Remove water" : "Add water"}</button>
+        <button type="button" onClick={() => setPlantSunlight(value => !value)} aria-pressed={plantSunlight}>{plantSunlight ? "Block sunlight" : "Add sunlight"}</button>
+      </div>
+    </div>}
     {isCircuit && <div className="lh-experiment-controls" aria-label="Circuit experiment">
       <div><span>TRY THE EXPERIMENT</span><b>{switchOpen ? "The switch is open. The bulb is off." : "The switch is closed. The bulb is glowing."}</b></div>
       <button type="button" onClick={() => setSwitchOpen(value => !value)} aria-pressed={switchOpen}>
