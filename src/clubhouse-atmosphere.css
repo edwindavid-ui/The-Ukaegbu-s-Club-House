@@ -1,0 +1,55 @@
+/* Subtle, shared atmospheric motion for the entry, age-selection and parent sign-in surfaces.
+   CSS-only, compositor-friendly, pointer-transparent and disabled for reduced-motion users. */
+:root {
+  --clubhouse-atmosphere-speed: 34s;
+  --clubhouse-transition-duration: 560ms;
+}
+html { view-transition-name: clubhouse-root; }
+body { min-height: 100%; }
+#root { position: relative; isolation: isolate; min-height: 100svh; }
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: -18vmax;
+  pointer-events: none;
+  opacity: .28;
+  background:
+    radial-gradient(42vmax 34vmax at 12% 18%, rgba(191, 213, 167, .34), transparent 72%),
+    radial-gradient(38vmax 32vmax at 88% 22%, rgba(219, 190, 161, .27), transparent 72%),
+    radial-gradient(44vmax 38vmax at 54% 92%, rgba(173, 203, 198, .25), transparent 72%);
+  background-size: 125% 125%;
+  background-position: 0% 0%;
+  animation: clubhouse-atmosphere-drift var(--clubhouse-atmosphere-speed) ease-in-out infinite alternate;
+  transform: translateZ(0);
+  contain: paint;
+}
+@keyframes clubhouse-atmosphere-drift {
+  0% { background-position: 0% 0%; transform: translate3d(-1.2%, -.6%, 0) scale(1); }
+  50% { background-position: 48% 36%; transform: translate3d(1%, .5%, 0) scale(1.025); }
+  100% { background-position: 100% 80%; transform: translate3d(-.4%, 1%, 0) scale(1.01); }
+}
+/* Native View Transitions: a calm cross-fade with a short vertical settle, not a flash cut. */
+::view-transition-group(clubhouse-root) { animation-duration: var(--clubhouse-transition-duration); }
+::view-transition-old(clubhouse-root) {
+  animation: clubhouse-route-out 220ms cubic-bezier(.4,0,1,1) both;
+}
+::view-transition-new(clubhouse-root) {
+  animation: clubhouse-route-in 480ms cubic-bezier(.18,.72,.22,1) both;
+}
+@keyframes clubhouse-route-out {
+  to { opacity: 0; transform: translate3d(0,-5px,0); filter: blur(1px); }
+}
+@keyframes clubhouse-route-in {
+  from { opacity: 0; transform: translate3d(0,9px,0); filter: blur(1.5px); }
+  to { opacity: 1; transform: translate3d(0,0,0); filter: blur(0); }
+}
+@media (max-width: 700px) {
+  body::before { opacity: .2; animation-duration: 42s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none !important; transform: none !important; }
+  ::view-transition-group(clubhouse-root),
+  ::view-transition-old(clubhouse-root),
+  ::view-transition-new(clubhouse-root) { animation: none !important; }
+}
