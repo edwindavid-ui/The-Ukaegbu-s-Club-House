@@ -1,7 +1,9 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Float, Html, ContactShadows } from "@react-three/drei";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Shape } from "three";
 import type { Group, Mesh } from "three";
+import nigeriaBoundary from "./data/nigeria-boundary.json";
 
 type Props = { lessonId: string; active: number; ageBand: "explorers" | "innovators" };
 
@@ -278,15 +280,41 @@ function CodingModel({active}:{active:number}) {
  </group>;
 }
 function GeographyModel({active}:{active:number}) {
+ const shape=useMemo(()=>{
+  const boundary=new Shape();
+  const points=nigeriaBoundary.coordinates;
+  points.forEach(([x,y],i)=>{
+   const px=(x-.5)*2.75, py=(y-.5)*2.25;
+   if(i===0) boundary.moveTo(px,py); else boundary.lineTo(px,py);
+  });
+  boundary.closePath();
+  return boundary;
+ },[]);
+ const places=[
+  {name:"KANO",lon:8.52,lat:12.0,index:0},
+  {name:"ABUJA",lon:7.49,lat:9.06,index:1},
+  {name:"LAGOS",lon:3.39,lat:6.52,index:2},
+  {name:"NIGER–BENUE CONFLUENCE",lon:6.15,lat:7.2,index:3}
+ ];
+ const point=(lon:number,lat:number):[number,number,number]=>[
+  ((lon-nigeriaBoundary.bboxWgs84[0])/(nigeriaBoundary.bboxWgs84[2]-nigeriaBoundary.bboxWgs84[0])-.5)*2.75,
+  ((lat-nigeriaBoundary.bboxWgs84[1])/(nigeriaBoundary.bboxWgs84[3]-nigeriaBoundary.bboxWgs84[1])-.5)*2.25,
+  .19
+ ];
  return <group>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.65,0]}><planeGeometry args={[4.6,3.4]}/><meshStandardMaterial color="#d4c6a0"/></mesh>
-  <mesh position={[0,-.45,0]}><sphereGeometry args={[1.25,48,32,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#5d9a78" roughness={.95}/></mesh>
-  {[[0,.5,0],[-.6,.2,.5],[.55,.12,-.4]].map(([x,y,z],i)=><mesh key={i} position={[x,y,z]}><sphereGeometry args={[.14,20,16]}/><meshStandardMaterial color={i===active?"#e5a64f":"#397da0"} emissive={i===active?"#e5a64f":"#000"} emissiveIntensity={.4}/></mesh>)}
-  <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">LAND · WATER · PEOPLE · ECOSYSTEMS</span></Html>
+  <mesh position={[0,-.08,-.18]}><boxGeometry args={[3.12,2.62,.12]}/><meshStandardMaterial color="#d8c9a6" roughness={.95}/></mesh>
+  <mesh position={[0,0,0]}><extrudeGeometry args={[shape,{depth:.12,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.035,bevelThickness:.025}]}/><meshStandardMaterial color="#6f9d76" roughness={.88}/></mesh>
+  {places.map(place=>{
+   const p=point(place.lon,place.lat);
+   return <group key={place.name} position={p}>
+    <mesh><sphereGeometry args={[place.index===3?.075:.055,16,12]}/><meshStandardMaterial color={active===place.index?"#e7a84f":"#2c6685"} emissive={active===place.index?"#d18a35":"#000"} emissiveIntensity={.35}/></mesh>
+    <Html position={[.1,.12,.08]} center distanceFactor={7}><span className="lh-scene-label">{place.name}</span></Html>
+   </group>;
+  })}
+  <Html position={[0,1.48,.22]} center distanceFactor={8}><span className="lh-scene-label">NIGERIA · WEST AFRICA</span></Html>
+  <Html position={[0,-1.55,.22]} center distanceFactor={8}><span className="lh-scene-label">GENERALIZED COUNTRY OUTLINE · NOT TO SCALE</span></Html>
  </group>;
 }
-
-
 function HistoryModel({active}:{active:number}) {
  return <group>{[0,1,2,3].map((i)=><group key={i} position={[(i-1.5)*1.15,0,0]}>
   <mesh position={[0,.15,0]}><cylinderGeometry args={[.34,.34,.1,32]}/><meshStandardMaterial color={active===i?"#e7bd68":"#6f8f87"} metalness={.25}/></mesh>
@@ -485,7 +513,7 @@ function modelAccuracyNote(lessonId: string): string {
   if (["digital-citizenship"].includes(lessonId)) return "This model illustrates privacy and permission concepts; it is not a live network-security test or a guarantee that a website is safe.";
   if (["climate-resilience"].includes(lessonId)) return "This is a conceptual flood-resilience scene. Actual flood risk depends on local elevation, drainage, rainfall, soil, river levels and infrastructure.";
   if (["evidence-lab"].includes(lessonId)) return "The equipment is illustrative. A reliable investigation also needs a clear method, suitable controls, repeated observations and recorded measurements.";
-  if (["geography", "earth", "nigeria", "city-planners"].includes(lessonId)) return "This is a generic schematic landscape, not a map of Nigeria or a geographic data model. It has no verified coordinates, boundaries, distances or scale.";
+  if (["geography", "earth", "nigeria", "city-planners"].includes(lessonId)) return "The country outline is generalized from Natural Earth 1:10m Admin-0 Nigeria boundary data (public domain; WGS84 source coordinates). It is suitable for country-level learning, not legal boundaries or navigation. City markers are approximate; ecological zones, rivers and distances are not mapped.";
   if (["health", "health-body"].includes(lessonId)) return "This is a simplified four-chamber heart schematic: two atria and two ventricles are shown, with the right side in blue and left side in red. It is not to scale and omits valves, detailed vessel connections and the full pulmonary/systemic circulation; use it to recognise the chamber layout, not as a clinical anatomy model.";
   if (["reading", "stories", "languages", "french", "word-builders"].includes(lessonId)) return "The book is a symbolic visual, not a model of how the brain reads or how language is processed. Pronunciation and spelling can vary by word and language.";
   if (["coding", "engineering", "engineering-design"].includes(lessonId)) return "The components represent a simplified input-process-output system. They are not a running program, circuit schematic or engineering specification.";
