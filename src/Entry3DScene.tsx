@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Float } from "@react-three/drei";
+import { Environment } from "@react-three/drei";
 import { Suspense, useEffect, useRef } from "react";
 import type { Group, Mesh } from "three";
 
@@ -26,7 +26,7 @@ function LearningObject({ variant, ageBand }: { variant: Variant; ageBand: AgeBa
     root.current.rotation.y += ((pointer.current.x * .18 + scroll * .12) - root.current.rotation.y) * .035 * motion;
     root.current.rotation.x += ((-pointer.current.y * .1 + scroll * .035) - root.current.rotation.x) * .035 * motion;
     root.current.position.y = reduced.current ? 0 : Math.sin(t * .55) * .055 + scroll * -.12;
-    if (book.current) book.current.rotation.z += ((pointer.current.x * -.045) - book.current.rotation.z) * .035 * motion;
+    if (book.current) {\n      book.current.rotation.z += ((pointer.current.x * -.045) - book.current.rotation.z) * .035 * motion;\n      book.current.rotation.y += ((Math.sin(t * .32) * .035) - (book.current.rotation.y + .2)) * .025 * motion;\n    }
   });
   const monochrome = variant !== "home";
   const metal = monochrome ? "#c9c9c9" : "#dedbd4";
