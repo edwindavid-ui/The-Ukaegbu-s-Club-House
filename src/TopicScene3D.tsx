@@ -65,14 +65,19 @@ function SolarModel({ active }: { active:number }) {
 function CircuitModel({ active }: { active:number }) {
   const bulb=useRef<Mesh>(null);
   useFrame(({clock})=>{if(bulb.current){const on=active!==1;bulb.current.scale.setScalar(on?1+.035*Math.sin(clock.elapsedTime*3):.88)}});
+  const open=active===1;
   return <group>
     <mesh position={[-1.35,-.72,0]}><boxGeometry args={[.72,.45,.5]}/><meshStandardMaterial color="#2876a9" metalness={.45}/></mesh>
     <mesh position={[-1.35,-.39,0]}><cylinderGeometry args={[.11,.11,.2,24]}/><meshStandardMaterial color="#c7d4dc" metalness={.8}/></mesh>
-    <mesh ref={bulb} position={[1.25,.3,0]}><sphereGeometry args={[.36,32,24]}/><meshStandardMaterial color="#fff1ad" emissive="#ffcb54" emissiveIntensity={active===1?.05:1.8} transparent opacity={.95}/></mesh>
+    <mesh ref={bulb} position={[1.25,.3,0]}><sphereGeometry args={[.36,32,24]}/><meshStandardMaterial color="#fff1ad" emissive="#ffcb54" emissiveIntensity={open?.05:1.8} transparent opacity={.95}/></mesh>
     <mesh position={[1.25,-.08,0]}><cylinderGeometry args={[.16,.2,.25,24]}/><meshStandardMaterial color="#aebbc2" metalness={.8}/></mesh>
-    <mesh position={[0,-.9,0]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={active===1?"#7d8990":"#5bc9b2"} emissive={active===1?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
-    <mesh position={[0,.1,0]} rotation={[0,0,Math.PI]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={active===1?"#7d8990":"#5bc9b2"} emissive={active===1?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
-    <Html position={[0,1.25,0]} center distanceFactor={8}><span className="lh-scene-label">{active===1?"OPEN SWITCH · CIRCUIT BROKEN":"CLOSED LOOP · CURRENT CAN FLOW"}</span></Html>
+    <mesh position={[0,-.9,0]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={open?"#7d8990":"#5bc9b2"} emissive={open?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
+    <mesh position={[0,.1,0]} rotation={[0,0,Math.PI]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={open?"#7d8990":"#5bc9b2"} emissive={open?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
+    <mesh position={[-.22,1.22,.04]}><cylinderGeometry args={[.075,.075,.12,16]}/><meshStandardMaterial color="#d7dfe3" metalness={.85}/></mesh>
+    <mesh position={[.22,1.22,.04]}><cylinderGeometry args={[.075,.075,.12,16]}/><meshStandardMaterial color="#d7dfe3" metalness={.85}/></mesh>
+    <mesh position={[0,open?1.52:1.25,.1]} rotation={[0,0,open?.55:0]}><boxGeometry args={[open?.48:.48,.075,.08]}/><meshStandardMaterial color={open?"#d49a55":"#5bc9b2"} metalness={.5}/></mesh>
+    {open&&<mesh position={[0,1.22,.08]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#d7dfe3" metalness={.85}/></mesh>}
+    <Html position={[0,1.92,0]} center distanceFactor={8}><span className="lh-scene-label">{open?"OPEN SWITCH · VISIBLE CONTACT GAP":"CLOSED SWITCH · COMPLETE PATH"}</span></Html>
   </group>;
 }
 function ForcesModel({active,highFriction}:{active:number;highFriction:boolean}) {
