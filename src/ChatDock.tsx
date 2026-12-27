@@ -13,8 +13,7 @@ const suggestions = ["Explain this simply", "Give me a fun fact", "Quiz me on th
 
 export default function ChatDock({ ageBand, context }: Props) {
   const [open, setOpen] = useState(false);
-  const [hasUsedGuide, setHasUsedGuide] = useState(() => { try { return localStorage.getItem("clubhouse-guide-used") === "1"; } catch { return false; } });
-  const openGuide = () => { setHasUsedGuide(true); try { localStorage.setItem("clubhouse-guide-used", "1"); } catch {} setOpen(true); };
+  const openGuide = () => setOpen(true);
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
@@ -62,8 +61,6 @@ export default function ChatDock({ ageBand, context }: Props) {
     stopNaturalVoice();
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     setVoiceReady(false);
-    setHasUsedGuide(true);
-    try { localStorage.setItem("clubhouse-guide-used", "1"); } catch {}
     setOpen(false);
   }
 
