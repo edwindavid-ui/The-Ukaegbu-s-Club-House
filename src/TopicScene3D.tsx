@@ -448,7 +448,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
     <div className="lh-topic-canvas">
       <Canvas shadows frameloop={reducedMotion ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={[1,1.5]} gl={{antialias:true,alpha:true,powerPreference:"high-performance"}}>
         <ambientLight intensity={.78}/>
-        <hemisphereLight skyColor="#fff7eb" groundColor="#53645b" intensity={.82}/>
+        <hemisphereLight color="#fff7eb" groundColor="#53645b" intensity={.82}/>
         <directionalLight position={[4.5,6,4]} intensity={2.35} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
         <directionalLight position={[-4,2.5,-3]} intensity={.72} color="#a9d4e8"/>
         <pointLight position={[-3,2,2]} intensity={.82} color="#8fc8ff"/>
