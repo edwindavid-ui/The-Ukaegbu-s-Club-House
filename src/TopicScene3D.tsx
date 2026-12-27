@@ -494,6 +494,10 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
         <OrbitControls ref={controlsRef} autoRotate={autoRotate && !reducedMotion} autoRotateSpeed={.7} enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.16} rotateSpeed={.66} zoomSpeed={.72}/>
       </Canvas>
     </div>
+    <div className="lh-model-view-controls" role="group" aria-label="3D model view controls">
+      <button type="button" onClick={() => controlsRef.current?.reset()} aria-label="Reset 3D model view">Reset view</button>
+      <button type="button" onClick={() => setAutoRotate(value => !value)} aria-pressed={autoRotate} disabled={reducedMotion} aria-label={autoRotate ? "Stop automatic model rotation" : "Start automatic model rotation"}>{autoRotate ? "Stop rotation" : "Auto-rotate"}</button>
+    </div>
     {(lessonId === "forces" || lessonId === "machines") && <div className="lh-experiment-controls" aria-label="Friction investigation">
       <div><span>FRICTION INVESTIGATION</span><b>{highFriction ? "The rougher surface creates more friction, so the ball moves more slowly." : "The smoother surface creates less friction, so the ball moves more quickly."}</b></div>
       <button type="button" onClick={() => setHighFriction(value => !value)} aria-pressed={highFriction}>{highFriction ? "Use a smoother surface" : "Use a rougher surface"}</button>
