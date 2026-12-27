@@ -228,9 +228,12 @@ body::before{filter:grayscale(1);opacity:.12}
 
 /* Enforce the requested monochrome art direction across every entry surface,
    including nested components with later-loaded accent styles. */
-.lh-app-shell[data-page="home"],
+.lh-app-shell[data-page="home"] .lh-home,
 .lh-onboarding,
-.nc-auth-fullpage{
+.nc-auth-fullpage,
+.lh-app-shell[data-page="home"] .lh-topbar,
+.lh-app-shell[data-page="home"] .lh-bottom-nav,
+.lh-app-shell[data-page="home"] .nc-guide-dock{
   filter:grayscale(1) !important;
 }
 
