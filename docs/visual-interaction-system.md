@@ -47,3 +47,5 @@ On small screens the closed Guide launcher is an accessible 46px orb; the full l
 The mobile age-group switcher uses the short labels “Explorer” and “Innovator”; its accessible name and title retain the full age-band context.
 
 On mobile, the lower learning-universe nodes are lifted clear of the fixed navigation's hit area.
+
+Mobile polish: keep the Guide launcher icon-only while closed, use concise age-band labels, and lift the lower universe nodes clear of the fixed bottom navigation.
