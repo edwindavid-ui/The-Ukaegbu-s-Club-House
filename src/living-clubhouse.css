@@ -715,3 +715,34 @@ html.lenis,html.lenis body{height:auto}
 @media(prefers-reduced-motion:reduce){
   .lh-app-shell :where(.lh-portal,.lh-lesson-card,.nc-card,.nc-phase-three-card,.world-card){will-change:auto!important;transition:none!important}
 }
+
+
+/* Hand-following depth: restrained tilt, moving light and image parallax on desktop only. */
+.lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{
+  --surface-tilt-x:0deg;
+  --surface-tilt-y:0deg;
+  --surface-x:50%;
+  --surface-y:50%;
+  transform-style:preserve-3d;
+}
+@media(hover:hover) and (pointer:fine){
+  .lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{
+    transition:transform .18s cubic-bezier(.2,.75,.22,1),box-shadow .28s,border-color .28s;
+  }
+  .lh-lesson-card:hover,.nc-phase-three-card:hover,.lh-age-card:hover,.world-card:hover{
+    transform:perspective(920px) rotateX(var(--surface-tilt-x)) rotateY(var(--surface-tilt-y)) translateY(-5px);
+    box-shadow:0 24px 54px rgba(58,30,23,.15);
+  }
+  .lh-lesson-card img,.nc-card img,.lh-age-art,.world-art{
+    transition:transform .65s cubic-bezier(.2,.75,.22,1),filter .4s;
+  }
+  .lh-lesson-card:hover img,.nc-card:hover img,.lh-age-card:hover .lh-age-art,.world-card:hover .world-art{
+    transform:scale(1.045);
+    filter:saturate(1.08);
+  }
+}
+.lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{backface-visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+  .lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card{transform:none!important;transform-style:flat}
+  .lh-lesson-card img,.nc-card img,.lh-age-art,.world-art{transition:none!important}
+}
