@@ -117,3 +117,14 @@ These five reviews are now documented with authoritative source alignment and ex
 ### Follow-up implementation note — 2026-12-27
 - Anatomy geometry has been upgraded from a decorative heart silhouette to a labelled four-chamber schematic with right/left colour coding and a central septum cue. The labels are chamber names, not a claim of anatomical scale or full circulation modelling.
 - The remaining priority model geometry work is still open: true branched food web with detritus pathway; sourced Nigerian map geometry; visible circuit switch contacts and open gap; and force-vector teaching with stated assumptions. The model notes continue to disclose these limitations.
+
+
+## Implementation follow-up — branching ecosystem and Nigerian country outline
+
+- The ecosystem scene now presents multiple feeding routes: grass feeds grasshoppers, rabbits and mice; grasshoppers can feed frogs and small birds; frogs and mice can feed snakes; rabbits, birds and snakes can feed a hawk. These are illustrative example links, not a complete inventory of Nigerian species or a claim that every predator consumes every listed prey.
+- Dead organisms and waste are represented as detritus. Arrows from organisms to detritus, then from detritus to fungi, distinguish decomposition from herbivory. The visual still does not model population dynamics, trophic efficiencies or nutrient-cycle rates.
+- The Nigeria scene now uses a generalized country outline extracted from Natural Earth 1:10m Admin-0 country data, selecting Nigeria (ADM0_A3=NGA). The source geometry uses WGS84 geographic coordinates; a simplified outline is stored in `src/data/nigeria-boundary.json`.
+- Natural Earth country-level data is public domain. Its generalized boundary is appropriate for a learning illustration, not legal, cadastral or navigation use. City markers are approximate and do not constitute a geocoded gazetteer.
+- Rivers, state boundaries and ecological-zone polygons have deliberately not been invented. They remain future data-backed additions; the current scene is a country outline with a few approximate orientation markers.
+- Reference: Natural Earth, Admin 0 — Countries, 1:10m: https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/
+- Data provenance: `nvkelso/natural-earth-vector/geojson/ne_10m_admin_0_countries.geojson`, feature selected by `ADM0_A3=NGA`; the source feature was simplified for this scene while preserving its geographic extent.
