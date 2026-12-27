@@ -115,7 +115,7 @@ function MeasurementModel({active}:{active:number}) {
   return <group>
     <mesh position={[0,-.22,0]}><boxGeometry args={[4.5,.18,.42]}/><meshStandardMaterial color="#d9bd78" roughness={.6}/></mesh>
     {Array.from({length:19},(_,i)=><mesh key={i} position={[-2.12+i*.235,-.105,.22]}><boxGeometry args={[.025,i%2===0?.2:.11,.025]}/><meshStandardMaterial color="#354b46"/></mesh>)}
-    <mesh position={[-2.12+(centimetres/10)*4.23,.03,.03]}><boxGeometry args={[(centimetres/10)*4.23,.07,.12]}/><meshStandardMaterial color="#5b9fa4" transparent opacity={.72}/></mesh>
+    <mesh position={[-2.12+((centimetres/10)*4.23)/2,.03,.03]}><boxGeometry args={[(centimetres/10)*4.23,.07,.12]}/><meshStandardMaterial color="#5b9fa4" transparent opacity={.72}/></mesh>
     <Html position={[0,1,0]} center distanceFactor={8}><span className="lh-scene-label">MEASURE THE LENGTH · CENTIMETRES</span></Html>
     <Html position={[-1.2,-.72,.1]} center distanceFactor={8}><span className="lh-scene-label">0</span></Html>
     <Html position={[.8,-.72,.1]} center distanceFactor={8}><span className="lh-scene-label">{centimetres} cm</span></Html>
