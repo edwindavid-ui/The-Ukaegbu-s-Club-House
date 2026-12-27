@@ -173,9 +173,10 @@ for (const viewport of [
   await page.getByRole("heading", { name: "Think ahead. Make a move. Learn from it." }).waitFor();
   await page.getByRole("button", { name: /The Property City/ }).click();
   const olderCityGoals = page.locator(".world-city-goals");
-  const olderMission = olderCityGoals.getByText("Grow net worth to ₦2,000");
-  await olderMission.first().waitFor();
-  if (await olderMission.count() !== 2) failures.push(`${viewport.name}: both players should have the Innovator net-worth mission`);
+  const olderPlayerGoals = olderCityGoals.locator(".world-city-goal");
+  await olderPlayerGoals.first().waitFor({ state: "visible" });
+  const olderMissionCount = await olderPlayerGoals.locator("b").filter({ hasText: "Grow net worth to ₦2,000" }).count();
+  if (olderMissionCount !== 2) failures.push(`${viewport.name}: both players should have the Innovator net-worth mission (found ${olderMissionCount})`);
   if (await page.locator(".world-city-forecast > div").count() !== 3) failures.push(`${viewport.name}: Innovator Property City forecast is incomplete`);
   await page.locator(".world-toolbar .world-back").click();
   await page.getByRole("heading", { name: "Think ahead. Make a move. Learn from it." }).waitFor();
