@@ -292,6 +292,48 @@ function MultiplicationModel({active}:{active:number}) {
     <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{rows} ROWS × {cols} COLUMNS = {rows*cols}</span></Html>
   </group>;
 }
+
+function DataModel({active}:{active:number}) {
+  const heights=[1.15,1.75,active===0?1.35:2.25,active===0?1.65:2.75];
+  return <group>
+    <mesh position={[0,-.92,0]}><boxGeometry args={[4.4,.07,.12]}/><meshStandardMaterial color="#d8e2dc"/></mesh>
+    {heights.map((height,i)=><group key={i} position={[(i-1.5)*.92,-.9,0]}>
+      <mesh position={[0,height/2,0]}><boxGeometry args={[.48,height,.42]}/><meshStandardMaterial color={i===active%4?"#e7bd63":"#438e91"} roughness={.35}/></mesh>
+      <Html position={[0,-.28,.28]} center distanceFactor={8}><span className="lh-scene-label">{["A","B","C","D"][i]}</span></Html>
+      <Html position={[0,height+.18,.28]} center distanceFactor={8}><span className="lh-scene-label">{Math.round(height*10)}</span></Html>
+    </group>)}
+    <Html position={[0,2.25,0]} center distanceFactor={8}><span className="lh-scene-label">COMPARE · MEASURE · FIND THE PATTERN</span></Html>
+  </group>;
+}
+function SystemsModel({active}:{active:number}) {
+  const nodes=[[-1.25,.55,0],[1.25,.55,0],[0,-.72,0],[0,1.35,-.15]];
+  return <group>
+    {nodes.map(([x,y,z],i)=><mesh key={"link-"+i} position={[x/2,y/2+.18,z-.04]} rotation={[0,0,Math.atan2(y-.35,x)]}><boxGeometry args={[Math.hypot(x,y-.35),.045,.045]}/><meshStandardMaterial color="#8da9a1"/></mesh>)}
+    <mesh position={[0,.25,.1]}><icosahedronGeometry args={[.48,1]}/><meshStandardMaterial color="#e7bd63" metalness={.12} roughness={.3}/></mesh>
+    {nodes.map(([x,y,z],i)=><group key={"node-"+i} position={[x,y,z]}>
+      <mesh><sphereGeometry args={[.29,24,18]}/><meshStandardMaterial color={i===active%4?"#e7bd63":"#438e91"} roughness={.32}/></mesh>
+      <Html position={[0,-.48,.08]} center distanceFactor={8}><span className="lh-scene-label">{["INPUT","OUTPUT","FEEDBACK","CONTROL"][i]}</span></Html>
+    </group>)}
+    <Html position={[0,2,0]} center distanceFactor={8}><span className="lh-scene-label">CONNECTED PARTS · ONE SYSTEM</span></Html>
+  </group>;
+}
+function CityModel({active}:{active:number}) {
+  const buildings=[[-1.25,.42,-.55],[0,.72,-.55],[1.2,.52,-.55],[-1.15,.32,.72],[.05,.48,.72],[1.25,.85,.72]];
+  return <group>
+    <mesh position={[0,-.78,0]}><boxGeometry args={[4.8,.16,3.8]}/><meshStandardMaterial color="#8a9b87"/></mesh>
+    <mesh position={[0,-.68,0]}><boxGeometry args={[.42,.035,3.8]}/><meshStandardMaterial color="#303d45"/></mesh>
+    <mesh position={[0,-.67,0]}><boxGeometry args={[4.8,.035,.34]}/><meshStandardMaterial color="#303d45"/></mesh>
+    {buildings.map(([x,h,z],i)=><group key={i} position={[x,-.68,z]}>
+      <mesh position={[0,h/2,0]}><boxGeometry args={[.62,h,.62]}/><meshStandardMaterial color={i===active%buildings.length?"#e7bd63":"#668b9a"} roughness={.48}/></mesh>
+      <mesh position={[0,h+.035,0]}><boxGeometry args={[.66,.07,.66]}/><meshStandardMaterial color="#d8e2dc"/></mesh>
+      <Html position={[0,h+.18,.34]} center distanceFactor={9}><span className="lh-scene-label">{["SCHOOL","HOMES","CLINIC","PARK","MARKET","LIBRARY"][i]}</span></Html>
+    </group>)}
+    <mesh position={[-1.65,-.42,1.25]}><cylinderGeometry args={[.18,.22,.62,12]}/><meshStandardMaterial color="#438e65"/></mesh>
+    <mesh position={[-1.65,-.04,1.25]}><sphereGeometry args={[.42,18,14]}/><meshStandardMaterial color="#4f9467"/></mesh>
+    <Html position={[0,1.9,0]} center distanceFactor={8}><span className="lh-scene-label">A CITY BUILT AROUND PEOPLE</span></Html>
+  </group>;
+}
+
 function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId:string;active:number;watered:boolean;sunlight:boolean;raining:boolean;highFriction:boolean}) {
   if(lessonId==="water"||lessonId==="weather") return <WaterModel active={active} raining={raining}/>;
   if(lessonId==="plants") return <PlantModel watered={watered} sunlight={sunlight}/>;
@@ -305,14 +347,22 @@ function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId
   if(lessonId==="fractions") return <FractionModel active={active}/>;
   if(lessonId==="shapes") return <GeometryModel active={active}/>;
   if(lessonId==="measurement") return <MeasurementModel active={active}/>;
-  if(lessonId==="money") return <MoneyModel active={active}/>;
+  if(lessonId==="money"||lessonId==="money-maths"||lessonId==="money-decisions"||lessonId==="creative-economics") return <MoneyModel active={active}/>;
+  if(lessonId==="data-detectives") return <DataModel active={active}/>;
+  if(lessonId==="systems-thinking") return <SystemsModel active={active}/>;
+  if(lessonId==="city-planners") return <CityModel active={active}/>;
+  if(lessonId==="digital-citizenship"||lessonId==="engineering-design") return <CodingModel active={active}/>;
+  if(lessonId==="word-builders") return <ReadingModel active={active}/>;
+  if(lessonId==="nigerian-ecosystems") return <FoodWebModel active={active}/>;
   if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;
   if(lessonId==="nigeria"||lessonId==="earth"||lessonId==="geography") return <GeographyModel active={active}/>;
   if(lessonId==="history"||lessonId==="nigerian-history") return <HistoryModel active={active}/>;
-  if(lessonId==="health") return <HeartModel active={active}/>;
+  if(lessonId==="health"||lessonId==="health-body") return <HeartModel active={active}/>;
   if(lessonId==="music"||lessonId==="movement"||lessonId==="sound-music") return <WaveModel active={active}/>;
   if(lessonId==="art") return <ArtModel active={active}/>;
   if(lessonId==="citizenship") return <HistoryModel active={active}/>;
+  if(lessonId==="climate-resilience") return <WaterModel active={active} raining={true}/>;
+  if(lessonId==="evidence-lab") return <MaterialsModel active={active}/>;
   return null;
 }
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
