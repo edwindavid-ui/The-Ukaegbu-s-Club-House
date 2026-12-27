@@ -448,7 +448,7 @@ export default function App() {
   // Event delegation keeps movement-responsive surfaces working after filters and game menus re-render.
   useEffect(()=>{
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches)return;
-    const root=document.querySelector<HTMLElement>(".lh-app-shell")||document;
+    const root=document.querySelector<HTMLElement>(".lh-app-shell")||document.body;
     const selector=".lh-lesson-card,.nc-phase-three-card,.lh-age-card,.world-card";
     let activeCard:HTMLElement|null=null;
     let frame=0;
