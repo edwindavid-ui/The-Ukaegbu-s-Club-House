@@ -57,7 +57,9 @@ jobs:
         run: npm run build
 
       - name: Verify deployable assets exist
-        run: test -s dist/index.html
+        run: |
+          test -s dist/index.html
+          test -s dist/data/nigeria-states.geojson
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v5
