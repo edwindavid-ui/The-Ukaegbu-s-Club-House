@@ -5,6 +5,20 @@ const browser = await chromium.launch({ headless: true });
 const failures = [];
 await mkdir("artifacts/responsive", { recursive: true });
 
+async function settleFullPage(page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  const viewport = page.viewportSize()?.height || 900;
+  for (let y = 0; y < height; y += Math.max(300, Math.floor(viewport * 0.72))) {
+    await page.evaluate(position => window.scrollTo(0, position), y);
+    await page.waitForTimeout(110);
+  }
+  await page.waitForFunction(() => Array.from(document.images).every(image =>
+    image.loading !== "lazy" || image.complete || !image.currentSrc
+  ), null, { timeout: 12000 }).catch(() => {});
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(350);
+}
+
 for (const viewport of [
   { name: "lenis-mobile", width: 414, height: 896, mobile: true },
   { name: "lenis-desktop", width: 1440, height: 900, mobile: false },
@@ -69,6 +83,8 @@ for (const viewport of [
   if (feedbackPrefs.sound !== true || feedbackPrefs.haptics !== true) failures.push(`${viewport.name}: sound and touch preferences did not restore independently`);
   const touchTogglePulse = await feedbackControls.locator("button").nth(1).evaluate(element => element.classList.contains("lh-feedback-pulse"));
   if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
+  await settleFullPage(page);
+  if (!viewport.mobile) await page.mouse.move(12, 120);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
 
   const nav = page.locator(".lh-bottom-nav");
@@ -128,6 +144,7 @@ for (const viewport of [
     const waterSubject = await page.locator(".lh-lesson-card").filter({ hasText: "The great water journey" }).locator(".nc-card-open > span").innerText();
     if (!waterSubject.includes("Science")) failures.push("Earth science lessons must not be classified as Creative arts.");
   }
+  await settleFullPage(page);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
@@ -194,6 +211,7 @@ for (const viewport of [
   await page.locator(".lh-age-card").nth(1).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="innovators"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
+  await settleFullPage(page);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-innovator-home.png`, fullPage: true });
 
   if (viewport.mobile) {
@@ -225,6 +243,7 @@ for (const viewport of [
 
   await nav.getByRole("button", { name: /Parent/ }).click();
   await page.getByRole("heading", { name: "Learning, made visible." }).waitFor();
+  await settleFullPage(page);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-parent-overview.png`, fullPage: true });
   await page.waitForTimeout(800);
   if (!progressStore.has("explorers") || !progressStore.has("innovators")) failures.push(`${viewport.name}: progress was not persisted for both learning profiles`);
