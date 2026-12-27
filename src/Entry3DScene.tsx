@@ -21,6 +21,8 @@ function StudioEnvironment() {
     const target = generator.fromScene(room, 0.04);
     const previousEnvironment = scene.environment;
     const previousIntensity = scene.environmentIntensity;
+    const previousToneMapping = gl.toneMapping;
+    const previousOutputColorSpace = gl.outputColorSpace;
     scene.environment = target.texture;
     scene.environmentIntensity = 0.82;
     return () => {
