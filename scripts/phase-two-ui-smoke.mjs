@@ -80,7 +80,10 @@ for (const viewport of [
   await feedbackControls.getByRole("button", { name: "Sound off" }).waitFor();
   await feedbackControls.getByRole("button", { name: "Sound off" }).click();
   await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).waitFor();
-  await page.locator(".world-toolbar").getByRole("button", { name: "Return to game selection" }).click();
+  const worldToolbar = page.locator(".world-toolbar");
+  await worldToolbar.waitFor({ state: "visible" });
+  await worldToolbar.locator(".world-back").click();
+  await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
   await nav.getByRole("button", { name: /Ask/ }).click();
   await page.getByRole("heading", { name: "What would you like to find out?" }).waitFor();
 
