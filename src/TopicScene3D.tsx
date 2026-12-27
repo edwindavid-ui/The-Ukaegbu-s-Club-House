@@ -59,14 +59,19 @@ function CircuitModel({ active }: { active:number }) {
     <Html position={[0,1.25,0]} center distanceFactor={8}><span className="lh-scene-label">{active===1?"OPEN SWITCH · CIRCUIT BROKEN":"CLOSED LOOP · CURRENT CAN FLOW"}</span></Html>
   </group>;
 }
-function ForcesModel({active}:{active:number}) {
+function ForcesModel({active,highFriction}:{active:number;highFriction:boolean}) {
   const ball=useRef<Mesh>(null);
-  useFrame(({clock})=>{if(ball.current)ball.current.position.x=-1.25+((clock.elapsedTime*.32)%(2.5));});
+  useFrame(({clock})=>{
+    if(ball.current){
+      const speed=highFriction?.14:.42;
+      ball.current.position.x=-1.25+((clock.elapsedTime*speed)%(2.5));
+    }
+  });
   return <group>
-    <mesh position={[0,-.72,0]} rotation={[0,0,-.18]}><boxGeometry args={[3.7,.18,1.5]}/><meshStandardMaterial color="#d3a36e"/></mesh>
-    <mesh ref={ball} position={[-1.25,-.1,0]}><sphereGeometry args={[.32,32,24]}/><meshStandardMaterial color={active===2?"#f28a42":"#4b9ed8"} metalness={.35} roughness={.28}/></mesh>
+    <mesh position={[0,-.72,0]} rotation={[0,0,-.18]}><boxGeometry args={[3.7,.18,1.5]}/><meshStandardMaterial color={highFriction?"#987b65":"#d3a36e"}/></mesh>
+    <mesh ref={ball} position={[-1.25,-.1,0]}><sphereGeometry args={[.32,32,24]}/><meshStandardMaterial color={highFriction?"#e5a34a":active===2?"#f28a42":"#4b9ed8"} metalness={.35} roughness={.28}/></mesh>
     <mesh position={[1.45,-.42,0]}><boxGeometry args={[.45,.55,1.5]}/><meshStandardMaterial color="#7d9a77"/></mesh>
-    <Html position={[0,1.05,0]} center distanceFactor={8}><span className="lh-scene-label">GRAVITY PULLS · FRICTION RESISTS MOTION</span></Html>
+    <Html position={[0,1.05,0]} center distanceFactor={8}><span className="lh-scene-label">{highFriction?"MORE FRICTION · SLOWER MOTION":"LESS FRICTION · FASTER MOTION"}</span></Html>
   </group>;
 }
 
@@ -163,14 +168,14 @@ function MultiplicationModel({active}:{active:number}) {
     <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{rows} ROWS × {cols} COLUMNS = {rows*cols}</span></Html>
   </group>;
 }
-function Model({lessonId,active,watered,sunlight,raining}:{lessonId:string;active:number;watered:boolean;sunlight:boolean;raining:boolean}) {
+function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId:string;active:number;watered:boolean;sunlight:boolean;raining:boolean;highFriction:boolean}) {
   if(lessonId==="water"||lessonId==="weather") return <WaterModel active={active} raining={raining}/>;
   if(lessonId==="plants") return <PlantModel watered={watered} sunlight={sunlight}/>;
   if(lessonId==="reading"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <ReadingModel active={active}/>;
   if(lessonId==="multiplication"||lessonId==="times-tables") return <MultiplicationModel active={active}/>;
   if(lessonId==="space") return <SolarModel active={active}/>;
   if(lessonId==="electricity"||lessonId==="circuit") return <CircuitModel active={active}/>;
-  if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active}/>;
+  if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active} highFriction={highFriction}/>;
   if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming"||lessonId==="ecosystems-nigeria") return <FoodWebModel active={active}/>;
   if(lessonId==="materials") return <MaterialsModel active={active}/>;
   if(lessonId==="fractions"||lessonId==="shapes"||lessonId==="measurement") return <FractionModel active={active}/>;
@@ -189,7 +194,7 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const [switchOpen, setSwitchOpen] = useState(false);
   const [plantWatered, setPlantWatered] = useState(true);
   const [plantSunlight, setPlantSunlight] = useState(true);
-  const [rainEnabled, setRainEnabled] = useState(true);
+  const [rainEnabled, setRainEnabled] = useState(true);\n  const [highFriction, setHighFriction] = useState(false);
   useEffect(() => {
     setSwitchOpen(false);
     setPlantWatered(true);
@@ -202,10 +207,14 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
     <div className="lh-topic-canvas">
       <Canvas camera={{position:[0,1.3,5.8],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}>
         <ambientLight intensity={1.15}/><directionalLight position={[4,5,4]} intensity={2.1}/><pointLight position={[-3,2,2]} intensity={1.1} color="#8fc8ff"/>
-        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled}/></Float>
+        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/></Float>
         <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.08}/>
       </Canvas>
     </div>
+    {(lessonId === "forces" || lessonId === "machines") && <div className="lh-experiment-controls" aria-label="Friction investigation">
+      <div><span>FRICTION INVESTIGATION</span><b>{highFriction ? "The rougher surface creates more friction, so the ball moves more slowly." : "The smoother surface creates less friction, so the ball moves more quickly."}</b></div>
+      <button type="button" onClick={() => setHighFriction(value => !value)} aria-pressed={highFriction}>{highFriction ? "Use a smoother surface" : "Use a rougher surface"}</button>
+    </div>}
     {(lessonId === "water" || lessonId === "weather") && <div className="lh-experiment-controls" aria-label="Water cycle investigation">
       <div><span>WATER CYCLE INVESTIGATION</span><b>{rainEnabled ? "Rain is falling. Water returns to the surface and can collect in rivers and oceans." : "Rain has stopped. Water can still evaporate and condense before precipitation begins again."}</b></div>
       <button type="button" onClick={() => setRainEnabled(value => !value)} aria-pressed={rainEnabled}>{rainEnabled ? "Pause rainfall" : "Start rainfall"}</button>
