@@ -90,7 +90,7 @@ for (const viewport of [
   await accessibleChess.getByRole("button", { name: "e2 p" }).click();
   await accessibleChess.getByRole("button", { name: "e4 empty" }).click();
   await page.locator(".world-turn").filter({ hasText: "Black to move" }).waitFor({ timeout: 5000 });
-  await page.locator(".world-chess-history").getByText("e4", { exact: true }).waitFor({ timeout: 5000 });
+  if (!(await page.locator(".world-chess-history").innerText()).includes("e4")) failures.push(`${"${viewport.name}"}: chess move history did not record the opening move`);
 
   // Separately verify the guide responds to a legal opening move in solo mode.
   await page.getByRole("button", { name: "New game" }).click();
