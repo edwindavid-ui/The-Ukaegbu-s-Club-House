@@ -47,14 +47,14 @@ function OrbitingPlanet({radius,size,color,speed,name,selected,ring=false}:{radi
 }
 function SolarModel({ active }: { active:number }) {
   const planets=[
-    {name:"MERCURY",radius:.72,size:.075,color:"#a7a39b",speed:.34},
-    {name:"VENUS",radius:1.02,size:.12,color:"#d6b27b",speed:.25},
-    {name:"EARTH",radius:1.34,size:.13,color:"#4c9ed8",speed:.2},
-    {name:"MARS",radius:1.66,size:.1,color:"#d66e55",speed:.16},
-    {name:"JUPITER",radius:2.12,size:.29,color:"#c69b75",speed:.09},
-    {name:"SATURN",radius:2.58,size:.25,color:"#d9c49a",speed:.067,ring:true},
-    {name:"URANUS",radius:3.02,size:.18,color:"#8ac6cf",speed:.048},
-    {name:"NEPTUNE",radius:3.42,size:.18,color:"#4b70c9",speed:.039}
+    {name:"MERCURY",radius:.72,size:.075,color:"#a7a39b",speed:.33},
+    {name:"VENUS",radius:1.02,size:.12,color:"#d6b27b",speed:.195},
+    {name:"EARTH",radius:1.34,size:.13,color:"#4c9ed8",speed:.13},
+    {name:"MARS",radius:1.66,size:.1,color:"#d66e55",speed:.095},
+    {name:"JUPITER",radius:2.12,size:.29,color:"#c69b75",speed:.065},
+    {name:"SATURN",radius:2.58,size:.25,color:"#d9c49a",speed:.048,ring:true},
+    {name:"URANUS",radius:3.02,size:.18,color:"#8ac6cf",speed:.039},
+    {name:"NEPTUNE",radius:3.42,size:.18,color:"#4b70c9",speed:.032}
   ];
   return <group>
     <mesh><sphereGeometry args={[.43,48,36]}/><meshStandardMaterial color="#ffc54d" emissive="#ff9f22" emissiveIntensity={1.1}/></mesh>
