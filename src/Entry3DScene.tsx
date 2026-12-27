@@ -1,6 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment } from "@react-three/drei";
-import { Component, Suspense, useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import type { Group } from "three";
 
@@ -89,7 +88,6 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
         <ambientLight intensity={.48}/>
         <directionalLight position={[3,4,4]} intensity={1.15}/>
         <pointLight position={[-3,1,2]} intensity={.35} color="#ffffff"/>
-        <Suspense fallback={null}><Environment preset="studio" background={false}/></Suspense>
         <LearningObject variant={variant} ageBand={ageBand} reducedMotion={reducedMotion}/>
       </Canvas>
     </EntrySceneBoundary>
