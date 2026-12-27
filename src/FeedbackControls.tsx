@@ -30,9 +30,11 @@ export default function FeedbackControls() {
     const handleFeedback = (event: MouseEvent) => {
       const origin = event.target;
       if (!(origin instanceof Element)) return;
-      const control = origin.closest<HTMLElement>("[data-feedback]");
-      if (!control || control.dataset.feedback === "none") return;
-      const kind = control.dataset.feedback === "success" ? "success" : "tap";
+      const control = origin.closest<HTMLElement>("button,a,[role=button],summary,input[type=checkbox],select");
+      if (!control || control.classList.contains("lh-feedback-toggle")) return;
+      const feedback = control.dataset.feedback ?? control.closest<HTMLElement>("[data-feedback]")?.dataset.feedback;
+      if (feedback === "none") return;
+      const kind = feedback === "success" ? "success" : "tap";
       if (preferences.sound) playChime(kind);
       if (preferences.haptics) {
         let vibrated = false;
