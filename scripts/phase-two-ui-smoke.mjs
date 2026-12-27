@@ -76,11 +76,11 @@ for (const viewport of [
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
   await page.getByRole("button", { name: /The Chess Kingdom/ }).click();
-  await page.getByRole("button", { name: "Sound on" }).click();
+  await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).click();
   await feedbackControls.getByRole("button", { name: "Sound off" }).waitFor();
   await feedbackControls.getByRole("button", { name: "Sound off" }).click();
-  await page.getByRole("button", { name: "Sound on" }).waitFor();
-  await page.getByRole("button", { name: "Game menu" }).click();
+  await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).waitFor();
+  await page.locator(".world-toolbar").getByRole("button", { name: "Game menu" }).click();
   await nav.getByRole("button", { name: /Ask/ }).click();
   await page.getByRole("heading", { name: "What would you like to find out?" }).waitFor();
 
