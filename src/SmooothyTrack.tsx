@@ -8,6 +8,7 @@ import Core, { damp } from "smooothy";
  */
 export default function SmooothyTrack({ children, label = "Explore learning destinations. Drag, swipe or use the arrow keys to move between cards." }: { children: ReactNode; label?: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const childCount = Array.isArray(children) ? children.length : 1;
 
   useEffect(() => {
     const element = trackRef.current;
@@ -55,7 +56,7 @@ export default function SmooothyTrack({ children, label = "Explore learning dest
       window.cancelAnimationFrame(frame);
       slider.destroy();
     };
-  }, []);
+  }, [childCount]);
 
   return (
     <div className="lh-smooothy-viewport" role="region" aria-roledescription="carousel" aria-label={label} tabIndex={0}>
