@@ -476,7 +476,7 @@ export default function App() {
       cleanups.push(()=>{cancelAnimationFrame(frame);card.removeEventListener("pointermove",move);card.removeEventListener("pointerleave",reset);});
     });
     return()=>cleanups.forEach(cleanup=>cleanup());
-  },[ageBand,page,selected,visible.length]);
+  },[ageBand,page,selected,search,subject]);
 
   useEffect(()=>{
     if(!authenticated)return;
