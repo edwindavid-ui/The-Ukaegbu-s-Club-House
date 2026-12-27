@@ -107,7 +107,7 @@ for (const viewport of [
     const nav = document.querySelector(".lh-bottom-nav");
     return !!main && Number.parseFloat(getComputedStyle(main).opacity) >= .99 &&
       getComputedStyle(nav).getPropertyValue("--nav-index").trim() === "1";
-  }, { timeout: 5000 }).catch(() => failures.push(`${viewport.name}: Library content or active navigation did not settle after the page transition`));
+  }, null, { timeout: 5000 }).catch(() => failures.push(`${viewport.name}: Library content or active navigation did not settle after the page transition`));
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
