@@ -69,6 +69,53 @@ for (const device of devices) {
   await page.locator(".lh-age-card").first().click();
   await page.locator('.lh-app-shell[data-age-band="explorers"]').waitFor({ timeout: 20000 });
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor({ timeout: 15000 });
+  const entryScene = page.locator(".nc-entry-3d-home");
+  await entryScene.waitFor({ state: "visible", timeout: 15000 });
+  const entryLayout = await page.evaluate(() => {
+    const host = document.querySelector(".nc-entry-3d-home");
+    const wordNodes = Array.from(host?.querySelectorAll(".nc-entry-word") || []);
+    const hostRect = host?.getBoundingClientRect();
+    const words = wordNodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return { text: node.textContent, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+    });
+    const copyNodes = [".lh-home-copy h1", ".lh-home-copy > p", ".lh-hero-actions", ".lh-hero-footnote"]
+      .map(selector => document.querySelector(selector))
+      .filter(Boolean);
+    const copyRects = copyNodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return { selector: node.tagName.toLowerCase(), top: rect.top, bottom: rect.bottom };
+    });
+    const overlaps = [];
+    for (let i = 0; i < copyRects.length; i++) {
+      for (let j = i + 1; j < copyRects.length; j++) {
+        if (copyRects[i].bottom > copyRects[j].top + 1 && copyRects[j].bottom > copyRects[i].top + 1) overlaps.push([i, j]);
+      }
+    }
+    return {
+      host: hostRect ? { left: hostRect.left, right: hostRect.right, top: hostRect.top, bottom: hostRect.bottom } : null,
+      words,
+      copyRects,
+      overlaps,
+      canvasCount: host?.querySelectorAll("canvas").length || 0,
+      fallbackCount: host?.querySelectorAll(".nc-entry-static-fallback").length || 0,
+    };
+  });
+  if (!entryLayout.host || entryLayout.words.length !== 6) {
+    failures.push(device.name + ": the animated book scene or its six kinetic labels are missing");
+  } else if (entryLayout.words.some(word => word.left < entryLayout.host.left - 1 || word.right > entryLayout.host.right + 1 || word.top < entryLayout.host.top - 1 || word.bottom > entryLayout.host.bottom + 1)) {
+    failures.push(device.name + ": kinetic book labels escape their scene bounds: " + JSON.stringify(entryLayout.words));
+  }
+  if (entryLayout.overlaps.length) failures.push(device.name + ": home hero text blocks overlap: " + JSON.stringify(entryLayout.copyRects));
+  if (!entryLayout.canvasCount && !entryLayout.fallbackCount) failures.push(device.name + ": the 3D book scene has neither a WebGL canvas nor its accessible fallback");
+  await entryScene.evaluate(host => {
+    const rect = host.getBoundingClientRect();
+    host.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: rect.left + rect.width * .8, clientY: rect.top + rect.height * .3, pointerType: "mouse" }));
+  });
+  const pointerShift = await entryScene.locator(".nc-entry-word").first().evaluate(el => getComputedStyle(el).getPropertyValue("--entry-word-x").trim());
+  if (!pointerShift || pointerShift === "0px") failures.push(device.name + ": book labels did not respond to pointer interaction");
+  await entryScene.evaluate(host => host.dispatchEvent(new PointerEvent("pointerleave", { bubbles: true, pointerType: "mouse" })));
+
   const homeAppearance = page.getByRole("button", { name: "Appearance settings" }).first();
   await homeAppearance.waitFor({ state: "visible", timeout: 10000 });
   await homeAppearance.click();
@@ -143,6 +190,51 @@ for (const device of devices) {
   if (dimensions.document > dimensions.viewport + 1 || dimensions.body > dimensions.viewport + 1) {
     failures.push(device.name + ": page horizontal overflow " + JSON.stringify(dimensions));
   }
+
+  // Revisit as a signed-out parent and verify the full-page login composition.
+  await page.unroute("**/api/auth/me");
+  await page.route("**/api/auth/me", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ authenticated: false, user: null }),
+  }));
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded", timeout: 20000 });
+  await page.locator(".nc-auth-fullpage").waitFor({ state: "visible", timeout: 20000 });
+  await page.locator(".nc-entry-3d-login").waitFor({ state: "visible", timeout: 15000 });
+  const loginLayout = await page.evaluate(() => {
+    const story = document.querySelector(".nc-auth-story");
+    const host = document.querySelector(".nc-entry-3d-login");
+    const hostRect = host?.getBoundingClientRect();
+    const words = Array.from(host?.querySelectorAll(".nc-entry-word") || []).map(node => {
+      const rect = node.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+    });
+    const textNodes = [".nc-auth-story h1", ".nc-auth-story > p:not(.nc-eyebrow)", ".nc-auth-story-image", ".nc-auth-story-gallery", ".nc-entry-orbits", ".nc-auth-story ul"]
+      .map(selector => story?.querySelector(selector))
+      .filter(Boolean);
+    const rects = textNodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom };
+    });
+    const overlaps = [];
+    for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+      if (rects[i].bottom > rects[j].top + 1 && rects[j].bottom > rects[i].top + 1) overlaps.push([i, j]);
+    }
+    return {
+      storyWidth: story?.scrollWidth || 0,
+      storyClientWidth: story?.clientWidth || 0,
+      host: hostRect ? { left: hostRect.left, right: hostRect.right, top: hostRect.top, bottom: hostRect.bottom } : null,
+      words,
+      overlaps,
+    };
+  });
+  if (loginLayout.storyWidth > loginLayout.storyClientWidth + 1) failures.push(device.name + ": login story has horizontal text overflow");
+  if (loginLayout.overlaps.length) failures.push(device.name + ": login story text sections overlap: " + JSON.stringify(loginLayout.overlaps));
+  if (!loginLayout.host || loginLayout.words.length !== 6 || loginLayout.words.some(word => word.left < loginLayout.host.left - 1 || word.right > loginLayout.host.right + 1 || word.top < loginLayout.host.top - 1 || word.bottom > loginLayout.host.bottom + 1)) {
+    failures.push(device.name + ": login book labels are missing or escape their scene bounds");
+  }
+  await page.screenshot({ path: "artifacts/responsive/" + device.name + "-parent-login.png", fullPage: true });
+
   if (errors.length) failures.push(device.name + ": browser errors " + errors.join("; "));
   console.log(JSON.stringify({ device: device.name, ...dimensions, browserErrors: errors }));
   await page.close();
