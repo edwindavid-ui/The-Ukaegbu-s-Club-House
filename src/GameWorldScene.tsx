@@ -69,6 +69,7 @@ function citySpacePosition(index:number,player:number):[number,number,number]{
 }
 function CityToken({space,player}:{space:number;player:number}){
   const group=useRef<Group>(null);
+  const initialPosition=useRef(citySpacePosition(space,player));
   const currentSpace=useRef(space);
   const travel=useRef({from:space,steps:0,elapsed:1});
   useEffect(()=>{
@@ -91,7 +92,7 @@ function CityToken({space,player}:{space:number;player:number}){
     group.current.position.set(from[0]+(to[0]-from[0])*blend,from[1]+Math.sin(blend*Math.PI)*.22,from[2]+(to[2]-from[2])*blend);
     if(progress>=1)route.steps=0;
   });
-  return <group ref={group} position={citySpacePosition(space,player)}>
+  return <group ref={group} position={initialPosition.current}>
     <mesh castShadow><dodecahedronGeometry args={[.27,1]}/><meshStandardMaterial color={player===0?'#b45f4d':'#557fa0'} metalness={.25} roughness={.3}/></mesh>
     <mesh position={[0,.31,0]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#f7e8c8" emissive="#f7e8c8" emissiveIntensity={.2}/></mesh>
   </group>;
