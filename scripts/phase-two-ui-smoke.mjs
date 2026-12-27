@@ -43,6 +43,19 @@ for (const viewport of [
   await page.locator(".lh-age-card").nth(0).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
+
+  // Sound and touch preferences must be visible, independently switchable and persistent.
+  const feedbackControls = page.locator(".lh-feedback-controls");
+  await feedbackControls.getByRole("button", { name: "Sound on" }).click();
+  let feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
+  if (feedbackPrefs.sound !== false) failures.push(`${viewport.name}: sound-off preference was not persisted`);
+  await feedbackControls.getByRole("button", { name: "Sound off" }).click();
+  await feedbackControls.getByRole("button", { name: /Touch feedback on/ }).click();
+  feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
+  if (feedbackPrefs.haptics !== false) failures.push(`${viewport.name}: touch-off preference was not persisted`);
+  await feedbackControls.getByRole("button", { name: /Touch feedback off/ }).click();
+  feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
+  if (feedbackPrefs.sound !== true || feedbackPrefs.haptics !== true) failures.push(`${viewport.name}: sound and touch preferences did not restore independently`);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
 
   const guideLauncher = page.getByRole("button", { name: "Open your learning guide" });
