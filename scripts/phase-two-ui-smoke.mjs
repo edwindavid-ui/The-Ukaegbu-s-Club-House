@@ -15,6 +15,9 @@ for (const viewport of [
     hasTouch: viewport.mobile,
     deviceScaleFactor: viewport.mobile ? 2 : 1,
   });
+  await page.addInitScript(() => {
+    try { Object.defineProperty(navigator, "vibrate", { configurable: true, value: undefined }); } catch {}
+  });
   const errors = [];
   const tutorRequests = [];
   const progressStore = new Map();
@@ -40,9 +43,26 @@ for (const viewport of [
 
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 45000 });
   await page.locator(".lh-age-card").first().waitFor({ state: "visible", timeout: 15000 });
+  await page.locator(".lh-feedback-controls").getByRole("button", { name: "Sound on" }).waitFor({ state: "visible" });
+  await page.locator(".lh-feedback-controls").getByRole("button", { name: /Touch feedback on/ }).waitFor({ state: "visible" });
   await page.locator(".lh-age-card").nth(0).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
+
+  // Sound and touch preferences must be visible, independently switchable and persistent.
+  const feedbackControls = page.locator(".lh-feedback-controls");
+  await feedbackControls.getByRole("button", { name: "Sound on" }).click();
+  let feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
+  if (feedbackPrefs.sound !== false) failures.push(`${viewport.name}: sound-off preference was not persisted`);
+  await feedbackControls.getByRole("button", { name: "Sound off" }).click();
+  await feedbackControls.getByRole("button", { name: /Touch feedback on/ }).click();
+  feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
+  if (feedbackPrefs.haptics !== false) failures.push(`${viewport.name}: touch-off preference was not persisted`);
+  await feedbackControls.getByRole("button", { name: /Touch feedback off/ }).click();
+  feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
+  if (feedbackPrefs.sound !== true || feedbackPrefs.haptics !== true) failures.push(`${viewport.name}: sound and touch preferences did not restore independently`);
+  const touchTogglePulse = await feedbackControls.locator("button").nth(1).evaluate(element => element.classList.contains("lh-feedback-pulse"));
+  if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
 
   const guideLauncher = page.getByRole("button", { name: "Open your learning guide" });
@@ -57,10 +77,51 @@ for (const viewport of [
   await guideLauncher.waitFor({ state: "visible" });
 
   const nav = page.locator(".lh-bottom-nav");
-  await nav.getByRole("button", { name: /Discover/ }).click();
+  await nav.getByRole("button", { name: /Library/ }).click();
   await page.getByRole("heading", { name: "What shall we explore?" }).waitFor();
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
   await nav.getByRole("button", { name: /Play/ }).click();
+  await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
+  await page.getByRole("button", { name: /The Chess Kingdom/ }).click();
+  const accessibleChess = page.locator(".world-accessible").filter({ hasText: "Accessible chess board" });
+  await accessibleChess.locator("summary").click();
+  // Verify SAN history in deterministic two-player mode before testing the asynchronous opponent.
+  await page.getByRole("button", { name: "Two players" }).click();
+  await accessibleChess.getByRole("button", { name: "e2 p" }).click();
+  await accessibleChess.getByRole("button", { name: "e4 empty" }).click();
+  await page.locator(".world-turn").filter({ hasText: "Black to move" }).waitFor({ timeout: 5000 });
+  if (!(await page.locator(".world-chess-history").innerText()).includes("e4")) failures.push(`${"${viewport.name}"}: chess move history did not record the opening move`);
+
+  // Separately verify the guide responds to a legal opening move in solo mode.
+  await page.getByRole("button", { name: "New game" }).click();
+  await page.getByRole("button", { name: "Play the Guide" }).click();
+  await accessibleChess.getByRole("button", { name: "e2 p" }).click();
+  await accessibleChess.getByRole("button", { name: "e4 empty" }).click();
+  await page.getByText(/The Guide (played|moved)|Checkmate/).waitFor({ timeout: 20000 });
+  await page.locator(".world-turn").filter({ hasText: "White to move" }).waitFor({ timeout: 20000 });
+  await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).click();
+  await feedbackControls.getByRole("button", { name: "Sound off" }).waitFor();
+  await feedbackControls.getByRole("button", { name: "Sound off" }).click();
+  await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).waitFor();
+  const worldToolbar = page.locator(".world-toolbar");
+  await worldToolbar.waitFor({ state: "visible" });
+  await worldToolbar.locator(".world-back").click();
+  await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
+
+  // Word Workshop tracks only the current turn's letters; hold-to-undo must restore the rack and disable checking.
+  await page.getByRole("button", { name: /The Word Workshop/ }).click();
+  const accessibleWords = page.locator(".world-accessible").filter({ hasText: "Accessible word board" });
+  await accessibleWords.locator("summary").click();
+  await page.locator(".world-rack button:not([disabled])").first().click();
+  await accessibleWords.getByRole("button", { name: "Row 8, column 8, empty" }).click();
+  const checkAllWords = page.getByRole("button", { name: "Check all words" });
+  if (!(await checkAllWords.isEnabled())) failures.push(`${viewport.name}: Word Workshop did not enable checking after a new tile was placed`);
+  const undoWordTile = page.getByRole("button", { name: "Hold to remove last letter" });
+  await undoWordTile.dispatchEvent("pointerdown");
+  await page.waitForTimeout(700);
+  await undoWordTile.dispatchEvent("pointerup");
+  if (await checkAllWords.isEnabled()) failures.push(`${viewport.name}: undo did not clear current-turn word validation state`);
+  await page.locator(".world-toolbar .world-back").click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
   await nav.getByRole("button", { name: /Ask/ }).click();
   await page.getByRole("heading", { name: "What would you like to find out?" }).waitFor();
@@ -77,7 +138,7 @@ for (const viewport of [
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
   if (tutorRequests.at(-1)?.ageBand !== "9–12") failures.push(`${viewport.name}: Guide did not send the Young Innovator age band`);
   await page.getByRole("button", { name: "Close learning guide" }).click();
-  await nav.getByRole("button", { name: /Discover/ }).click();
+  await nav.getByRole("button", { name: /Library/ }).click();
   await page.getByRole("heading", { name: "Choose a question worth investigating." }).waitFor();
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Think ahead. Make a move. Learn from it." }).waitFor();

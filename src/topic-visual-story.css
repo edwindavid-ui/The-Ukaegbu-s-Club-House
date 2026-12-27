@@ -43,3 +43,38 @@
 @media(max-width:760px){.lh-visual-layout{grid-template-columns:1fr}.lh-visual-stage{min-height:clamp(270px,72vw,440px)}.lh-visual-inspector{min-height:280px}.lh-visual-number{margin:20px 0 8px}.lh-visual-step-list{margin-top:24px}}
 @media(max-width:520px){.lh-visual-heading{align-items:flex-start;flex-direction:column;gap:12px}.lh-visual-subject{padding:7px 10px}.lh-visual-stage{min-height:300px;border-radius:13px}.lh-visual-inspector{border-radius:13px}.lh-visual-question{grid-template-columns:1fr;gap:7px;padding:15px}.lh-visual-drag-note{font-size:7px}.lh-visual-hotspot{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.lh-visual-stage *,.lh-visual-story *{animation:none!important;transition:none!important}.lh-visual-image-wrap{transform:none!important}}
+
+/* Subject-specific 3D investigation follows the real photograph, never replaces it. */
+.lh-topic-model{margin-top:14px;padding:clamp(17px,2.4vw,28px);border:1px solid var(--lh-line);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(233,239,231,.78));overflow:hidden}
+.lh-topic-model.is-advanced{background:linear-gradient(145deg,#101b31,#1c2c4d);border-color:rgba(148,171,232,.24);color:#f5f7ff}
+.lh-topic-model-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:10px}
+.lh-topic-model-heading>div>span{font-size:8px;font-weight:900;letter-spacing:.2em;color:var(--lh-lime-dark)}
+.lh-topic-model-heading h3{margin:7px 0 0;font-size:clamp(22px,3vw,34px);letter-spacing:-.06em;line-height:1}
+.lh-topic-model-heading>span{font-size:8px;font-weight:850;letter-spacing:.13em;color:var(--lh-muted)}
+.lh-topic-model.is-advanced .lh-topic-model-heading>div>span{color:#d8f36a}
+.lh-topic-model.is-advanced .lh-topic-model-heading>span{color:#aebbe0}
+.lh-topic-canvas{height:clamp(280px,38vw,430px);border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#dce9e3,#c5d5d1 58%,#b6c7c4)}
+.lh-topic-model.is-advanced .lh-topic-canvas{background:radial-gradient(ellipse at 50% 42%,#293e66,#17243e 62%,#111a2e)}
+.lh-topic-model-note{margin:12px 0 0;color:var(--lh-muted);font-size:10px;line-height:1.7}
+.lh-topic-model.is-advanced .lh-topic-model-note{color:#b8c4df}
+.lh-scene-label{display:block;width:max-content;max-width:260px;padding:7px 10px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:rgba(17,31,38,.76);color:white;font:800 8px/1.2 system-ui,sans-serif;letter-spacing:.09em;text-align:center;white-space:normal;backdrop-filter:blur(12px)}
+@media(max-width:560px){.lh-topic-model{padding:14px;border-radius:15px}.lh-topic-model-heading{align-items:flex-start;flex-direction:column;gap:7px}.lh-topic-canvas{height:290px}.lh-topic-model-heading>span{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.lh-topic-model *{animation:none!important;transition:none!important}}
+
+/* A real learner-controlled experiment, not a decorative animation. */
+.lh-experiment-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:15px 17px;border:1px solid var(--lh-line);border-radius:13px;background:rgba(255,255,255,.72)}
+.lh-experiment-controls>div{display:grid;gap:5px;min-width:0}
+.lh-experiment-controls>div>span{font-size:8px;font-weight:900;letter-spacing:.16em;color:var(--lh-lime-dark)}
+.lh-experiment-controls>div>b{font-size:12px;line-height:1.5;color:var(--lh-ink)}
+.lh-experiment-controls button{flex:0 0 auto;min-height:40px;padding:0 15px;border:1px solid var(--lh-ink);border-radius:999px;background:var(--lh-ink);color:white;font:750 10px/1 system-ui,sans-serif;cursor:pointer;transition:transform .2s,background .2s}
+.lh-experiment-controls button:hover{transform:translateY(-2px);background:#345b50}
+.lh-topic-model.is-advanced .lh-experiment-controls{border-color:rgba(216,243,106,.22);background:rgba(255,255,255,.06)}
+.lh-topic-model.is-advanced .lh-experiment-controls>div>b{color:#f5f7ff}
+.lh-topic-model.is-advanced .lh-experiment-controls button{border-color:#d8f36a;background:#d8f36a;color:#142039}
+@media(max-width:480px){.lh-experiment-controls{align-items:stretch;flex-direction:column}.lh-experiment-controls button{width:100%}}
+@media(prefers-reduced-motion:reduce){.lh-experiment-controls button{transition:none}}
+
+
+.lh-experiment-actions{display:flex;flex-wrap:wrap;gap:8px}
+.lh-experiment-actions button[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(216,243,106,.28)}
+@media(max-width:480px){.lh-experiment-actions{display:grid;grid-template-columns:1fr 1fr}.lh-experiment-actions button{width:100%}}

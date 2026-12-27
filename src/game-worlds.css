@@ -62,3 +62,18 @@
 @media(max-width:900px){.world-play-layout{gap:12px}.world-panel{border-radius:20px}.world-canvas-wrap{height:clamp(360px,66vw,520px)}}
 @media(max-width:620px){.world-hub{margin-top:34px}.world-intro h2{font-size:42px}.world-cards{gap:10px}.world-card{border-radius:17px;grid-template-columns:112px 1fr}.world-art{min-height:126px}.world-card-copy{padding:14px}.world-card-copy strong{font-size:16px}.world-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.world-turn{grid-column:1/-1;grid-row:1;margin:0 0 3px}.world-back,.world-reset{width:100%;min-width:0}.world-canvas-wrap{height:390px;border-radius:18px}.world-panel{padding:13px;border-radius:18px}.world-message{padding:13px}.world-action{min-height:46px}.world-rack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.world-rack button{width:100%;height:44px}.world-canvas-label{align-items:flex-start;flex-direction:column;gap:6px}.world-canvas-label span{font-size:6px}}
 @media(prefers-reduced-motion:reduce){.world-card,.world-action,.world-back,.world-reset{transition:none!important}}
+
+.world-chess-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid rgba(120, 140, 130, .2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .055);
+  color: var(--world-muted, #aeb9b3);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.world-chess-history span { white-space: nowrap; }

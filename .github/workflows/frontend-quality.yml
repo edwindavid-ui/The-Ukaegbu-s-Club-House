@@ -12,6 +12,7 @@ on:
       - "scripts/**"
       - ".github/workflows/frontend-quality.yml"
   push:
+    branches: [main]
     paths:
       - "src/**"
       - "index.html"
@@ -20,6 +21,10 @@ on:
       - "vite.config.ts"
       - "scripts/**"
       - ".github/workflows/frontend-quality.yml"
+
+concurrency:
+  group: clubhouse-responsive-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

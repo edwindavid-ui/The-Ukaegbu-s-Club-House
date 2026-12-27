@@ -1,0 +1,415 @@
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, Float, Html } from "@react-three/drei";
+import { useEffect, useRef, useState } from "react";
+import type { Group, Mesh } from "three";
+
+type Props = { lessonId: string; active: number; ageBand: "explorers" | "innovators" };
+
+function WaterModel({ active, raining }: { active: number; raining:boolean }) {
+  const cloud = useRef<Group>(null);
+  useFrame(({ clock }) => { if (cloud.current) cloud.current.position.x = Math.sin(clock.elapsedTime * .22) * .32; });
+  return <group>
+    <mesh position={[0,-1.05,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[5.8,4.4,1,1]}/><meshStandardMaterial color="#167d9b" roughness={.3} metalness={.15}/></mesh>
+    <mesh position={[0,-.93,0]}><boxGeometry args={[5.8,.12,4.4]}/><meshStandardMaterial color="#0d5772"/></mesh>
+    <mesh position={[-1.8,.25,-.5]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#f6bd4a" emissive="#f6a623" emissiveIntensity={active===0?1.4:.3}/></mesh>
+    <group ref={cloud} position={[.2,1.35,0]}>
+      {[[-.5,0,0],[0,.18,0],[.48,0,0],[.1,-.08,.22]].map(([x,y,z],i)=><mesh key={i} position={[x,y,z]}><sphereGeometry args={[.38,24,18]}/><meshStandardMaterial color="#f4f7f7" roughness={.9}/></mesh>)}
+    </group>
+    {raining && Array.from({length:5},(_,i)=><mesh key={i} position={[-.65+i*.32,.55-(active===2?.12:0),.15]} rotation={[0,0,-.25]}><capsuleGeometry args={[.045,.2,5,10]}/><meshStandardMaterial color="#83d8f1" transparent opacity={active===2?.95:.45}/></mesh>)}
+    <mesh position={[1.55,-.18,.1]}><coneGeometry args={[.36,.9,5]}/><meshStandardMaterial color="#78a66a"/></mesh>
+    <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">EVAPORATION → CONDENSATION → RAIN</span></Html>
+  </group>;
+}
+function PlantModel({ watered, sunlight }: { watered:boolean; sunlight:boolean }) {
+  const growth = watered && sunlight ? 1 : watered || sunlight ? .78 : .55;
+  const leafColor = watered && sunlight ? "#58b96c" : watered || sunlight ? "#a2ad59" : "#9a8050";
+  return <group>
+    <mesh position={[0,-1,0]}><cylinderGeometry args={[1.3,1.45,.35,48]}/><meshStandardMaterial color="#79563a"/></mesh>
+    <mesh position={[0,-.77,0]}><cylinderGeometry args={[.22,.3,.3,24]}/><meshStandardMaterial color="#9d7548"/></mesh>
+    <mesh position={[0,-.03,0]} scale={[1,growth,1]}><cylinderGeometry args={[.075,.11,1.7,16]}/><meshStandardMaterial color={leafColor}/></mesh>
+    {[[-.45,.35,0,.7], [.48,.68,0,-.7],[-.4,1.05,0,.8],[.38,1.25,0,-.75]].map(([x,y,z,r],i)=><mesh key={i} position={[x,y*growth,z]} rotation={[0,0,r]} scale={[1,growth,1]}><sphereGeometry args={[.42,20,14,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={leafColor} side={2}/></mesh>)}
+    <mesh position={[0,1.15,.05]}><sphereGeometry args={[.2,24,18]}/><meshStandardMaterial color="#f0c64b" emissive={sunlight ? "#d9a52c" : "#000000"} emissiveIntensity={sunlight ? 0.65 : 0}/></mesh>
+    <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">{watered && sunlight ? "WATER + LIGHT · HEALTHY GROWTH" : watered ? "WATER AVAILABLE · LIGHT NEEDED" : sunlight ? "LIGHT AVAILABLE · WATER NEEDED" : "LIMITED WATER + LIGHT · SLOW GROWTH"}</span></Html>
+  </group>;
+}
+function SolarModel({ active }: { active:number }) {
+  const orbit=useRef<Group>(null);
+  useFrame(({clock})=>{if(orbit.current)orbit.current.rotation.y=clock.elapsedTime*.16});
+  return <group>
+    <mesh><sphereGeometry args={[.48,40,32]}/><meshStandardMaterial color="#ffc54d" emissive="#ff9f22" emissiveIntensity={1.1}/></mesh>
+    <group ref={orbit}>
+      {[.85,1.25,1.72,2.25].map((r,i)=><group key={r}>
+        <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[r,.008,8,100]}/><meshBasicMaterial color="#91a6d9" transparent opacity={.38}/></mesh>
+        <mesh position={[r,0,0]}><sphereGeometry args={[i===2?.17:.1+i*.025,24,18]}/><meshStandardMaterial color={["#b7a08c","#d6a76b","#4c9ed8","#d66e55"][i]} emissive={active===1&&i===2?"#2d82cf":"#000"} emissiveIntensity={.35}/></mesh>
+      </group>)}
+    </group>
+    <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">THE SUN HOLDS THE PLANETS IN ORBIT</span></Html>
+  </group>;
+}
+function CircuitModel({ active }: { active:number }) {
+  const bulb=useRef<Mesh>(null);
+  useFrame(({clock})=>{if(bulb.current){const on=active!==1;bulb.current.scale.setScalar(on?1+.035*Math.sin(clock.elapsedTime*3):.88)}});
+  return <group>
+    <mesh position={[-1.35,-.72,0]}><boxGeometry args={[.72,.45,.5]}/><meshStandardMaterial color="#2876a9" metalness={.45}/></mesh>
+    <mesh position={[-1.35,-.39,0]}><cylinderGeometry args={[.11,.11,.2,24]}/><meshStandardMaterial color="#c7d4dc" metalness={.8}/></mesh>
+    <mesh ref={bulb} position={[1.25,.3,0]}><sphereGeometry args={[.36,32,24]}/><meshStandardMaterial color="#fff1ad" emissive="#ffcb54" emissiveIntensity={active===1?.05:1.8} transparent opacity={.95}/></mesh>
+    <mesh position={[1.25,-.08,0]}><cylinderGeometry args={[.16,.2,.25,24]}/><meshStandardMaterial color="#aebbc2" metalness={.8}/></mesh>
+    <mesh position={[0,-.9,0]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={active===1?"#7d8990":"#5bc9b2"} emissive={active===1?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
+    <mesh position={[0,.1,0]} rotation={[0,0,Math.PI]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={active===1?"#7d8990":"#5bc9b2"} emissive={active===1?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
+    <Html position={[0,1.25,0]} center distanceFactor={8}><span className="lh-scene-label">{active===1?"OPEN SWITCH · CIRCUIT BROKEN":"CLOSED LOOP · CURRENT CAN FLOW"}</span></Html>
+  </group>;
+}
+function ForcesModel({active,highFriction}:{active:number;highFriction:boolean}) {
+  const ball=useRef<Mesh>(null);
+  useFrame(({clock})=>{
+    if(ball.current){
+      const speed = highFriction ? 0.14 : 0.42;
+      ball.current.position.x=-1.25+((clock.elapsedTime*speed)%(2.5));
+    }
+  });
+  return <group>
+    <mesh position={[0,-.72,0]} rotation={[0,0,-.18]}><boxGeometry args={[3.7,.18,1.5]}/><meshStandardMaterial color={highFriction?"#987b65":"#d3a36e"}/></mesh>
+    <mesh ref={ball} position={[-1.25,-.1,0]}><sphereGeometry args={[.32,32,24]}/><meshStandardMaterial color={highFriction?"#e5a34a":active===2?"#f28a42":"#4b9ed8"} metalness={.35} roughness={.28}/></mesh>
+    <mesh position={[1.45,-.42,0]}><boxGeometry args={[.45,.55,1.5]}/><meshStandardMaterial color="#7d9a77"/></mesh>
+    <Html position={[0,1.05,0]} center distanceFactor={8}><span className="lh-scene-label">{highFriction?"MORE FRICTION · SLOWER MOTION":"LESS FRICTION · FASTER MOTION"}</span></Html>
+  </group>;
+}
+
+function EnergyArrow({from,to,active}:{from:[number,number,number];to:[number,number,number];active:boolean}) {
+ const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
+ const length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+ const rotation:[number,number,number]=[0,0,-Math.atan2(dx,dy)];
+ return <group>
+  <mesh position={[(from[0]+to[0])/2,(from[1]+to[1])/2,(from[2]+to[2])/2]} rotation={rotation}>
+   <cylinderGeometry args={[.025,.025,Math.max(.1,length-.18),8]}/>
+   <meshStandardMaterial color={active?"#e7bd63":"#91a99a"} emissive={active?"#a77b35":"#000"} emissiveIntensity={active?.35:0}/>
+  </mesh>
+  <mesh position={[to[0],to[1],to[2]]} rotation={rotation}>
+   <coneGeometry args={[.085,.2,12]}/>
+   <meshStandardMaterial color={active?"#e7bd63":"#91a99a"}/>
+  </mesh>
+ </group>;
+}
+function FoodWebModel({active}:{active:number}) {
+ const grass:[number,number,number]=[-2.05,-.65,0];
+ const insect:[number,number,number]=[-1.05,.48,0];
+ const frog:[number,number,number]=[0,-.55,0];
+ const snake:[number,number,number]=[1.05,.48,0];
+ const hawk:[number,number,number]=[2.05,-.55,0];
+ const fungi:[number,number,number]=[0,1.45,0];
+ const flows=[
+  {from:grass,to:insect,fromStage:0,toStage:1},
+  {from:insect,to:frog,fromStage:1,toStage:2},
+  {from:frog,to:snake,fromStage:2,toStage:3},
+  {from:snake,to:hawk,fromStage:3,toStage:4},
+  {from:grass,to:fungi,fromStage:0,toStage:5}
+ ];
+ const labels=["GRASS · PRODUCER","GRASSHOPPER · HERBIVORE","FROG · CONSUMER","SNAKE · CONSUMER","HAWK · PREDATOR","FUNGI · DECOMPOSER"];
+ return <group>
+  {flows.map((flow,i)=><EnergyArrow key={i} from={flow.from} to={flow.to} active={active===flow.toStage||active===flow.fromStage}/>)}
+  <group position={grass}>
+   <mesh position={[0,.16,0]}><cylinderGeometry args={[.055,.09,.62,10]}/><meshStandardMaterial color="#6e9b55"/></mesh>
+   {[-.25,-.1,.08,.23].map((x,i)=><mesh key={i} position={[x,.2+(i%2)*.08,0]} rotation={[0,0,(i-1.5)*.32]}><boxGeometry args={[.1,.55,.055]}/><meshStandardMaterial color={i%2?"#79b85d":"#4f9655"}/></mesh>)}
+  </group>
+  <group position={insect}>
+   <mesh><sphereGeometry args={[.22,20,16]}/><meshStandardMaterial color="#d6a64b"/></mesh>
+   <mesh position={[.22,0,0]} scale={[.72,.55,.65]}><sphereGeometry args={[.18,18,14]}/><meshStandardMaterial color="#557d43"/></mesh>
+   <mesh position={[-.1,.2,.12]} rotation={[0,0,.25]}><sphereGeometry args={[.16,18,14]}/><meshStandardMaterial color="#e8dcae" transparent opacity={.7}/></mesh>
+   {[-.12,.02,.15].map((x,i)=><mesh key={i} position={[x,-.2,.05]} rotation={[0,0,(i-1)*.45]}><cylinderGeometry args={[.018,.018,.3,8]}/><meshStandardMaterial color="#66543b"/></mesh>)}
+  </group>
+  <group position={frog}>
+   <mesh scale={[1.15,.72,.8]}><sphereGeometry args={[.3,24,18]}/><meshStandardMaterial color="#65a76a" roughness={.55}/></mesh>
+   {[-.17,.17].map((x,i)=><group key={i} position={[x,.22,.13]}><mesh><sphereGeometry args={[.105,16,12]}/><meshStandardMaterial color="#79b978"/></mesh><mesh position={[0,0,.08]}><sphereGeometry args={[.045,12,10]}/><meshStandardMaterial color="#202b25"/></mesh></group>)}
+   {[-.22,.22].map((x,i)=><mesh key={i} position={[x,-.2,.08]} rotation={[0,0,x*.6]}><sphereGeometry args={[.13,16,12]}/><meshStandardMaterial color="#4c8f5c"/></mesh>)}
+  </group>
+  <group position={snake}>
+   {Array.from({length:6},(_,i)=><mesh key={i} position={[(i-2.5)*.12,Math.sin(i*.72)*.13,0]}><sphereGeometry args={[.105,16,12]}/><meshStandardMaterial color={i%2?"#73934d":"#b2a45e"}/></mesh>)}
+   <mesh position={[.39,-.02,.02]}><sphereGeometry args={[.12,16,12]}/><meshStandardMaterial color="#829b51"/></mesh>
+   <mesh position={[.44,.015,.12]}><sphereGeometry args={[.022,10,8]}/><meshStandardMaterial color="#252c21"/></mesh>
+  </group>
+  <group position={hawk}>
+   <mesh><sphereGeometry args={[.23,20,16]}/><meshStandardMaterial color="#a8754c"/></mesh>
+   <mesh position={[0,.02,0]} scale={[2.1,.28,.45]} rotation={[0,0,.12]}><sphereGeometry args={[.3,20,14]}/><meshStandardMaterial color="#765b49"/></mesh>
+   <mesh position={[.22,-.08,.05]} rotation={[0,0,-.35]}><coneGeometry args={[.085,.22,12]}/><meshStandardMaterial color="#e3b65e"/></mesh>
+   <mesh position={[0,.24,.02]}><sphereGeometry args={[.12,16,12]}/><meshStandardMaterial color="#e7dfc8"/></mesh>
+  </group>
+  <group position={fungi}>
+   <mesh position={[0,-.06,0]}><cylinderGeometry args={[.09,.14,.42,16]}/><meshStandardMaterial color="#eee1c8"/></mesh>
+   <mesh position={[0,.2,0]}><sphereGeometry args={[.28,24,16,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#c66e57"/></mesh>
+   {[-.12,.05,.15].map((x,i)=><mesh key={i} position={[x,.31,.13]}><sphereGeometry args={[.035,10,8]}/><meshStandardMaterial color="#f3e6c9"/></mesh>)}
+  </group>
+  {[
+   {point:grass,label:"GRASS · PRODUCER"},
+   {point:insect,label:"GRASSHOPPER · HERBIVORE"},
+   {point:frog,label:"FROG · CONSUMER"},
+   {point:snake,label:"SNAKE · CONSUMER"},
+   {point:hawk,label:"HAWK · PREDATOR"},
+   {point:fungi,label:"FUNGI · DECOMPOSER"}
+  ].map(({point,label},i)=><Html key={i} position={[point[0],point[1]-.55,.2]} center distanceFactor={7}><span className="lh-scene-label">{label}</span></Html>)}
+  <Html position={[0,2.05,0]} center distanceFactor={8}><span className="lh-scene-label">ARROWS SHOW ENERGY FLOW · FOOD WEB</span></Html>
+ </group>;
+}
+function MaterialParticle({state,index,active}:{state:number;index:number;active:number}) {
+ const particle=useRef<Mesh>(null);
+ const cols=state===0?2:state===1?3:4;
+ const count=state===0?4:state===1?9:13;
+ const rows=Math.ceil(count/cols);
+ const base:[number,number,number]=[(index%cols-(cols-1)/2)*.27,(Math.floor(index/cols)-(rows-1)/2)*.27,0];
+ useFrame(({clock})=>{
+  if(!particle.current)return;
+  const t=clock.elapsedTime;
+  if(state===1){
+   particle.current.position.x=base[0]+Math.sin(t*1.1+index*1.7)*.035;
+   particle.current.position.y=base[1]+Math.cos(t*.9+index)*.025;
+  }else if(state===2){
+   particle.current.position.x=base[0]+Math.sin(t*.65+index*2.1)*.14;
+   particle.current.position.y=base[1]+Math.cos(t*.8+index*1.4)*.16;
+   particle.current.position.z=Math.sin(t*.7+index)*.08;
+  }else{
+   particle.current.position.set(...base);
+  }
+ });
+ return <mesh ref={particle} position={base}>
+  <sphereGeometry args={[.09,16,12]}/>
+  <meshStandardMaterial color={active===state?"#f1bd55":"#5b9fa4"} roughness={.35}/>
+ </mesh>;
+}
+function MaterialsModel({active}:{active:number}) {
+ const states=[0,1,2];
+ return <group>{states.map((state)=>{
+  const x=(state-1)*1.55;
+  const count=state===0?4:state===1?9:13;
+  return <group key={state} position={[x,0,0]}>
+   {Array.from({length:count},(_,i)=><MaterialParticle key={i} state={state} index={i} active={active}/>)}
+   <Html position={[0,-1,0]} center distanceFactor={8}><span className="lh-scene-label">{["SOLID · FIXED SHAPE","LIQUID · FLOWS","GAS · SPREADS OUT"][state]}</span></Html>
+  </group>;
+ })}</group>;
+}
+function GeometryModel({active}:{active:number}) {
+  const solids=[
+    {name:"CUBE",color:"#e7bd63",shape:"cube"},
+    {name:"SPHERE",color:"#5b9fa4",shape:"sphere"},
+    {name:"CONE",color:"#d98b69",shape:"cone"},
+    {name:"CYLINDER",color:"#8e86b8",shape:"cylinder"}
+  ] as const;
+  return <group>{solids.map((solid,i)=>{
+    const x=(i-1.5)*1.12;
+    const selected=active%solids.length===i;
+    return <group key={solid.name} position={[x,0,0]} scale={selected?1.12:.88}>
+      {solid.shape==="cube"&&<mesh><boxGeometry args={[.62,.62,.62]}/><meshStandardMaterial color={solid.color} roughness={.35}/></mesh>}
+      {solid.shape==="sphere"&&<mesh><sphereGeometry args={[.36,32,24]}/><meshStandardMaterial color={solid.color} roughness={.35}/></mesh>}
+      {solid.shape==="cone"&&<mesh><coneGeometry args={[.38,.76,32]}/><meshStandardMaterial color={solid.color} roughness={.35}/></mesh>}
+      {solid.shape==="cylinder"&&<mesh><cylinderGeometry args={[.32,.32,.72,32]}/><meshStandardMaterial color={solid.color} roughness={.35}/></mesh>}
+      <Html position={[0,-.72,0]} center distanceFactor={8}><span className="lh-scene-label">{solid.name}</span></Html>
+    </group>;
+  })}<Html position={[0,1.25,0]} center distanceFactor={8}><span className="lh-scene-label">3D SOLIDS · FACES · EDGES · VERTICES</span></Html></group>;
+}
+function MeasurementModel({active}:{active:number}) {
+  const centimetres=active===0?4:active===1?6:8;
+  return <group>
+    <mesh position={[0,-.22,0]}><boxGeometry args={[4.5,.18,.42]}/><meshStandardMaterial color="#d9bd78" roughness={.6}/></mesh>
+    {Array.from({length:19},(_,i)=><mesh key={i} position={[-2.12+i*.235,-.105,.22]}><boxGeometry args={[.025,i%2===0?.2:.11,.025]}/><meshStandardMaterial color="#354b46"/></mesh>)}
+    <mesh position={[-2.12+((centimetres/10)*4.23)/2,.03,.03]}><boxGeometry args={[(centimetres/10)*4.23,.07,.12]}/><meshStandardMaterial color="#5b9fa4" transparent opacity={.72}/></mesh>
+    <Html position={[0,1,0]} center distanceFactor={8}><span className="lh-scene-label">MEASURE THE LENGTH · CENTIMETRES</span></Html>
+    <Html position={[-1.2,-.72,.1]} center distanceFactor={8}><span className="lh-scene-label">0</span></Html>
+    <Html position={[.8,-.72,.1]} center distanceFactor={8}><span className="lh-scene-label">{centimetres} cm</span></Html>
+  </group>;
+}
+function FractionModel({active}:{active:number}) {
+ const pieces=active===0?2:active===1?4:8;
+ return <group>
+  {Array.from({length:pieces},(_,i)=><mesh key={i} rotation={[0,0,0]} position={[0,.02,0]}><cylinderGeometry args={[1.05,1.05,.22,32,1,false,(i/pieces)*Math.PI*2,Math.PI*2/pieces]}/><meshStandardMaterial color={i<pieces/2?"#4c9e91":"#d9e3dd"} roughness={.45} metalness={.05}/></mesh>)}
+  <mesh position={[0,-.16,0]}><cylinderGeometry args={[.12,.12,.08,24]}/><meshStandardMaterial color="#273d3a"/></mesh>
+  <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{pieces/2}/{pieces} = 1/2 · EQUAL PARTS</span></Html>
+ </group>;
+}
+function MoneyModel({active}:{active:number}) {
+ return <group>
+  {Array.from({length:5},(_,i)=><group key={i} position={[(i-2)*.62,-.2+(i%2)*.1,0]} rotation={[0,0,(i-2)*.07]}><mesh><cylinderGeometry args={[.27,.27,.075,48]}/><meshStandardMaterial color={i===active?"#f5cf6b":"#b6a16b"} metalness={.8} roughness={.25}/></mesh><mesh position={[0,.045,0]}><torusGeometry args={[.19,.012,8,48]}/><meshStandardMaterial color="#f8e5a4" metalness={.75}/></mesh></group>)}
+  <Html position={[0,1.1,0]} center distanceFactor={8}><span className="lh-scene-label">PLAN · SPEND · SAVE</span></Html>
+ </group>;
+}
+function CodingModel({active}:{active:number}) {
+ const labels=["START","INPUT","PROCESS","OUTPUT"];
+ return <group>{labels.map((label,i)=><group key={label} position={[(i-1.5)*1.15,Math.sin(i*.8)*.22,0]}>
+  <mesh><boxGeometry args={[.86,.48,.18]}/><meshStandardMaterial color={active===i?"#e6bd63":"#528f91"} emissive={active===i?"#b58a37":"#000"} emissiveIntensity={.35}/></mesh>
+  <Html position={[0,0,.15]} center distanceFactor={7}><span className="lh-scene-label">{label}</span></Html>
+ </group>)}
+ {labels.slice(0,3).map((_,i)=><mesh key={i} position={[(i-1)*1.15+.57,Math.sin((i+.5)*.8)*.22,0]} rotation={[0,0,-Math.PI/2]}><coneGeometry args={[.08,.18,12]}/><meshStandardMaterial color="#e6bd63"/></mesh>)}
+ </group>;
+}
+function GeographyModel({active}:{active:number}) {
+ return <group>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.65,0]}><planeGeometry args={[4.6,3.4]}/><meshStandardMaterial color="#d4c6a0"/></mesh>
+  <mesh position={[0,-.45,0]}><sphereGeometry args={[1.25,48,32,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#5d9a78" roughness={.95}/></mesh>
+  {[[0,.5,0],[-.6,.2,.5],[.55,.12,-.4]].map(([x,y,z],i)=><mesh key={i} position={[x,y,z]}><sphereGeometry args={[.14,20,16]}/><meshStandardMaterial color={i===active?"#e5a64f":"#397da0"} emissive={i===active?"#e5a64f":"#000"} emissiveIntensity={.4}/></mesh>)}
+  <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">LAND · WATER · PEOPLE · ECOSYSTEMS</span></Html>
+ </group>;
+}
+
+
+function HistoryModel({active}:{active:number}) {
+ return <group>{[0,1,2,3].map((i)=><group key={i} position={[(i-1.5)*1.15,0,0]}>
+  <mesh position={[0,.15,0]}><cylinderGeometry args={[.34,.34,.1,32]}/><meshStandardMaterial color={active===i?"#e7bd68":"#6f8f87"} metalness={.25}/></mesh>
+  <mesh position={[0,.55,0]}><sphereGeometry args={[.16,24,16]}/><meshStandardMaterial color="#e9e4d3"/></mesh>
+  <mesh position={[0,-.38,0]}><boxGeometry args={[.68,.2,.12]}/><meshStandardMaterial color="#273c39"/></mesh>
+ </group>)}
+ <Html position={[0,1.25,0]} center distanceFactor={8}><span className="lh-scene-label">PAST → EVIDENCE → INTERPRETATION</span></Html>
+ </group>;
+}
+function HeartModel({active}:{active:number}) {
+ const pulse=useRef<Group>(null);
+ useFrame(({clock})=>{if(pulse.current){const beat=1+Math.max(0,Math.sin(clock.elapsedTime*5))*.055;pulse.current.scale.setScalar(beat)}});
+ return <group ref={pulse}>
+  <mesh position={[-.24,.12,0]} rotation={[0,0,-.4]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#d65d68" roughness={.4}/></mesh>
+  <mesh position={[.24,.12,0]} rotation={[0,0,.4]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#d65d68" roughness={.4}/></mesh>
+  <mesh position={[0,-.38,0]} rotation={[0,0,Math.PI]}><coneGeometry args={[.55,.95,32]}/><meshStandardMaterial color="#c84e5e" roughness={.4}/></mesh>
+  <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">HEART · BLOOD · BODY</span></Html>
+ </group>;
+}
+function WaveModel({active}:{active:number}) {
+ return <group>{Array.from({length:36},(_,i)=>{const x=(i-17.5)*.13;const y=Math.sin(i*.42+active*.55)*(.45+active*.08);return <mesh key={i} position={[x,y,0]}><sphereGeometry args={[.045,12,10]}/><meshStandardMaterial color={active===0?"#e8bd63":"#5b9fa4"}/></mesh>})}
+ <Html position={[0,1.1,0]} center distanceFactor={8}><span className="lh-scene-label">PATTERN · PITCH · RHYTHM</span></Html></group>;
+}
+function ArtModel({active}:{active:number}) {
+ return <group>{[[0,0,0],[-.65,.4,.1],[.65,.4,.1],[-.65,-.4,.1],[.65,-.4,.1]].map(([x,y,z],i)=><mesh key={i} position={[x,y,z]} rotation={[0,0,i*.23]}><boxGeometry args={[.68,.68,.12]}/><meshStandardMaterial color={["#e78a67","#e9c75e","#78aaa0","#7897c5","#b38ebd"][i]} emissive={active===i?"#ffffff":"#000"} emissiveIntensity={active===i?.22:0}/></mesh>)}
+ <Html position={[0,1.2,0]} center distanceFactor={8}><span className="lh-scene-label">COLOUR · SHAPE · COMPOSITION</span></Html></group>;
+}
+
+function ReadingModel({active}:{active:number}) {
+  return <group rotation={[0,0,-.08]}>
+    <mesh position={[-.52,0,0]} rotation={[0,0,.08]}><boxGeometry args={[1.15,1.65,.12]}/><meshStandardMaterial color={active===0?"#e7c778":"#f0e7d1"}/></mesh>
+    <mesh position={[.52,0,0]} rotation={[0,0,-.08]}><boxGeometry args={[1.15,1.65,.12]}/><meshStandardMaterial color={active===1?"#e7c778":"#f0e7d1"}/></mesh>
+    {Array.from({length:5},(_,i)=><group key={i}><mesh position={[-.52,.48-i*.22,.075]}><boxGeometry args={[.72,.025,.012]}/><meshBasicMaterial color="#58746c"/></mesh><mesh position={[.52,.48-i*.22,.075]}><boxGeometry args={[.72,.025,.012]}/><meshBasicMaterial color="#58746c"/></mesh></group>)}
+    <mesh position={[0,0,-.1]}><boxGeometry args={[.12,1.72,.16]}/><meshStandardMaterial color="#a47b4b"/></mesh>
+    <Html position={[0,1.25,.1]} center distanceFactor={8}><span className="lh-scene-label">LETTERS · WORDS · MEANING</span></Html>
+  </group>;
+}
+function MultiplicationModel({active}:{active:number}) {
+  const rows=active===0?2:active===1?3:4;
+  const cols=4;
+  return <group>{Array.from({length:rows*cols},(_,i)=><mesh key={i} position={[(i%cols-(cols-1)/2)*.48,(Math.floor(i/cols)-(rows-1)/2)*.48,0]}><boxGeometry args={[.36,.36,.16]}/><meshStandardMaterial color={i<cols?"#e7bd63":"#5b9fa4"} roughness={.38}/></mesh>)}
+    <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">{rows} ROWS × {cols} COLUMNS = {rows*cols}</span></Html>
+  </group>;
+}
+
+function DataModel({active}:{active:number}) {
+  const heights=[1.15,1.75,active===0?1.35:2.25,active===0?1.65:2.75];
+  return <group>
+    <mesh position={[0,-.92,0]}><boxGeometry args={[4.4,.07,.12]}/><meshStandardMaterial color="#d8e2dc"/></mesh>
+    {heights.map((height,i)=><group key={i} position={[(i-1.5)*.92,-.9,0]}>
+      <mesh position={[0,height/2,0]}><boxGeometry args={[.48,height,.42]}/><meshStandardMaterial color={i===active%4?"#e7bd63":"#438e91"} roughness={.35}/></mesh>
+      <Html position={[0,-.28,.28]} center distanceFactor={8}><span className="lh-scene-label">{["A","B","C","D"][i]}</span></Html>
+      <Html position={[0,height+.18,.28]} center distanceFactor={8}><span className="lh-scene-label">{Math.round(height*10)}</span></Html>
+    </group>)}
+    <Html position={[0,2.25,0]} center distanceFactor={8}><span className="lh-scene-label">COMPARE · MEASURE · FIND THE PATTERN</span></Html>
+  </group>;
+}
+function SystemsModel({active}:{active:number}) {
+  const nodes=[[-1.25,.55,0],[1.25,.55,0],[0,-.72,0],[0,1.35,-.15]];
+  return <group>
+    {nodes.map(([x,y,z],i)=><mesh key={"link-"+i} position={[x/2,y/2+.18,z-.04]} rotation={[0,0,Math.atan2(y-.35,x)]}><boxGeometry args={[Math.hypot(x,y-.35),.045,.045]}/><meshStandardMaterial color="#8da9a1"/></mesh>)}
+    <mesh position={[0,.25,.1]}><icosahedronGeometry args={[.48,1]}/><meshStandardMaterial color="#e7bd63" metalness={.12} roughness={.3}/></mesh>
+    {nodes.map(([x,y,z],i)=><group key={"node-"+i} position={[x,y,z]}>
+      <mesh><sphereGeometry args={[.29,24,18]}/><meshStandardMaterial color={i===active%4?"#e7bd63":"#438e91"} roughness={.32}/></mesh>
+      <Html position={[0,-.48,.08]} center distanceFactor={8}><span className="lh-scene-label">{["INPUT","OUTPUT","FEEDBACK","CONTROL"][i]}</span></Html>
+    </group>)}
+    <Html position={[0,2,0]} center distanceFactor={8}><span className="lh-scene-label">CONNECTED PARTS · ONE SYSTEM</span></Html>
+  </group>;
+}
+function CityModel({active}:{active:number}) {
+  const buildings=[[-1.25,.42,-.55],[0,.72,-.55],[1.2,.52,-.55],[-1.15,.32,.72],[.05,.48,.72],[1.25,.85,.72]];
+  return <group>
+    <mesh position={[0,-.78,0]}><boxGeometry args={[4.8,.16,3.8]}/><meshStandardMaterial color="#8a9b87"/></mesh>
+    <mesh position={[0,-.68,0]}><boxGeometry args={[.42,.035,3.8]}/><meshStandardMaterial color="#303d45"/></mesh>
+    <mesh position={[0,-.67,0]}><boxGeometry args={[4.8,.035,.34]}/><meshStandardMaterial color="#303d45"/></mesh>
+    {buildings.map(([x,h,z],i)=><group key={i} position={[x,-.68,z]}>
+      <mesh position={[0,h/2,0]}><boxGeometry args={[.62,h,.62]}/><meshStandardMaterial color={i===active%buildings.length?"#e7bd63":"#668b9a"} roughness={.48}/></mesh>
+      <mesh position={[0,h+.035,0]}><boxGeometry args={[.66,.07,.66]}/><meshStandardMaterial color="#d8e2dc"/></mesh>
+      <Html position={[0,h+.18,.34]} center distanceFactor={9}><span className="lh-scene-label">{["SCHOOL","HOMES","CLINIC","PARK","MARKET","LIBRARY"][i]}</span></Html>
+    </group>)}
+    <mesh position={[-1.65,-.42,1.25]}><cylinderGeometry args={[.18,.22,.62,12]}/><meshStandardMaterial color="#438e65"/></mesh>
+    <mesh position={[-1.65,-.04,1.25]}><sphereGeometry args={[.42,18,14]}/><meshStandardMaterial color="#4f9467"/></mesh>
+    <Html position={[0,1.9,0]} center distanceFactor={8}><span className="lh-scene-label">A CITY BUILT AROUND PEOPLE</span></Html>
+  </group>;
+}
+
+function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId:string;active:number;watered:boolean;sunlight:boolean;raining:boolean;highFriction:boolean}) {
+  if(lessonId==="water"||lessonId==="weather") return <WaterModel active={active} raining={raining}/>;
+  if(lessonId==="plants") return <PlantModel watered={watered} sunlight={sunlight}/>;
+  if(lessonId==="reading"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <ReadingModel active={active}/>;
+  if(lessonId==="multiplication"||lessonId==="times-tables") return <MultiplicationModel active={active}/>;
+  if(lessonId==="space") return <SolarModel active={active}/>;
+  if(lessonId==="electricity"||lessonId==="circuit") return <CircuitModel active={active}/>;
+  if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active} highFriction={highFriction}/>;
+  if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming"||lessonId==="ecosystems-nigeria") return <FoodWebModel active={active}/>;
+  if(lessonId==="materials") return <MaterialsModel active={active}/>;
+  if(lessonId==="fractions") return <FractionModel active={active}/>;
+  if(lessonId==="shapes") return <GeometryModel active={active}/>;
+  if(lessonId==="measurement") return <MeasurementModel active={active}/>;
+  if(lessonId==="money"||lessonId==="money-maths"||lessonId==="money-decisions"||lessonId==="creative-economics") return <MoneyModel active={active}/>;
+  if(lessonId==="data-detectives") return <DataModel active={active}/>;
+  if(lessonId==="systems-thinking") return <SystemsModel active={active}/>;
+  if(lessonId==="city-planners") return <CityModel active={active}/>;
+  if(lessonId==="digital-citizenship"||lessonId==="engineering-design") return <CodingModel active={active}/>;
+  if(lessonId==="word-builders") return <ReadingModel active={active}/>;
+  if(lessonId==="nigerian-ecosystems") return <FoodWebModel active={active}/>;
+  if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;
+  if(lessonId==="nigeria"||lessonId==="earth"||lessonId==="geography") return <GeographyModel active={active}/>;
+  if(lessonId==="history"||lessonId==="nigerian-history") return <HistoryModel active={active}/>;
+  if(lessonId==="health"||lessonId==="health-body") return <HeartModel active={active}/>;
+  if(lessonId==="music"||lessonId==="movement"||lessonId==="sound-music") return <WaveModel active={active}/>;
+  if(lessonId==="art") return <ArtModel active={active}/>;
+  if(lessonId==="citizenship") return <HistoryModel active={active}/>;
+  if(lessonId==="climate-resilience") return <WaterModel active={active} raining={true}/>;
+  if(lessonId==="evidence-lab") return <MaterialsModel active={active}/>;
+  return null;
+}
+export default function TopicScene3D({lessonId,active,ageBand}:Props) {
+  const isCircuit = lessonId === "electricity" || lessonId === "circuit";
+  const [switchOpen, setSwitchOpen] = useState(false);
+  const [plantWatered, setPlantWatered] = useState(true);
+  const [plantSunlight, setPlantSunlight] = useState(true);
+  const [rainEnabled, setRainEnabled] = useState(true);
+  const [highFriction, setHighFriction] = useState(false);
+  useEffect(() => {
+    setSwitchOpen(false);
+    setPlantWatered(true);
+    setPlantSunlight(true);
+    setRainEnabled(true);
+    setHighFriction(false);
+  }, [lessonId]);
+  const modelStage = isCircuit ? (switchOpen ? 1 : 0) : active;
+  return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
+    <div className="lh-topic-model-heading"><div><span>INTERACTIVE MODEL / 3D</span><h3>{ageBand==="explorers"?"Turn the model and discover":"Inspect the system in three dimensions"}</h3></div><span>DRAG · ROTATE · ZOOM</span></div>
+    <div className="lh-topic-canvas">
+      <Canvas camera={{position:[0,1.3,5.8],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}>
+        <ambientLight intensity={1.15}/><directionalLight position={[4,5,4]} intensity={2.1}/><pointLight position={[-3,2,2]} intensity={1.1} color="#8fc8ff"/>
+        <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/></Float>
+        <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.08}/>
+      </Canvas>
+    </div>
+    {(lessonId === "forces" || lessonId === "machines") && <div className="lh-experiment-controls" aria-label="Friction investigation">
+      <div><span>FRICTION INVESTIGATION</span><b>{highFriction ? "The rougher surface creates more friction, so the ball moves more slowly." : "The smoother surface creates less friction, so the ball moves more quickly."}</b></div>
+      <button type="button" onClick={() => setHighFriction(value => !value)} aria-pressed={highFriction}>{highFriction ? "Use a smoother surface" : "Use a rougher surface"}</button>
+    </div>}
+    {(lessonId === "water" || lessonId === "weather") && <div className="lh-experiment-controls" aria-label="Water cycle investigation">
+      <div><span>WATER CYCLE INVESTIGATION</span><b>{rainEnabled ? "Rain is falling. Water returns to the surface and can collect in rivers and oceans." : "Rain has stopped. Water can still evaporate and condense before precipitation begins again."}</b></div>
+      <button type="button" onClick={() => setRainEnabled(value => !value)} aria-pressed={rainEnabled}>{rainEnabled ? "Pause rainfall" : "Start rainfall"}</button>
+    </div>}
+    {lessonId === "plants" && <div className="lh-experiment-controls" aria-label="Plant growth experiment">
+      <div><span>GROWTH INVESTIGATION</span><b>{plantWatered && plantSunlight ? "The plant has water and light. Growth conditions are favourable." : plantWatered ? "Water is available, but the plant also needs light." : plantSunlight ? "Light is available, but the plant also needs water." : "The plant has limited water and light, so growth is restricted."}</b></div>
+      <div className="lh-experiment-actions">
+        <button type="button" onClick={() => setPlantWatered(value => !value)} aria-pressed={plantWatered}>{plantWatered ? "Remove water" : "Add water"}</button>
+        <button type="button" onClick={() => setPlantSunlight(value => !value)} aria-pressed={plantSunlight}>{plantSunlight ? "Block sunlight" : "Add sunlight"}</button>
+      </div>
+    </div>}
+    {isCircuit && <div className="lh-experiment-controls" aria-label="Circuit experiment">
+      <div><span>TRY THE EXPERIMENT</span><b>{switchOpen ? "The switch is open. The bulb is off." : "The switch is closed. The bulb is glowing."}</b></div>
+      <button type="button" onClick={() => setSwitchOpen(value => !value)} aria-pressed={switchOpen}>
+        {switchOpen ? "Close the switch" : "Open the switch"}
+      </button>
+    </div>}
+    <p className="lh-topic-model-note">{ageBand==="explorers"?"Use one finger to turn the model. What changes when you choose a different stage?":"Rotate the model to inspect its structure. Compare the components and explain how they interact."}</p>
+  </section>;
+}

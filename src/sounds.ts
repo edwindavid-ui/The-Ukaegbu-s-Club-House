@@ -25,3 +25,26 @@ export function playChime(kind: "tap" | "success" = "tap"): void {
     // Sound is an enhancement only; a blocked audio context must never block learning.
   }
 }
+
+export function playUiTick(): void {
+  if (typeof window === "undefined" || !window.AudioContext) return;
+  try {
+    sharedAudioContext ??= new window.AudioContext();
+    const context = sharedAudioContext;
+    if (context.state === "suspended") void context.resume();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const start = context.currentTime;
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(520, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.012, start + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.065);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.07);
+  } catch {
+    // Optional UI sound; never block an interaction.
+  }
+}
