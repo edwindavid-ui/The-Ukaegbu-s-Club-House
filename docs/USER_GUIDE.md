@@ -11,6 +11,7 @@ The responsive browser test captures screenshots for the main parts explained be
 | Guide section | Screenshot filename |
 | --- | --- |
 | Parent login | `login-desktop.png` |
+| Parent account panel | `parent-account-panel-desktop.png` |
 | Age-group landing | `*-age-landing.png` |
 | Explorer home | `*-explorer-home.png` |
 | Explorer learning guide | `*-explorer-guide.png` |
