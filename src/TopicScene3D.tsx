@@ -75,7 +75,7 @@ function CircuitModel({ active }: { active:number }) {
     <mesh position={[0,.1,0]} rotation={[0,0,Math.PI]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={open?"#7d8990":"#5bc9b2"} emissive={open?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
     <mesh position={[-.22,1.22,.04]}><cylinderGeometry args={[.075,.075,.12,16]}/><meshStandardMaterial color="#d7dfe3" metalness={.85}/></mesh>
     <mesh position={[.22,1.22,.04]}><cylinderGeometry args={[.075,.075,.12,16]}/><meshStandardMaterial color="#d7dfe3" metalness={.85}/></mesh>
-    <mesh position={[0,open?1.52:1.25,.1]} rotation={[0,0,open?.55:0]}><boxGeometry args={[open?.48:.48,.075,.08]}/><meshStandardMaterial color={open?"#d49a55":"#5bc9b2"} metalness={.5}/></mesh>
+    <mesh position={[0,open?1.52:1.25,.1]} rotation={[0,0,open ? 0.55 : 0]}><boxGeometry args={[0.48,.075,.08]}/><meshStandardMaterial color={open?"#d49a55":"#5bc9b2"} metalness={.5}/></mesh>
     {open&&<mesh position={[0,1.22,.08]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#d7dfe3" metalness={.85}/></mesh>}
     <Html position={[0,1.92,0]} center distanceFactor={8}><span className="lh-scene-label">{open?"OPEN SWITCH · VISIBLE CONTACT GAP":"CLOSED SWITCH · COMPLETE PATH"}</span></Html>
   </group>;
