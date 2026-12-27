@@ -1,12 +1,12 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import type { Group } from "three";
 
 type AgeBand = "explorers" | "innovators";
 type Variant = "home" | "landing" | "login";
 
-function LearningObject({ variant, ageBand }: { variant: Variant; ageBand: AgeBand }) {
+function LearningObject({ variant, ageBand, reducedMotion }: { variant: Variant; ageBand: AgeBand; reducedMotion: boolean }) {
   const root = useRef<Group>(null);
   const book = useRef<Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
@@ -22,10 +22,10 @@ function LearningObject({ variant, ageBand }: { variant: Variant; ageBand: AgeBa
     if (!root.current) return;
     const t = clock.elapsedTime;
     const scroll = Math.min(1, Math.max(0, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)));
-    const motion = reduced.current ? 0 : 1;
+    const motion = reducedMotion ? 0 : 1;
     root.current.rotation.y += ((pointer.current.x * .18 + scroll * .12) - root.current.rotation.y) * .035 * motion;
     root.current.rotation.x += ((-pointer.current.y * .1 + scroll * .035) - root.current.rotation.x) * .035 * motion;
-    root.current.position.y = reduced.current ? 0 : Math.sin(t * .55) * .055 + scroll * -.12;
+    root.current.position.y = reducedMotion ? 0 : Math.sin(t * .55) * .055 + scroll * -.12;
     if (book.current) {
       book.current.rotation.z += ((pointer.current.x * -.045) - book.current.rotation.z) * .035 * motion;
       book.current.rotation.y += ((-.2 + Math.sin(t * .32) * .035) - book.current.rotation.y) * .025 * motion;
@@ -51,12 +51,12 @@ function LearningObject({ variant, ageBand }: { variant: Variant; ageBand: AgeBa
 export default function Entry3DScene({ variant, ageBand = "explorers" }: { variant: Variant; ageBand?: AgeBand }) {
   const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4);
   return <div className={"nc-entry-3d nc-entry-3d-" + variant} role="img" aria-label="A softly floating three-dimensional open book with sculptural orbital rings, lit by an image-based studio environment.">
-    <Canvas camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? [1,1.15] : [1,1.4]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop="always">
+    <Canvas camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? [1,1.15] : [1,1.4]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
       <ambientLight intensity={.48}/>
       <directionalLight position={[3,4,4]} intensity={1.15}/>
       <pointLight position={[-3,1,2]} intensity={.35} color="#ffffff"/>
       <Suspense fallback={null}><Environment preset="studio" background={false}/></Suspense>
-      <LearningObject variant={variant} ageBand={ageBand}/>
+      <LearningObject variant={variant} ageBand={ageBand} reducedMotion={reducedMotion}/>
     </Canvas>
     <span className="nc-entry-3d-caption" aria-hidden="true">{variant === "login" ? "A SPACE FOR QUESTIONS" : variant === "landing" ? "CHOOSE YOUR WAY TO WONDER" : "LEARN / MAKE / DISCOVER"}</span>
   </div>;
