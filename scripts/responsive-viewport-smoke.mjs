@@ -25,6 +25,8 @@ for (const device of devices) {
     hasTouch: device.mobile,
     deviceScaleFactor: device.mobile ? 2 : 1,
   });
+  page.setDefaultTimeout(10000);
+  console.log("Starting viewport profile: " + device.name + " (" + device.width + "x" + device.height + ")");
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => {
@@ -43,7 +45,7 @@ for (const device of devices) {
     status: 200, contentType: "application/json", body: JSON.stringify({ progress: [] }),
   }));
 
-  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 45000 });
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded", timeout: 20000 });
   await page.locator(".lh-age-card").first().waitFor({ state: "visible", timeout: 20000 });
   const landingAppearance = page.getByRole("button", { name: "Appearance settings" }).first();
   await landingAppearance.waitFor({ state: "visible", timeout: 10000 });
