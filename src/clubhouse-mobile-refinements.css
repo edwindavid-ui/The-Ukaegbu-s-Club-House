@@ -80,3 +80,7 @@
  .lh-main,.lh-home:before,.lh-home:after,.lh-onboarding:before,.lh-onboarding:after {animation:none!important}
  .lh-bottom-nav {transition:none!important}
 }
+
+/* The route handoff uses Lenis' native-scroll interpolation, with reduced-motion handled by the library and the route fade above. */
+.lh-main {will-change:opacity,transform;}
+@media(prefers-reduced-motion:reduce){.lh-main{will-change:auto}}

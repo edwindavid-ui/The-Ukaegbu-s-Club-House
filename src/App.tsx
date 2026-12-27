@@ -366,6 +366,7 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
 }
 
 export default function App() {
+  const lenisRef = useRef<Lenis | null>(null);
   const [authenticated,setAuthenticated]=useState(false);
   const [ageBand,setAgeBand]=useState<AgeBand|null>(()=>savedAge());
   const [page,setPage]=useState<Page>("home");
@@ -409,8 +410,9 @@ export default function App() {
         hero.style.setProperty("--lh-scene-rotate", ((progress - .5) * 1.4).toFixed(2) + "deg");
       }
     };
+    lenisRef.current = lenis;
     lenis.on("scroll", updateLivingScene);
-    return () => { lenis.off("scroll", updateLivingScene); lenis.destroy(); };
+    return () => { lenis.off("scroll", updateLivingScene); lenis.destroy(); lenisRef.current = null; };
   },[]);
 
   useEffect(()=>{
@@ -644,8 +646,9 @@ export default function App() {
   }
   function navigate(p:Page){
     setSelected(null);setPage(p);
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)window.scrollTo({top:0,behavior:"auto"});
-    else window.scrollTo({top:0,behavior:"smooth"});
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: reduced, duration: reduced ? 0 : .72, easing: value => 1 - Math.pow(1 - value, 3), force: true });
+    else window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
   }
   async function refreshProgress(){
     setProgressLoading(true);setProgressError("");
