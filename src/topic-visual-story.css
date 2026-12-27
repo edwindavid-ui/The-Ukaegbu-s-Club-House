@@ -109,3 +109,17 @@
 }
 @media(hover:none){.lh-visual-stage::after{display:none}}
 @media(prefers-reduced-motion:reduce){.lh-visual-stage::after{display:none}.lh-visual-image-wrap img{will-change:auto}}
+
+
+.lh-topic-model-accuracy {
+  max-width: 78ch;
+  margin: 12px 0 0;
+  padding: 12px 15px;
+  border: 1px solid color-mix(in srgb, var(--lh-line, #d9c9bb) 78%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--lh-surface, #fffaf3) 84%, transparent);
+  color: var(--lh-muted, #6f625b);
+  font-size: clamp(.78rem, 1.6vw, .9rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
