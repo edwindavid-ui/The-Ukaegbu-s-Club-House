@@ -80,6 +80,8 @@ for (const viewport of [
   await landingAppearance.waitFor({ state: "visible" });
   await landingAppearance.click();
   const landingPrefs = page.locator("#lh-appearance-popover");
+  await landingPrefs.waitFor({ state: "visible" });
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-appearance-settings.png`, fullPage: true });
   await landingPrefs.getByLabel("Colour theme").selectOption("dark");
   if (await page.locator("html").getAttribute("data-clubhouse-theme") !== "dark") failures.push(`${viewport.name}: dark theme did not apply on age landing`);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-age-landing-dark.png`, fullPage: true });
