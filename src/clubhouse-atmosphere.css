@@ -233,3 +233,59 @@ body::before{filter:grayscale(1);opacity:.12}
 .nc-auth-fullpage{
   filter:grayscale(1) !important;
 }
+
+
+/* Theme picker: high-contrast, persistent and keyboard accessible. */
+.lh-theme-control{display:inline-flex;align-items:center;gap:7px;color:inherit;font-size:11px;font-weight:750;white-space:nowrap}
+.lh-theme-control select{min-height:36px;max-width:112px;padding:7px 27px 7px 10px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.lh-theme-control select:focus-visible{outline:3px solid #7daeff;outline-offset:3px}
+.lh-theme-control option{background:#fff;color:#171717}
+@media(max-width:700px){.lh-theme-control>span{display:none}.lh-theme-control select{min-height:34px;max-width:92px;padding:6px 20px 6px 8px}}
+html[data-clubhouse-theme="dark"] body{background:#101216;color:#f4f5f7;color-scheme:dark}
+html[data-clubhouse-theme="dark"] body::before{opacity:.1;background:radial-gradient(42vmax 34vmax at 12% 18%,rgba(66,91,120,.24),transparent 72%),radial-gradient(38vmax 32vmax at 88% 22%,rgba(79,70,110,.2),transparent 72%)}
+html[data-clubhouse-theme="dark"] .lh-app-shell,
+html[data-clubhouse-theme="dark"] .lh-onboarding,
+html[data-clubhouse-theme="dark"] .nc-auth-fullpage{background:#101216!important;color:#f4f5f7!important}
+html[data-clubhouse-theme="dark"] .lh-topbar,
+html[data-clubhouse-theme="dark"] .lh-onboarding-brand,
+html[data-clubhouse-theme="dark"] .lh-footer,
+html[data-clubhouse-theme="dark"] .lh-bottom-nav{background:#171a20!important;color:#f4f5f7!important;border-color:#39414d!important}
+html[data-clubhouse-theme="dark"] .lh-home,
+html[data-clubhouse-theme="dark"] .lh-page,
+html[data-clubhouse-theme="dark"] .lh-onboarding-intro,
+html[data-clubhouse-theme="dark"] .lh-age-card-copy{color:#f0f2f5!important}
+html[data-clubhouse-theme="dark"] .lh-home .lh-progress-strip,
+html[data-clubhouse-theme="dark"] .lh-home .lh-portal,
+html[data-clubhouse-theme="dark"] .lh-home .lh-saved-shelf,
+html[data-clubhouse-theme="dark"] .lh-home .lh-section-block,
+html[data-clubhouse-theme="dark"] .lh-lesson-card,
+html[data-clubhouse-theme="dark"] .nc-phase-three-card,
+html[data-clubhouse-theme="dark"] .lh-age-card,
+html[data-clubhouse-theme="dark"] .nc-auth-panel,
+html[data-clubhouse-theme="dark"] .lh-empty-state{background:#1b2028!important;color:#f4f5f7!important;border-color:#3c4654!important}
+html[data-clubhouse-theme="dark"] .lh-home .lh-home-hero{background:radial-gradient(ellipse at 76% 42%,#343d4b 0%,transparent 42%),linear-gradient(128deg,#080a0e 0%,#1b222c 54%,#303846 100%)!important}
+html[data-clubhouse-theme="dark"] .lh-home .lh-progress-strip b,
+html[data-clubhouse-theme="dark"] .lh-home .lh-section-heading h2,
+html[data-clubhouse-theme="dark"] .lh-home .lh-section-heading>div>span,
+html[data-clubhouse-theme="dark"] .lh-home .lh-portal,
+html[data-clubhouse-theme="dark"] .lh-home .lh-lesson-card,
+html[data-clubhouse-theme="dark"] .lh-page h1,
+html[data-clubhouse-theme="dark"] .lh-page h2,
+html[data-clubhouse-theme="dark"] .lh-age-card h2,
+html[data-clubhouse-theme="dark"] .nc-auth-panel h1,
+html[data-clubhouse-theme="dark"] .nc-auth-panel label{color:#f4f5f7!important}
+html[data-clubhouse-theme="dark"] .lh-home p,
+html[data-clubhouse-theme="dark"] .lh-page p,
+html[data-clubhouse-theme="dark"] .lh-age-card p,
+html[data-clubhouse-theme="dark"] .nc-auth-panel p,
+html[data-clubhouse-theme="dark"] .lh-home small{color:#c3cbd5!important}
+html[data-clubhouse-theme="dark"] input,
+html[data-clubhouse-theme="dark"] select,
+html[data-clubhouse-theme="dark"] textarea{background:#111720!important;color:#f4f5f7!important;border-color:#647184!important}
+html[data-clubhouse-theme="dark"] input::placeholder,
+html[data-clubhouse-theme="dark"] textarea::placeholder{color:#aeb8c6!important;opacity:1}
+html[data-clubhouse-theme="dark"] button:not(.lh-primary-action):not(.nc-card-open){color:inherit}
+html[data-clubhouse-theme="dark"] .lh-primary-action{background:#f4f5f7!important;color:#111720!important;border-color:#f4f5f7!important}
+html[data-clubhouse-theme="dark"] a{color:#b8d5ff}
+html[data-clubhouse-theme="dark"] :focus-visible{outline-color:#a8caff}
+@media(prefers-color-scheme:dark){html[data-clubhouse-theme="system"] body{background:#101216;color:#f4f5f7;color-scheme:dark}}
