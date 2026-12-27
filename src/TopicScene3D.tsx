@@ -116,6 +116,35 @@ function GeographyModel({active}:{active:number}) {
  </group>;
 }
 
+
+function HistoryModel({active}:{active:number}) {
+ return <group>{[0,1,2,3].map((i)=><group key={i} position={[(i-1.5)*1.15,0,0]}>
+  <mesh position={[0,.15,0]}><cylinderGeometry args={[.34,.34,.1,32]}/><meshStandardMaterial color={active===i?"#e7bd68":"#6f8f87"} metalness={.25}/></mesh>
+  <mesh position={[0,.55,0]}><sphereGeometry args={[.16,24,16]}/><meshStandardMaterial color="#e9e4d3"/></mesh>
+  <mesh position={[0,-.38,0]}><boxGeometry args={[.68,.2,.12]}/><meshStandardMaterial color="#273c39"/></mesh>
+ </group>)}
+ <Html position={[0,1.25,0]} center distanceFactor={8}><span className="lh-scene-label">PAST → EVIDENCE → INTERPRETATION</span></Html>
+ </group>;
+}
+function HeartModel({active}:{active:number}) {
+ const pulse=useRef<Group>(null);
+ useFrame(({clock})=>{if(pulse.current){const beat=1+Math.max(0,Math.sin(clock.elapsedTime*5))*.055;pulse.current.scale.setScalar(beat)}});
+ return <group ref={pulse}>
+  <mesh position={[-.24,.12,0]} rotation={[0,0,-.4]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#d65d68" roughness={.4}/></mesh>
+  <mesh position={[.24,.12,0]} rotation={[0,0,.4]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#d65d68" roughness={.4}/></mesh>
+  <mesh position={[0,-.38,0]} rotation={[0,0,Math.PI]}><coneGeometry args={[.55,.95,32]}/><meshStandardMaterial color="#c84e5e" roughness={.4}/></mesh>
+  <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">HEART · BLOOD · BODY</span></Html>
+ </group>;
+}
+function WaveModel({active}:{active:number}) {
+ return <group>{Array.from({length:36},(_,i)=>{const x=(i-17.5)*.13;const y=Math.sin(i*.42+active*.55)*(.45+active*.08);return <mesh key={i} position={[x,y,0]}><sphereGeometry args={[.045,12,10]}/><meshStandardMaterial color={active===0?"#e8bd63":"#5b9fa4"}/></mesh>})}
+ <Html position={[0,1.1,0]} center distanceFactor={8}><span className="lh-scene-label">PATTERN · PITCH · RHYTHM</span></Html></group>;
+}
+function ArtModel({active}:{active:number}) {
+ return <group>{[[0,0,0],[-.65,.4,.1],[.65,.4,.1],[-.65,-.4,.1],[.65,-.4,.1]].map(([x,y,z],i)=><mesh key={i} position={[x,y,z]} rotation={[0,0,i*.23]}><boxGeometry args={[.68,.68,.12]}/><meshStandardMaterial color={["#e78a67","#e9c75e","#78aaa0","#7897c5","#b38ebd"][i]} emissive={active===i?"#ffffff":"#000"} emissiveIntensity={active===i?.22:0}/></mesh>)}
+ <Html position={[0,1.2,0]} center distanceFactor={8}><span className="lh-scene-label">COLOUR · SHAPE · COMPOSITION</span></Html></group>;
+}
+
 function GenericModel({lessonId}:{lessonId:string}) {
   return <group>
     <mesh><sphereGeometry args={[.9,48,32]}/><meshStandardMaterial color="#69a9a0" roughness={.5}/></mesh>
@@ -128,8 +157,8 @@ function Model({lessonId,active}:{lessonId:string;active:number}) {
   if(lessonId==="plants") return <PlantModel active={active}/>;
   if(lessonId==="space") return <SolarModel active={active}/>;
   if(lessonId==="electricity"||lessonId==="circuit") return <CircuitModel active={active}/>;
-  if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active}/>;\n  if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming") return <FoodWebModel active={active}/>;\n  if(lessonId==="materials") return <MaterialsModel active={active}/>;\n  if(lessonId==="fractions"||lessonId==="shapes"||lessonId==="measurement") return <FractionModel active={active}/>;\n  if(lessonId==="money") return <MoneyModel active={active}/>;\n  if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;\n  if(lessonId==="nigeria"||lessonId==="earth") return <GeographyModel active={active}/>;
-  return <GenericModel lessonId={lessonId}/>;
+  if(lessonId==="forces"||lessonId==="machines") return <ForcesModel active={active}/>;\n  if(lessonId==="foodweb"||lessonId==="animals"||lessonId==="farming") return <FoodWebModel active={active}/>;\n  if(lessonId==="materials") return <MaterialsModel active={active}/>;\n  if(lessonId==="fractions"||lessonId==="shapes"||lessonId==="measurement") return <FractionModel active={active}/>;\n  if(lessonId==="money") return <MoneyModel active={active}/>;\n  if(lessonId==="coding"||lessonId==="engineering") return <CodingModel active={active}/>;\n  if(lessonId==="nigeria"||lessonId==="earth") return <GeographyModel active={active}/>;\n  if(lessonId==="history") return <HistoryModel active={active}/>;\n  if(lessonId==="health") return <HeartModel active={active}/>;\n  if(lessonId==="music"||lessonId==="movement") return <WaveModel active={active}/>;\n  if(lessonId==="art") return <ArtModel active={active}/>;\n  if(lessonId==="citizenship"||lessonId==="stories"||lessonId==="languages"||lessonId==="french") return <HistoryModel active={active}/>;
+  return null;
 }
 export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
