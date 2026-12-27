@@ -6,7 +6,7 @@ This guide explains how a parent or learner can move through the Club House, use
 
 ## Screenshot companion
 
-The responsive browser test captures screenshots for the main parts explained below at phone and desktop sizes. Open the latest successful or most recent **`clubhouse-responsive-qa`** artifact from the [GitHub Actions runs](https://github.com/edwindavid-ui/The-Ukaegbu-s-Club-House/actions). Download and unzip it; screenshots are named by viewport and screen, for example:
+The responsive browser test captures screenshots for the main parts explained below at phone and desktop sizes. Open the **`clubhouse-responsive-qa`** artifact from the [latest passing responsive run](https://github.com/edwindavid-ui/The-Ukaegbu-s-Club-House/actions/runs/52119455156/artifacts/17980286205). Download and unzip it; screenshots are named by viewport and screen, for example:
 
 | Guide section | Screenshot filename |
 | --- | --- |
@@ -21,7 +21,7 @@ The responsive browser test captures screenshots for the main parts explained be
 | Innovator learning guide | `*-innovator-guide.png` |
 | Parent overview | `*-parent-overview.png` |
 
-The `lenis-mobile` screenshots use a 414px touch viewport; `lenis-desktop` uses a 1440px viewport. These are automated browser captures, not photographs of a physical iPhone, Android device or iPad. Screenshots show the interface at the tested commit and can change as the branch evolves.
+The `lenis-mobile` screenshots use a 414px touch viewport; `lenis-desktop` uses a 1440px viewport. These are automated browser captures, not photographs of a physical iPhone, Android device or iPad. Screenshots show the interface at the tested commit and can change as the branch evolves. For later builds, use the newest passing responsive run artifact; the guide and its screenshot map should be updated in the same feature change whenever a user-facing flow, control or screen changes.
 
 ## 1. Start at the home screen
 
@@ -188,4 +188,4 @@ This guide intentionally distinguishes the available interface from capabilities
 - Voice availability depends on external service access, browser support and permission.
 - Automated screenshots and browser tests do not replace physical-device testing.
 
-For release readiness, the project team should validate the live AI service, scientific content, accessibility with real assistive technology, and performance on physical low-power phones and tablets.
+For release readiness, the project team should validate the live AI service, scientific content, accessibility with real assistive technology, and performance on physical low-power phones and tablets. Every future user-facing build should update this guide, add or refresh the corresponding automated screenshots, and rerun both build and responsive checks before it is considered release-ready.
