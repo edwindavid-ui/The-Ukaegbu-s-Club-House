@@ -1,7 +1,7 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { Suspense, useEffect, useRef } from "react";
-import type { Group, Mesh } from "three";
+import type { Group } from "three";
 
 type AgeBand = "explorers" | "innovators";
 type Variant = "home" | "landing" | "login";
@@ -26,25 +26,25 @@ function LearningObject({ variant, ageBand }: { variant: Variant; ageBand: AgeBa
     root.current.rotation.y += ((pointer.current.x * .18 + scroll * .12) - root.current.rotation.y) * .035 * motion;
     root.current.rotation.x += ((-pointer.current.y * .1 + scroll * .035) - root.current.rotation.x) * .035 * motion;
     root.current.position.y = reduced.current ? 0 : Math.sin(t * .55) * .055 + scroll * -.12;
-    if (book.current) {\n      book.current.rotation.z += ((pointer.current.x * -.045) - book.current.rotation.z) * .035 * motion;\n      book.current.rotation.y += ((Math.sin(t * .32) * .035) - (book.current.rotation.y + .2)) * .025 * motion;\n    }
+    if (book.current) {
+      book.current.rotation.z += ((pointer.current.x * -.045) - book.current.rotation.z) * .035 * motion;
+      book.current.rotation.y += ((-.2 + Math.sin(t * .32) * .035) - book.current.rotation.y) * .025 * motion;
+    }
   });
-  const monochrome = variant !== "home";
-  const metal = monochrome ? "#c9c9c9" : "#dedbd4";
-  const accent = monochrome ? "#f0f0f0" : ageBand === "explorers" ? "#d7d0c3" : "#b9c1c8";
-  return <group ref={root} onPointerMove={event => { pointer.current.x = (event.point.x / 2.6); pointer.current.y = (event.point.y / 2.1); }} onPointerOut={() => { pointer.current.x = 0; pointer.current.y = 0; }}>
-    <Float speed={1.05} rotationIntensity={.055} floatIntensity={.12}>
-      <group ref={book} rotation={[-.16, -.2, -.12]}>
-        <mesh position={[-.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,.12,1.45]}/><meshStandardMaterial color={metal} metalness={.68} roughness={.28}/></mesh>
-        <mesh position={[.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,.12,1.45]}/><meshStandardMaterial color={accent} metalness={.52} roughness={.34}/></mesh>
-        <mesh position={[0,.075,0]}><boxGeometry args={[.035,.035,1.43]}/><meshStandardMaterial color="#777777" metalness={.55} roughness={.32}/></mesh>
-        {[-.82,-.56,-.3,.3,.56,.82].map((x,i)=><mesh key={i} position={[x,.073,.15-(i%2)*.25]}><boxGeometry args={[.28,.009,.018]}/><meshStandardMaterial color="#777777" roughness={.7}/></mesh>)}
-      </group>
-      <mesh position={[0,.34,-.12]} rotation={[.2,0,.12]} castShadow><torusGeometry args={[1.22,.018,8,96]}/><meshStandardMaterial color="#a7a7a7" metalness={.85} roughness={.22}/></mesh>
-      <mesh position={[0,.46,-.12]} rotation={[1.18,.1,-.2]}><torusGeometry args={[1.02,.012,8,96]}/><meshStandardMaterial color="#777777" metalness={.8} roughness={.25}/></mesh>
-      <mesh position={[-1.15,.72,.08]} castShadow><icosahedronGeometry args={[.19,2]}/><meshStandardMaterial color={accent} metalness={.72} roughness={.24}/></mesh>
-      <mesh position={[1.18,-.15,.18]} castShadow><octahedronGeometry args={[.16,1]}/><meshStandardMaterial color="#8d8d8d" metalness={.8} roughness={.22}/></mesh>
-      <mesh position={[0,1.08,-.18]}><sphereGeometry args={[.075,24,18]}/><meshStandardMaterial color="#f5f5f5" emissive="#777777" emissiveIntensity={.28}/></mesh>
-    </Float>
+  const metal = variant === "home" ? "#dedbd4" : "#c9c9c9";
+  const accent = variant === "home" ? (ageBand === "explorers" ? "#d7d0c3" : "#b9c1c8") : "#f0f0f0";
+  return <group ref={root} onPointerMove={event => { pointer.current.x = event.point.x / 2.6; pointer.current.y = event.point.y / 2.1; }} onPointerOut={() => { pointer.current.x = 0; pointer.current.y = 0; }}>
+    <group ref={book} rotation={[-.16, -.2, -.12]}>
+      <mesh position={[-.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,.12,1.45]}/><meshStandardMaterial color={metal} metalness={.68} roughness={.28}/></mesh>
+      <mesh position={[.56,0,0]} castShadow receiveShadow><boxGeometry args={[1.08,.12,1.45]}/><meshStandardMaterial color={accent} metalness={.52} roughness={.34}/></mesh>
+      <mesh position={[0,.075,0]}><boxGeometry args={[.035,.035,1.43]}/><meshStandardMaterial color="#777777" metalness={.55} roughness={.32}/></mesh>
+      {[-.82,-.56,-.3,.3,.56,.82].map((x,i)=><mesh key={i} position={[x,.073,.15-(i%2)*.25]}><boxGeometry args={[.28,.009,.018]}/><meshStandardMaterial color="#777777" roughness={.7}/></mesh>)}
+    </group>
+    <mesh position={[0,.34,-.12]} rotation={[.2,0,.12]} castShadow><torusGeometry args={[1.22,.018,8,96]}/><meshStandardMaterial color="#a7a7a7" metalness={.85} roughness={.22}/></mesh>
+    <mesh position={[0,.46,-.12]} rotation={[1.18,.1,-.2]}><torusGeometry args={[1.02,.012,8,96]}/><meshStandardMaterial color="#777777" metalness={.8} roughness={.25}/></mesh>
+    <mesh position={[-1.15,.72,.08]} castShadow><icosahedronGeometry args={[.19,2]}/><meshStandardMaterial color={accent} metalness={.72} roughness={.24}/></mesh>
+    <mesh position={[1.18,-.15,.18]} castShadow><octahedronGeometry args={[.16,1]}/><meshStandardMaterial color="#8d8d8d" metalness={.8} roughness={.22}/></mesh>
+    <mesh position={[0,1.08,-.18]}><sphereGeometry args={[.075,24,18]}/><meshStandardMaterial color="#f5f5f5" emissive="#777777" emissiveIntensity={.28}/></mesh>
   </group>;
 }
 
@@ -55,10 +55,8 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
       <ambientLight intensity={.48}/>
       <directionalLight position={[3,4,4]} intensity={1.15}/>
       <pointLight position={[-3,1,2]} intensity={.35} color="#ffffff"/>
-      <Suspense fallback={null}>
-        <Environment preset="studio" background={false}/>
-        <LearningObject variant={variant} ageBand={ageBand}/>
-      </Suspense>
+      <Suspense fallback={null}><Environment preset="studio" background={false}/></Suspense>
+      <LearningObject variant={variant} ageBand={ageBand}/>
     </Canvas>
     <span className="nc-entry-3d-caption" aria-hidden="true">{variant === "login" ? "A SPACE FOR QUESTIONS" : variant === "landing" ? "CHOOSE YOUR WAY TO WONDER" : "LEARN / MAKE / DISCOVER"}</span>
   </div>;
