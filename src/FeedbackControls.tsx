@@ -53,13 +53,14 @@ export default function FeedbackControls() {
       }
     };
     const handleActionFeedback = (event: Event) => {
-      const detail = (event as CustomEvent<{ kind?: "tap" | "success" }>).detail;
+      const detail = (event as CustomEvent<{ kind?: "tap" | "success"; target?: HTMLElement | null }>).detail;
       if (!preferences.haptics) return;
       let vibrated = false;
       try {
         if ("vibrate" in navigator) vibrated = navigator.vibrate(detail?.kind === "success" ? [12, 28, 18] : 9);
       } catch {}
-      if (!vibrated && event.target instanceof HTMLElement) tactileFallback(event.target);
+      const target = detail?.target ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      if (!vibrated && target) tactileFallback(target);
     };
     document.addEventListener("click", handleFeedback);
     window.addEventListener("clubhouse-set-feedback-preference", handleGamePreference);
