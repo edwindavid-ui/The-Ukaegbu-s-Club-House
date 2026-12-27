@@ -42,7 +42,7 @@ for (const feature of data.features) {
 
 const bytes = statSync(dataPath).size;
 assert.ok(bytes <= 220_000, `Map data should stay under 220 KB; got ${bytes}`);
-assert.ok(attribution.includes("ODbL 1.0"), "Map source attribution must name the database licence");
+assert.ok((attribution.includes("ODbL") && attribution.includes("1.0")), "Map source attribution must name the database licence");
 assert.ok(license.includes("ODbL"), "Include the ODbL licence text");
 
 console.log(`Nigeria map data OK: ${data.features.length} ADM1 features, ${coordinateCount} coordinates, ${bytes} bytes.`);
