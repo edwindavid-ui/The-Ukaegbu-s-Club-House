@@ -74,7 +74,7 @@
 .lh-lesson-card[data-subject="health-&-pe"]{--topic-accent:#d0786c}
 .nc-card-open{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:100%;padding:0 0 20px;overflow:hidden;border-radius:inherit;text-align:left}
 .nc-card-open:before{content:"";position:absolute;z-index:1;top:0;left:0;right:0;height:clamp(165px,17vw,215px);background:linear-gradient(180deg,rgba(10,22,17,.02),rgba(10,22,17,.08) 60%,rgba(10,22,17,.52));pointer-events:none}
-.nc-card-open img{display:block;width:100%;height:clamp(165px,17vw,215px);object-fit:cover;filter:saturate(1.03) contrast(1.01);transform:scale(1.01);transition:transform .95s cubic-bezier(.18,.75,.22,1),filter .6s;will-change:transform}
+.nc-card-open img{display:block;width:100%;height:clamp(165px,17vw,215px);object-fit:cover;filter:saturate(1.03) contrast(1.01);transform:scale(1);transition:transform .95s cubic-bezier(.18,.75,.22,1),filter .6s;will-change:transform}
 .nc-card-open img.is-unavailable{opacity:0}
 .nc-card-open>span{position:relative;z-index:2;display:block;margin:17px 18px 8px;padding-left:10px;border-left:3px solid var(--topic-accent,#78a56c);color:var(--topic-accent,#4d8a62);font-size:8px;font-weight:900;letter-spacing:.15em;line-height:1.5}
 .nc-card-open>strong{position:relative;z-index:2;margin-inline:18px;color:#263c2c;font-size:clamp(18px,1.7vw,22px);font-weight:720;letter-spacing:-.045em;line-height:1.13;text-wrap:balance}
