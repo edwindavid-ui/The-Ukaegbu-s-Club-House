@@ -961,3 +961,60 @@ html.lenis,html.lenis body{height:auto}
   .lh-lesson-card:hover .nc-card-open img{transform:none;filter:none}
   .nc-save-button:hover{transform:none}
 }
+
+
+/* Mobile lesson and Guide refinements from the iPhone QA captures. */
+.nc-dictionary{min-width:0;margin:24px 0 28px;border:1px solid var(--lh-line);border-radius:18px;background:rgba(255,253,249,.92);box-shadow:0 10px 28px rgba(58,30,23,.055)}
+.nc-dictionary-summary{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:9px;row-gap:5px;min-width:0;padding:16px 18px;list-style:none;cursor:pointer}
+.nc-dictionary-summary::-webkit-details-marker{display:none}
+.nc-dictionary-summary .nc-eyebrow{grid-column:1;white-space:nowrap}
+.nc-dictionary-summary strong{grid-column:2;min-width:0;font-size:clamp(15px,4vw,19px);line-height:1.25;overflow-wrap:anywhere}
+.nc-dictionary-summary>span:last-child{grid-column:2;color:var(--lh-muted);font-size:12px;line-height:1.35}
+.nc-dictionary[open] .nc-dictionary-summary{border-bottom:1px solid var(--lh-line)}
+.nc-dictionary-body{padding:14px 16px 16px;min-width:0}
+.nc-dictionary-search{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.nc-dictionary-search input{width:100%;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--lh-line-strong);border-radius:12px;background:white;color:var(--lh-ink);font:inherit}
+.nc-dictionary-search button{width:100%;min-height:48px;border:1px solid var(--lh-red);border-radius:12px;background:var(--lh-red);color:white;font-weight:750}
+.nc-dictionary-foot{display:grid;gap:5px;margin-top:10px}
+.nc-dictionary-foot span,.nc-dictionary-foot a{font-size:clamp(12px,3.4vw,14px);line-height:1.6;overflow-wrap:anywhere}
+.nc-dictionary-foot a{width:max-content;max-width:100%}
+.nc-phase-three-detail{min-width:0;padding:18px 16px 16px}
+.nc-phase-three-outcome{display:grid;gap:6px;margin:0 0 16px;line-height:1.55}
+.nc-phase-three-outcome b{display:block}
+.nc-phase-three-detail ol{display:grid;gap:12px;margin:0 0 18px;padding:0;list-style:none;counter-reset:project-step}
+.nc-phase-three-detail li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;min-width:0;line-height:1.5;overflow-wrap:anywhere}
+.nc-phase-three-detail li>span{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--lh-line);border-radius:9px;background:var(--lh-paper);color:var(--lh-red);font-size:10px;font-weight:850;font-variant-numeric:tabular-nums}
+.nc-phase-three-guide,.nc-phase-three-done{min-height:48px;margin:6px 6px 0 0;padding:10px 14px;border:1px solid var(--lh-line-strong);border-radius:999px;background:var(--lh-paper);color:var(--lh-red);font-weight:800;line-height:1.3}
+.nc-card .nc-save-button{width:auto!important;min-width:68px;min-height:38px;padding:0 14px!important;white-space:nowrap}
+.lh-app-shell{position:relative;isolation:isolate}
+.lh-app-shell:after{content:"";position:fixed;z-index:-1;inset:-18vh -20vw;pointer-events:none;opacity:.42;background:radial-gradient(ellipse at 12% 18%,rgba(219,166,133,.18),transparent 34%),radial-gradient(ellipse at 82% 35%,rgba(32,93,91,.10),transparent 31%),radial-gradient(ellipse at 56% 88%,rgba(122,37,30,.075),transparent 38%);background-size:140% 140%;animation:lh-paper-current 28s ease-in-out infinite alternate}
+@keyframes lh-paper-current{0%{transform:translate3d(-1.5%,0,0) scale(1)}50%{transform:translate3d(1.5%,1%,0) scale(1.025)}100%{transform:translate3d(-.5%,-1%,0) scale(1.01)}}
+.nc-auth-backdrop,.lh-onboarding{position:relative;isolation:isolate;overflow:hidden}
+.nc-auth-backdrop:before,.lh-onboarding:before{content:"";position:absolute;z-index:0;inset:-12%;pointer-events:none;background:radial-gradient(ellipse at 18% 24%,rgba(182,106,67,.18),transparent 32%),radial-gradient(ellipse at 82% 72%,rgba(32,93,91,.12),transparent 34%);animation:lh-paper-current 30s ease-in-out infinite alternate}
+.nc-auth-backdrop>* ,.lh-onboarding>*{position:relative;z-index:1}
+@media(max-width:680px){
+ .nc-dictionary{margin:20px 0 24px}
+ .nc-dictionary-summary{padding:14px;column-gap:7px}
+ .nc-dictionary-summary .nc-eyebrow{font-size:8px;letter-spacing:.12em}
+ .nc-dictionary-summary strong{font-size:16px}
+ .nc-dictionary-body{padding:12px}
+ .nc-guide-dock.is-open{right:10px;left:10px;bottom:calc(76px + env(safe-area-inset-bottom));width:auto}
+ .nc-guide-panel-glass{height:min(52dvh,430px)!important;max-height:430px;border-radius:20px!important}
+ .nc-guide-head{min-height:54px;padding:8px 11px}
+ .nc-guide-head .nc-guide-orb{width:34px;height:34px}
+ .nc-guide-messages{padding:10px;overscroll-behavior:contain}
+ .nc-guide-welcome{padding:12px}
+ .nc-guide-welcome p,.nc-guide-message p{font-size:11px;line-height:1.5}
+ .nc-guide-suggestions{gap:6px}
+ .nc-guide-suggestions button{min-height:34px;padding:6px 9px;font-size:9px}
+ .nc-guide-compose{gap:6px;padding:8px}
+ .nc-guide-compose textarea{min-height:42px;max-height:74px;padding:9px;font-size:13px}
+ .nc-guide-compose>div{display:flex;gap:5px}
+ .nc-guide-compose button{min-width:48px;min-height:42px;padding:0 10px;font-size:12px}
+ .nc-guide-privacy{margin:0;padding:0 10px 8px;color:var(--lh-muted);font-size:9px;line-height:1.35}
+ .nc-phase-three-detail{padding:14px 12px}
+ .nc-phase-three-guide,.nc-phase-three-done{display:inline-flex;align-items:center;justify-content:center;max-width:100%;margin:5px 5px 0 0;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .lh-app-shell:after,.nc-auth-backdrop:before,.lh-onboarding:before{animation:none!important}
+}
