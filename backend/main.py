@@ -243,6 +243,7 @@ async def gemini_interaction_with_fallback(
     body: dict[str, Any],
     models: list[str],
     timeout: float = 20,
+    retry_same_model_enabled: bool = True,
 ) -> tuple[dict[str, Any], str]:
     # The Interactions endpoint timed out in production Workers; use the stable
     # generateContent transport already used by speech and chess requests.
