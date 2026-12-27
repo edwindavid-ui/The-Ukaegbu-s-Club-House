@@ -87,7 +87,9 @@ for (const viewport of [
   await accessibleChess.locator("summary").click();
   await accessibleChess.getByRole("button", { name: "e2 p" }).click();
   await accessibleChess.getByRole("button", { name: "e4 empty" }).click();
-  await page.locator(".world-turn").filter({ hasText: "Black to move" }).waitFor({ timeout: 20000 });
+  await page.locator(".world-turn").filter({ hasText: "Black to move" }).waitFor({ timeout: 5000 });
+  await page.getByText(/The Guide (played|moved)|Checkmate/).waitFor({ timeout: 20000 });
+  await page.locator(".world-turn").filter({ hasText: "White to move" }).waitFor({ timeout: 20000 });
   if (!(await page.locator(".world-chess-history").innerText()).includes("e4")) failures.push(`${viewport.name}: chess move history did not record the opening move`);
   await page.locator(".world-toolbar").getByRole("button", { name: "Sound on" }).click();
   await feedbackControls.getByRole("button", { name: "Sound off" }).waitFor();
