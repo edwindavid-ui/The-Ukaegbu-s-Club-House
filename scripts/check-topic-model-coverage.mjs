@@ -21,7 +21,7 @@ const mappedIds = new Set(
 );
 const missing = [...ids].filter(id => !mappedIds.has(id));
 const accuracyNotes = modelSource.slice(modelSource.indexOf("function modelAccuracyNote"), modelSource.indexOf("export default function TopicScene3D"));
-const requiredAccuracyTopics = ["water-cycle", "plant-growth", "planet", "Food-web arrows", "friction", "closed-loop circuit", "flood-resilience"];
+const requiredAccuracyTopics = ["water-cycle", "plant-growth", "planet", "feeding pathway", "friction", "switch state", "flood-resilience"];
 const missingAccuracyNotes = requiredAccuracyTopics.filter(topic => !accuracyNotes.toLowerCase().includes(topic.toLowerCase()));
 const dedicatedModels = new Map([
   ["climate-resilience", "ClimateModel"],

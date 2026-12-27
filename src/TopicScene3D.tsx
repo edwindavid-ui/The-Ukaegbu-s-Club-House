@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Float, Html } from "@react-three/drei";
+import { OrbitControls, Float, Html, ContactShadows } from "@react-three/drei";
 import { useEffect, useRef, useState } from "react";
 import type { Group, Mesh } from "three";
 
@@ -32,46 +32,85 @@ function PlantModel({ watered, sunlight }: { watered:boolean; sunlight:boolean }
     <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">{watered && sunlight ? "WATER + LIGHT · HEALTHY GROWTH" : watered ? "WATER AVAILABLE · LIGHT NEEDED" : sunlight ? "LIGHT AVAILABLE · WATER NEEDED" : "LIMITED WATER + LIGHT · SLOW GROWTH"}</span></Html>
   </group>;
 }
-function SolarModel({ active }: { active:number }) {
+function OrbitingPlanet({radius,size,color,speed,name,selected,ring=false}:{radius:number;size:number;color:string;speed:number;name:string;selected:boolean;ring?:boolean}) {
   const orbit=useRef<Group>(null);
-  useFrame(({clock})=>{if(orbit.current)orbit.current.rotation.y=clock.elapsedTime*.16});
+  useFrame(({clock})=>{if(orbit.current)orbit.current.rotation.y=clock.elapsedTime*speed});
+  return <group ref={orbit}>
+    <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[radius,.009,8,96]}/><meshBasicMaterial color="#91a6d9" transparent opacity={selected ? .72 : .24}/></mesh>
+    <mesh position={[radius,0,0]}>
+      <sphereGeometry args={[size,32,24]}/>
+      <meshStandardMaterial color={color} roughness={.78} metalness={.04} emissive={selected?color:"#000000"} emissiveIntensity={selected ? .18 : 0}/>
+    </mesh>
+    {ring && <mesh position={[radius,0,0]} rotation={[Math.PI/2,.18,0]}><torusGeometry args={[size*1.48,size*.22,8,48]}/><meshStandardMaterial color="#d6c39c" roughness={.88} metalness={.02}/></mesh>}
+    {selected && <Html position={[radius,size+.22,0]} center distanceFactor={9}><span className="lh-scene-label">{name}</span></Html>}
+  </group>;
+}
+function SolarModel({ active }: { active:number }) {
+  const planets=[
+    {name:"MERCURY",radius:.72,size:.075,color:"#a7a39b",speed:.33},
+    {name:"VENUS",radius:1.02,size:.12,color:"#d6b27b",speed:.195},
+    {name:"EARTH",radius:1.34,size:.13,color:"#4c9ed8",speed:.13},
+    {name:"MARS",radius:1.66,size:.1,color:"#d66e55",speed:.095},
+    {name:"JUPITER",radius:2.12,size:.29,color:"#c69b75",speed:.065},
+    {name:"SATURN",radius:2.58,size:.25,color:"#d9c49a",speed:.048,ring:true},
+    {name:"URANUS",radius:3.02,size:.18,color:"#8ac6cf",speed:.039},
+    {name:"NEPTUNE",radius:3.42,size:.18,color:"#4b70c9",speed:.032}
+  ];
   return <group>
-    <mesh><sphereGeometry args={[.48,40,32]}/><meshStandardMaterial color="#ffc54d" emissive="#ff9f22" emissiveIntensity={1.1}/></mesh>
-    <group ref={orbit}>
-      {[.85,1.25,1.72,2.25].map((r,i)=><group key={r}>
-        <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[r,.008,8,100]}/><meshBasicMaterial color="#91a6d9" transparent opacity={.38}/></mesh>
-        <mesh position={[r,0,0]}><sphereGeometry args={[i===2?.17:.1+i*.025,24,18]}/><meshStandardMaterial color={["#b7a08c","#d6a76b","#4c9ed8","#d66e55"][i]} emissive={active===1&&i===2?"#2d82cf":"#000"} emissiveIntensity={.35}/></mesh>
-      </group>)}
-    </group>
-    <Html position={[0,1.85,0]} center distanceFactor={8}><span className="lh-scene-label">THE SUN HOLDS THE PLANETS IN ORBIT</span></Html>
+    <mesh><sphereGeometry args={[.43,48,36]}/><meshStandardMaterial color="#ffc54d" emissive="#ff9f22" emissiveIntensity={1.1}/></mesh>
+    {planets.map((planet,index)=><OrbitingPlanet key={planet.name} {...planet} selected={active%planets.length===index}/>)}
+    <Html position={[0,1.9,0]} center distanceFactor={8}><span className="lh-scene-label">8 PLANETS · SUN-CENTRED ORBITS</span></Html>
   </group>;
 }
 function CircuitModel({ active }: { active:number }) {
   const bulb=useRef<Mesh>(null);
   useFrame(({clock})=>{if(bulb.current){const on=active!==1;bulb.current.scale.setScalar(on?1+.035*Math.sin(clock.elapsedTime*3):.88)}});
+  const open=active===1;
   return <group>
     <mesh position={[-1.35,-.72,0]}><boxGeometry args={[.72,.45,.5]}/><meshStandardMaterial color="#2876a9" metalness={.45}/></mesh>
     <mesh position={[-1.35,-.39,0]}><cylinderGeometry args={[.11,.11,.2,24]}/><meshStandardMaterial color="#c7d4dc" metalness={.8}/></mesh>
-    <mesh ref={bulb} position={[1.25,.3,0]}><sphereGeometry args={[.36,32,24]}/><meshStandardMaterial color="#fff1ad" emissive="#ffcb54" emissiveIntensity={active===1?.05:1.8} transparent opacity={.95}/></mesh>
+    <mesh ref={bulb} position={[1.25,.3,0]}><sphereGeometry args={[.36,32,24]}/><meshStandardMaterial color="#fff1ad" emissive="#ffcb54" emissiveIntensity={open?.05:1.8} transparent opacity={.95}/></mesh>
     <mesh position={[1.25,-.08,0]}><cylinderGeometry args={[.16,.2,.25,24]}/><meshStandardMaterial color="#aebbc2" metalness={.8}/></mesh>
-    <mesh position={[0,-.9,0]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={active===1?"#7d8990":"#5bc9b2"} emissive={active===1?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
-    <mesh position={[0,.1,0]} rotation={[0,0,Math.PI]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={active===1?"#7d8990":"#5bc9b2"} emissive={active===1?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
-    <Html position={[0,1.25,0]} center distanceFactor={8}><span className="lh-scene-label">{active===1?"OPEN SWITCH · CIRCUIT BROKEN":"CLOSED LOOP · CURRENT CAN FLOW"}</span></Html>
+    <mesh position={[0,-.9,0]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={open?"#7d8990":"#5bc9b2"} emissive={open?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
+    <mesh position={[0,.1,0]} rotation={[0,0,Math.PI]}><torusGeometry args={[1.4,.035,10,80,Math.PI]}/><meshStandardMaterial color={open?"#7d8990":"#5bc9b2"} emissive={open?"#000":"#2b8b79"} emissiveIntensity={.7}/></mesh>
+    <mesh position={[-.22,1.22,.04]}><cylinderGeometry args={[.075,.075,.12,16]}/><meshStandardMaterial color="#d7dfe3" metalness={.85}/></mesh>
+    <mesh position={[.22,1.22,.04]}><cylinderGeometry args={[.075,.075,.12,16]}/><meshStandardMaterial color="#d7dfe3" metalness={.85}/></mesh>
+    <mesh position={[0,open?1.52:1.25,.1]} rotation={[0,0,open ? 0.55 : 0]}><boxGeometry args={[0.48,.075,.08]}/><meshStandardMaterial color={open?"#d49a55":"#5bc9b2"} metalness={.5}/></mesh>
+    {open&&<mesh position={[0,1.22,.08]}><sphereGeometry args={[.055,12,10]}/><meshStandardMaterial color="#d7dfe3" metalness={.85}/></mesh>}
+    <Html position={[0,1.92,0]} center distanceFactor={8}><span className="lh-scene-label">{open?"OPEN SWITCH · VISIBLE CONTACT GAP":"CLOSED SWITCH · COMPLETE PATH"}</span></Html>
   </group>;
+}
+function ForceVector({end,color}:{end:[number,number,number];color:string}) {
+ const dx=end[0],dy=end[1],length=Math.hypot(dx,dy);
+ const rotation:[number,number,number]=[0,0,-Math.atan2(dx,dy)];
+ return <group>
+  <mesh position={[dx/2,dy/2,.24]} rotation={rotation}><cylinderGeometry args={[.025,.025,Math.max(.08,length-.12),8]}/><meshStandardMaterial color={color}/></mesh>
+  <mesh position={[dx,dy,.24]} rotation={rotation}><coneGeometry args={[.075,.16,10]}/><meshStandardMaterial color={color}/></mesh>
+ </group>;
 }
 function ForcesModel({active,highFriction}:{active:number;highFriction:boolean}) {
   const ball=useRef<Mesh>(null);
+  const vectors=useRef<Group>(null);
   useFrame(({clock})=>{
     if(ball.current){
       const speed = highFriction ? 0.14 : 0.42;
       ball.current.position.x=-1.25+((clock.elapsedTime*speed)%(2.5));
+      if(vectors.current)vectors.current.position.x=ball.current.position.x;
     }
   });
   return <group>
     <mesh position={[0,-.72,0]} rotation={[0,0,-.18]}><boxGeometry args={[3.7,.18,1.5]}/><meshStandardMaterial color={highFriction?"#987b65":"#d3a36e"}/></mesh>
     <mesh ref={ball} position={[-1.25,-.1,0]}><sphereGeometry args={[.32,32,24]}/><meshStandardMaterial color={highFriction?"#e5a34a":active===2?"#f28a42":"#4b9ed8"} metalness={.35} roughness={.28}/></mesh>
+    <group ref={vectors} position={[-1.25,-.1,0]}>
+      <ForceVector end={[0,-.82,0]} color="#d66a68"/>
+      <ForceVector end={[-.46,.66,0]} color="#4b9ed8"/>
+      <ForceVector end={[-.72,.13,0]} color="#e2b45b"/>
+      <Html position={[.22,-.7,.3]} center distanceFactor={8}><span className="lh-scene-label">WEIGHT</span></Html>
+      <Html position={[-.62,.76,.3]} center distanceFactor={8}><span className="lh-scene-label">NORMAL</span></Html>
+      <Html position={[-.9,.28,.3]} center distanceFactor={8}><span className="lh-scene-label">FRICTION</span></Html>
+    </group>
     <mesh position={[1.45,-.42,0]}><boxGeometry args={[.45,.55,1.5]}/><meshStandardMaterial color="#7d9a77"/></mesh>
-    <Html position={[0,1.05,0]} center distanceFactor={8}><span className="lh-scene-label">{highFriction?"MORE FRICTION · SLOWER MOTION":"LESS FRICTION · FASTER MOTION"}</span></Html>
+    <Html position={[0,1.45,0]} center distanceFactor={8}><span className="lh-scene-label">{highFriction?"HIGHER FRICTION · QUALITATIVE":"LOWER FRICTION · QUALITATIVE"}</span></Html>
   </group>;
 }
 
@@ -259,12 +298,24 @@ function HistoryModel({active}:{active:number}) {
 }
 function HeartModel({active}:{active:number}) {
  const pulse=useRef<Group>(null);
- useFrame(({clock})=>{if(pulse.current){const beat=1+Math.max(0,Math.sin(clock.elapsedTime*5))*.055;pulse.current.scale.setScalar(beat)}});
+ useFrame(({clock})=>{if(pulse.current){const beat=1+Math.max(0,Math.sin(clock.elapsedTime*5))*.025;pulse.current.scale.setScalar(beat)}});
+ const chambers=[
+  {name:"RIGHT ATRIUM",position:[-.38,.42,.12] as [number,number,number],color:"#4d91c8"},
+  {name:"LEFT ATRIUM",position:[.38,.42,.12] as [number,number,number],color:"#d86a68"},
+  {name:"RIGHT VENTRICLE",position:[-.38,-.38,.12] as [number,number,number],color:"#397eb7"},
+  {name:"LEFT VENTRICLE",position:[.38,-.38,.12] as [number,number,number],color:"#bd4f55"},
+ ];
  return <group ref={pulse}>
-  <mesh position={[-.24,.12,0]} rotation={[0,0,-.4]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#d65d68" roughness={.4}/></mesh>
-  <mesh position={[.24,.12,0]} rotation={[0,0,.4]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#d65d68" roughness={.4}/></mesh>
-  <mesh position={[0,-.38,0]} rotation={[0,0,Math.PI]}><coneGeometry args={[.55,.95,32]}/><meshStandardMaterial color="#c84e5e" roughness={.4}/></mesh>
-  <Html position={[0,1.35,0]} center distanceFactor={8}><span className="lh-scene-label">HEART · BLOOD · BODY</span></Html>
+  {chambers.map((chamber,i)=><group key={chamber.name} position={chamber.position}>
+    <mesh scale={[.82,1.05,.58]}><sphereGeometry args={[.39,28,20]}/><meshStandardMaterial color={chamber.color} roughness={.42} emissive={active===i?chamber.color:"#000000"} emissiveIntensity={active===i?.18:0}/></mesh>
+    <Html position={[0,0,.48]} center distanceFactor={7}><span className="lh-scene-label">{chamber.name}</span></Html>
+  </group>)}
+  <mesh position={[0,0,.1]}><boxGeometry args={[.075,1.35,.12]}/><meshStandardMaterial color="#f0d7c7"/></mesh>
+  <mesh position={[-.38,1.02,0]}><cylinderGeometry args={[.12,.15,.72,20]}/><meshStandardMaterial color="#4d91c8"/></mesh>
+  <mesh position={[.38,1.02,0]}><cylinderGeometry args={[.12,.15,.72,20]}/><meshStandardMaterial color="#d86a68"/></mesh>
+  <mesh position={[-.38,-.96,0]} rotation={[0,0,Math.PI]}><cylinderGeometry args={[.11,.14,.52,20]}/><meshStandardMaterial color="#397eb7"/></mesh>
+  <mesh position={[.38,-.96,0]} rotation={[0,0,Math.PI]}><cylinderGeometry args={[.11,.14,.52,20]}/><meshStandardMaterial color="#bd4f55"/></mesh>
+  <Html position={[0,1.62,0]} center distanceFactor={8}><span className="lh-scene-label">FOUR-CHAMBER HEART · SCHEMATIC</span></Html>
  </group>;
 }
 function WaveModel({active}:{active:number}) {
@@ -424,18 +475,18 @@ function Model({lessonId,active,watered,sunlight,raining,highFriction}:{lessonId
 function modelAccuracyNote(lessonId: string): string {
   if (lessonId === "water" || lessonId === "weather") return "Simplified water-cycle model: evaporation changes liquid water to vapour; condensation forms droplets or ice; precipitation returns water to the surface. The model is not to scale.";
   if (lessonId === "plants") return "Simplified plant-growth model: germination also needs oxygen and a suitable temperature. Photosynthesis uses light, water and carbon dioxide to make sugars; roots also take up mineral nutrients.";
-  if (lessonId === "space") return "The orbital paths and planet sizes are illustrative, not to scale. Real planetary orbits are elliptical, and gravity governs their motion.";
-  if (["foodweb", "animals", "farming", "ecosystems-nigeria", "nigerian-ecosystems"].includes(lessonId)) return "Food-web arrows represent the direction of energy transfer from food to consumer. Decomposers act on dead organisms and waste from many parts of the web, returning nutrients to ecosystems.";
-  if (["forces", "machines"].includes(lessonId)) return "This is a qualitative friction demonstration, not a numerical physics simulation. Real friction depends on the surfaces and the force pressing them together; the animated speed is illustrative.";
-  if (["electricity", "circuit"].includes(lessonId)) return "This is a simplified closed-loop circuit. A real circuit also depends on voltage, resistance and component ratings; the model does not calculate current or power.";
+  if (lessonId === "space") return "The scene includes all eight planets, but their sizes, spacing and animation speeds are compressed and not to scale or to orbital-period ratios. Real planetary orbits are elliptical; the Sun’s gravity governs their motion. Reference: NASA Solar System Facts and NASA Planetary Fact Sheet.";
+  if (["foodweb", "animals", "farming", "ecosystems-nigeria", "nigerian-ecosystems"].includes(lessonId)) return "This is a small illustrative feeding pathway, not a complete food web. Arrows show energy transfer from food to consumer; decomposers act on dead organisms and waste from across an ecosystem, returning nutrients.";
+  if (["forces", "machines"].includes(lessonId)) return "The arrows identify weight, normal reaction and friction for a simplified sliding object. Arrow lengths are illustrative: this scene does not calculate force, mass, acceleration or a force balance. The speed change is qualitative, and friction depends on the surfaces and normal force.";
+  if (["electricity", "circuit"].includes(lessonId)) return "This is a simplified circuit illustration. The switch state demonstrates an open or closed path; the model does not calculate charge flow, voltage, resistance or power. Use low-voltage learning kits only.";
   if (["fractions", "multiplication", "times-tables"].includes(lessonId)) return "The blocks show equal groups or parts. They are a visual aid, not a scale drawing of physical quantities.";
   if (["money", "money-maths", "money-decisions", "creative-economics"].includes(lessonId)) return "The values and objects are illustrative. Real prices, budgets and exchange rates change and should be checked for the relevant place and date.";
   if (["measurement", "data-detectives"].includes(lessonId)) return "The displayed values are illustrative data for comparing quantities. They are not measurements collected from a real experiment.";
   if (["digital-citizenship"].includes(lessonId)) return "This model illustrates privacy and permission concepts; it is not a live network-security test or a guarantee that a website is safe.";
   if (["climate-resilience"].includes(lessonId)) return "This is a conceptual flood-resilience scene. Actual flood risk depends on local elevation, drainage, rainfall, soil, river levels and infrastructure.";
   if (["evidence-lab"].includes(lessonId)) return "The equipment is illustrative. A reliable investigation also needs a clear method, suitable controls, repeated observations and recorded measurements.";
-  if (["geography", "earth", "nigeria", "city-planners"].includes(lessonId)) return "This is a schematic landscape, not a geographic map. Locations, distances and building proportions are not to scale.";
-  if (["health", "health-body"].includes(lessonId)) return "This is a simplified anatomy illustration. It does not show every structure or represent an individual person's body.";
+  if (["geography", "earth", "nigeria", "city-planners"].includes(lessonId)) return "This is a generic schematic landscape, not a map of Nigeria or a geographic data model. It has no verified coordinates, boundaries, distances or scale.";
+  if (["health", "health-body"].includes(lessonId)) return "This is a simplified four-chamber heart schematic: two atria and two ventricles are shown, with the right side in blue and left side in red. It is not to scale and omits valves, detailed vessel connections and the full pulmonary/systemic circulation; use it to recognise the chamber layout, not as a clinical anatomy model.";
   if (["reading", "stories", "languages", "french", "word-builders"].includes(lessonId)) return "The book is a symbolic visual, not a model of how the brain reads or how language is processed. Pronunciation and spelling can vary by word and language.";
   if (["coding", "engineering", "engineering-design"].includes(lessonId)) return "The components represent a simplified input-process-output system. They are not a running program, circuit schematic or engineering specification.";
   if (["history", "nigerian-history", "citizenship"].includes(lessonId)) return "This is a conceptual scene, not a reconstruction of a specific historical site, event or cultural artefact. Check dates and primary sources for historical claims.";
@@ -455,6 +506,8 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const [plantSunlight, setPlantSunlight] = useState(true);
   const [rainEnabled, setRainEnabled] = useState(true);
   const [highFriction, setHighFriction] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const controlsRef = useRef<any>(null);
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [lowPower, setLowPower] = useState(() => typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4));
   useEffect(() => {
@@ -469,6 +522,8 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
     setPlantSunlight(true);
     setRainEnabled(true);
     setHighFriction(false);
+    setAutoRotate(false);
+    controlsRef.current?.reset();
   }, [lessonId]);
   const modelStage = isCircuit ? (switchOpen ? 1 : 0) : active;
   useEffect(() => {
@@ -487,8 +542,13 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
         <directionalLight position={[-4,2.5,-3]} intensity={.72} color="#a9d4e8"/>
         <pointLight position={[-3,2,2]} intensity={.82} color="#8fc8ff"/>
         {animatedModel ? <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/></Float> : <Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/>} 
-        <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.16} rotateSpeed={.66} zoomSpeed={.72}/>
+        <ContactShadows position={[0,-1.14,0]} opacity={lowPower ? .12 : .28} scale={5.2} blur={2.8} far={3.4} resolution={lowPower ? 256 : 512} frames={1}/>
+        <OrbitControls ref={controlsRef} autoRotate={autoRotate && !reducedMotion} autoRotateSpeed={.7} enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.16} rotateSpeed={.66} zoomSpeed={.72}/>
       </Canvas>
+    </div>
+    <div className="lh-model-view-controls" role="group" aria-label="3D model view controls">
+      <button type="button" onClick={() => controlsRef.current?.reset()} aria-label="Reset 3D model view">Reset view</button>
+      <button type="button" onClick={() => setAutoRotate(value => !value)} aria-pressed={autoRotate} disabled={reducedMotion} aria-label={autoRotate ? "Stop automatic model rotation" : "Start automatic model rotation"}>{autoRotate ? "Stop rotation" : "Auto-rotate"}</button>
     </div>
     {(lessonId === "forces" || lessonId === "machines") && <div className="lh-experiment-controls" aria-label="Friction investigation">
       <div><span>FRICTION INVESTIGATION</span><b>{highFriction ? "The rougher surface creates more friction, so the ball moves more slowly." : "The smoother surface creates less friction, so the ball moves more quickly."}</b></div>

@@ -1,0 +1,314 @@
+/* Subtle, shared atmospheric motion for the entry, age-selection and parent sign-in surfaces.
+   CSS-only, compositor-friendly, pointer-transparent and disabled for reduced-motion users. */
+:root {
+  --clubhouse-atmosphere-speed: 34s;
+  --clubhouse-transition-duration: 560ms;
+}
+html { view-transition-name: clubhouse-root; }
+body { min-height: 100%; }
+#root { position: relative; isolation: isolate; min-height: 100svh; }
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: -18vmax;
+  pointer-events: none;
+  opacity: .28;
+  background:
+    radial-gradient(42vmax 34vmax at 12% 18%, rgba(191, 213, 167, .34), transparent 72%),
+    radial-gradient(38vmax 32vmax at 88% 22%, rgba(219, 190, 161, .27), transparent 72%),
+    radial-gradient(44vmax 38vmax at 54% 92%, rgba(173, 203, 198, .25), transparent 72%);
+  background-size: 125% 125%;
+  background-position: 0% 0%;
+  animation: clubhouse-atmosphere-drift var(--clubhouse-atmosphere-speed) ease-in-out infinite alternate;
+  transform: translateZ(0);
+  contain: paint;
+}
+@keyframes clubhouse-atmosphere-drift {
+  0% { background-position: 0% 0%; transform: translate3d(-1.2%, -.6%, 0) scale(1); }
+  50% { background-position: 48% 36%; transform: translate3d(1%, .5%, 0) scale(1.025); }
+  100% { background-position: 100% 80%; transform: translate3d(-.4%, 1%, 0) scale(1.01); }
+}
+/* Native View Transitions: a calm cross-fade with a short vertical settle, not a flash cut. */
+::view-transition-group(clubhouse-root) { animation-duration: var(--clubhouse-transition-duration); }
+::view-transition-old(clubhouse-root) {
+  animation: clubhouse-route-out 220ms cubic-bezier(.4,0,1,1) both;
+}
+::view-transition-new(clubhouse-root) {
+  animation: clubhouse-route-in 480ms cubic-bezier(.18,.72,.22,1) both;
+}
+@keyframes clubhouse-route-out {
+  to { opacity: 0; transform: translate3d(0,-5px,0); filter: blur(1px); }
+}
+@keyframes clubhouse-route-in {
+  from { opacity: 0; transform: translate3d(0,9px,0); filter: blur(1.5px); }
+  to { opacity: 1; transform: translate3d(0,0,0); filter: blur(0); }
+}
+@media (max-width: 700px) {
+  body::before { opacity: .2; animation-duration: 42s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none !important; transform: none !important; }
+  ::view-transition-group(clubhouse-root),
+  ::view-transition-old(clubhouse-root),
+  ::view-transition-new(clubhouse-root) { animation: none !important; }
+}
+
+
+/* Final entry-surface overrides. This file is imported after the other visual layers. */
+/* Entry surfaces: monochrome art direction, deliberate type scale and generous negative space. */
+:root{
+  --lh-type-micro:clamp(9px,.68vw,10px);
+  --lh-type-small:clamp(12px,.86vw,14px);
+  --lh-type-body:clamp(14px,1vw,16px);
+  --lh-type-subhead:clamp(22px,2.1vw,30px);
+  --lh-type-display:clamp(44px,6.2vw,84px);
+}
+.lh-home,.lh-onboarding,.nc-auth-fullpage{
+  --lh-mono-ink:#171717;
+  --lh-mono-muted:#626262;
+  --lh-mono-paper:#f2f2f0;
+  --lh-mono-panel:#fafaf9;
+  --lh-mono-line:rgba(20,20,20,.16);
+  --lh-red:#242424;
+  --lh-red-deep:#101010;
+  --lh-coral:#777;
+  --lh-copper:#8a8a8a;
+  --lh-teal:#414141;
+  color:var(--lh-mono-ink);
+}
+.lh-home{padding-bottom:clamp(30px,5vw,72px)}
+.lh-home .lh-home-hero{
+  grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
+  min-height:clamp(500px,52vw,650px);
+  margin-top:clamp(22px,3vw,42px);
+  border-radius:clamp(18px,2vw,30px);
+  background:radial-gradient(ellipse at 76% 42%,#555 0%,transparent 42%),linear-gradient(128deg,#111 0%,#292929 54%,#414141 100%);
+  color:#f7f7f5;
+  box-shadow:0 30px 90px rgba(0,0,0,.15);
+}
+.lh-home .lh-home-copy{padding:clamp(34px,5.4vw,86px)}
+.lh-home .lh-home-copy h1{font-size:clamp(58px,7.5vw,104px);line-height:.88;letter-spacing:-.085em}
+.lh-home .lh-home-copy h1 em{color:#c9c9c9}
+.lh-home .lh-home-copy>p{max-width:38ch;color:#e0e0de;font-size:var(--lh-type-body);line-height:1.85}
+.lh-home .lh-index,.lh-home .lh-kicker span,.lh-home .lh-hero-footnote,.lh-home .lh-art-caption,.lh-home .lh-art-side-note{color:#d0d0ce}
+.lh-home .lh-kicker{color:#777}
+.lh-home .lh-primary-action{background:#f5f5f3;color:#171717;border-color:#f5f5f3}
+.lh-home .lh-primary-action:hover{background:#d9d9d7;box-shadow:0 16px 32px rgba(0,0,0,.25)}
+.lh-home .lh-text-action{color:#f5f5f3;border-color:#777}
+.lh-home .lh-text-action span{color:#d2d2d0}
+.lh-home .lh-home-hero:before{border-color:rgba(255,255,255,.2);box-shadow:0 0 0 36px rgba(255,255,255,.035),0 0 0 92px rgba(255,255,255,.025),0 0 0 150px rgba(255,255,255,.018)}
+.lh-home .lh-home-hero:after{border-color:rgba(255,255,255,.12)}
+.lh-home .lh-home-art{padding:18px 20px 28px;perspective:1200px}
+.lh-home .lh-progress-strip,.lh-home .lh-portal,.lh-home .lh-saved-shelf,.lh-home .lh-section-block{color:var(--lh-mono-ink)}
+.lh-home .lh-progress-strip{margin:clamp(26px,4vw,54px) 0 clamp(48px,6vw,82px);padding:18px 22px;border-color:var(--lh-mono-line);background:#fbfbfa;box-shadow:none}
+.lh-home .lh-progress-strip b,.lh-home .lh-section-heading>div>span{color:#202020}.lh-home .lh-progress-line span{background-color:#242424}
+.lh-home .lh-progress-line{background:#dededc}
+.lh-home .lh-progress-line span{background:#333}
+.lh-home .lh-section-block,.lh-home .lh-portals,.lh-home .lh-saved-shelf{margin-top:clamp(54px,7vw,104px)}
+.lh-home .lh-section-heading{margin-bottom:clamp(22px,3vw,38px)}
+.lh-home .lh-section-heading h2{font-size:clamp(30px,4vw,52px);letter-spacing:-.06em}
+.lh-home .lh-lesson-card img,.lh-home .nc-phase-three-card img{filter:grayscale(1) contrast(1.04)}
+.lh-home .lh-lesson-card,.lh-home .nc-phase-three-card{border-color:var(--lh-mono-line);box-shadow:0 12px 35px rgba(0,0,0,.045)}
+.lh-home .lh-lesson-card:hover,.lh-home .nc-phase-three-card:hover{border-color:#777;box-shadow:0 22px 52px rgba(0,0,0,.12)}
+.lh-onboarding{background:#f1f1ef}
+.lh-onboarding-brand{border-color:var(--lh-mono-line)}
+.lh-onboarding-brand .lh-brand-symbol{background:#171717;color:white;box-shadow:none}
+.lh-onboarding-brand>button:last-child{background:#171717;border-color:#171717;color:white}
+.lh-onboarding-intro{
+  max-width:1180px;
+  display:grid;
+  grid-template-columns:minmax(0,.9fr) minmax(280px,1.1fr);
+  align-items:center;
+  gap:clamp(22px,5vw,76px);
+  margin:clamp(46px,7vw,92px) auto clamp(34px,5vw,66px);
+  text-align:left;
+}
+.lh-onboarding-intro-copy{position:relative;z-index:2}
+.lh-onboarding-intro .lh-kicker{justify-content:flex-start;color:#686868}
+.lh-onboarding-intro h1{max-width:10ch;margin:22px 0 18px;font-size:clamp(48px,6.2vw,82px);letter-spacing:-.085em;line-height:.91}
+.lh-onboarding-intro h1 em{color:#777}
+.lh-onboarding-intro>div>p{max-width:42ch;margin:0;color:#626262;font-size:var(--lh-type-body);line-height:1.85}
+.lh-age-grid{width:min(1080px,100%);grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:start;gap:clamp(16px,2.8vw,38px)}
+.lh-age-card{border-color:var(--lh-mono-line);border-radius:18px;background:#fafaf9;box-shadow:0 16px 44px rgba(0,0,0,.06)}
+.lh-age-card:nth-child(2){margin-top:clamp(24px,5vw,66px)}
+.lh-age-card:hover{transform:translateY(-6px);border-color:#555;box-shadow:0 24px 56px rgba(0,0,0,.13)}
+.lh-age-number,.lh-age-card-copy b{color:#222}
+.lh-age-art,.lh-age-art-innovator{background:linear-gradient(135deg,#252525,#777)}
+.lh-age-art img{filter:grayscale(1) contrast(1.08);transition:transform .8s cubic-bezier(.2,.75,.22,1),filter .5s}
+.lh-age-card:hover .lh-age-art img{transform:scale(1.045);filter:grayscale(.7) contrast(1.1)}
+.lh-age-art:before{border-color:rgba(255,255,255,.34)}
+.lh-age-art:after{background:rgba(255,255,255,.13)}
+.lh-age-card-copy{padding:clamp(22px,3vw,34px);gap:12px}
+.lh-age-card-copy h2{font-size:clamp(27px,3vw,36px);letter-spacing:-.06em}
+.lh-age-card-copy p{max-width:38ch;font-size:var(--lh-type-body);line-height:1.8}
+.lh-age-card-copy b{margin-top:14px}
+.lh-onboarding-footer{border-color:var(--lh-mono-line);color:#666}
+.lh-onboarding-footer button{color:#222}
+.nc-auth-fullpage{background:#f1f1ef}
+.nc-auth-story{background:linear-gradient(145deg,#111,#333 66%,#4a4a4a);color:#f7f7f5;padding:clamp(28px,5.5vw,88px)}
+.nc-auth-story .nc-eyebrow,.nc-auth-story h1 em{color:#c9c9c9}
+.nc-auth-story h1{font-size:clamp(42px,5.6vw,76px);letter-spacing:-.08em}
+.nc-auth-story>p:not(.nc-eyebrow){color:#dededc;font-size:var(--lh-type-body);line-height:1.85}
+.nc-auth-story-image{height:clamp(190px,24vw,270px);max-height:none;border-color:rgba(255,255,255,.24);background:#242424}
+.nc-auth-story-image img{filter:grayscale(1)}
+.nc-auth-story-3d .nc-entry-3d{height:100%;min-height:190px}
+.nc-auth-image-label{color:#fff}
+.nc-auth-image-index{position:absolute;right:14px;bottom:12px;color:#ddd;font-size:8px;font-weight:850;letter-spacing:.14em}
+.nc-auth-story-gallery img{filter:grayscale(1) contrast(1.05)}
+.nc-auth-story-gallery figcaption{color:#e2e2e0}
+.nc-auth-story li{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.045)}
+.nc-auth-story li strong{color:white}
+.nc-auth-story li span{color:#d4d4d2}
+.nc-auth-panel{border-color:var(--lh-mono-line);border-radius:18px;background:#fafaf9;box-shadow:0 24px 80px rgba(0,0,0,.1)}
+.nc-auth-panel .nc-eyebrow{color:#222}
+.nc-auth-panel h2{font-size:clamp(32px,3.8vw,46px);letter-spacing:-.07em}
+.nc-auth-panel input{border-color:#c8c8c6;background:#fff;color:#171717}
+.nc-auth-submit{background:#171717;border-color:#171717;color:#fff}
+.nc-auth-submit:hover{background:#444}
+.nc-auth-tabs button[aria-selected="true"]{background:#222;color:white}
+.nc-auth-close{border-color:#ccc;background:#eee;color:#222}
+.nc-entry-3d{position:relative;width:100%;height:100%;min-height:280px;overflow:hidden;isolation:isolate}
+.nc-entry-3d canvas{display:block;width:100%!important;height:100%!important;outline:none}
+.nc-entry-3d-caption{position:absolute;right:16px;bottom:14px;z-index:2;color:rgba(255,255,255,.74);font-size:8px;font-weight:900;letter-spacing:.17em;pointer-events:none}
+.nc-entry-3d-home{min-height:430px;transform:translate3d(0,var(--lh-scene-shift,0px),0) rotate(var(--lh-scene-rotate,0deg));transform-origin:50% 50%;will-change:transform}
+.nc-entry-3d-home .nc-entry-3d-caption{color:#d7d7d5}
+.nc-entry-3d-landing{min-height:310px;max-height:390px;border-radius:50%;background:radial-gradient(ellipse,#dededc 0%,rgba(220,220,218,.18) 48%,transparent 70%)}
+.nc-entry-3d-landing .nc-entry-3d-caption{color:#555}
+.nc-entry-3d-login{min-height:230px}
+.nc-entry-3d-loading{background:radial-gradient(ellipse,#555,transparent 70%)}
+.lh-home .lh-primary-action:active,.lh-home .lh-text-action:active,.lh-onboarding button:active,.nc-auth-fullpage button:active{transform:scale(.975)}
+.lh-home button,.lh-onboarding button,.nc-auth-fullpage button{transition:transform .22s cubic-bezier(.2,.75,.22,1),background-color .22s,border-color .22s,box-shadow .22s}
+.lh-home .lh-lesson-card,.lh-onboarding .lh-age-card,.nc-auth-fullpage .nc-auth-panel{transform-style:preserve-3d}
+@supports (animation-timeline: view()){
+  .lh-home .lh-section-block,.lh-home .lh-portals,.lh-home .lh-saved-shelf{
+    animation:lh-monochrome-rise linear both;
+    animation-timeline:view();
+    animation-range:entry 0% entry 35%;
+  }
+  @keyframes lh-monochrome-rise{from{opacity:.55;translate:0 28px}to{opacity:1;translate:0 0}}
+}
+@media (max-width:900px){
+  .lh-onboarding-intro{grid-template-columns:minmax(0,1fr) minmax(220px,.85fr);gap:18px}
+  .nc-entry-3d-home{min-height:350px}
+}
+@media (max-width:680px){
+  .lh-home .lh-home-hero{grid-template-columns:1fr;min-height:0}
+  .lh-home .lh-home-copy{padding:34px 28px 14px}
+  .lh-home .lh-home-copy h1{font-size:clamp(58px,15vw,78px)}
+  .lh-home .lh-home-art{min-height:300px;padding:0 12px 28px}
+  .nc-entry-3d-home{min-height:300px}
+  .lh-home .lh-progress-strip{grid-template-columns:1fr auto;gap:12px}
+  .lh-home .lh-progress-line{grid-column:1/-1;grid-row:2}
+  .lh-onboarding-intro{grid-template-columns:1fr;gap:8px;margin:40px auto 24px}
+  .lh-onboarding-intro h1{max-width:12ch;font-size:clamp(46px,12vw,66px)}
+  .lh-entry-3d-landing,.nc-entry-3d-landing{min-height:220px;max-height:240px}
+  .lh-age-grid{grid-template-columns:1fr;gap:18px}
+  .lh-age-card:nth-child(2){margin-top:0}
+  .lh-age-card{min-height:0}
+  .lh-age-art{height:clamp(170px,48vw,220px)}
+  .nc-auth-fullpage{grid-template-columns:1fr;overflow:auto}
+  .nc-auth-story{gap:12px;padding:28px 22px 18px}
+  .nc-auth-story h1{font-size:clamp(38px,10vw,54px)}
+  .nc-auth-story-image{height:190px}
+  .nc-auth-story-gallery{display:none}
+  .nc-auth-story ul{grid-template-columns:1fr;gap:8px}
+  .nc-auth-story li{padding:9px 11px}
+  .nc-auth-fullpage .nc-auth-panel{width:calc(100% - 28px);margin:12px auto 28px;padding:26px 22px}
+  .nc-entry-3d-login{min-height:180px}
+}
+@media (prefers-reduced-motion:reduce){
+  .nc-entry-3d-home{transform:none!important}
+  .lh-home .lh-section-block,.lh-home .lh-portals,.lh-home .lh-saved-shelf{animation:none!important}
+  .lh-home button,.lh-onboarding button,.nc-auth-fullpage button{transition:none!important}
+}
+
+body::before{filter:grayscale(1);opacity:.12}
+
+
+/* Enforce the requested monochrome art direction across every entry surface,
+   including nested components with later-loaded accent styles. */
+.lh-app-shell[data-page="home"] .lh-home,
+.lh-onboarding,
+.nc-auth-fullpage,
+.lh-app-shell[data-page="home"] .lh-topbar,
+.lh-app-shell[data-page="home"] .lh-bottom-nav,
+.lh-app-shell[data-page="home"] .nc-guide-dock{
+  filter:grayscale(1) !important;
+}
+
+
+/* Theme picker: high-contrast, persistent and keyboard accessible. */
+.lh-theme-control{display:inline-flex;align-items:center;gap:7px;color:inherit;font-size:11px;font-weight:750;white-space:nowrap}
+.lh-theme-control select{min-height:36px;max-width:112px;padding:7px 27px 7px 10px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.lh-theme-control select:focus-visible{outline:3px solid #7daeff;outline-offset:3px}
+.lh-theme-control option{background:#fff;color:#171717}
+@media(max-width:700px){.lh-theme-control>span{display:none}.lh-theme-control select{min-height:34px;max-width:92px;padding:6px 20px 6px 8px}}
+html[data-clubhouse-theme="dark"] body{background:#101216;color:#f4f5f7;color-scheme:dark}
+html[data-clubhouse-theme="dark"] body::before{opacity:.1;background:radial-gradient(42vmax 34vmax at 12% 18%,rgba(66,91,120,.24),transparent 72%),radial-gradient(38vmax 32vmax at 88% 22%,rgba(79,70,110,.2),transparent 72%)}
+html[data-clubhouse-theme="dark"] .lh-app-shell,
+html[data-clubhouse-theme="dark"] .lh-onboarding,
+html[data-clubhouse-theme="dark"] .nc-auth-fullpage{background:#101216!important;color:#f4f5f7!important}
+html[data-clubhouse-theme="dark"] .lh-topbar,
+html[data-clubhouse-theme="dark"] .lh-onboarding-brand,
+html[data-clubhouse-theme="dark"] .lh-footer,
+html[data-clubhouse-theme="dark"] .lh-bottom-nav{background:#171a20!important;color:#f4f5f7!important;border-color:#39414d!important}
+html[data-clubhouse-theme="dark"] .lh-home,
+html[data-clubhouse-theme="dark"] .lh-page,
+html[data-clubhouse-theme="dark"] .lh-onboarding-intro,
+html[data-clubhouse-theme="dark"] .lh-age-card-copy{color:#f0f2f5!important}
+html[data-clubhouse-theme="dark"] .lh-home .lh-progress-strip,
+html[data-clubhouse-theme="dark"] .lh-home .lh-portal,
+html[data-clubhouse-theme="dark"] .lh-home .lh-saved-shelf,
+html[data-clubhouse-theme="dark"] .lh-home .lh-section-block,
+html[data-clubhouse-theme="dark"] .lh-lesson-card,
+html[data-clubhouse-theme="dark"] .nc-phase-three-card,
+html[data-clubhouse-theme="dark"] .lh-age-card,
+html[data-clubhouse-theme="dark"] .nc-auth-panel,
+html[data-clubhouse-theme="dark"] .lh-empty-state{background:#1b2028!important;color:#f4f5f7!important;border-color:#3c4654!important}
+html[data-clubhouse-theme="dark"] .lh-home .lh-home-hero{background:radial-gradient(ellipse at 76% 42%,#343d4b 0%,transparent 42%),linear-gradient(128deg,#080a0e 0%,#1b222c 54%,#303846 100%)!important}
+html[data-clubhouse-theme="dark"] .lh-home .lh-progress-strip b,
+html[data-clubhouse-theme="dark"] .lh-home .lh-section-heading h2,
+html[data-clubhouse-theme="dark"] .lh-home .lh-section-heading>div>span,
+html[data-clubhouse-theme="dark"] .lh-home .lh-portal,
+html[data-clubhouse-theme="dark"] .lh-home .lh-lesson-card,
+html[data-clubhouse-theme="dark"] .lh-page h1,
+html[data-clubhouse-theme="dark"] .lh-page h2,
+html[data-clubhouse-theme="dark"] .lh-age-card h2,
+html[data-clubhouse-theme="dark"] .nc-auth-panel h1,
+html[data-clubhouse-theme="dark"] .nc-auth-panel label{color:#f4f5f7!important}
+html[data-clubhouse-theme="dark"] .lh-home p,
+html[data-clubhouse-theme="dark"] .lh-page p,
+html[data-clubhouse-theme="dark"] .lh-age-card p,
+html[data-clubhouse-theme="dark"] .nc-auth-panel p,
+html[data-clubhouse-theme="dark"] .lh-home small{color:#c3cbd5!important}
+html[data-clubhouse-theme="dark"] input,
+html[data-clubhouse-theme="dark"] select,
+html[data-clubhouse-theme="dark"] textarea{background:#111720!important;color:#f4f5f7!important;border-color:#647184!important}
+html[data-clubhouse-theme="dark"] input::placeholder,
+html[data-clubhouse-theme="dark"] textarea::placeholder{color:#aeb8c6!important;opacity:1}
+html[data-clubhouse-theme="dark"] button:not(.lh-primary-action):not(.nc-card-open){color:inherit}
+html[data-clubhouse-theme="dark"] .lh-primary-action{background:#f4f5f7!important;color:#111720!important;border-color:#f4f5f7!important}
+html[data-clubhouse-theme="dark"] a{color:#b8d5ff}
+html[data-clubhouse-theme="dark"] :focus-visible{outline-color:#a8caff}
+@media(prefers-color-scheme:dark){html[data-clubhouse-theme="system"] body{background:#101216;color:#f4f5f7;color-scheme:dark}}
+
+
+/* Keep the appearance menu above the decorative WebGL canvas on narrow screens. */
+.lh-onboarding-brand,.lh-topbar{position:relative;z-index:40}
+.lh-feedback-controls,.lh-appearance-control{position:relative;z-index:45}
+.lh-appearance-popover{z-index:46}
+
+
+/* The 3D age-selection scene is decorative: it must never cover the settings popover or age cards.
+   Parallax is driven from the window pointer stream, so the canvas itself can stay hit-test transparent. */
+.lh-onboarding-brand{position:relative;z-index:30}
+.lh-onboarding-brand .lh-feedback-controls{position:relative;z-index:40}
+.lh-onboarding-brand .lh-appearance-control{position:relative;z-index:41}
+.lh-onboarding-brand .lh-appearance-popover{z-index:200}
+.nc-entry-3d-landing{pointer-events:none}
+
+
+@media(min-width:900px){
+  .nc-guide-dock:not(.nc-guide-closed){bottom:calc(var(--lh-nav-height) + 132px + env(safe-area-inset-bottom))}
+}

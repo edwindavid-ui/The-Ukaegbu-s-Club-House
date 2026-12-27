@@ -1,5 +1,9 @@
 # The Ukaegbu’s Club House
 
+## Using the Club House
+
+See the [comprehensive user guide](docs/USER_GUIDE.md) for age-group navigation, lessons, 3D controls, the learning guide, games, parent overview, accessibility, privacy and troubleshooting. The guide also explains how to download the latest phone and desktop screenshots from the responsive QA artifact.
+
 A React, TypeScript and Three.js learning world for children aged 5–7 and 9–12. The learning experience includes age-banded lessons, an encyclopedia, discovery activities, stories and games.
 
 ## Production architecture

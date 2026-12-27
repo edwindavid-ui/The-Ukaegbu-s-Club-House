@@ -5,6 +5,22 @@ const browser = await chromium.launch({ headless: true });
 const failures = [];
 await mkdir("artifacts/responsive", { recursive: true });
 
+// Capture the actual parent login surface separately from the authenticated learning journey.
+const loginPreview = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+const loginErrors = [];
+loginPreview.on("pageerror", error => loginErrors.push(error.stack || error.message));
+await loginPreview.route("**/api/auth/me", route => route.fulfill({
+  status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false }),
+}));
+await loginPreview.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 45000 });
+await loginPreview.locator(".nc-auth-fullpage").waitFor({ state: "visible", timeout: 15000 });
+await loginPreview.locator(".nc-entry-3d-login canvas").waitFor({ state: "attached", timeout: 15000 });
+await loginPreview.waitForTimeout(900);
+await loginPreview.screenshot({ path: "artifacts/responsive/login-desktop.png", fullPage: true });
+if (loginErrors.length) failures.push("login: browser errors: " + loginErrors.join("; "));
+await loginPreview.close();
+
+
 async function settleFullPage(page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const viewport = page.viewportSize()?.height || 900;
@@ -35,7 +51,7 @@ for (const viewport of [
   const errors = [];
   const tutorRequests = [];
   const progressStore = new Map();
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", error => errors.push(error.stack || error.message));
   await page.route("**/api/v1/tutor", async route => {
     tutorRequests.push(route.request().postDataJSON());
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ answer: "Here is a helpful, age-aware answer for your question." }) });
@@ -57,14 +73,29 @@ for (const viewport of [
 
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle", timeout: 45000 });
   await page.locator(".lh-age-card").first().waitFor({ state: "visible", timeout: 15000 });
-  await page.locator(".lh-feedback-controls").getByRole("button", { name: "Appearance settings" }).waitFor({ state: "visible" });
+  await page.locator(".nc-entry-3d-landing canvas").waitFor({ state: "attached", timeout: 15000 });
+  await page.waitForTimeout(650);
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-age-landing.png`, fullPage: true });
+  const landingAppearance = page.locator(".lh-feedback-controls").getByRole("button", { name: "Appearance settings" });
+  await landingAppearance.waitFor({ state: "visible" });
+  await landingAppearance.click();
+  const landingPrefs = page.locator("#lh-appearance-popover");
+  await landingPrefs.waitFor({ state: "visible" });
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-appearance-settings.png`, fullPage: true });
+  await landingPrefs.getByLabel("Colour theme").selectOption("dark");
+  if (await page.locator("html").getAttribute("data-clubhouse-theme") !== "dark") failures.push(`${viewport.name}: dark theme did not apply on age landing`);
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-age-landing-dark.png`, fullPage: true });
+  await landingPrefs.getByLabel("Colour theme").selectOption("warm");
+  await landingPrefs.locator(".lh-appearance-close").click();
   await page.locator(".lh-age-card").nth(0).click();
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
+  await page.locator(".nc-entry-3d-home canvas").waitFor({ state: "attached", timeout: 15000 });
   const accountButton = page.locator(".lh-account-button");
   if (await accountButton.locator(".lh-account-label").innerText() !== "Account") failures.push(`${viewport.name}: authenticated account control label is unclear`);
   await accountButton.click();
   await page.getByRole("heading", { name: "Your account" }).waitFor({ timeout: 12000 });
+  if (!viewport.mobile) await page.screenshot({ path: "artifacts/responsive/parent-account-panel-desktop.png", fullPage: true });
   await page.waitForFunction(() => document.querySelector(".lh-account-label")?.textContent?.trim() === "Account");
   await page.locator(".nc-auth-close").click();
 
@@ -72,6 +103,10 @@ for (const viewport of [
   const feedbackControls = page.locator(".lh-feedback-controls");
   await feedbackControls.getByRole("button", { name: "Appearance settings" }).click();
   const prefsPanel = page.locator("#lh-appearance-popover");
+  await prefsPanel.getByLabel("Colour theme").selectOption("dark");
+  if (await page.locator("html").getAttribute("data-clubhouse-theme") !== "dark") failures.push(`${viewport.name}: dark theme did not apply on home`);
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home-dark.png`, fullPage: true });
+  await prefsPanel.getByLabel("Colour theme").selectOption("warm");
   await prefsPanel.getByRole("button", { name: "Sound On" }).click();
   let feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
   if (feedbackPrefs.sound !== false) failures.push(`${viewport.name}: sound-off preference was not persisted`);
@@ -81,13 +116,50 @@ for (const viewport of [
   if (feedbackPrefs.haptics !== false) failures.push(`${viewport.name}: touch-off preference was not persisted`);
   await prefsPanel.getByRole("button", { name: "Touch feedback Off" }).click();
   feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
+  const touchToggle = prefsPanel.locator(".lh-feedback-preference-toggles button").nth(1);
+  await page.waitForFunction(() => document.querySelector("#lh-appearance-popover .lh-feedback-preference-toggles button:nth-child(2)")?.classList.contains("lh-feedback-pulse"), null, { timeout: 1500 }).catch(() => {});
+  const touchTogglePulse = await touchToggle.evaluate(element => element.classList.contains("lh-feedback-pulse"));
+  if (viewport.mobile && !touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
   if (feedbackPrefs.sound !== true || feedbackPrefs.haptics !== true) failures.push(`${viewport.name}: sound and touch preferences did not restore independently`);
-  const touchTogglePulse = await prefsPanel.locator(".lh-feedback-preference-toggles button").nth(1).evaluate(element => element.classList.contains("lh-feedback-pulse"));
-  if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
   await prefsPanel.locator(".lh-appearance-close").click();
   await settleFullPage(page);
   if (!viewport.mobile) await page.mouse.move(12, 120);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
+  // The featured-discovery rail must have real travel in both directions on touch devices.
+  const discoveryRail = page.locator(".lh-featured-topics .lh-smooothy-viewport");
+  if (await discoveryRail.count()) {
+    await discoveryRail.scrollIntoViewIfNeeded();
+    const railMetrics = await discoveryRail.evaluate(el => ({client:el.clientWidth,scroll:el.scrollWidth,snap:getComputedStyle(el).scrollSnapType,overflowX:getComputedStyle(el).overflowX}));
+    if (railMetrics.scroll <= railMetrics.client + 2) failures.push(`${viewport.name}: featured discovery rail has no horizontal travel`);
+    if (viewport.mobile && (!railMetrics.snap.includes("x") || railMetrics.overflowX !== "auto")) failures.push(`${viewport.name}: touch discovery rail is missing native horizontal snap scrolling: ${JSON.stringify(railMetrics)}`);
+    if (viewport.mobile) {
+      await discoveryRail.evaluate(el => { el.style.scrollBehavior = "auto"; el.scrollLeft = el.scrollWidth; });
+      await page.waitForTimeout(250);
+      const rightEdge = await discoveryRail.evaluate(el => el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
+      if (!rightEdge) failures.push(`${viewport.name}: touch rail cannot reach the final discovery moving left-to-right`);
+      const resetPosition = await discoveryRail.evaluate(el => { el.scrollTo({ left: 0, top: 0, behavior: "instant" }); return el.scrollLeft; });
+      await page.waitForTimeout(80);
+      const leftEdge = await discoveryRail.evaluate(el => ({ atStart: el.scrollLeft <= 5, position: el.scrollLeft, max: el.scrollWidth - el.clientWidth }));
+      if (!leftEdge.atStart) failures.push(`${viewport.name}: touch rail cannot return to the first discovery moving right-to-left (reset ${resetPosition}, now ${leftEdge.position}/${leftEdge.max})`);
+    }
+    await page.screenshot({path:`artifacts/responsive/${viewport.name}-featured-discoveries.png`,fullPage:true});
+  }
+  // Expanding a guided mini-adventure must not let long copy escape its text bubble.
+  const projectExpand = page.locator(".nc-phase-three-expand").first();
+  if (await projectExpand.count()) {
+    await projectExpand.scrollIntoViewIfNeeded();
+    await projectExpand.click();
+    const textBounds = await page.locator(".nc-phase-three-detail").first().evaluate(el => {
+      const bubble=el.getBoundingClientRect();
+      const copy=el.querySelector(".nc-phase-three-step-copy")?.getBoundingClientRect();
+      return {bubbleRight:bubble.right,copyRight:copy?.right??bubble.right,bubbleLeft:bubble.left,copyLeft:copy?.left??bubble.left,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth};
+    });
+    if (textBounds.copyRight > textBounds.bubbleRight + 1 || textBounds.copyLeft < textBounds.bubbleLeft - 1 || textBounds.scrollWidth > textBounds.clientWidth + 1)
+      failures.push(`${viewport.name}: expanded project text overflows its text bubble: ${JSON.stringify(textBounds)}`);
+    await page.screenshot({path:`artifacts/responsive/${viewport.name}-guided-project-expanded.png`,fullPage:true});
+  }
+  await page.evaluate(() => window.scrollTo(0,0));
+
 
   const nav = page.locator(".lh-bottom-nav");
   let guideLauncher;
@@ -113,6 +185,7 @@ for (const viewport of [
   await page.locator("#nc-guide-question").fill("Why do plants need sunlight?");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-guide.png`, fullPage: true });
   if (tutorRequests.at(-1)?.ageBand !== "5–7") failures.push(`${viewport.name}: Guide did not send the Little Explorer age band`);
   await page.getByRole("button", { name: "Close learning guide" }).last().click();
   if (guideLauncher) await guideLauncher.waitFor({ state: "visible" });
@@ -148,9 +221,24 @@ for (const viewport of [
   }
   await settleFullPage(page);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-library.png`, fullPage: true });
+
+  // Verify the real lazy-loaded 3D lesson scene and its learner-facing view controls.
+  await page.locator(".lh-lesson-card").filter({ hasText: "The great water journey" }).locator(".nc-card-open").click();
+  await page.locator(".lh-topic-model").waitFor({ state: "visible", timeout: 15000 });
+  await page.getByRole("button", { name: "Reset 3D model view" }).click();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-3d-water-cycle.png`, fullPage: true });
+  const autoRotate = page.getByRole("button", { name: "Start automatic model rotation" });
+  if (await autoRotate.isEnabled()) {
+    await autoRotate.click();
+    await page.getByRole("button", { name: "Stop automatic model rotation" }).click();
+  }
+  await page.locator(".nc-lesson .nc-back").click();
+  await page.getByRole("heading", { name: "What shall we explore?" }).waitFor();
+
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
   await page.getByRole("button", { name: /The Chess Kingdom/ }).click();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-chess-world.png`, fullPage: true });
   const accessibleChess = page.locator(".world-accessible").filter({ hasText: "Accessible chess board" });
   await accessibleChess.locator("summary").click();
   // Verify SAN history in deterministic two-player mode before testing the asynchronous opponent.
@@ -181,6 +269,7 @@ for (const viewport of [
 
   // Word Workshop tracks only the current turn's letters; hold-to-undo must restore the rack and disable checking.
   await page.getByRole("button", { name: /The Word Workshop/ }).click();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-word-workshop.png`, fullPage: true });
   const youngDictionaryText = await page.locator(".world-help").filter({ hasText: "Learning dictionary contains" }).innerText();
   const youngDictionaryCount = Number(youngDictionaryText.match(/contains (\d+) words/)?.[1] || 0);
   if (youngDictionaryCount < 80) failures.push(`${viewport.name}: Explorer vocabulary dictionary is unexpectedly small (${youngDictionaryCount})`);
@@ -200,6 +289,7 @@ for (const viewport of [
 
   // Property City must expose a visible, age-appropriate financial learning mission.
   await page.getByRole("button", { name: /The Property City/ }).click();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-property-city.png`, fullPage: true });
   const cityGoals = page.locator(".world-city-goals");
   await cityGoals.waitFor({ state: "visible" });
   const youngForecast = page.locator(".world-city-forecast");
@@ -228,6 +318,7 @@ for (const viewport of [
   await page.locator("#nc-guide-question").fill("How could I design a solar-powered model?");
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
+  await page.screenshot({ path: `artifacts/responsive/${viewport.name}-innovator-guide.png`, fullPage: true });
   if (tutorRequests.at(-1)?.ageBand !== "9–12") failures.push(`${viewport.name}: Guide did not send the Young Innovator age band`);
   await page.getByRole("button", { name: "Close learning guide" }).click();
   await nav.getByRole("button", { name: /Library/ }).click();

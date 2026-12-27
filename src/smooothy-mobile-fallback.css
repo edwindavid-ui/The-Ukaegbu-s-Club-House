@@ -1,13 +1,9 @@
 /* Native horizontal-scroll fallback keeps swipe reliable on iOS Safari while Smooothy adds momentum. */
 .lh-featured-topics .lh-smooothy-viewport,
 .lh-saved-shelf .lh-smooothy-viewport {
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  -webkit-overflow-scrolling:touch;
-  scroll-behavior:smooth;
-  scroll-snap-type:x proximity;
+  overflow:hidden!important;
   overscroll-behavior-x:contain;
-  touch-action:pan-x pan-y pinch-zoom!important;
+  touch-action:pan-y;
   scrollbar-width:none;
 }
 .lh-featured-topics .lh-smooothy-viewport::-webkit-scrollbar,
@@ -21,6 +17,23 @@
 }
 .lh-featured-topics .lh-smooothy-track>*,
 .lh-saved-shelf .lh-smooothy-track>* { scroll-snap-align:start; }
+/* Touch browsers use native scroll; desktop keeps Smooothy's momentum-driven drag. */
+@media (hover:none),(pointer:coarse) {
+  .lh-featured-topics .lh-smooothy-viewport,
+  .lh-saved-shelf .lh-smooothy-viewport {
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch;
+    scroll-behavior:smooth;
+    scroll-snap-type:x mandatory;
+    scroll-padding-inline:12px;
+    scroll-snap-stop:always;
+    overscroll-behavior-x:contain;
+    touch-action:pan-x pan-y pinch-zoom!important;
+    overscroll-behavior-y:auto;
+    scrollbar-width:none;
+  }
+}
 @media(prefers-reduced-motion:reduce) {
   .lh-featured-topics .lh-smooothy-viewport,
   .lh-saved-shelf .lh-smooothy-viewport { scroll-behavior:auto; }
@@ -37,4 +50,18 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .world-canvas-wrap.lh-feedback-pulse { animation:none!important; outline:3px solid var(--lh-lime,#d8f36a); }
+}
+/* Keep each discovery as a stable snap target; the rail itself owns horizontal movement. */
+.lh-featured-topics .lh-smooothy-track > * {
+  flex: 0 0 clamp(260px, 30vw, 370px);
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+@media (hover:none),(pointer:coarse) {
+  .lh-featured-topics .lh-smooothy-viewport {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 12px;
+  }
 }

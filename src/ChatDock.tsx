@@ -7,7 +7,7 @@ const GUIDE_GLASS: Partial<GlassOptics> = { mapSize: 256, depth: 0.3, curvature:
 function GuideMascot() { return <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19 7 7l11 7M40 19l1-12-11 7" fill="#8dbb91" stroke="#47734e" strokeWidth="2" strokeLinejoin="round"/><path d="M7 24c0-10 7-17 17-17s17 7 17 17-7 17-17 17S7 34 7 24Z" fill="#d9ebd7" stroke="#47734e" strokeWidth="2"/><ellipse cx="17" cy="23" rx="6" ry="7" fill="#fff" stroke="#739779"/><ellipse cx="31" cy="23" rx="6" ry="7" fill="#fff" stroke="#739779"/><circle cx="18" cy="24" r="2.5" fill="#294b32"/><circle cx="30" cy="24" r="2.5" fill="#294b32"/><path d="m21 31 3 3 3-3" fill="#d49a53" stroke="#9a6a36" strokeWidth="1.5" strokeLinejoin="round"/></svg>; }
 
 type AgeBand = "explorers" | "innovators";
-type Message = { role: "user" | "assistant"; content: string };
+type Message = { role: "user" | "assistant"; content: string; latencyMs?: number };
 type Props = { ageBand: AgeBand; context: Record<string, string> };
 const suggestions = ["Explain this simply", "Give me a fun fact", "Quiz me on this"];
 
@@ -133,6 +133,7 @@ export default function ChatDock({ ageBand, context }: Props) {
   async function ask(value = question) {
     const q = value.trim();
     if (!q || busy) return;
+    const requestStartedAt = performance.now();
     const next = [...messages, { role: "user" as const, content: q }];
     setMessages(next); setQuestion(""); setBusy(true); setError(""); setVoiceReady(false);
     playback.current?.pause();
@@ -152,7 +153,7 @@ export default function ChatDock({ ageBand, context }: Props) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "The guide is having trouble connecting. Please try again.");
-      setMessages([...next, { role: "assistant", content: data.answer || "I couldn't make an answer just yet. Try asking another way." }]);
+      setMessages([...next, { role: "assistant", content: data.answer || "I could not make an answer just yet. Try asking another way.", latencyMs: Number.isFinite(data.latencyMs) ? data.latencyMs : Math.round(performance.now() - requestStartedAt) }]);
       setJustSent(true); window.setTimeout(() => setJustSent(false), 1300);
     } catch (err) {
       setMessages(next); setError(err instanceof Error ? err.message : "Connection problem. Please try again.");
@@ -237,7 +238,7 @@ export default function ChatDock({ ageBand, context }: Props) {
         <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><GuideMascot/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={() => setMinimized(true)} aria-label="Minimize learning guide" title="Minimize guide">−</button><button type="button" onClick={closeGuide} aria-label="Close learning guide" title="Close guide">×</button></header>
         <div className="nc-guide-messages" aria-live="polite" data-lenis-prevent>
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
-          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceAnswer(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}
+          {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <><small className="nc-guide-latency">{typeof message.latencyMs === "number" ? "Answered in " + (message.latencyMs / 1000).toFixed(1) + "s" : ""}</small><div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceAnswer(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div></>}</article>)}
           {busy && <p className="nc-guide-thinking" role="status">Thinking about that…</p>}
           {error && <p className="nc-error" role="alert">{error}</p>}<div ref={bottom}/>
         </div>
