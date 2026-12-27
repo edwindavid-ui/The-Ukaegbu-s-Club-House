@@ -1011,7 +1011,7 @@ html.lenis,html.lenis body{height:auto}
 .lh-home .lh-home-art{padding:18px 20px 28px;perspective:1200px}
 .lh-home .lh-progress-strip,.lh-home .lh-portal,.lh-home .lh-saved-shelf,.lh-home .lh-section-block{color:var(--lh-mono-ink)}
 .lh-home .lh-progress-strip{margin:clamp(26px,4vw,54px) 0 clamp(48px,6vw,82px);padding:18px 22px;border-color:var(--lh-mono-line);background:#fbfbfa;box-shadow:none}
-.lh-home .lh-progress-strip b,.lh-home .lh-section-heading>div>span,.lh-home .lh-progress-line span{color:#202020;background-color:#242424}
+.lh-home .lh-progress-strip b,.lh-home .lh-section-heading>div>span{color:#202020}.lh-home .lh-progress-line span{background-color:#242424}
 .lh-home .lh-progress-line{background:#dededc}
 .lh-home .lh-progress-line span{background:#333}
 .lh-home .lh-section-block,.lh-home .lh-portals,.lh-home .lh-saved-shelf{margin-top:clamp(54px,7vw,104px)}
