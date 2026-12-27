@@ -428,6 +428,13 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const [plantSunlight, setPlantSunlight] = useState(true);
   const [rainEnabled, setRainEnabled] = useState(true);
   const [highFriction, setHighFriction] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, []);
   useEffect(() => {
     setSwitchOpen(false);
     setPlantWatered(true);
@@ -439,10 +446,10 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
     <div className="lh-topic-model-heading"><div><span>INTERACTIVE MODEL / 3D</span><h3>{ageBand==="explorers"?"Turn the model and discover":"Inspect the system in three dimensions"}</h3></div><span>DRAG · ROTATE · ZOOM</span></div>
     <div className="lh-topic-canvas">
-      <Canvas camera={{position:[0,1.3,5.8],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}>
+      <Canvas frameloop={reducedMotion ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:42}} dpr={[1,1.35]} gl={{antialias:true,alpha:true,powerPreference:"low-power"}}>
         <ambientLight intensity={1.15}/><directionalLight position={[4,5,4]} intensity={2.1}/><pointLight position={[-3,2,2]} intensity={1.1} color="#8fc8ff"/>
         <Float speed={1.1} rotationIntensity={.06} floatIntensity={.12}><Model lessonId={lessonId} active={modelStage} watered={plantWatered} sunlight={plantSunlight} raining={rainEnabled} highFriction={highFriction}/></Float>
-        <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.08}/>
+        <OrbitControls enablePan={false} minDistance={3.6} maxDistance={8} minPolarAngle={.35} maxPolarAngle={Math.PI*.78} enableDamping dampingFactor={.12} rotateSpeed={.72} zoomSpeed={.78}/>
       </Canvas>
     </div>
     {(lessonId === "forces" || lessonId === "machines") && <div className="lh-experiment-controls" aria-label="Friction investigation">
