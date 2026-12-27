@@ -65,7 +65,7 @@ export default function PhaseThreePathways({ ageBand, completedProjects, onToggl
       <span className="nc-phase-three-count">{done.length}/{items.length}<small>PROJECTS</small></span>
     </div>
     <div className="nc-phase-three-grid">
-      {items.map((item,index)=><article className={"nc-phase-three-card" + (expanded===item.id?" is-expanded":"") + (done.includes(item.id)?" is-complete":"")} key={item.id} onPointerMove={moveProjectCard} onPointerLeave={resetProjectCard} onBlur={resetProjectCard}>
+      {items.map((item,index)=><article className={"nc-phase-three-card" + (expanded===item.id?" is-expanded":"") + (done.includes(item.id)?" is-complete":"")} key={item.id} onPointerMove={moveProjectCard} onPointerLeave={resetProjectCard}>
         <div className="nc-phase-three-visual"><img src={projectImageUrl(item.image)} alt="" loading="lazy" decoding="async" onError={event=>{event.currentTarget.style.display="none";}}/><span>{item.title}</span></div>
         <div className="nc-phase-three-card-top"><span>{String(index+1).padStart(2,"0")} / {item.label}</span><span className="nc-phase-three-status">{done.includes(item.id)?"COMPLETED":"GUIDED PROJECT"}</span></div>
         <h3>{item.title}</h3><p>{item.summary}</p>
