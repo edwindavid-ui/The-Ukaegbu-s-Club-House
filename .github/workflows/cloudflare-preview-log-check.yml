@@ -1,0 +1,45 @@
+name: Cloudflare preview deployment verification (read-only)
+
+on:
+  push:
+    branches: [feat/frontend-motion-visual-rebuild]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-preview-deployment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BUILDS_TOKEN: ${{ secrets.CLOUDFLARE_BUILDS_API_TOKEN }}
+      BUILD_UUID: a093d1ae-f237-4247-915d-e5dd13b4d265
+    steps:
+      - name: Verify preview build outcome and URL
+        run: |
+          set -euo pipefail
+          [[ -n "$ACCOUNT_ID" && -n "$BUILDS_TOKEN" ]] || { echo "::error::Cloudflare read-only diagnostics secrets are missing."; exit 1; }
+          status=$(curl -sS -o /tmp/build.json -w '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/builds/builds/$BUILD_UUID" \
+            -H "Authorization: Bearer $BUILDS_TOKEN")
+          echo "Build detail API HTTP status: $status"
+          jq '{success, errors: [.errors[]? | {code, message}], result: (if .result then {
+            build_uuid: .result.build_uuid, status: .result.status, build_outcome: .result.build_outcome,
+            created_on: .result.created_on, finished_on: .result.finished_on,
+            branch: .result.build_trigger_metadata.branch, commit_hash: .result.build_trigger_metadata.commit_hash
+          } else null end)}' /tmp/build.json
+          [[ "$status" == "200" && "$(jq -r '.success' /tmp/build.json)" == "true" ]] || exit 1
+          status=$(curl -sS -o /tmp/logs.json -w '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/builds/builds/$BUILD_UUID/logs" \
+            -H "Authorization: Bearer $BUILDS_TOKEN")
+          echo "Build logs API HTTP status: $status"
+          if [[ "$status" == "200" ]] && [[ "$(jq -r '.success' /tmp/logs.json)" == "true" ]]; then
+            jq -r '.result.lines[]? | map(tostring) | join(" ")' /tmp/logs.json \
+              | grep -Ei 'Unique Deployment URL|Success: Deploy command completed|error|failed|failure|fatal|exception' \
+              | sed -E 's/((token|secret|password|authorization|api[_-]?key)[^:= ]*[=:][[:space:]]*)[^[:space:]]+/\1[REDACTED]/Ig' \
+              | tail -n 25 || true
+          else
+            jq '{success, errors: [.errors[]? | {code, message}]}' /tmp/logs.json
+          fi
+          echo "Read-only deployment verification complete; no build, retry, cancel, migration, or settings update was requested."
