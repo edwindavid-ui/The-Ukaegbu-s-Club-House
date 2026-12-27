@@ -44,6 +44,9 @@ jobs:
       - name: Audit npm dependencies (including development tooling)
         run: npm audit --audit-level=high
 
+      - name: Verify every curriculum lesson has a 3D model
+        run: npm run check:topic-models
+
       - name: Type-check and production build
         run: npm run build
 
