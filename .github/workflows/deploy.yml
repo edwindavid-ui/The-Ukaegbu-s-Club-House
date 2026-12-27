@@ -191,7 +191,7 @@ jobs:
           tutor_followup_status=$(curl -sS --max-time 60 -w '%{http_code}' -X POST "$PRODUCTION_URL/api/v1/tutor" \
             -H "Content-Type: application/json" \
             -H "X-Clubhouse-Session: ci-${GITHUB_RUN_ID}" \
-            -d '{"question":"Does heat make it happen faster?","ageBand":"explorers","history":[{"role":"user","content":"What is evaporation?"},{"role":"assistant","content":"Evaporation is liquid water changing into water vapour."}],"context":{"pageLabel":"Water cycle","lessonTitle":"The great water journey"}}' \
+            -d '{"question":"Does heat make it happen faster?","ageBand":"5–7","history":[{"role":"user","content":"What is evaporation?"},{"role":"assistant","content":"Evaporation is liquid water changing into water vapour."}],"context":{"pageLabel":"Water cycle","lessonTitle":"The great water journey"}}' \
             -o /tmp/tutor-followup.json)
           echo "Tutor follow-up HTTP status: $tutor_followup_status"
           cat /tmp/tutor-followup.json
