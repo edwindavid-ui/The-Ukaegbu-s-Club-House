@@ -35,7 +35,7 @@ for (const viewport of [
   const errors = [];
   const tutorRequests = [];
   const progressStore = new Map();
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", error => errors.push(error.stack || error.message));
   await page.route("**/api/v1/tutor", async route => {
     tutorRequests.push(route.request().postDataJSON());
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ answer: "Here is a helpful, age-aware answer for your question." }) });
