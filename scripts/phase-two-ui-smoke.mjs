@@ -49,7 +49,7 @@ for (const viewport of [
   await page.waitForSelector('.lh-app-shell[data-age-band="explorers"]');
   await page.getByRole("heading", { name: /curiosity has no edges/i }).waitFor();
   const accountButton = page.locator(".lh-account-button");
-  if (await accountButton.locator(".lh-account-label").innerText() !== "Parent sign in") failures.push(`${viewport.name}: signed-out account control label is unclear`);
+  if (await accountButton.locator(".lh-account-label").innerText() !== "Parent account") failures.push(`${viewport.name}: authenticated account control label is unclear`);
   await accountButton.click();
   await page.getByRole("heading", { name: "Your account" }).waitFor({ timeout: 12000 });
   await page.waitForFunction(() => document.querySelector(".lh-account-label")?.textContent?.trim() === "Parent account");
