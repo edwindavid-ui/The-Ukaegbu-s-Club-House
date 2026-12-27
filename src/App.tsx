@@ -645,10 +645,24 @@ export default function App() {
     setCompletedProjects(next);try{localStorage.setItem("ukaegbu-phase-three-pathways-"+(ageBand||"explorers"),JSON.stringify(next));}catch{}
   }
   function navigate(p:Page){
-    setSelected(null);setPage(p);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: reduced, duration: reduced ? 0 : .72, easing: value => 1 - Math.pow(1 - value, 3), force: true });
-    else window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+    const applyRoute = () => {
+      setSelected(null);
+      setPage(p);
+      if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: reduced, duration: reduced ? 0 : .72, easing: value => 1 - Math.pow(1 - value, 3), force: true });
+      else window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+    };
+    // Native View Transitions provide a composed route handoff where supported.
+    // Lenis remains responsible for the eased scroll reset; unsupported browsers
+    // retain the same route behaviour without a blocking polyfill.
+    const transitionDocument = document as Document & {
+      startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+    };
+    if (!reduced && typeof transitionDocument.startViewTransition === "function") {
+      transitionDocument.startViewTransition(applyRoute);
+    } else {
+      applyRoute();
+    }
   }
   async function refreshProgress(){
     setProgressLoading(true);setProgressError("");
