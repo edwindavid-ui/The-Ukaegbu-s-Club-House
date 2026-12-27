@@ -15,6 +15,9 @@ for (const viewport of [
     hasTouch: viewport.mobile,
     deviceScaleFactor: viewport.mobile ? 2 : 1,
   });
+  await page.addInitScript(() => {
+    try { Object.defineProperty(navigator, "vibrate", { configurable: true, value: undefined }); } catch {}
+  });
   const errors = [];
   const tutorRequests = [];
   const progressStore = new Map();
@@ -58,6 +61,8 @@ for (const viewport of [
   await feedbackControls.getByRole("button", { name: /Touch feedback off/ }).click();
   feedbackPrefs = await page.evaluate(() => JSON.parse(localStorage.getItem("ukaegbu-feedback-preferences") || "{}"));
   if (feedbackPrefs.sound !== true || feedbackPrefs.haptics !== true) failures.push(`${viewport.name}: sound and touch preferences did not restore independently`);
+  const touchTogglePulse = await feedbackControls.locator("button").nth(1).evaluate(element => element.classList.contains("lh-feedback-pulse"));
+  if (!touchTogglePulse) failures.push(`${viewport.name}: unsupported vibration did not provide visual tactile fallback`);
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-explorer-home.png`, fullPage: true });
 
   const guideLauncher = page.getByRole("button", { name: "Open your learning guide" });
