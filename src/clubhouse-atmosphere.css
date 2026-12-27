@@ -307,3 +307,8 @@ html[data-clubhouse-theme="dark"] :focus-visible{outline-color:#a8caff}
 .lh-onboarding-brand .lh-appearance-control{position:relative;z-index:41}
 .lh-onboarding-brand .lh-appearance-popover{z-index:200}
 .nc-entry-3d-landing{pointer-events:none}
+
+
+@media(min-width:900px){
+  .nc-guide-dock:not(.nc-guide-closed){bottom:calc(var(--lh-nav-height) + 132px + env(safe-area-inset-bottom))}
+}
