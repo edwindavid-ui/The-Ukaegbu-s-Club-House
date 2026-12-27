@@ -6,7 +6,7 @@ This guide explains how a parent or learner can move through the Club House, use
 
 ## Screenshot companion
 
-The responsive browser test captures screenshots for the main parts explained below at phone and desktop sizes. Open the **`clubhouse-responsive-qa`** artifact from the [latest passing responsive run](https://github.com/edwindavid-ui/The-Ukaegbu-s-Club-House/actions/runs/52119455156/artifacts/17980286205). Download and unzip it; screenshots are named by viewport and screen, for example:
+The responsive browser test captures screenshots for the main parts explained below at phone and desktop sizes. Open the **`clubhouse-responsive-qa`** artifact from the [latest passing responsive run](https://github.com/edwindavid-ui/The-Ukaegbu-s-Club-House/actions/runs/52121228802/artifacts/17981550194). Download and unzip it; screenshots are named by viewport and screen, for example:
 
 | Guide section | Screenshot filename |
 | --- | --- |
