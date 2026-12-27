@@ -84,12 +84,41 @@ function FoodWebModel({active}:{active:number}) {
   <Html position={[0,1.8,0]} center distanceFactor={8}><span className="lh-scene-label">PRODUCERS → CONSUMERS → DECOMPOSERS</span></Html>
  </group>;
 }
+function MaterialParticle({state,index,active}:{state:number;index:number;active:number}) {
+ const particle=useRef<Mesh>(null);
+ const cols=state===0?2:state===1?3:4;
+ const count=state===0?4:state===1?9:13;
+ const rows=Math.ceil(count/cols);
+ const base:[number,number,number]=[(index%cols-(cols-1)/2)*.27,(Math.floor(index/cols)-(rows-1)/2)*.27,0];
+ useFrame(({clock})=>{
+  if(!particle.current)return;
+  const t=clock.elapsedTime;
+  if(state===1){
+   particle.current.position.x=base[0]+Math.sin(t*1.1+index*1.7)*.035;
+   particle.current.position.y=base[1]+Math.cos(t*.9+index)*.025;
+  }else if(state===2){
+   particle.current.position.x=base[0]+Math.sin(t*.65+index*2.1)*.14;
+   particle.current.position.y=base[1]+Math.cos(t*.8+index*1.4)*.16;
+   particle.current.position.z=Math.sin(t*.7+index)*.08;
+  }else{
+   particle.current.position.set(...base);
+  }
+ });
+ return <mesh ref={particle} position={base}>
+  <sphereGeometry args={[.09,16,12]}/>
+  <meshStandardMaterial color={active===state?"#f1bd55":"#5b9fa4"} roughness={.35}/>
+ </mesh>;
+}
 function MaterialsModel({active}:{active:number}) {
  const states=[0,1,2];
- return <group>{states.map((state)=>{const x=(state-1)*1.55;return <group key={state} position={[x,0,0]}>
-  {Array.from({length:state===0?4:state===1?9:13},(_,i)=>{const cols=state===0?2:state===1?3:4;const rows=Math.ceil((state===0?4:state===1?9:13)/cols);return <mesh key={i} position={[(i%cols-(cols-1)/2)*.27,(Math.floor(i/cols)-(rows-1)/2)*.27,0]}><sphereGeometry args={[.09,16,12]}/><meshStandardMaterial color={active===state?"#f1bd55":"#5b9fa4"} roughness={.35}/></mesh>})}
-  <Html position={[0,-1,0]} center distanceFactor={8}><span className="lh-scene-label">{["SOLID","LIQUID","GAS"][state]}</span></Html>
- </group>})}</group>;
+ return <group>{states.map((state)=>{
+  const x=(state-1)*1.55;
+  const count=state===0?4:state===1?9:13;
+  return <group key={state} position={[x,0,0]}>
+   {Array.from({length:count},(_,i)=><MaterialParticle key={i} state={state} index={i} active={active}/>)}
+   <Html position={[0,-1,0]} center distanceFactor={8}><span className="lh-scene-label">{["SOLID · FIXED SHAPE","LIQUID · FLOWS","GAS · SPREADS OUT"][state]}</span></Html>
+  </group>;
+ })}</group>;
 }
 function GeometryModel({active}:{active:number}) {
   const solids=[
