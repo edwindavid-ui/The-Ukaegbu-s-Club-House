@@ -112,7 +112,7 @@ for (const viewport of [
   await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("Here is a helpful, age-aware answer for your question.").waitFor();
   if (tutorRequests.at(-1)?.ageBand !== "5–7") failures.push(`${viewport.name}: Guide did not send the Little Explorer age band`);
-  await page.getByRole("button", { name: "Close learning guide" }).click();
+  await page.getByRole("button", { name: "Close learning guide" }).last().click();
   if (guideLauncher) await guideLauncher.waitFor({ state: "visible" });
 
 

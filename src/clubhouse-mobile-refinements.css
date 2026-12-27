@@ -1,0 +1,162 @@
+/* Mobile-first layout fixes based on Chrome responsive-layout guidance; Lenis and Smooothy remain the motion foundations. */
+.lh-main,.lh-main>* {min-width:0}
+.lh-main h1,.lh-main h2,.lh-main h3,.lh-main p,.lh-main a,.lh-main button {overflow-wrap:anywhere}
+.lh-main img,.lh-main canvas,.lh-main video {display:block;max-width:100%}
+.lh-main {animation:clubhouse-route-enter .48s cubic-bezier(.2,.8,.2,1) both}
+@keyframes clubhouse-route-enter {from{opacity:0;transform:translate3d(0,14px,0) scale(.997);filter:blur(2px)}to{opacity:1;transform:none;filter:blur(0)}}
+/* Dictionary title, search and source text are stacked to prevent the collision in the supplied screenshot. */
+.nc-dictionary {min-width:0;overflow:hidden}
+.nc-dictionary-summary {display:grid!important;grid-template-columns:minmax(0,1fr);align-items:start;gap:6px!important;padding:clamp(16px,3vw,24px)!important}
+.nc-dictionary-summary .nc-eyebrow,.nc-dictionary-summary strong,.nc-dictionary-summary>span:last-child {display:block;min-width:0;max-width:100%;line-height:1.35;overflow-wrap:anywhere}
+.nc-dictionary-summary strong {font-size:clamp(18px,3.8vw,25px);line-height:1.2;letter-spacing:-.035em}
+.nc-dictionary-summary>span:last-child {color:var(--lh-muted);font-size:13px}
+.nc-dictionary-body {display:grid;gap:14px;min-width:0;padding:0 clamp(16px,3vw,24px) clamp(18px,3vw,24px)}
+.nc-dictionary-search {display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px!important;min-width:0}
+.nc-dictionary-search input {width:100%;min-width:0;box-sizing:border-box;min-height:52px;padding:0 15px;font-size:16px}
+.nc-dictionary-search button {width:100%;min-height:50px;font-size:15px}
+.nc-dictionary-foot {display:flex;flex-wrap:wrap;gap:6px 12px;min-width:0;font-size:clamp(12px,2.9vw,14px);line-height:1.65;overflow-wrap:anywhere}
+.nc-dictionary-foot>span {min-width:0;flex:1 1 100%}
+.nc-dictionary-foot a {display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.nc-dictionary-wordline {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.nc-dictionary-wordline>div {min-width:0}
+.nc-dictionary-meaning li {overflow-wrap:anywhere;line-height:1.65}
+.nc-dictionary-suggestions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+/* Guide panel is bounded by the dynamic viewport; the transcript scrolls independently from controls. */
+.nc-guide-dock.is-open {width:min(430px,calc(100vw - 28px));right:14px;bottom:calc(var(--lh-nav-height) + 18px + env(safe-area-inset-bottom))}
+.nc-guide-panel-glass {height:min(620px,calc(100dvh - 150px - env(safe-area-inset-bottom)))!important;max-height:calc(100dvh - 126px - env(safe-area-inset-bottom))}
+.nc-guide-panel {min-width:0}
+.nc-guide-head {flex:0 0 auto}
+.nc-guide-head button:first-of-type {margin-left:auto}
+.nc-guide-head button+button {margin-left:0}
+.nc-guide-head>span:nth-child(2) {flex:1}
+.nc-guide-messages {min-height:100px;overscroll-behavior:contain}
+.nc-guide-welcome,.nc-guide-message {min-width:0;overflow-wrap:anywhere}
+.nc-guide-compose {display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:8px!important;padding:10px!important}
+.nc-guide-compose textarea {width:100%;min-width:0;min-height:58px;max-height:116px;box-sizing:border-box;resize:vertical;font-size:16px!important;line-height:1.45}
+.nc-guide-compose>div {display:flex;align-items:stretch;gap:6px}
+.nc-guide-compose button {min-width:62px;min-height:48px;padding:0 12px!important;white-space:nowrap}
+.nc-guide-privacy {flex:0 0 auto;max-height:4.5em;overflow:auto;padding:0 12px 10px!important;font-size:11px!important;line-height:1.45!important}
+.nc-guide-minimized {display:flex;align-items:center;gap:8px;width:auto!important;max-width:calc(100vw - 28px);padding:6px;border:1px solid var(--lh-line);border-radius:999px;background:rgba(255,253,249,.97);box-shadow:var(--lh-shadow-deep);pointer-events:auto}
+.nc-guide-minimized button {min-height:44px;display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border:0;border-radius:999px;background:transparent;color:var(--lh-ink);font-size:12px;font-weight:800}
+.nc-guide-minimized button:last-child {width:38px;justify-content:center;padding:0;border-left:1px solid var(--lh-line);font-size:20px}
+/* Lenis scroll velocity drives a restrained floating response; Smooothy-style active marker glides between tabs. */
+.lh-bottom-nav {transform:translate3d(-50%,calc(var(--lh-scroll-velocity,0) * -2px),0);transition:transform .28s cubic-bezier(.2,.8,.2,1),width .42s cubic-bezier(.2,.8,.2,1),height .42s cubic-bezier(.2,.8,.2,1)}
+.lh-bottom-nav .lh-nav-minimize {position:absolute;right:-7px;top:-11px;z-index:4;min-width:28px;min-height:28px;width:auto;height:28px;padding:0 8px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:var(--lh-red);color:#fff8f1;font-size:12px;font-weight:900;box-shadow:0 4px 12px rgba(30,15,14,.22)}
+.lh-bottom-nav.is-minimized {width:92px;height:46px;grid-template-columns:1fr;border-radius:999px}
+.lh-bottom-nav.is-minimized>button:not(.lh-nav-minimize) {display:none}
+.lh-bottom-nav.is-minimized:before {display:none}
+.lh-bottom-nav.is-minimized .lh-nav-minimize {position:static;width:100%;height:34px;border:0;background:transparent;font-size:11px}
+/* Subtle moving atmospheric graphics on home, age landing and parent sign-in. */
+.lh-home,.lh-onboarding {position:relative;isolation:isolate}
+.lh-home>* {position:relative;z-index:1}
+.lh-onboarding>* {position:relative;z-index:1}
+.lh-home:before,.lh-onboarding:before {content:"";position:fixed;z-index:0;inset:-18vh -12vw;pointer-events:none;opacity:.42;background:radial-gradient(ellipse at 18% 24%,rgba(224,174,139,.16),transparent 28%),radial-gradient(ellipse at 82% 72%,rgba(122,37,30,.09),transparent 32%),radial-gradient(ellipse at 58% 12%,rgba(233,200,180,.22),transparent 26%);background-size:130% 130%;animation:clubhouse-atmosphere 34s ease-in-out infinite alternate}
+.lh-home:after,.lh-onboarding:after {content:"";position:fixed;z-index:0;width:min(70vw,720px);aspect-ratio:1;right:-24vw;top:12vh;border:1px solid rgba(182,106,67,.1);border-radius:50%;box-shadow:0 0 0 36px rgba(182,106,67,.025),0 0 0 88px rgba(182,106,67,.018),0 0 0 150px rgba(182,106,67,.012);pointer-events:none;animation:clubhouse-orbit-drift 48s linear infinite}
+@keyframes clubhouse-atmosphere {to{transform:translate3d(1.5%,1.2%,0) scale(1.035)}}
+@keyframes clubhouse-orbit-drift {to{transform:rotate(360deg)}}
+/* Consistent scene labels and narrow-screen model stacking. */
+.lh-visual-stage {min-width:0;contain:layout paint}
+.lh-visual-layout,.lh-visual-inspector {min-width:0}
+.lh-visual-inspector h3,.lh-visual-inspector p {overflow-wrap:anywhere}
+.lh-scene-label {max-width:min(78vw,420px);padding:7px 10px;border:1px solid rgba(255,255,255,.26);border-radius:999px;background:rgba(13,25,23,.78);color:#fff;font-size:clamp(8px,1vw,10px);font-weight:800;letter-spacing:.1em;text-align:center;backdrop-filter:blur(12px)}
+.nc-phase-three-card,.nc-phase-three-detail {min-width:0}
+.nc-phase-three-detail li {overflow-wrap:anywhere;line-height:1.5}
+.nc-phase-three-detail button {max-width:100%;white-space:normal}
+@media(max-width:680px) {
+ .lh-main {width:calc(100% - 32px);padding-bottom:132px}
+ .lh-visual-layout {grid-template-columns:minmax(0,1fr)!important}
+ .lh-visual-stage {min-height:clamp(250px,72vw,390px)}
+ .lh-visual-heading {align-items:flex-start;flex-direction:column;gap:8px}
+ .nc-guide-dock.is-open {right:10px;bottom:calc(66px + env(safe-area-inset-bottom));width:calc(100vw - 20px)}
+ .nc-guide-panel-glass {height:min(68dvh,590px)!important;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom))}
+ .nc-guide-compose {grid-template-columns:minmax(0,1fr)!important}
+ .nc-guide-compose>div {justify-content:flex-end}
+ .nc-guide-compose button {min-width:76px}
+ .nc-guide-privacy {max-height:3.4em}
+ .nc-guide-minimized {right:10px;bottom:calc(66px + env(safe-area-inset-bottom))}
+ .nc-dictionary-foot {gap:5px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .lh-main,.lh-home:before,.lh-home:after,.lh-onboarding:before,.lh-onboarding:after {animation:none!important}
+ .lh-bottom-nav {transition:none!important}
+}
+
+/* The route handoff uses Lenis' native-scroll interpolation, with reduced-motion handled by the library and the route fade above. */
+.lh-main {will-change:opacity,transform;}
+@media(prefers-reduced-motion:reduce){.lh-main{will-change:auto}}
+
+
+/* Guided-project steps: one visual numbering system, never native + custom markers. */
+.nc-phase-three-detail ol {
+  list-style: none !important;
+  counter-reset: project-step;
+  display: grid;
+  gap: 14px;
+  margin: 20px 0 24px !important;
+  padding: 0 !important;
+}
+.nc-phase-three-detail ol > li {
+  display: grid;
+  grid-template-columns: 38px minmax(0,1fr);
+  align-items: start;
+  column-gap: 13px;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  font-size: clamp(15px, 2.2vw, 18px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.nc-phase-three-detail ol > li::marker { content: "" !important; }
+.nc-phase-three-step-number {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--clubhouse-line, #d8c5b5);
+  border-radius: 12px;
+  background: var(--clubhouse-surface, #f8f0e7);
+  color: var(--clubhouse-ink, #713126);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.nc-phase-three-step-copy { min-width:0; display:block; }
+.nc-phase-three-outcome {
+  display: grid;
+  grid-template-columns: minmax(0,auto) minmax(0,1fr);
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 4px;
+  margin: 0 0 18px !important;
+  line-height: 1.55;
+}
+.nc-phase-three-outcome b { display:block; white-space:nowrap; }
+.nc-phase-three-outcome > span { min-width:0; }
+@media(max-width:680px) {
+  .nc-phase-three-detail ol { gap: 16px; }
+  .nc-phase-three-detail ol > li { grid-template-columns:32px minmax(0,1fr); column-gap:10px; }
+  .nc-phase-three-step-number { width:30px; height:30px; border-radius:10px; }
+  .nc-phase-three-outcome { grid-template-columns:minmax(0,1fr); row-gap:2px; }
+  .nc-phase-three-outcome b { white-space:normal; }
+}
+
+/* A restrained, interactive scrim keeps the selected Guide in focus without trapping the learner. */
+.nc-guide-dock.is-open .nc-guide-scrim {position:fixed;inset:0;z-index:-1;width:100vw;height:100dvh;padding:0;border:0;border-radius:0;background:rgba(35,24,21,.24);backdrop-filter:blur(3px) saturate(.86);-webkit-backdrop-filter:blur(3px) saturate(.86);pointer-events:auto;cursor:default}
+.nc-guide-dock.is-open .nc-guide-panel-glass {position:relative;z-index:1}
+.nc-guide-dock.is-open .nc-guide-head {position:relative;z-index:2}
+/* Kinetic type is reserved for direct interaction and route entry, not continuous motion. */
+.lh-main h1,.lh-main h2,.lh-main h3 {text-wrap:balance;overflow-wrap:break-word}
+.lh-main button,.lh-topbar button,.nc-guide-panel button {transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background-color .22s ease}
+.lh-main button:active:not(:disabled),.lh-topbar button:active:not(:disabled),.nc-guide-panel button:active:not(:disabled) {transform:translateY(1px) scale(.975)}
+.lh-age-card:focus-visible h2,.lh-phase-three-card:focus-within h3,.nc-phase-three-card:focus-within h3 {animation:clubhouse-type-pop .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes clubhouse-type-pop {0%{transform:translateY(4px) scale(.985)}55%{transform:translateY(-2px) scale(1.012)}100%{transform:none}}
+.nc-option-label,.nc-phase-three-card h3 {transition:letter-spacing .25s ease,transform .25s cubic-bezier(.2,.8,.2,1)}
+.nc-option[aria-pressed="true"] .nc-option-label {letter-spacing:.005em;transform:translateX(2px)}
+@media(prefers-reduced-motion:reduce) {
+ .lh-main button,.lh-topbar button,.nc-guide-panel button,.nc-option-label,.nc-phase-three-card h3 {transition:none!important}
+ .lh-age-card:focus-visible h2,.nc-phase-three-card:focus-within h3 {animation:none!important}
+ .nc-guide-dock.is-open .nc-guide-scrim {backdrop-filter:none;-webkit-backdrop-filter:none}
+}

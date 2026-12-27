@@ -384,3 +384,39 @@
   .lh-app-shell .lh-home > .lh-featured-topics,
   .lh-app-shell .lh-home > .lh-section-block {animation:none!important;filter:none!important;}
 }
+
+
+/* Featured discoveries: give Smooothy a genuinely overflowing track to measure and drag.
+   The previous width:100% track constraint collapsed its travel range on mobile Safari. */
+.lh-featured-topics .lh-smooothy-viewport {
+  display:block;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+  touch-action:pan-y pinch-zoom;
+  overscroll-behavior-x:contain;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.lh-featured-topics .lh-smooothy-track {
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  width:max-content!important;
+  min-width:100%;
+  max-width:none;
+  gap:clamp(12px,1.6vw,20px)!important;
+  overflow:visible!important;
+  will-change:transform;
+}
+.lh-featured-topics .lh-smooothy-track>.lh-topic-preview-card {
+  flex:0 0 clamp(270px,72vw,480px);
+  width:clamp(270px,72vw,480px);
+  min-width:0;
+  margin:0;
+}
+@media(min-width:700px) {
+  .lh-featured-topics .lh-smooothy-track>.lh-topic-preview-card {
+    flex-basis:clamp(300px,42vw,480px);
+    width:clamp(300px,42vw,480px);
+  }
+}

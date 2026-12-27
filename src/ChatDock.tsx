@@ -13,7 +13,8 @@ const suggestions = ["Explain this simply", "Give me a fun fact", "Quiz me on th
 
 export default function ChatDock({ ageBand, context }: Props) {
   const [open, setOpen] = useState(false);
-  const openGuide = () => setOpen(true);
+  const [minimized, setMinimized] = useState(false);
+  const openGuide = () => { setMinimized(false); setOpen(true); };
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
@@ -62,6 +63,7 @@ export default function ChatDock({ ageBand, context }: Props) {
     if (playbackUrl.current) { URL.revokeObjectURL(playbackUrl.current); playbackUrl.current = null; }
     setVoiceReady(false);
     setOpen(false);
+    setMinimized(false);
   }
 
   async function speak(text: string) {
@@ -213,6 +215,9 @@ export default function ChatDock({ ageBand, context }: Props) {
             // Playback must start from a fresh user gesture. The recording gesture
             // expires while the AI is processing, so expose a clear Play control.
             setVoiceReady(true);
+          } else if (data.answer) {
+            // Render the answer first; synthesize speech separately to reduce perceived wait.
+            void speak(data.answer);
           }
         } catch (err) { setError(err instanceof Error ? err.message : "Voice connection problem."); }
         finally { setBusy(false); }
@@ -228,9 +233,11 @@ export default function ChatDock({ ageBand, context }: Props) {
       <span className="nc-guide-orb" aria-hidden="true"><GuideMascot/></span>
     </button>
   </aside>;
+  if (minimized) return <aside className="nc-guide-dock nc-guide-minimized" aria-label="Learning guide"><button type="button" onClick={() => setMinimized(false)}><span className="nc-guide-orb" aria-hidden="true"><GuideMascot/></span><span>Return to your learning guide</span></button><button type="button" aria-label="Close learning guide" onClick={closeGuide}>×</button></aside>;
   return <aside className="nc-guide-dock is-open" aria-label="Club House learning guide">
+      <button type="button" className="nc-guide-scrim" onClick={closeGuide} aria-label="Dismiss learning guide backdrop"/>
       <Glass className="nc-guide-panel-glass" optics={GUIDE_GLASS} style={{borderRadius:24,background:"rgba(255,248,241,.48)",boxShadow:"0 22px 70px rgba(72,27,25,.2)"}}><section className="nc-guide-panel" aria-label="Chat with the Club House Guide">
-        <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><GuideMascot/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={closeGuide} aria-label="Close learning guide" title="Close guide">×</button></header>
+        <header className="nc-guide-head"><span className="nc-guide-orb" aria-hidden="true"><GuideMascot/></span><span><b>Your learning guide</b><small>Exploring: {contextLabel}</small></span><button type="button" onClick={() => setMinimized(true)} aria-label="Minimize learning guide" title="Minimize guide">−</button><button type="button" onClick={closeGuide} aria-label="Close learning guide" title="Close guide">×</button></header>
         <div className="nc-guide-messages" aria-live="polite" data-lenis-prevent>
           {messages.length === 0 && <div className="nc-guide-welcome"><b>Hello, curious mind.</b><p>I can help with what you're learning right now. Ask me to explain, give you a hint, or make a little challenge.</p><div className="nc-guide-suggestions">{suggestions.map(item => <button key={item} onClick={() => void ask(item)}>{item}</button>)}</div></div>}
           {messages.map((message, index) => <article key={index} className={"nc-guide-message " + message.role}><span>{message.role === "assistant" ? "GUIDE" : "YOU"}</span><p>{message.content}</p>{message.role === "assistant" && <div className="nc-guide-message-actions">{index === messages.length - 1 && voiceReady && <button onClick={() => void playVoiceAnswer(message.content)}>Play voice answer</button>}<button onClick={() => void speak(message.content)}>Read aloud</button></div>}</article>)}

@@ -366,6 +366,7 @@ function LessonView({lesson,onBack,ageBand,completed,onComplete}:{lesson:Lesson;
 }
 
 export default function App() {
+  const lenisRef = useRef<Lenis | null>(null);
   const [authenticated,setAuthenticated]=useState(false);
   const [ageBand,setAgeBand]=useState<AgeBand|null>(()=>savedAge());
   const [page,setPage]=useState<Page>("home");
@@ -380,6 +381,7 @@ export default function App() {
   const [progressLoading,setProgressLoading]=useState(false);
   const [progressError,setProgressError]=useState("");
   const [accountOpen,setAccountOpen]=useState(false);
+  const [navMinimized,setNavMinimized]=useState(false);
 
   useEffect(()=>{
     const lenis = new Lenis({
@@ -408,8 +410,9 @@ export default function App() {
         hero.style.setProperty("--lh-scene-rotate", ((progress - .5) * 1.4).toFixed(2) + "deg");
       }
     };
+    lenisRef.current = lenis;
     lenis.on("scroll", updateLivingScene);
-    return () => { lenis.off("scroll", updateLivingScene); lenis.destroy(); };
+    return () => { lenis.off("scroll", updateLivingScene); lenis.destroy(); lenisRef.current = null; };
   },[]);
 
   useEffect(()=>{
@@ -643,8 +646,9 @@ export default function App() {
   }
   function navigate(p:Page){
     setSelected(null);setPage(p);
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)window.scrollTo({top:0,behavior:"auto"});
-    else window.scrollTo({top:0,behavior:"smooth"});
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: reduced, duration: reduced ? 0 : .72, easing: value => 1 - Math.pow(1 - value, 3), force: true });
+    else window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
   }
   async function refreshProgress(){
     setProgressLoading(true);setProgressError("");
@@ -707,7 +711,7 @@ export default function App() {
       :<section className="lh-page lh-ask"><div className="lh-kicker"><span>THE LEARNING COMPANION</span><i/> {currentLabel}</div><h1>{ageBand==="explorers"?"What would you like to find out?":"What are you curious enough to investigate?"}</h1><p className="lh-page-intro">{ageBand==="explorers"?"Ask the Guide to explain a new word, tell you why something happens or help you understand a lesson step by step.":"Ask for a deeper explanation, a worked example, a counter-argument or a project idea."}</p><button type="button" className="lh-primary-action" onClick={()=>window.dispatchEvent(new Event("clubhouse-open-guide"))}>Start a conversation ↗</button></section>}
     </main>
     <footer className="lh-footer"><span>THE UKAEGBU’S CLUB HOUSE</span><span>BUILT FOR CURIOUS MINDS</span><button type="button" onClick={()=>{try{localStorage.removeItem("ukaegbu-age-band")}catch{}setAgeBand(null);setPage("home")}}>Change learning group</button></footer>
-    <nav data-feedback="tap" className={"lh-bottom-nav"+(page==="parent"?" is-parent-page":"")} aria-label="Primary navigation" data-active-index={navIndex}><button type="button" className={page==="home"&&!selected?"active":""} aria-current={page==="home"&&!selected?"page":undefined} onClick={()=>navigate("home")}><span>01</span>Home</button><button type="button" className={page==="learn"||!!selected?"active":""} aria-current={page==="learn"||!!selected?"page":undefined} onClick={()=>navigate("learn")}><span>02</span>Library</button><button type="button" className={page==="play"?"active":""} aria-current={page==="play"?"page":undefined} onClick={()=>navigate("play")}><span>03</span>Play</button><button type="button" className={page==="ask"?"active":""} aria-current={page==="ask"?"page":undefined} onClick={()=>navigate("ask")}><span>04</span>Ask</button><button type="button" className={page==="parent"?"active":""} aria-current={page==="parent"?"page":undefined} onClick={()=>navigate("parent")}><span>05</span>Parent</button></nav>
+    <nav data-feedback="tap" className={"lh-bottom-nav"+(page==="parent"?" is-parent-page":"")+(navMinimized?" is-minimized":"")} aria-label="Primary navigation" data-active-index={navIndex}><button type="button" className={page==="home"&&!selected?"active":""} aria-current={page==="home"&&!selected?"page":undefined} onClick={()=>navigate("home")}><span>01</span>Home</button><button type="button" className={page==="learn"||!!selected?"active":""} aria-current={page==="learn"||!!selected?"page":undefined} onClick={()=>navigate("learn")}><span>02</span>Library</button><button type="button" className={page==="play"?"active":""} aria-current={page==="play"?"page":undefined} onClick={()=>navigate("play")}><span>03</span>Play</button><button type="button" className={page==="ask"?"active":""} aria-current={page==="ask"?"page":undefined} onClick={()=>navigate("ask")}><span>04</span>Ask</button><button type="button" className={page==="parent"?"active":""} aria-current={page==="parent"?"page":undefined} onClick={()=>navigate("parent")}><span>05</span>Parent</button><button type="button" className="lh-nav-minimize" onClick={()=>setNavMinimized(value=>!value)} aria-expanded={!navMinimized} aria-label={navMinimized?"Expand navigation":"Minimize navigation"}>{navMinimized?"Open menu":"−"}</button></nav>
     {page!=="parent"&&<Suspense fallback={null}><ChatDock ageBand={ageBand} context={{pageLabel:selected?"Lesson: "+selected.title:page==="learn"?"Library lessons":page==="play"?"Game room":page==="ask"?"Ask the Guide":"Home",lessonTitle:selected?.title||"",lessonIntro:selected?.intro||"",ageBand:ageBand==="explorers"?"5–7":"9–12"}}/></Suspense>}
     {accountOpen&&<Suspense fallback={<Loading/>}><AuthPanel onClose={()=>setAccountOpen(false)} onSignedOut={signOut}/></Suspense>}
     <CursorRing/>

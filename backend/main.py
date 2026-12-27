@@ -689,25 +689,16 @@ async def voice_chat(data: VoiceChatRequest, request: Request):
     if not answer:
         raise HTTPException(503, "Gemini could not understand that recording. Please try again.")
 
-    # Return the same server-generated educator voice used by the Read Aloud control.
-    # Keep the transcript and answer available if TTS is temporarily rate-limited.
-    speech_audio = b""
-    speech_model = "browser-fallback"
-    try:
-        speech_audio, speech_model = await synthesize_speech(api_key, answer, data.ageBand)
-    except HTTPException as speech_error:
-        print(f"Gemini voice-chat TTS unavailable; using device speech fallback: {speech_error.detail}")
-    except Exception as speech_error:
-        print(f"Gemini voice-chat TTS failed ({type(speech_error).__name__}); using device speech fallback.")
-
+    # Return the transcript and answer immediately. The browser requests speech
+    # separately after rendering text, so TTS generation does not hold up the reply.
     return {
         "transcript": transcript,
         "answer": answer,
-        "audioBase64": base64.b64encode(speech_audio).decode("ascii") if speech_audio else "",
+        "audioBase64": "",
         "mimeType": "audio/wav",
         "provider": "Google Gemini",
         "model": selected_text_model,
-        "speechModel": speech_model,
+        "speechModel": "deferred",
     }
 
 
