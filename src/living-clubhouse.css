@@ -961,3 +961,5 @@ html.lenis,html.lenis body{height:auto}
   .lh-lesson-card:hover .nc-card-open img{transform:none;filter:none}
   .nc-save-button:hover{transform:none}
 }
+
+.nc-guide-latency{display:block;margin:4px 0 7px;color:var(--lh-muted);font-size:9px;font-weight:700;letter-spacing:.02em}
