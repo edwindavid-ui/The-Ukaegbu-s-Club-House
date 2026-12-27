@@ -197,6 +197,7 @@ function LearningObject({ variant, reducedMotion, pointer }: { variant: Variant;
 }
 
 export default function Entry3DScene({ variant, ageBand = "explorers" }: { variant: Variant; ageBand?: AgeBand }) {
+  const pointer = useRef({ x: 0, y: 0 });
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const host = event.currentTarget;
