@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { playChime, playUiTick } from "./sounds";
 
-type FeedbackPreferences = { sound: boolean; haptics: boolean; theme: "warm" | "meadow" | "lavender"; iconStyle: "classic" | "soft" | "minimal"; fontScale: "compact" | "standard" | "large"; fontStyle: "rounded" | "editorial" | "system" };
+type FeedbackPreferences = { sound: boolean; haptics: boolean; theme: "warm" | "meadow" | "lavender" | "dark"; iconStyle: "classic" | "soft" | "minimal"; fontScale: "compact" | "standard" | "large"; fontStyle: "rounded" | "editorial" | "system" };
 const STORAGE_KEY = "ukaegbu-feedback-preferences";
 const DEFAULTS: FeedbackPreferences = { sound: true, haptics: true, theme: "warm", iconStyle: "classic", fontScale: "standard", fontStyle: "rounded" };
 
@@ -111,7 +111,7 @@ export default function FeedbackControls() {
           <button type="button" className="lh-setting-toggle" data-feedback="none" aria-pressed={preferences.haptics} onClick={event => toggle("haptics", event.currentTarget)}><span>Touch feedback</span><b>{preferences.haptics ? "On" : "Off"}</b></button>
         </div>
         <label>Colour theme<select value={preferences.theme} onChange={event => setPreferences(current => ({...current,theme:event.target.value as FeedbackPreferences["theme"]}))}>
-          <option value="warm">Warm paper</option><option value="meadow">Meadow</option><option value="lavender">Lavender</option>
+          <option value="warm">Warm paper</option><option value="meadow">Meadow</option><option value="lavender">Lavender</option><option value="dark">Dark · high contrast</option>
         </select></label>
         <label>Icon style<select value={preferences.iconStyle} onChange={event => setPreferences(current => ({...current,iconStyle:event.target.value as FeedbackPreferences["iconStyle"]}))}>
           <option value="classic">Classic</option><option value="soft">Soft rounded</option><option value="minimal">Minimal</option>
