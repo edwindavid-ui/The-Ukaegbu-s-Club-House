@@ -68,7 +68,8 @@
   padding: 20px clamp(12px, 2vw, 28px) 26px;
 }
 
-.nc-entry-3d {
+.nc-entry-3d-home,
+.nc-entry-3d-login {
   --entry-pointer-x: 0px;
   --entry-pointer-y: 0px;
   position: relative;
@@ -311,7 +312,7 @@
   .nc-entry-word-4 { right: 4%; }
   .nc-entry-word-5 { left: 7%; }
   .nc-entry-word-6 { right: 7%; }
-  .nc-entry-3d-caption { font-size: 7px; bottom: 1%; }
+  .nc-entry-3d-home .nc-entry-3d-caption, .nc-entry-3d-login .nc-entry-3d-caption { font-size: 7px; bottom: 1%; }
   .nc-auth-story h1 { font-size: clamp(42px, 12vw, 62px); }
   .nc-auth-image-label, .nc-auth-image-index { font-size: 7px; }
 }
