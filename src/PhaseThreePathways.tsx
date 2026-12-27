@@ -2,6 +2,17 @@ import { useMemo, useState } from "react";
 
 type AgeBand = "explorers" | "innovators";
 type Pathway = { id: string; image: string; label: string; title: string; summary: string; outcome: string; skills: string[]; steps: string[]; prompt: string };
+function projectImageUrl(source: string) {
+  try {
+    const image = new URL(source);
+    if (image.hostname !== "images.unsplash.com") return source;
+    image.searchParams.set("auto", "format");
+    image.searchParams.set("fit", "crop");
+    image.searchParams.set("w", "880");
+    image.searchParams.set("q", "82");
+    return image.toString();
+  } catch { return source; }
+}
 const pathways: Record<AgeBand, Pathway[]> = {
   explorers: [
     { id:"story-lab", image:"https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=1100&q=85&auto=format&fit=crop", label:"READ · CREATE", title:"The Story Lab", summary:"Build reading confidence by turning a favourite idea into a tiny illustrated story.", outcome:"A four-part story with a beginning, a problem, a solution and a new word.", skills:["Reading","Vocabulary","Creative writing"], steps:["Choose a character and describe what they want.","Read a short story and notice how the character solves a problem.","Create four story scenes and read your story aloud."], prompt:"Guide me through the Story Lab. Help me create a four-part story and practise reading it aloud." },
@@ -55,7 +66,7 @@ export default function PhaseThreePathways({ ageBand, completedProjects, onToggl
     </div>
     <div className="nc-phase-three-grid">
       {items.map((item,index)=><article className={"nc-phase-three-card" + (expanded===item.id?" is-expanded":"") + (done.includes(item.id)?" is-complete":"")} key={item.id} onPointerMove={moveProjectCard} onPointerLeave={resetProjectCard} onBlur={resetProjectCard}>
-        <div className="nc-phase-three-visual"><img src={item.image} alt="" loading="lazy" decoding="async" onError={event=>{event.currentTarget.style.display="none";}}/><span>{item.title}</span></div>
+        <div className="nc-phase-three-visual"><img src={projectImageUrl(item.image)} alt="" loading="lazy" decoding="async" onError={event=>{event.currentTarget.style.display="none";}}/><span>{item.title}</span></div>
         <div className="nc-phase-three-card-top"><span>{String(index+1).padStart(2,"0")} / {item.label}</span><span className="nc-phase-three-status">{done.includes(item.id)?"COMPLETED":"GUIDED PROJECT"}</span></div>
         <h3>{item.title}</h3><p>{item.summary}</p>
         <div className="nc-phase-three-skills">{item.skills.map(skill=><span key={skill}>{skill}</span>)}</div>
