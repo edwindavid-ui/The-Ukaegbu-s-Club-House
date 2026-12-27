@@ -76,4 +76,8 @@ Audit source: `src/TopicScene3D.tsx`, lesson sources `src/content.ts`, `src/curr
 
 ## Remaining scientific and visual work
 
+This branch adds a lazy-loaded 37-feature Nigeria ADM1 outline layer (36 states + FCT), schematic major-river centerlines, and explicit ecological-zone caveats. The rivers are not authoritative hydrography and ecological zones are described rather than spatially polygonized; these remain open data tasks.
+
+The water scene now depicts evaporation, condensation, precipitation, transpiration, sublimation, infiltration, groundwater and runoff. The plant scene now shows roots, mineral/water uptake, atmospheric CO₂, oxygen release and the distinct requirements for germination versus photosynthesis. The heart scene now includes four chambers, valve rings and the major vessel groups. These are improved conceptual models, not numerical or clinical simulations.
+
 A subject-matter review is still required for each factual model before describing it as validated. The next asset-quality phase should prioritise high-value topics (human anatomy, solar system, ecosystems, geography, circuits and forces), use authoritative open educational/scientific assets with clear licences, and retain a lower-cost procedural fallback for constrained phones. Avoid adding high-resolution textures or post-processing until real-device frame-time and memory measurements justify them.
