@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type CSSProperties } from "react";
 import "./topic-visual-story.css";
+import TopicScene3D from "./TopicScene3D";
 
 type Props = {
   lessonId: string;
@@ -147,6 +148,8 @@ export default function TopicVisualStory({ lessonId, title, tag, image, ageBand,
           </div>
         </aside>
       </div>
+
+      <TopicScene3D lessonId={lessonId} active={active} ageBand={ageBand} />
 
       <div className="lh-visual-question">
         <span>{ageBand === "explorers" ? "NOTICE & WONDER" : "ANALYSE & EXPLAIN"}</span>
