@@ -22,7 +22,10 @@
   border-radius:999px!important;
   background:rgba(255,255,255,.72)!important;
   color:#7a251e!important;
-  font:700 14px/1.25 inherit!important;
+  font-family:inherit!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:1.25!important;
   text-align:left!important;
 }
 .nc-read-aloud-button svg,
