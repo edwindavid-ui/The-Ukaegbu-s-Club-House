@@ -179,6 +179,15 @@ When reporting a problem, include the page name, age band, device type, browser 
 
 ---
 
+
+## Colour themes and readability
+
+Open **Appearance settings** from the header, then use **Colour theme**. The existing theme list now includes **Dark · high contrast**, alongside Warm paper, Meadow and Lavender. The selected theme is saved with the other appearance preferences and applies across the learning home, age-selection landing and parent sign-in surface.
+
+Dark mode uses a near-black blue-grey background (#101216), near-white primary text (#F4F5F7), light-grey supporting text (#C3CBD5), raised panels (#1B2028), clearly bordered form fields and a near-white primary action with dark text. Links and keyboard focus use a light blue accent (#B8D5FF / #A8CAFF). This keeps primary and secondary text distinct from their backgrounds; avoid reducing opacity on body copy. The theme is designed for comfortable reading rather than using saturated neon accents.
+
+The responsive QA artifact now includes `*-age-landing-dark.png` and `*-explorer-home-dark.png` at mobile and desktop viewports, in addition to the light-theme screenshots. The automated test switches themes, checks the document theme state and restores Warm paper before continuing the journey.
+
 ## Current feature boundaries
 
 This guide intentionally distinguishes the available interface from capabilities that are not yet guaranteed:
