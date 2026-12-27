@@ -110,9 +110,9 @@ for (const viewport of [
 
   // Word Workshop tracks only the current turn's letters; hold-to-undo must restore the rack and disable checking.
   await page.getByRole("button", { name: /The Word Workshop/ }).click();
-  const accessibleWords = page.locator(".world-accessible").filter({ hasText: "Accessible word board" });
+  const accessibleWords = page.locator(".world-accessible").filter({ hasText: "Accessible board and letter tiles" });
   await accessibleWords.locator("summary").click();
-  await page.locator(".world-rack button:not([disabled])").first().click();
+  await accessibleWords.locator(".world-rack button:not([disabled])").first().click();
   await accessibleWords.getByRole("button", { name: "Row 8, column 8, empty" }).click();
   const checkAllWords = page.getByRole("button", { name: "Check all words" });
   if (!(await checkAllWords.isEnabled())) failures.push(`${viewport.name}: Word Workshop did not enable checking after a new tile was placed`);
