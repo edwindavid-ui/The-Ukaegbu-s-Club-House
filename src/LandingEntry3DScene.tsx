@@ -90,7 +90,8 @@ export default function LandingEntry3DScene({ variant, ageBand = "explorers" }: 
   return <div className={"nc-entry-3d nc-entry-3d-" + variant} role="img" aria-label="A softly floating open book with sculptural orbital rings.">
     <EntrySceneBoundary fallback={fallback}>
       <Canvas fallback={fallback} camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? 1 : [1,1.2]} gl={{ antialias: !quality, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
-        <StudioEnvironment />\n        <ambientLight intensity={.48}/>
+        <StudioEnvironment />
+        <ambientLight intensity={.48}/>
         <directionalLight position={[3,4,4]} intensity={1.15}/>
         <pointLight position={[-3,1,2]} intensity={.35} color="#ffffff"/>
         <LearningObject variant={variant} ageBand={ageBand} reducedMotion={reducedMotion}/>
