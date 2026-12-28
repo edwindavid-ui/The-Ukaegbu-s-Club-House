@@ -229,7 +229,7 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
       document.removeEventListener("visibilitychange", syncVisibility);
     };
   }, []);
-  const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4);
+  const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 6 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
   const fallback = <StaticBookFallback variant={variant}/>;
   if (variant === "landing") return <Suspense fallback={<div className="nc-loading" role="status">Preparing your learning world…</div>}><LandingEntry3DScene variant="landing" ageBand={ageBand}/></Suspense>;
   const labels = ["READ", "QUESTION", "CREATE", "LEARN", "MAKE", "DISCOVER"];
