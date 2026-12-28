@@ -536,8 +536,26 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   const [highFriction, setHighFriction] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false);
   const controlsRef = useRef<any>(null);
+  const modelHost = useRef<HTMLDivElement>(null);
+  const [modelVisible, setModelVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [lowPower, setLowPower] = useState(() => typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4));
+  useEffect(() => {
+    const host = modelHost.current;
+    if (!host || !("IntersectionObserver" in window)) return;
+    let inView = true;
+    const syncVisibility = () => setModelVisible(inView && document.visibilityState === "visible");
+    const observer = new IntersectionObserver(entries => {
+      inView = Boolean(entries[0]?.isIntersecting);
+      syncVisibility();
+    }, { rootMargin: "120px 0px", threshold: 0.01 });
+    observer.observe(host);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
+  }, []);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
@@ -562,8 +580,8 @@ export default function TopicScene3D({lessonId,active,ageBand}:Props) {
   }, []);
   return <section className={"lh-topic-model "+(ageBand==="innovators"?"is-advanced":"")} aria-label="Interactive three-dimensional topic model">
     <div className="lh-topic-model-heading"><div><span>INTERACTIVE MODEL / 3D</span><h3>{ageBand==="explorers"?"Turn the model and discover":"Inspect the system in three dimensions"}</h3></div><span>DRAG · ROTATE · ZOOM</span></div>
-    <div className="lh-topic-canvas">
-      <Canvas shadows={!lowPower} frameloop={reducedMotion || !animatedModel ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={lowPower ? [1,1.12] : [1,1.5]} gl={{antialias:!lowPower,alpha:true,powerPreference:"high-performance"}}>
+    <div ref={modelHost} className="lh-topic-canvas">
+      <Canvas shadows={!lowPower} frameloop={reducedMotion || !modelVisible || (!animatedModel && !autoRotate) ? "demand" : "always"} camera={{position:[0,1.3,5.8],fov:40}} dpr={lowPower ? [1,1.12] : [1,1.5]} gl={{antialias:!lowPower,alpha:true,powerPreference:"high-performance"}}>
         <ambientLight intensity={.78}/>
         <hemisphereLight color="#fff7eb" groundColor="#53645b" intensity={.82}/>
         <directionalLight position={[4.5,6,4]} intensity={2.35} castShadow={!lowPower} shadow-mapSize-width={lowPower?512:1024} shadow-mapSize-height={lowPower?512:1024}/>
