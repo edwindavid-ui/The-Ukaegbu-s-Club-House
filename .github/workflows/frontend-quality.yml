@@ -46,7 +46,49 @@ jobs:
       - name: Install browser test runtime
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
+      - name: Verify WebKit mobile-browser compatibility
+        run: |
+          node --input-type=module <<'NODE'
+          import { webkit } from 'playwright';
+          const browser = await webkit.launch({ headless: true });
+          const page = await browser.newPage({
+            viewport: { width: 390, height: 844 },
+            deviceScaleFactor: 2,
+            isMobile: true,
+            hasTouch: true,
+          });
+          const errors = [];
+          page.on('pageerror', error => errors.push(error.message));
+          await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle', timeout: 45000 });
+          await page.locator('.nc-auth-fullpage, .lh-age-card').first().waitFor({ state: 'visible', timeout: 15000 });
+          const result = await page.evaluate(() => {
+            const heading = document.querySelector('.nc-auth-story h1, .lh-home-copy h1');
+            const canvas = document.querySelector('.nc-entry-3d-login canvas, .nc-entry-3d-landing canvas');
+            const style = heading ? getComputedStyle(heading) : null;
+            return {
+              title: document.title,
+              viewportWidth: document.documentElement.clientWidth,
+              documentWidth: document.documentElement.scrollWidth,
+              headingFound: Boolean(heading),
+              headingAnimation: style?.animationName || 'missing',
+              headingTransform: style?.transform || 'missing',
+              canvasAttached: Boolean(canvas),
+              canvasBounds: canvas ? (() => { const r=canvas.getBoundingClientRect(); return {width:r.width,height:r.height}; })() : null,
+              reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+            };
+          });
+          const failures = [];
+          if (!result.headingFound) failures.push('WebKit: landing/login heading is missing');
+          if (result.documentWidth > result.viewportWidth + 1) failures.push('WebKit: horizontal overflow on 390px viewport');
+          if (result.headingAnimation === 'none' || result.headingAnimation === 'missing') failures.push('WebKit: heading motion is not applied');
+          if (!result.canvasAttached || !result.canvasBounds?.width || !result.canvasBounds?.height) failures.push('WebKit: entry 3D canvas has no visible dimensions');
+          if (errors.length) failures.push('WebKit runtime errors: ' + errors.join('; '));
+          console.log(JSON.stringify({ browser: 'WebKit', ...result, errors }, null, 2));
+          await page.screenshot({ path: 'artifacts-webkit-mobile.png', fullPage: true });
+          await browser.close();
+          if (failures.length) { console.error(failures.join('\\n')); process.exit(1); }
+          NODE
       - name: Start production preview
         run: |
           npm run preview -- --host 127.0.0.1 > /tmp/clubhouse-preview.log 2>&1 &
