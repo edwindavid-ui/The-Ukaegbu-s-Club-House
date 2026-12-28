@@ -1,10 +1,6 @@
 /* One motion language for the whole Club House.
-   Previous Rive/constellation loops and stacked legacy keyframes are deliberately disabled here. */
-.nc-app *, .nc-entry *,
-.nc-app *::before, .nc-app *::after,
-.nc-entry *::before, .nc-entry *::after {
-  animation: none !important;
-}
+   Preserve component-level motion; broad animation resets previously disabled
+   book, orbit, card and interaction animations across the application. */
 .nc-app .nc-main {
   animation: clubhouse-page-enter 560ms cubic-bezier(.2,.75,.25,1) both !important;
 }
