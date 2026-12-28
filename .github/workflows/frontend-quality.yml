@@ -47,6 +47,16 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium webkit
+      - name: Start production preview
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/clubhouse-preview.log 2>&1 &
+          echo $! > /tmp/clubhouse-preview.pid
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/clubhouse-preview.log
+          exit 1
       - name: Verify WebKit mobile-browser compatibility
         run: |
           node --input-type=module <<'NODE'
@@ -89,16 +99,6 @@ jobs:
           await browser.close();
           if (failures.length) { console.error(failures.join('\\n')); process.exit(1); }
           NODE
-      - name: Start production preview
-        run: |
-          npm run preview -- --host 127.0.0.1 > /tmp/clubhouse-preview.log 2>&1 &
-          echo $! > /tmp/clubhouse-preview.pid
-          for i in $(seq 1 40); do
-            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
-            sleep 1
-          done
-          cat /tmp/clubhouse-preview.log
-          exit 1
       - name: Verify mobile, tablet and desktop layouts
         run: |
           mkdir -p artifacts/responsive
