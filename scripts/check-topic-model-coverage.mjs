@@ -19,6 +19,13 @@ const modelSource = readFileSync("src/TopicScene3D.tsx", "utf8");
 const mappedIds = new Set(
   [...modelSource.matchAll(/lessonId\s*===\s*['"]([^'"]+)['"]/g)].map(match => match[1])
 );
+const continuousFrameIds = ["water", "weather", "space", "electricity", "circuit", "forces", "machines", "materials", "health", "health-body"];
+const continuousFrameDeclaration = modelSource.match(/const continuousModel = \\[([^\\]]+)\\]\\.includes\\(lessonId\\);/);
+const configuredContinuousFrames = new Set(
+  (continuousFrameDeclaration?.[1] || "").match(/[\'"]([^\'"]+)[\'"]/g)?.map(value => value.slice(1, -1)) || []
+);
+const missingContinuousFrames = continuousFrameIds.filter(id => !configuredContinuousFrames.has(id));
+const demandLoopMissing = !/frameloop=\\{reducedMotion \\|\\| !modelVisible \\|\\| !continuousModel \\? "demand" : "always"\\}/.test(modelSource);
 const missing = [...ids].filter(id => !mappedIds.has(id));
 const accuracyNotes = modelSource.slice(modelSource.indexOf("function modelAccuracyNote"), modelSource.indexOf("export default function TopicScene3D"));
 const requiredAccuracyTopics = ["water-cycle", "plant-growth", "planet", "feeding pathway", "friction", "switch state", "flood-resilience"];
@@ -33,8 +40,10 @@ const incorrectDedicatedModels = [...dedicatedModels].filter(([id, component]) =
   return !new RegExp(pattern).test(modelSource);
 });
 
-if (missing.length || incorrectDedicatedModels.length || missingAccuracyNotes.length) {
+if (missing.length || incorrectDedicatedModels.length || missingAccuracyNotes.length || missingContinuousFrames.length || demandLoopMissing) {
   if (missing.length) console.error("Lessons without a 3D model mapping:", missing.join(", "));
+  if (missingContinuousFrames.length) console.error("Animated lesson models missing from the continuous render budget:", missingContinuousFrames.join(", "));
+  if (demandLoopMissing) console.error("Static lesson models must use the on-demand render loop.");
   if (incorrectDedicatedModels.length) {
     console.error("Dedicated lesson model mapping mismatch:", incorrectDedicatedModels.map(([id, component]) => `${id} → ${component}`).join(", "));
   }
