@@ -143,7 +143,7 @@ jobs:
           curl --retry 5 --retry-delay 5 --retry-all-errors -fsS "$PRODUCTION_URL/api/health" -o /tmp/health.json
           node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured) { console.error(h); process.exit(1); } console.log("FastAPI connected and Gemini credentials configured."); console.log("Configured text model:",h.textModel||"not reported");'
           curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$PRODUCTION_URL/api/ready" -o /tmp/ready.json
-          node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.authConfigured || !r.postgresDatabaseConnected) { console.error(r); process.exit(1); } console.log("Production readiness, live Neon PostgreSQL connectivity and JWT checks passed.");' 
+          node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.rateLimitOperational || !r.authConfigured || !r.postgresDatabaseConnected) { console.error(r); process.exit(1); } console.log("Production readiness, operational rate limiting, live Neon PostgreSQL connectivity and JWT checks passed.");' 
 
           auth_email="clubhouse-ci-${GITHUB_RUN_ID}@example.invalid"
           export AUTH_EMAIL="$auth_email"

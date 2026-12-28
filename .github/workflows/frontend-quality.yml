@@ -89,6 +89,16 @@ jobs:
             };
           });
           const failures = [];
+          const motionProbe = await page.locator('[data-entry-motion-probe="login-book"]').count();
+          if (motionProbe) {
+            const before = await page.locator('[data-entry-motion-probe="login-book"]').getAttribute('data-rotation-y');
+            await page.waitForTimeout(1400);
+            const after = await page.locator('[data-entry-motion-probe="login-book"]').getAttribute('data-rotation-y');
+            const prefersReducedMotion = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+            if (!prefersReducedMotion && before === after) failures.push('WebKit: login book rotation did not advance');
+          } else if (result.title.toLowerCase().includes('login')) {
+            failures.push('WebKit: login book motion probe is missing');
+          }
           if (!result.headingFound) failures.push('WebKit: landing/login heading is missing');
           if (result.documentWidth > result.viewportWidth + 1) failures.push('WebKit: horizontal overflow on 390px viewport');
           if (result.headingAnimation === 'none' || result.headingAnimation === 'missing') failures.push('WebKit: heading motion is not applied');
