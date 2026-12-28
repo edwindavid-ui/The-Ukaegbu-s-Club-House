@@ -177,6 +177,8 @@ function LearningObject({ variant, reducedMotion, pointer }: { variant: Variant;
 export default function Entry3DScene({ variant, ageBand = "explorers" }: { variant: Variant; ageBand?: AgeBand }) {
   const pointer = useRef({ x: 0, y: 0 });
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [sceneVisible, setSceneVisible] = useState(true);
+  const sceneHost = useRef<HTMLDivElement>(null);
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const host = event.currentTarget;
     const rect = host.getBoundingClientRect();
@@ -211,13 +213,29 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
     media.addEventListener?.("change", update);
     return () => media.removeEventListener?.("change", update);
   }, []);
+  useEffect(() => {
+    const host = sceneHost.current;
+    if (!host || !("IntersectionObserver" in window)) return;
+    let inView = true;
+    const syncVisibility = () => setSceneVisible(inView && document.visibilityState === "visible");
+    const observer = new IntersectionObserver(entries => {
+      inView = Boolean(entries[0]?.isIntersecting);
+      syncVisibility();
+    }, { rootMargin: "120px 0px", threshold: 0.01 });
+    observer.observe(host);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
+  }, []);
   const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4);
   const fallback = <StaticBookFallback variant={variant}/>;
   if (variant === "landing") return <Suspense fallback={<div className="nc-loading" role="status">Preparing your learning world…</div>}><LandingEntry3DScene variant="landing" ageBand={ageBand}/></Suspense>;
   const labels = ["READ", "QUESTION", "CREATE", "LEARN", "MAKE", "DISCOVER"];
-  return <div className={"nc-entry-3d nc-entry-3d-" + variant} data-entry-scene="book" role="img" aria-label="A dimensional hardcover learning book slowly rotating in a softly lit studio, with words that move gently as you explore." onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave}>
+  return <div ref={sceneHost} className={"nc-entry-3d nc-entry-3d-" + variant} data-entry-scene="book" role="img" aria-label="A dimensional hardcover learning book slowly rotating in a softly lit studio, with words that move gently as you explore." onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave}>
     <EntrySceneBoundary fallback={fallback}>
-      <Canvas fallback={fallback} camera={{ position: [0, 0.12, 4.65], fov: 36 }} dpr={quality ? 1 : [1, 1.2]} gl={{ antialias: !quality, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
+      <Canvas fallback={fallback} camera={{ position: [0, 0.12, 4.65], fov: 36 }} dpr={quality ? 1 : [1, 1.2]} gl={{ antialias: !quality, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false }} shadows={false} frameloop={reducedMotion || !sceneVisible ? "demand" : "always"}>
         <StudioEnvironment/>
         <ambientLight intensity={0.54}/>
         <directionalLight position={[3.2, 4.5, 4]} intensity={1.35}/>
