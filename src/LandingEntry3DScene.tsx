@@ -1,29 +1,10 @@
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { PMREMGenerator } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Component, useEffect, useRef, useState } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import type { Group } from "three";
 
 function StudioEnvironment() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    // Build a local studio environment map. Unlike a remote HDRI preset this
-    // has no external network/CSP dependency and works offline after app load.
-    const generator = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = generator.fromScene(room, 0.04);
-    const previousEnvironment = scene.environment;
-    const previousIntensity = scene.environmentIntensity;
-    scene.environment = target.texture;
-    scene.environmentIntensity = 0.72;
-    return () => {
-      scene.environment = previousEnvironment;
-      scene.environmentIntensity = previousIntensity;
-      target.dispose();
-      generator.dispose();
-    };
-  }, [gl, scene]);
+  // Keep entry rendering cheap on mobile and avoid blocking the first frame.
   return null;
 }
 
@@ -108,7 +89,7 @@ export default function LandingEntry3DScene({ variant, ageBand = "explorers" }: 
   const fallback = <StaticBookFallback variant={variant} />;
   return <div className={"nc-entry-3d nc-entry-3d-" + variant} role="img" aria-label="A softly floating open book with sculptural orbital rings.">
     <EntrySceneBoundary fallback={fallback}>
-      <Canvas fallback={fallback} camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? [1,1.15] : [1,1.4]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
+      <Canvas fallback={fallback} camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? 1 : [1,1.2]} gl={{ antialias: !quality, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
         <StudioEnvironment />\n        <ambientLight intensity={.48}/>
         <directionalLight position={[3,4,4]} intensity={1.15}/>
         <pointLight position={[-3,1,2]} intensity={.35} color="#ffffff"/>
