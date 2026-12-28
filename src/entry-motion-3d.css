@@ -323,3 +323,19 @@
 }
 
 .nc-entry-3d-login .nc-entry-3d-caption { left: 5%; top: 6%; bottom: auto; max-width: 40%; text-align: left; transform: none; }
+
+
+/* A restrained kinetic lift gives the oversized entry headlines a living feel. */
+@keyframes clubhouse-heading-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+.lh-home-copy h1,
+.nc-auth-story h1 {
+  animation: clubhouse-heading-float 5.8s cubic-bezier(.45, 0, .55, 1) infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-home-copy h1,
+  .nc-auth-story h1 { animation: none !important; will-change: auto; }
+}
