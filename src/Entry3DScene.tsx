@@ -1,40 +1,18 @@
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   ACESFilmicToneMapping,
   CanvasTexture,
   MathUtils,
-  PMREMGenerator,
   SRGBColorSpace,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ErrorInfo, MutableRefObject, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import type { Group } from "three";
 const LandingEntry3DScene = lazy(() => import("./LandingEntry3DScene"));
 
 function StudioEnvironment() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    // Generate a local high-dynamic-range studio environment with PMREM.
-    // It gives the book broad soft reflections without a remote HDRI request.
-    const generator = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = generator.fromScene(room, 0.04);
-    const previousEnvironment = scene.environment;
-    const previousIntensity = scene.environmentIntensity;
-    const previousToneMapping = gl.toneMapping;
-    const previousOutputColorSpace = gl.outputColorSpace;
-    scene.environment = target.texture;
-    scene.environmentIntensity = 0.82;
-    return () => {
-      scene.environment = previousEnvironment;
-      scene.environmentIntensity = previousIntensity;
-      gl.toneMapping = previousToneMapping;
-      gl.outputColorSpace = previousOutputColorSpace;
-      target.dispose();
-      generator.dispose();
-    };
-  }, [gl, scene]);
+  // Avoid synchronous PMREM generation during entry-page startup. Direct lights
+  // keep the book legible while reducing GPU setup cost, especially on iOS.
   return null;
 }
 
@@ -239,7 +217,7 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
   const labels = ["READ", "QUESTION", "CREATE", "LEARN", "MAKE", "DISCOVER"];
   return <div className={"nc-entry-3d nc-entry-3d-" + variant} data-entry-scene="book" role="img" aria-label="A dimensional hardcover learning book slowly rotating in a softly lit studio, with words that move gently as you explore." onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave}>
     <EntrySceneBoundary fallback={fallback}>
-      <Canvas fallback={fallback} camera={{ position: [0, 0.12, 4.65], fov: 36 }} dpr={quality ? [1, 1.12] : [1, 1.35]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
+      <Canvas fallback={fallback} camera={{ position: [0, 0.12, 4.65], fov: 36 }} dpr={quality ? 1 : [1, 1.2]} gl={{ antialias: !quality, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
         <StudioEnvironment/>
         <ambientLight intensity={0.54}/>
         <directionalLight position={[3.2, 4.5, 4]} intensity={1.35}/>
