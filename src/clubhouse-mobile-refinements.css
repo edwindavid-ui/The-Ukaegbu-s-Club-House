@@ -660,3 +660,42 @@ body,.lh-app-shell,.lh-main,.nc-auth-panel,.nc-guide-panel-glass {
 }
 .lh-setting-toggle b { flex:0 0 auto; color:var(--lh-red); font-variant-numeric:tabular-nums; }
 @media(max-width:420px) { .lh-feedback-preference-toggles { grid-template-columns:1fr; } }
+
+/* Scroll-aware floating dock: tuck away while reading down, return on upward intent. */
+.lh-bottom-nav {
+  padding: 6px;
+  border-color: rgba(255,255,255,.22);
+  background: color-mix(in srgb, rgba(24,29,26,.86) 88%, transparent);
+  box-shadow: 0 14px 42px rgba(10,16,12,.22), inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter: blur(28px) saturate(1.35);
+  backdrop-filter: blur(28px) saturate(1.35);
+  transition: opacity .28s ease, translate .28s ease, transform .34s cubic-bezier(.2,.8,.2,1), width .38s cubic-bezier(.2,.8,.2,1), height .38s cubic-bezier(.2,.8,.2,1);
+}
+.lh-bottom-nav.is-away:not(:focus-within) {
+  transform: translate3d(-50%, calc(100% + 34px), 0);
+  opacity: 0;
+  pointer-events: none;
+}
+.lh-bottom-nav.is-away:focus-within {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.lh-bottom-nav button { min-height: 48px; }
+.lh-bottom-nav button.active { box-shadow: 0 5px 16px rgba(216,255,79,.18); }
+.lh-bottom-nav .lh-nav-minimize {
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.12);
+  color: rgba(255,255,255,.9);
+}
+.lh-bottom-nav.is-minimized .lh-nav-minimize {
+  background: rgba(21,26,23,.94);
+  border-color: rgba(255,255,255,.24);
+}
+@media (max-width: 640px) {
+  .lh-bottom-nav { bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .lh-bottom-nav button { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-bottom-nav, .lh-bottom-nav.is-away { transition: none !important; }
+}
