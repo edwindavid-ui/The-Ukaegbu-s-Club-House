@@ -603,8 +603,11 @@ async def tutor(data: TutorRequest, request: Request):
         TEXT_FALLBACK_MODELS,
         # Keep the full learner request bounded while allowing one short retry
         # for transient Workers outbound-fetch aborts before switching models.
-        timeout=8,
-        retry_same_model_enabled=True,
+        timeout=7,
+        # Avoid repeating a slow provider request before trying the configured
+        # backup model. This bounds worst-case learner wait time and keeps the
+        # fallback path useful during intermittent quota/transport failures.
+        retry_same_model_enabled=False,
     )
     answer = response_text(payload)
     if not answer:
