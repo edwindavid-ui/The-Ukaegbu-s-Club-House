@@ -98,7 +98,9 @@ export default {
     }));
 
     if (path === "/api/health" && request.method === "GET") {
-      const { response, data } = await backendHealth(env, requestId, url.searchParams.get("probe") === "1");
+      // Public health checks must remain cheap and side-effect-free. Never let an unauthenticated
+      // query parameter trigger live Gemini model probes (which consume provider quota).
+      const { response, data } = await backendHealth(env, requestId);
       const configured = Boolean(data?.configured);
       const connected = Boolean(response?.ok);
       log(connected ? 200 : 503);
