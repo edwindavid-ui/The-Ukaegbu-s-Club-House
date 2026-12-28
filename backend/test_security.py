@@ -360,6 +360,11 @@ def test_child_guide_prompt_matches_exact_task_and_avoids_context_drift():
 def test_tutor_returns_server_side_latency_measurement(monkeypatch):
     async def fake_interaction(api_key, body, models, timeout=20, retry_same_model_enabled=True):
         assert "direct answer in the first sentence" in body["system_instruction"]
+        # Tutor calls must move to the configured backup promptly rather than
+        # spending another full timeout retrying a slow primary model.
+        assert timeout == 7
+        assert retry_same_model_enabled is False
+        assert models == main.TEXT_FALLBACK_MODELS
         return {
             "candidates": [{
                 "content": {"parts": [{"text": "Evaporation is when liquid water changes into water vapour."}]}
