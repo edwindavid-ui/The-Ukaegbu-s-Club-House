@@ -20,12 +20,10 @@ const mappedIds = new Set(
   [...modelSource.matchAll(/lessonId\s*===\s*['"]([^'"]+)['"]/g)].map(match => match[1])
 );
 const continuousFrameIds = ["water", "weather", "space", "electricity", "circuit", "forces", "machines", "materials", "health", "health-body"];
-const continuousFrameDeclaration = modelSource.match(/const continuousModel = \\[([^\\]]+)\\]\\.includes\\(lessonId\\);/);
-const configuredContinuousFrames = new Set(
-  (continuousFrameDeclaration?.[1] || "").match(/[\'"]([^\'"]+)[\'"]/g)?.map(value => value.slice(1, -1)) || []
-);
+const continuousFrameDeclaration = modelSource.slice(modelSource.indexOf("const continuousModel = [")).split(";")[0];
+const configuredContinuousFrames = new Set([...continuousFrameDeclaration.matchAll(/"([^"]+)"/g)].map(match => match[1]));
 const missingContinuousFrames = continuousFrameIds.filter(id => !configuredContinuousFrames.has(id));
-const demandLoopMissing = !/frameloop=\\{reducedMotion \\|\\| !modelVisible \\|\\| !continuousModel \\? "demand" : "always"\\}/.test(modelSource);
+const demandLoopMissing = !modelSource.includes('frameloop={reducedMotion || !modelVisible || !continuousModel ? "demand" : "always"}');
 const missing = [...ids].filter(id => !mappedIds.has(id));
 const accuracyNotes = modelSource.slice(modelSource.indexOf("function modelAccuracyNote"), modelSource.indexOf("export default function TopicScene3D"));
 const requiredAccuracyTopics = ["water-cycle", "plant-growth", "planet", "feeding pathway", "friction", "switch state", "flood-resilience"];
