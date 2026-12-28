@@ -103,7 +103,7 @@ export default function LandingEntry3DScene({ variant, ageBand = "explorers" }: 
       document.removeEventListener("visibilitychange", syncVisibility);
     };
   }, []);
-  const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4);
+  const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 6 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
   const fallback = <StaticBookFallback variant={variant} />;
   return <div ref={sceneHost} className={"nc-entry-3d nc-entry-3d-" + variant} role="img" aria-label="A softly floating open book with sculptural orbital rings.">
     <EntrySceneBoundary fallback={fallback}>
