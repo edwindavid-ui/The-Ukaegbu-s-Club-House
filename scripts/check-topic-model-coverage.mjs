@@ -29,6 +29,10 @@ const missing = [...ids].filter(id => !mappedIds.has(id));
 const accuracyNotes = modelSource.slice(modelSource.indexOf("function modelAccuracyNote"), modelSource.indexOf("export default function TopicScene3D"));
 const requiredAccuracyTopics = ["water-cycle", "plant-growth", "planet", "feeding pathway", "friction", "switch state", "flood-resilience"];
 const missingAccuracyNotes = requiredAccuracyTopics.filter(topic => !accuracyNotes.toLowerCase().includes(topic.toLowerCase()));
+const forcesModel = modelSource.slice(modelSource.indexOf("function ForcesModel"), modelSource.indexOf("function EnergyArrow"));
+const normalForcePointsAwayFromSlope = forcesModel.includes('end={[.46,.66,0]}');
+const weightPointsDown = forcesModel.includes('end={[0,-.82,0]}');
+const missingForceDirectionChecks = !normalForcePointsAwayFromSlope || !weightPointsDown;
 const dedicatedModels = new Map([
   ["climate-resilience", "ClimateModel"],
   ["evidence-lab", "EvidenceModel"],
@@ -39,9 +43,11 @@ const incorrectDedicatedModels = [...dedicatedModels].filter(([id, component]) =
   return !new RegExp(pattern).test(modelSource);
 });
 
-if (missing.length || incorrectDedicatedModels.length || missingAccuracyNotes.length || missingContinuousFrames.length || demandLoopMissing || autoRotateDemandMissing) {
+if (missing.length || incorrectDedicatedModels.length || missingAccuracyNotes.length || missingContinuousFrames.length || demandLoopMissing || autoRotateDemandMissing || missingForceDirectionChecks) {
   if (missing.length) console.error("Lessons without a 3D model mapping:", missing.join(", "));
   if (missingContinuousFrames.length) console.error("Animated lesson models missing from the continuous render budget:", missingContinuousFrames.join(", "));
+  if (missingAccuracyNotes.length) console.error("Required model accuracy caveats are missing:", missingAccuracyNotes.join(", "));
+  if (missingForceDirectionChecks) console.error("Forces model must show weight downward and the normal reaction away from the inclined surface.");
   if (demandLoopMissing) console.error("Static lesson models must use the on-demand render loop.");
   if (autoRotateDemandMissing) console.error("Auto-rotate must keep the render loop continuous while enabled.");
   if (incorrectDedicatedModels.length) {
