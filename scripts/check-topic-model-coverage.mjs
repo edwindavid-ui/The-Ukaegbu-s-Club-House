@@ -19,6 +19,12 @@ const modelSource = readFileSync("src/TopicScene3D.tsx", "utf8");
 const mappedIds = new Set(
   [...modelSource.matchAll(/lessonId\s*===\s*['"]([^'"]+)['"]/g)].map(match => match[1])
 );
+const continuousFrameIds = ["water", "weather", "space", "electricity", "circuit", "forces", "machines", "materials", "health", "health-body"];
+const continuousFrameDeclaration = modelSource.slice(modelSource.indexOf("const continuousModel = [")).split(";")[0];
+const configuredContinuousFrames = new Set([...continuousFrameDeclaration.matchAll(/"([^"]+)"/g)].map(match => match[1]));
+const missingContinuousFrames = continuousFrameIds.filter(id => !configuredContinuousFrames.has(id));
+const demandLoopMissing = !modelSource.includes('frameloop={reducedMotion || !modelVisible || (!continuousModel && !autoRotate) ? "demand" : "always"}');
+const autoRotateDemandMissing = !modelSource.includes("(!continuousModel && !autoRotate)");
 const missing = [...ids].filter(id => !mappedIds.has(id));
 const accuracyNotes = modelSource.slice(modelSource.indexOf("function modelAccuracyNote"), modelSource.indexOf("export default function TopicScene3D"));
 const requiredAccuracyTopics = ["water-cycle", "plant-growth", "planet", "feeding pathway", "friction", "switch state", "flood-resilience"];
@@ -33,8 +39,11 @@ const incorrectDedicatedModels = [...dedicatedModels].filter(([id, component]) =
   return !new RegExp(pattern).test(modelSource);
 });
 
-if (missing.length || incorrectDedicatedModels.length || missingAccuracyNotes.length) {
+if (missing.length || incorrectDedicatedModels.length || missingAccuracyNotes.length || missingContinuousFrames.length || demandLoopMissing || autoRotateDemandMissing) {
   if (missing.length) console.error("Lessons without a 3D model mapping:", missing.join(", "));
+  if (missingContinuousFrames.length) console.error("Animated lesson models missing from the continuous render budget:", missingContinuousFrames.join(", "));
+  if (demandLoopMissing) console.error("Static lesson models must use the on-demand render loop.");
+  if (autoRotateDemandMissing) console.error("Auto-rotate must keep the render loop continuous while enabled.");
   if (incorrectDedicatedModels.length) {
     console.error("Dedicated lesson model mapping mismatch:", incorrectDedicatedModels.map(([id, component]) => `${id} → ${component}`).join(", "));
   }

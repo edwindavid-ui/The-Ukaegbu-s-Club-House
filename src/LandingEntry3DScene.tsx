@@ -1,29 +1,10 @@
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { PMREMGenerator } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Component, useEffect, useRef, useState } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import type { Group } from "three";
 
 function StudioEnvironment() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    // Build a local studio environment map. Unlike a remote HDRI preset this
-    // has no external network/CSP dependency and works offline after app load.
-    const generator = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = generator.fromScene(room, 0.04);
-    const previousEnvironment = scene.environment;
-    const previousIntensity = scene.environmentIntensity;
-    scene.environment = target.texture;
-    scene.environmentIntensity = 0.72;
-    return () => {
-      scene.environment = previousEnvironment;
-      scene.environmentIntensity = previousIntensity;
-      target.dispose();
-      generator.dispose();
-    };
-  }, [gl, scene]);
+  // Keep entry rendering cheap on mobile and avoid blocking the first frame.
   return null;
 }
 
@@ -97,6 +78,8 @@ function LearningObject({ variant, ageBand, reducedMotion }: { variant: Variant;
 
 export default function LandingEntry3DScene({ variant, ageBand = "explorers" }: { variant: Variant; ageBand?: AgeBand }) {
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [sceneVisible, setSceneVisible] = useState(true);
+  const sceneHost = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
@@ -104,12 +87,29 @@ export default function LandingEntry3DScene({ variant, ageBand = "explorers" }: 
     media.addEventListener?.("change", update);
     return () => media.removeEventListener?.("change", update);
   }, []);
-  const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4);
+  useEffect(() => {
+    const host = sceneHost.current;
+    if (!host || !("IntersectionObserver" in window)) return;
+    let inView = true;
+    const syncVisibility = () => setSceneVisible(inView && document.visibilityState === "visible");
+    const observer = new IntersectionObserver(entries => {
+      inView = Boolean(entries[0]?.isIntersecting);
+      syncVisibility();
+    }, { rootMargin: "120px 0px", threshold: 0.01 });
+    observer.observe(host);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
+  }, []);
+  const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 6 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
   const fallback = <StaticBookFallback variant={variant} />;
-  return <div className={"nc-entry-3d nc-entry-3d-" + variant} role="img" aria-label="A softly floating open book with sculptural orbital rings.">
+  return <div ref={sceneHost} className={"nc-entry-3d nc-entry-3d-" + variant} role="img" aria-label="A softly floating open book with sculptural orbital rings.">
     <EntrySceneBoundary fallback={fallback}>
-      <Canvas fallback={fallback} camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? [1,1.15] : [1,1.4]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
-        <StudioEnvironment />\n        <ambientLight intensity={.48}/>
+      <Canvas fallback={fallback} camera={{ position: [0, .2, 4.9], fov: 38 }} dpr={quality ? 1 : [1,1.2]} gl={{ antialias: !quality, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false }} shadows={false} frameloop={reducedMotion || !sceneVisible ? "demand" : "always"}>
+        <StudioEnvironment />
+        <ambientLight intensity={.48}/>
         <directionalLight position={[3,4,4]} intensity={1.15}/>
         <pointLight position={[-3,1,2]} intensity={.35} color="#ffffff"/>
         <LearningObject variant={variant} ageBand={ageBand} reducedMotion={reducedMotion}/>

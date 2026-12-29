@@ -1,40 +1,18 @@
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   ACESFilmicToneMapping,
   CanvasTexture,
   MathUtils,
-  PMREMGenerator,
   SRGBColorSpace,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ErrorInfo, MutableRefObject, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import type { Group } from "three";
 const LandingEntry3DScene = lazy(() => import("./LandingEntry3DScene"));
 
 function StudioEnvironment() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    // Generate a local high-dynamic-range studio environment with PMREM.
-    // It gives the book broad soft reflections without a remote HDRI request.
-    const generator = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = generator.fromScene(room, 0.04);
-    const previousEnvironment = scene.environment;
-    const previousIntensity = scene.environmentIntensity;
-    const previousToneMapping = gl.toneMapping;
-    const previousOutputColorSpace = gl.outputColorSpace;
-    scene.environment = target.texture;
-    scene.environmentIntensity = 0.82;
-    return () => {
-      scene.environment = previousEnvironment;
-      scene.environmentIntensity = previousIntensity;
-      gl.toneMapping = previousToneMapping;
-      gl.outputColorSpace = previousOutputColorSpace;
-      target.dispose();
-      generator.dispose();
-    };
-  }, [gl, scene]);
+  // Avoid synchronous PMREM generation during entry-page startup. Direct lights
+  // keep the book legible while reducing GPU setup cost, especially on iOS.
   return null;
 }
 
@@ -112,8 +90,9 @@ function StaticBookFallback({ variant }: { variant: Variant }) {
   </div>;
 }
 
-function LearningObject({ variant, reducedMotion, pointer }: { variant: Variant; reducedMotion: boolean; pointer: MutableRefObject<{ x: number; y: number }> }) {
+function LearningObject({ variant, reducedMotion, pointer, motionProbe }: { variant: Variant; reducedMotion: boolean; pointer: MutableRefObject<{ x: number; y: number }>; motionProbe: MutableRefObject<HTMLSpanElement | null> }) {
   const root = useRef<Group>(null);
+  const lastProbeFrame = useRef(-1);
   const book = useRef<Group>(null);
   const orbit = useRef<Group>(null);
   const coverTexture = useMemo(() => makeCoverTexture(variant), [variant]);
@@ -126,6 +105,12 @@ function LearningObject({ variant, reducedMotion, pointer }: { variant: Variant;
     const scroll = Math.min(1, Math.max(0, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)));
     const spin = reducedMotion ? 0 : time * 0.235 + scroll * 0.28;
     root.current.rotation.y = MathUtils.damp(root.current.rotation.y, spin + pointer.current.x * 0.24, 3.1, delta);
+    const probeFrame = Math.floor(time * 2);
+    if (!reducedMotion && probeFrame !== lastProbeFrame.current) {
+      lastProbeFrame.current = probeFrame;
+      motionProbe.current?.setAttribute("data-frame", String(probeFrame));
+      motionProbe.current?.setAttribute("data-rotation-y", root.current.rotation.y.toFixed(3));
+    }
     root.current.rotation.x = MathUtils.damp(root.current.rotation.x, 0.12 - pointer.current.y * 0.14, 3.1, delta);
     root.current.position.y = reducedMotion ? 0 : Math.sin(time * 0.82) * 0.065 - scroll * 0.08;
     if (book.current) {
@@ -199,6 +184,10 @@ function LearningObject({ variant, reducedMotion, pointer }: { variant: Variant;
 export default function Entry3DScene({ variant, ageBand = "explorers" }: { variant: Variant; ageBand?: AgeBand }) {
   const pointer = useRef({ x: 0, y: 0 });
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [sceneVisible, setSceneVisible] = useState(true);
+  const sceneHost = useRef<HTMLDivElement>(null);
+  const motionProbe = useRef<HTMLSpanElement>(null);
+  const keepLoginSceneAlive = variant === "login";
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const host = event.currentTarget;
     const rect = host.getBoundingClientRect();
@@ -232,24 +221,41 @@ export default function Entry3DScene({ variant, ageBand = "explorers" }: { varia
     update();
     media.addEventListener?.("change", update);
     return () => media.removeEventListener?.("change", update);
+  }, [keepLoginSceneAlive]);
+  useEffect(() => {
+    const host = sceneHost.current;
+    if (keepLoginSceneAlive || !host || !("IntersectionObserver" in window)) return;
+    let inView = true;
+    const syncVisibility = () => setSceneVisible(inView && document.visibilityState === "visible");
+    const observer = new IntersectionObserver(entries => {
+      inView = Boolean(entries[0]?.isIntersecting);
+      syncVisibility();
+    }, { rootMargin: "120px 0px", threshold: 0.01 });
+    observer.observe(host);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
   }, []);
-  const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 4);
+  const quality = typeof window !== "undefined" && (window.matchMedia("(max-width: 760px)").matches || (navigator.hardwareConcurrency || 4) <= 6 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
   const fallback = <StaticBookFallback variant={variant}/>;
   if (variant === "landing") return <Suspense fallback={<div className="nc-loading" role="status">Preparing your learning world…</div>}><LandingEntry3DScene variant="landing" ageBand={ageBand}/></Suspense>;
   const labels = ["READ", "QUESTION", "CREATE", "LEARN", "MAKE", "DISCOVER"];
-  return <div className={"nc-entry-3d nc-entry-3d-" + variant} data-entry-scene="book" role="img" aria-label="A dimensional hardcover learning book slowly rotating in a softly lit studio, with words that move gently as you explore." onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave}>
+  return <div ref={sceneHost} className={"nc-entry-3d nc-entry-3d-" + variant} data-entry-scene="book" role="img" aria-label="A dimensional hardcover learning book slowly rotating in a softly lit studio, with words that move gently as you explore." onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave}>
     <EntrySceneBoundary fallback={fallback}>
-      <Canvas fallback={fallback} camera={{ position: [0, 0.12, 4.65], fov: 36 }} dpr={quality ? [1, 1.12] : [1, 1.35]} gl={{ antialias: !quality, alpha: true, powerPreference: "low-power" }} shadows={false} frameloop={reducedMotion ? "demand" : "always"}>
+      <Canvas fallback={fallback} camera={{ position: [0, 0.12, 4.65], fov: 36 }} dpr={quality ? 1 : [1, 1.2]} gl={{ antialias: !quality, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false }} shadows={false} frameloop={reducedMotion || (!keepLoginSceneAlive && !sceneVisible) ? "demand" : "always"}>
         <StudioEnvironment/>
         <ambientLight intensity={0.54}/>
         <directionalLight position={[3.2, 4.5, 4]} intensity={1.35}/>
         <pointLight position={[-3, 1.4, 2.5]} intensity={0.38} color="#f5e7d0"/>
-        <LearningObject variant={variant} reducedMotion={reducedMotion} pointer={pointer}/>
+        <LearningObject variant={variant} reducedMotion={reducedMotion} pointer={pointer} motionProbe={motionProbe}/>
       </Canvas>
     </EntrySceneBoundary>
     <div className="nc-entry-word-field" aria-hidden="true">
       {labels.map((word, index) => <span key={word} className={"nc-entry-word nc-entry-word-" + (index + 1)}>{word}</span>)}
     </div>
+    <span ref={motionProbe} data-entry-motion-probe="login-book" data-frame="0" data-rotation-y="0" hidden aria-hidden="true"/>
     <span className="nc-entry-3d-caption" aria-hidden="true">{variant === "login" ? "A SPACE FOR QUESTIONS" : "LEARN / MAKE / DISCOVER"}</span>
   </div>;
 }

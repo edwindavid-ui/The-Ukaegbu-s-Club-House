@@ -98,7 +98,9 @@ export default {
     }));
 
     if (path === "/api/health" && request.method === "GET") {
-      const { response, data } = await backendHealth(env, requestId, url.searchParams.get("probe") === "1");
+      // Public health checks must remain cheap and side-effect-free. Never let an unauthenticated
+      // query parameter trigger live Gemini model probes (which consume provider quota).
+      const { response, data } = await backendHealth(env, requestId);
       const configured = Boolean(data?.configured);
       const connected = Boolean(response?.ok);
       log(connected ? 200 : 503);
@@ -129,13 +131,23 @@ export default {
     if (path === "/api/ready" && request.method === "GET") {
       const { response, data } = await backendHealth(env, requestId);
       const postgresConnected = await checkAuthDatabase(env.DATABASE_URL);
-      const ready = Boolean(response?.ok && data?.configured && env.GEMINI_API_KEY && env.API_RATE_LIMITER && postgresConnected && env.AUTH_JWT_SECRET && env.AUTH_PASSWORD_PEPPER);
+      let rateLimitOperational = false;
+      if (env.API_RATE_LIMITER) {
+        try {
+          const result = await env.API_RATE_LIMITER.limit({ key: "readiness:" + requestId, delta: 1 });
+          rateLimitOperational = Boolean(result.success);
+        } catch (error) {
+          console.error(JSON.stringify({ event: "auth_rate_limit_readiness_failed", requestId, reason: error instanceof Error ? error.message.slice(0, 180) : "unknown" }));
+        }
+      }
+      const ready = Boolean(response?.ok && data?.configured && env.GEMINI_API_KEY && env.API_RATE_LIMITER && rateLimitOperational && postgresConnected && env.AUTH_JWT_SECRET && env.AUTH_PASSWORD_PEPPER);
       log(ready ? 200 : 503);
       return json({
         ok: ready,
         fastApiConnected: Boolean(response?.ok),
         geminiConfigured: Boolean(data?.configured && env.GEMINI_API_KEY),
         rateLimitConfigured: Boolean(env.API_RATE_LIMITER),
+        rateLimitOperational,
         authConfigured: Boolean(postgresConnected && env.AUTH_JWT_SECRET && env.AUTH_JWT_SECRET.length >= 32 && env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32),
         passwordPepperConfigured: Boolean(env.AUTH_PASSWORD_PEPPER && env.AUTH_PASSWORD_PEPPER.length >= 32),
         postgresDatabaseConfigured: Boolean(env.DATABASE_URL),
