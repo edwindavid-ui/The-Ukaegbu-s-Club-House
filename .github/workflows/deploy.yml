@@ -142,8 +142,28 @@ jobs:
           # unauthenticated live Gemini probes or consume provider quota.
           curl --retry 5 --retry-delay 5 --retry-all-errors -fsS "$PRODUCTION_URL/api/health" -o /tmp/health.json
           node -e 'const h=require("/tmp/health.json"); if (!h.fastApiConnected || !h.geminiConfigured) { console.error(h); process.exit(1); } console.log("FastAPI connected and Gemini credentials configured."); console.log("Configured text model:",h.textModel||"not reported");'
-          curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$PRODUCTION_URL/api/ready" -o /tmp/ready.json
-          node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.rateLimitOperational || !r.authConfigured || !r.postgresDatabaseConnected) { console.error(r); process.exit(1); } console.log("Production readiness, operational rate limiting, live Neon PostgreSQL connectivity and JWT checks passed.");' 
+          # A newly promoted Worker can take a short time to reach every edge.
+          # Poll with a unique URL and no-cache request so a previous version's
+          # successful readiness payload cannot mask the new deployment.
+          readiness_ok=false
+          for attempt in $(seq 1 12); do
+            ready_status=$(curl -sS --max-time 20 -H 'Cache-Control: no-cache' \
+              -w '%{http_code}' \
+              "$PRODUCTION_URL/api/ready?deployment_check=${GITHUB_RUN_ID}-${attempt}" \
+              -o /tmp/ready.json || true)
+            if [ "$ready_status" = "200" ] && node -e 'const r=require("/tmp/ready.json"); if (!r.ok || !r.rateLimitConfigured || !r.rateLimitOperational || !r.authConfigured || !r.postgresDatabaseConnected) process.exit(1);'; then
+              readiness_ok=true
+              break
+            fi
+            echo "Production readiness has not converged yet (attempt $attempt/12, HTTP $ready_status)."
+            sleep 3
+          done
+          if [ "$readiness_ok" != "true" ]; then
+            echo "::error::Production readiness did not confirm the deployed Worker, operational rate limiter, Neon connection and auth configuration."
+            cat /tmp/ready.json
+            exit 1
+          fi
+          echo "Production readiness, operational rate limiting, live Neon PostgreSQL connectivity and JWT checks passed."
 
           auth_email="clubhouse-ci-${GITHUB_RUN_ID}@example.invalid"
           export AUTH_EMAIL="$auth_email"
