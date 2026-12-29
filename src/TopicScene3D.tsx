@@ -105,7 +105,7 @@ function ForcesModel({active,highFriction}:{active:number;highFriction:boolean})
     <mesh ref={ball} position={[-1.25,-.1,0]}><sphereGeometry args={[.32,32,24]}/><meshStandardMaterial color={highFriction?"#e5a34a":active===2?"#f28a42":"#4b9ed8"} metalness={.35} roughness={.28}/></mesh>
     <group ref={vectors} position={[-1.25,-.1,0]}>
       <ForceVector end={[0,-.82,0]} color="#d66a68"/>
-      <ForceVector end={[-.46,.66,0]} color="#4b9ed8"/>
+      <ForceVector end={[.46,.66,0]} color="#4b9ed8"/>
       <ForceVector end={[-.72,.13,0]} color="#e2b45b"/>
       <Html position={[.22,-.7,.3]} center distanceFactor={8}><span className="lh-scene-label">WEIGHT</span></Html>
       <Html position={[-.62,.76,.3]} center distanceFactor={8}><span className="lh-scene-label">NORMAL</span></Html>
