@@ -1,7 +1,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
-import { ACESFilmicToneMapping, CanvasTexture, SRGBColorSpace, type Group } from 'three';
+import { ACESFilmicToneMapping, CanvasTexture, LatheGeometry, SRGBColorSpace, Vector2, type Group } from 'three';
 import { Chess, type Square } from 'chess.js';
 
 type World = 'chess' | 'words' | 'city';
@@ -33,6 +33,12 @@ function CanvasLabel({ text, position, fontSize, color, rotation }: LabelProps) 
 }
 
 const PROPERTIES=[['Start',0],['Palm Avenue',80],['Community',0],['Coral Street',100],['Market Fee',0],['Railway',160],['River Road',120],['Chance',0],['Garden Lane',140],['Hilltop Close',160],['Rest Stop',0],['Forest Drive',180],['Water Works',150],['Sunset Boulevard',200],['Oak Street',210],['Railway',160],['Meadow Way',220],['Community',0],['Lake View',240],['Harbour Road',260],['Free Parking',0],['Cedar Crescent',280],['Chance',0],['Mountain View',300],['Pine Avenue',320],['Railway',160],['Orchid Lane',340],['Market Fee',0],['Golden Square',360],['Palm Court',380],['Go to Rest',0],['Starlight Road',400],['Community',0],['Ocean Drive',420],['Railway',160],['Willow Way',440],['Chance',0],['Skyline Avenue',460],['Luxury Tax',0],['Grand Avenue',500]] as const;
+const CHESS_PIECE_BODY = new LatheGeometry([
+  new Vector2(0,0), new Vector2(.25,0), new Vector2(.34,.035), new Vector2(.37,.1),
+  new Vector2(.34,.16), new Vector2(.27,.2), new Vector2(.22,.25), new Vector2(.18,.34),
+  new Vector2(.16,.44), new Vector2(.2,.49), new Vector2(.24,.54), new Vector2(.2,.6),
+  new Vector2(0,.62)
+],32);
 const colors=['#c98b72','#c98b72','#a6b7a5','#e4a35f','#7d9db5','#8e9fb4','#a6b58d','#8e9fb4','#a6b58d','#b98dba'];
 const LETTER_POINTS:Record<string,number>={A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10};
 const TRIPLE_WORD=new Set(["0,0","0,7","0,14","7,0","7,14","14,0","14,7","14,14"]);
@@ -45,9 +51,10 @@ function ChessPiece({type,color}:{type:'p'|'n'|'b'|'r'|'q'|'k';color:'w'|'b'}) {
   const body=pale?'#f4e7cc':'#27332f';
   const accent=pale?'#c29b59':'#b89a63';
   return <group>
-    <mesh position={[0,.1,0]} castShadow receiveShadow><cylinderGeometry args={[.3,.38,.16,32]}/><meshStandardMaterial color={body} metalness={pale?.12:.34} roughness={.28}/></mesh>
-    <mesh position={[0,.23,0]} castShadow><torusGeometry args={[.27,.035,10,32]}/><meshStandardMaterial color={accent} metalness={.62} roughness={.24}/></mesh>
-    <mesh position={[0,.39,0]} castShadow><cylinderGeometry args={[type==='p'?.12:.18,.26,.3,28]}/><meshStandardMaterial color={body} metalness={pale?.1:.28} roughness={.3}/></mesh>
+    <mesh geometry={CHESS_PIECE_BODY} position={[0,.05,0]} castShadow receiveShadow dispose={null}>
+      <meshStandardMaterial color={body} metalness={pale?.14:.32} roughness={.27}/>
+    </mesh>
+    <mesh position={[0,.22,0]} castShadow><torusGeometry args={[.29,.03,10,32]}/><meshStandardMaterial color={accent} metalness={.68} roughness={.22}/></mesh>
     {type==='p'&&<mesh position={[0,.68,0]} castShadow><sphereGeometry args={[.17,24,20]}/><meshStandardMaterial color={body} metalness={pale?.08:.25} roughness={.25}/></mesh>}
     {type==='r'&&<group><mesh position={[0,.72,0]} castShadow><cylinderGeometry args={[.22,.18,.42,24]}/><meshStandardMaterial color={body} roughness={.28}/></mesh><mesh position={[0,.96,0]} castShadow><cylinderGeometry args={[.25,.25,.1,24]}/><meshStandardMaterial color={accent} metalness={.55}/></mesh>{Array.from({length:4},(_,i)=><mesh key={i} position={[Math.cos(i*Math.PI/2)*.17,1.05,Math.sin(i*Math.PI/2)*.17]} castShadow><boxGeometry args={[.12,.16,.12]}/><meshStandardMaterial color={body}/></mesh>)}</group>}
     {type==='n'&&<group rotation={[0,0,-.22]}><mesh position={[0,.72,0]} rotation={[0,0,-.18]} castShadow><coneGeometry args={[.2,.5,5]}/><meshStandardMaterial color={body} roughness={.3}/></mesh><mesh position={[.08,.91,.02]} castShadow><sphereGeometry args={[.14,20,16]}/><meshStandardMaterial color={body}/></mesh><mesh position={[.14,.94,.13]}><sphereGeometry args={[.035,12,10]}/><meshStandardMaterial color={accent} metalness={.6}/></mesh></group>}
