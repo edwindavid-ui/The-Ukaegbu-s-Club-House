@@ -21,6 +21,18 @@ if (loginErrors.length) failures.push("login: browser errors: " + loginErrors.jo
 await loginPreview.close();
 
 
+async function waitForGameWorld(page, label) {
+  const canvas = page.locator(".world-canvas-wrap canvas");
+  await canvas.waitFor({ state: "visible", timeout: 20000 });
+  await page.locator(".world-scene-loading").waitFor({ state: "detached", timeout: 20000 });
+  const dimensions = await canvas.evaluate(el => ({ width: el.width, height: el.height }));
+  if (dimensions.width < 64 || dimensions.height < 64) {
+    throw new Error(label + ": 3D canvas did not initialise at a usable resolution: " + JSON.stringify(dimensions));
+  }
+  // Allow the first WebGL frame to paint before taking visual evidence.
+  await page.waitForTimeout(500);
+}
+
 async function settleFullPage(page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const viewport = page.viewportSize()?.height || 900;
@@ -238,6 +250,7 @@ for (const viewport of [
   await nav.getByRole("button", { name: /Play/ }).click();
   await page.getByRole("heading", { name: "Play, notice and learn." }).waitFor();
   await page.getByRole("button", { name: /The Chess Kingdom/ }).click();
+  await waitForGameWorld(page, "Chess Kingdom");
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-chess-world.png`, fullPage: true });
   const accessibleChess = page.locator(".world-accessible").filter({ hasText: "Accessible chess board" });
   await accessibleChess.locator("summary").click();
@@ -269,6 +282,7 @@ for (const viewport of [
 
   // Word Workshop tracks only the current turn's letters; hold-to-undo must restore the rack and disable checking.
   await page.getByRole("button", { name: /The Word Workshop/ }).click();
+  await waitForGameWorld(page, "Word Workshop");
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-word-workshop.png`, fullPage: true });
   const youngDictionaryText = await page.locator(".world-help").filter({ hasText: "Learning dictionary contains" }).innerText();
   const youngDictionaryCount = Number(youngDictionaryText.match(/contains (\d+) words/)?.[1] || 0);
@@ -289,6 +303,7 @@ for (const viewport of [
 
   // Property City must expose a visible, age-appropriate financial learning mission.
   await page.getByRole("button", { name: /The Property City/ }).click();
+  await waitForGameWorld(page, "Property City");
   await page.screenshot({ path: `artifacts/responsive/${viewport.name}-property-city.png`, fullPage: true });
   const cityGoals = page.locator(".world-city-goals");
   await cityGoals.waitFor({ state: "visible" });
