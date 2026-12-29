@@ -1,7 +1,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
-import { ACESFilmicToneMapping, CanvasTexture, SRGBColorSpace, type Group } from 'three';
+import { ACESFilmicToneMapping, CanvasTexture, LatheGeometry, SRGBColorSpace, Vector2, type Group } from 'three';
 import { Chess, type Square } from 'chess.js';
 
 type World = 'chess' | 'words' | 'city';
@@ -33,6 +33,12 @@ function CanvasLabel({ text, position, fontSize, color, rotation }: LabelProps) 
 }
 
 const PROPERTIES=[['Start',0],['Palm Avenue',80],['Community',0],['Coral Street',100],['Market Fee',0],['Railway',160],['River Road',120],['Chance',0],['Garden Lane',140],['Hilltop Close',160],['Rest Stop',0],['Forest Drive',180],['Water Works',150],['Sunset Boulevard',200],['Oak Street',210],['Railway',160],['Meadow Way',220],['Community',0],['Lake View',240],['Harbour Road',260],['Free Parking',0],['Cedar Crescent',280],['Chance',0],['Mountain View',300],['Pine Avenue',320],['Railway',160],['Orchid Lane',340],['Market Fee',0],['Golden Square',360],['Palm Court',380],['Go to Rest',0],['Starlight Road',400],['Community',0],['Ocean Drive',420],['Railway',160],['Willow Way',440],['Chance',0],['Skyline Avenue',460],['Luxury Tax',0],['Grand Avenue',500]] as const;
+const CHESS_PIECE_BODY = new LatheGeometry([
+  new Vector2(0,0), new Vector2(.25,0), new Vector2(.34,.035), new Vector2(.37,.1),
+  new Vector2(.34,.16), new Vector2(.27,.2), new Vector2(.22,.25), new Vector2(.18,.34),
+  new Vector2(.16,.44), new Vector2(.2,.49), new Vector2(.24,.54), new Vector2(.2,.6),
+  new Vector2(0,.62)
+],32);
 const colors=['#c98b72','#c98b72','#a6b7a5','#e4a35f','#7d9db5','#8e9fb4','#a6b58d','#8e9fb4','#a6b58d','#b98dba'];
 const LETTER_POINTS:Record<string,number>={A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10};
 const TRIPLE_WORD=new Set(["0,0","0,7","0,14","7,0","7,14","14,0","14,7","14,14"]);
@@ -45,9 +51,10 @@ function ChessPiece({type,color}:{type:'p'|'n'|'b'|'r'|'q'|'k';color:'w'|'b'}) {
   const body=pale?'#f4e7cc':'#27332f';
   const accent=pale?'#c29b59':'#b89a63';
   return <group>
-    <mesh position={[0,.1,0]} castShadow receiveShadow><cylinderGeometry args={[.3,.38,.16,32]}/><meshStandardMaterial color={body} metalness={pale?.12:.34} roughness={.28}/></mesh>
-    <mesh position={[0,.23,0]} castShadow><torusGeometry args={[.27,.035,10,32]}/><meshStandardMaterial color={accent} metalness={.62} roughness={.24}/></mesh>
-    <mesh position={[0,.39,0]} castShadow><cylinderGeometry args={[type==='p'?.12:.18,.26,.3,28]}/><meshStandardMaterial color={body} metalness={pale?.1:.28} roughness={.3}/></mesh>
+    <mesh geometry={CHESS_PIECE_BODY} position={[0,.05,0]} castShadow receiveShadow dispose={null}>
+      <meshStandardMaterial color={body} metalness={pale?.14:.32} roughness={.27}/>
+    </mesh>
+    <mesh position={[0,.22,0]} castShadow><torusGeometry args={[.29,.03,10,32]}/><meshStandardMaterial color={accent} metalness={.68} roughness={.22}/></mesh>
     {type==='p'&&<mesh position={[0,.68,0]} castShadow><sphereGeometry args={[.17,24,20]}/><meshStandardMaterial color={body} metalness={pale?.08:.25} roughness={.25}/></mesh>}
     {type==='r'&&<group><mesh position={[0,.72,0]} castShadow><cylinderGeometry args={[.22,.18,.42,24]}/><meshStandardMaterial color={body} roughness={.28}/></mesh><mesh position={[0,.96,0]} castShadow><cylinderGeometry args={[.25,.25,.1,24]}/><meshStandardMaterial color={accent} metalness={.55}/></mesh>{Array.from({length:4},(_,i)=><mesh key={i} position={[Math.cos(i*Math.PI/2)*.17,1.05,Math.sin(i*Math.PI/2)*.17]} castShadow><boxGeometry args={[.12,.16,.12]}/><meshStandardMaterial color={body}/></mesh>)}</group>}
     {type==='n'&&<group rotation={[0,0,-.22]}><mesh position={[0,.72,0]} rotation={[0,0,-.18]} castShadow><coneGeometry args={[.2,.5,5]}/><meshStandardMaterial color={body} roughness={.3}/></mesh><mesh position={[.08,.91,.02]} castShadow><sphereGeometry args={[.14,20,16]}/><meshStandardMaterial color={body}/></mesh><mesh position={[.14,.94,.13]}><sphereGeometry args={[.035,12,10]}/><meshStandardMaterial color={accent} metalness={.6}/></mesh></group>}
@@ -125,6 +132,41 @@ function CityFountain() {
     <mesh position={[0,.54,0]}><torusGeometry args={[.34,.045,8,24]}/><meshStandardMaterial color="#d8c9a8" roughness={.4}/></mesh>
   </group>;
 }
-function CityWorld({positions,owners,houses}:{positions:number[];owners:number[];houses:number[]}){return <group><mesh rotation={[-Math.PI/2,0,0]} position={[0,-.25,0]}><planeGeometry args={[32,32]}/><meshStandardMaterial color="#314b40"/></mesh><mesh position={[0,-.02,0]} receiveShadow><boxGeometry args={[14,.5,14]}/><meshStandardMaterial color="#d6c5a5"/></mesh><mesh position={[0,.27,0]}><boxGeometry args={[8,.08,8]}/><meshStandardMaterial color="#73917a"/></mesh><mesh position={[0,.4,0]}><boxGeometry args={[4,.2,4]}/><meshStandardMaterial color="#52755d"/></mesh><group><mesh position={[0,.325,0]}><boxGeometry args={[.16,.018,5.4]}/><meshStandardMaterial color="#c7b98e" roughness={.9}/></mesh><mesh position={[0,.326,0]}><boxGeometry args={[5.4,.018,.16]}/><meshStandardMaterial color="#c7b98e" roughness={.9}/></mesh><CityFountain/>{[[-2.75,-2.75],[2.75,-2.75],[-2.75,2.75],[2.75,2.75]].map(([x,z],i)=><CityTree key={i} position={[x,.34,z]}/>)}</group>{Array.from({length:40},(_,i)=>{const side=Math.floor(i/10),k=i%10;let x=0,z=0;if(side===0){x=5.7-k*1.27;z=5.7}else if(side===1){x=-5.7;z=5.7-k*1.27}else if(side===2){x=-5.7+k*1.27;z=-5.7}else{x=5.7;z=-5.7+k*1.27}const price=PROPERTIES[i][1];const owned=owners[i]!==-1;const labelRotation:[number,number,number]=[-Math.PI/2,0,side===0?0:side===1?Math.PI/2:side===2?Math.PI:-Math.PI/2];return <group key={i} position={[x,.28,z]}><mesh castShadow receiveShadow><boxGeometry args={[1.16,.24,1.16]}/><meshStandardMaterial color={owned?(owners[i]===0?'#c78368':'#7398b6'):i%4===0?'#e0b96d':'#e8dfc9'}/></mesh>{price>0&&<mesh position={[0,.18,0]} castShadow><boxGeometry args={[.85,.12,.85]}/><meshStandardMaterial color={colors[Math.floor(i/4)%colors.length]}/></mesh>}<CanvasLabel position={[0,.31,0]} rotation={labelRotation} fontSize={.12} color="#2b332e" text={PROPERTIES[i][0].slice(0,12)}/>{houses[i]>0&&Array.from({length:houses[i]},(_,n)=><mesh key={n} position={[-.25+n*.16,.4,.1]} castShadow><boxGeometry args={[.14,.3,.2]}/><meshStandardMaterial color="#f0e4cb"/></mesh>)}</group>})}{[-1,1].map((s)=><group key={s}>{[0,1,2,3].map((n)=><group key={n} position={[s*(1.1+n*.7),.45,s*(.7+(n%2)*1.2)]}><mesh castShadow position={[0,.7,0]}><boxGeometry args={[.65,1.4+n*.4,.65]}/><meshStandardMaterial color={['#b86f59','#d0a16a','#6f8e9d','#9d8ab2'][n]} roughness={.8}/></mesh><mesh position={[0,1.45+n*.2,0]}><coneGeometry args={[.55,.45,4]}/><meshStandardMaterial color="#455d4b"/></mesh></group>)}</group>)}{[-1,1].flatMap(s=>[-1,1].map(t=><CityLamp key={s+":"+t} position={[s*7.45,.25,t*7.45]}/>))}{positions.map((pos,p)=><CityToken key={p} space={pos} player={p}/>)}</group>}
+
+function CityBuilding({height,color,variant}:{height:number;color:string;variant:number}) {
+  const floors=Math.max(2,Math.floor(height/.58));
+  return <group>
+    <mesh position={[0,height/2,0]} castShadow receiveShadow>
+      <boxGeometry args={[.68,height,.68]}/>
+      <meshStandardMaterial color={color} roughness={.72} metalness={.04}/>
+    </mesh>
+    <mesh position={[0,.12,0]} castShadow>
+      <boxGeometry args={[.76,.16,.76]}/>
+      <meshStandardMaterial color="#d4bd98" roughness={.62}/>
+    </mesh>
+    {Array.from({length:floors},(_,floor)=>[-1,1].flatMap(side=>[
+      <mesh key={floor+":front:"+side} position={[side*.17,.38+floor*.52,.347]}>
+        <boxGeometry args={[.13,.2,.025]}/>
+        <meshStandardMaterial color="#9fc7ce" emissive="#497d86" emissiveIntensity={.16} roughness={.22} metalness={.18}/>
+      </mesh>,
+      <mesh key={floor+":side:"+side} position={[.347,.38+floor*.52,side*.17]}>
+        <boxGeometry args={[.025,.2,.13]}/>
+        <meshStandardMaterial color="#9fc7ce" emissive="#497d86" emissiveIntensity={.16} roughness={.22} metalness={.18}/>
+      </mesh>
+    ]))}
+    <mesh position={[0,.25,.35]}>
+      <boxGeometry args={[.19,.38,.035]}/>
+      <meshStandardMaterial color="#654a38" roughness={.78}/>
+    </mesh>
+    <mesh position={[0,height+.08,0]} castShadow>
+      <boxGeometry args={[.78,.12,.78]}/>
+      <meshStandardMaterial color="#d5c29f" roughness={.62}/>
+    </mesh>
+    {variant===0
+      ? <mesh position={[0,height+.35,0]} castShadow><coneGeometry args={[.52,.5,4]}/><meshStandardMaterial color="#526c56" roughness={.88}/></mesh>
+      : <group><mesh position={[0,height+.25,0]} castShadow><boxGeometry args={[.3,.3,.3]}/><meshStandardMaterial color="#b5a58a" roughness={.8}/></mesh><mesh position={[0,height+.52,0]}><cylinderGeometry args={[.035,.035,.28,8]}/><meshStandardMaterial color="#b9aa8e" metalness={.35}/></mesh></group>}
+  </group>;
+}
+function CityWorld({positions,owners,houses}:{positions:number[];owners:number[];houses:number[]}){return <group><mesh rotation={[-Math.PI/2,0,0]} position={[0,-.25,0]}><planeGeometry args={[32,32]}/><meshStandardMaterial color="#314b40"/></mesh><mesh position={[0,-.02,0]} receiveShadow><boxGeometry args={[14,.5,14]}/><meshStandardMaterial color="#d6c5a5"/></mesh><mesh position={[0,.27,0]}><boxGeometry args={[8,.08,8]}/><meshStandardMaterial color="#73917a"/></mesh><mesh position={[0,.4,0]}><boxGeometry args={[4,.2,4]}/><meshStandardMaterial color="#52755d"/></mesh><group><mesh position={[0,.325,0]}><boxGeometry args={[.16,.018,5.4]}/><meshStandardMaterial color="#c7b98e" roughness={.9}/></mesh><mesh position={[0,.326,0]}><boxGeometry args={[5.4,.018,.16]}/><meshStandardMaterial color="#c7b98e" roughness={.9}/></mesh><CityFountain/>{[[-2.75,-2.75],[2.75,-2.75],[-2.75,2.75],[2.75,2.75]].map(([x,z],i)=><CityTree key={i} position={[x,.34,z]}/>)}</group>{Array.from({length:40},(_,i)=>{const side=Math.floor(i/10),k=i%10;let x=0,z=0;if(side===0){x=5.7-k*1.27;z=5.7}else if(side===1){x=-5.7;z=5.7-k*1.27}else if(side===2){x=-5.7+k*1.27;z=-5.7}else{x=5.7;z=-5.7+k*1.27}const price=PROPERTIES[i][1];const owned=owners[i]!==-1;const labelRotation:[number,number,number]=[-Math.PI/2,0,side===0?0:side===1?Math.PI/2:side===2?Math.PI:-Math.PI/2];return <group key={i} position={[x,.28,z]}><mesh castShadow receiveShadow><boxGeometry args={[1.16,.24,1.16]}/><meshStandardMaterial color={owned?(owners[i]===0?'#c78368':'#7398b6'):i%4===0?'#e0b96d':'#e8dfc9'}/></mesh>{price>0&&<mesh position={[0,.18,0]} castShadow><boxGeometry args={[.85,.12,.85]}/><meshStandardMaterial color={colors[Math.floor(i/4)%colors.length]}/></mesh>}<CanvasLabel position={[0,.31,0]} rotation={labelRotation} fontSize={.12} color="#2b332e" text={PROPERTIES[i][0].slice(0,12)}/>{houses[i]>0&&Array.from({length:houses[i]},(_,n)=><mesh key={n} position={[-.25+n*.16,.4,.1]} castShadow><boxGeometry args={[.14,.3,.2]}/><meshStandardMaterial color="#f0e4cb"/></mesh>)}</group>})}{[-1,1].map((s)=><group key={s}>{[0,1,2,3].map((n)=><group key={n} position={[s*(1.1+n*.7),.45,s*(.7+(n%2)*1.2)]}><CityBuilding height={1.4+n*.4} color={['#b86f59','#d0a16a','#6f8e9d','#9d8ab2'][n]} variant={n%2}/></group>)}</group>)}{[-1,1].flatMap(s=>[-1,1].map(t=><CityLamp key={s+":"+t} position={[s*7.45,.25,t*7.45]}/>))}{positions.map((pos,p)=><CityToken key={p} space={pos} player={p}/>)}</group>}
 function WorldScene({world,fen,selected,targets,onSquare,rack,activeRack,tiles,onCell,onRack,positions,owners,houses}:{world:World;fen:string;selected:Square|null;targets:string[];onSquare:(s:Square)=>void;rack:string[];activeRack:number|null;tiles:{r:number;c:number;l:string}[];onCell:(r:number,c:number)=>void;onRack:(i:number)=>void;positions:number[];owners:number[];houses:number[]}){const controls=useRef<any>(null);useEffect(()=>{const reset=()=>controls.current?.reset();window.addEventListener('clubhouse-reset-board-view',reset);return()=>window.removeEventListener('clubhouse-reset-board-view',reset)},[]);return <Canvas shadows frameloop="demand" camera={{position:world==='chess'?[10,12,12]:world==='words'?[10,13,12]:[14,13,14],fov:37}} dpr={[1,1.2]} gl={{antialias:false,alpha:false,powerPreference:'low-power',toneMapping:ACESFilmicToneMapping,toneMappingExposure:1.08}}><color attach="background" args={[world==='chess'?'#172d2b':world==='words'?'#392b24':'#20372f']}/><fog attach="fog" args={[world==='chess'?'#172d2b':world==='words'?'#392b24':'#20372f',18,34]}/><ambientLight intensity={world==='words'?.72:.58}/><hemisphereLight color="#fff1d8" groundColor="#24332d" intensity={.72}/><directionalLight position={[7,12,6]} intensity={2.35} castShadow shadow-mapSize-width={768} shadow-mapSize-height={768} shadow-camera-far={36} shadow-bias={-0.00015}/><directionalLight position={[-5,5,-7]} intensity={.62} color="#b7d5e0"/><pointLight position={[-7,6,-6]} intensity={.65} color={world==='words'?'#f1b96e':'#c8d9bd'}/><Suspense fallback={null}>{world==='chess'?<ChessWorld fen={fen} selected={selected} targets={targets} onSquare={onSquare}/>:world==='words'?<ScrabbleWorld tiles={rack} selected={activeRack} placed={tiles} onCell={onCell} onRack={onRack}/>:<CityWorld positions={positions} owners={owners} houses={houses}/>}</Suspense><OrbitControls ref={controls} makeDefault enableRotate enablePan enableZoom enableDamping dampingFactor={0.18} rotateSpeed={0.34} panSpeed={0.45} zoomSpeed={0.62} minDistance={8.5} maxDistance={22} minPolarAngle={0.5} maxPolarAngle={Math.PI / 2.15} screenSpacePanning target={[0,0,0]}/></Canvas>}
 export default WorldScene;
